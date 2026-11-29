@@ -2,6 +2,13 @@
 
 ## ggseg.extra 1.9.9.9155
 
+- Follows ggseg.formats in renaming the atlas type `wm` to
+  `white_matter`.
+  [`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md)
+  replaces
+  [`create_wm_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md),
+  which is deprecated, and `type = "wm"` is still accepted with a
+  deprecation warning rather than aborting a build script.
 - A LUT declaring `hemi` as `mid` is read as midline rather than as
   undeclared. `NA` is a legal `hemi`, so the value was dropped in
   silence where `ggseg.formats` would have repaired it.
@@ -348,7 +355,7 @@ volumes and tractography files.
   from a volumetric tract label map via principal-curve centerlines.
   Both produce 3D tubes and 2D slice projections.
 
-- [`create_wm_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wm_from_volume.md)
+- [`create_wm_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md)
   builds a white-matter atlas from a label volume: the subcortical
   pipeline typed `"wm"`.
 

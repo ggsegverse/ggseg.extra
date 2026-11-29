@@ -214,12 +214,13 @@ create_subcortical_from_volume(
 
 - type:
 
-  Type of the finished atlas: `"subcortical"` (the default) or `"wm"`
-  for white matter. The two are built identically and store the same
+  Type of the finished atlas: `"subcortical"` (the default) or
+  `"white_matter"`. The two are built identically and store the same
   things; the type is what lets a plot name the anatomy correctly, and a
   white-matter atlas is not drawn as a 2D backdrop. Reach for
-  [`create_wm_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wm_from_volume.md)
-  rather than passing `"wm"` here.
+  [`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md)
+  rather than passing the type here. `"wm"` is accepted, deprecated, as
+  the pre-0.1.0 spelling.
 
 - slabs:
 
@@ -255,8 +256,8 @@ Other atlas creation:
 [`create_cortical_from_neuromaps()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cortical_from_neuromaps.md),
 [`create_tract_from_tractography()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_tractography.md),
 [`create_tract_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_volume.md),
-[`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md),
-[`create_wm_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wm_from_volume.md)
+[`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md),
+[`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
 
 ## Examples
 

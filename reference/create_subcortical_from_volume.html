@@ -261,10 +261,11 @@ build, not during it: see <code><a href="atlas_polish.html">atlas_polish()</a></
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>Type of the finished atlas: <code>"subcortical"</code> (the default) or
-<code>"wm"</code> for white matter. The two are built identically and store the
-same things; the type is what lets a plot name the anatomy correctly,
-and a white-matter atlas is not drawn as a 2D backdrop. Reach for
-<code><a href="create_wm_from_volume.html">create_wm_from_volume()</a></code> rather than passing <code>"wm"</code> here.</p></dd>
+<code>"white_matter"</code>. The two are built identically and store the same
+things; the type is what lets a plot name the anatomy correctly, and a
+white-matter atlas is not drawn as a 2D backdrop. Reach for
+<code><a href="create_white_matter_atlas.html">create_white_matter_atlas()</a></code> rather than passing the type here.
+<code>"wm"</code> is accepted, deprecated, as the pre-0.1.0 spelling.</p></dd>
 
 
 <dt id="arg-slabs">slabs<a class="anchor" aria-label="anchor" href="#arg-slabs"></a></dt>
@@ -298,8 +299,8 @@ most builds want next.</p>
 <code><a href="create_cortical_from_neuromaps.html">create_cortical_from_neuromaps()</a></code>,
 <code><a href="create_tract_from_tractography.html">create_tract_from_tractography()</a></code>,
 <code><a href="create_tract_from_volume.html">create_tract_from_volume()</a></code>,
-<code><a href="create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code>,
-<code><a href="create_wm_from_volume.html">create_wm_from_volume()</a></code></p></div>
+<code><a href="create_white_matter_atlas.html">create_white_matter_atlas()</a></code>,
+<code><a href="create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code></p></div>
     </div>
 
     <div class="section level2">
