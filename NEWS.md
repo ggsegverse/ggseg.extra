@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9158
+
+- `withr` moves from Suggests to Imports: `lta_from_register_dat()` calls
+  `withr::defer()` at runtime, so a depends-only install could not convert a
+  `register.dat`.
+- Drops `vignettes/data-raw/`, 168 KB of unreferenced `.annot` files, from the
+  repository and the tarball.
+
 # ggseg.extra 1.9.9.9155
 
 - Follows ggseg.formats in renaming the atlas type `wm` to `white_matter`.
