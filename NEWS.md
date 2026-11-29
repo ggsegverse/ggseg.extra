@@ -5,6 +5,8 @@
   `register.dat`.
 - Drops `vignettes/data-raw/`, 168 KB of unreferenced `.annot` files, from the
   repository and the tarball.
+- The bundled scaffold fallback follows ggseg-atlas-template#10: R >= 4.2.0, a
+  `ggseg.formats` floor, and the sibling remotes the scaffold needs.
 
 # ggseg.extra 1.9.9.9155
 

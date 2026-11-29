@@ -11,9 +11,9 @@ Description: Brain atlas data for the 'ggseg' ecosystem. Provides a unified
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
-    R (>= 3.5)
+    R (>= 4.2.0)
 Imports:
-    ggseg.formats
+    ggseg.formats (>= 0.0.4.9041)
 Suggests:
     ggseg,
     ggseg3d,
@@ -23,7 +23,9 @@ Suggests:
     testthat (>= 3.0.0),
     vdiffr
 Remotes:
-    ggsegverse/ggseg
+    ggsegverse/ggseg.formats,
+    ggsegverse/ggseg,
+    ggsegverse/ggseg3d
 URL: https://github.com/ggsegverse/PKGNAME
 BugReports: https://github.com/ggsegverse/PKGNAME/issues
 Roxygen: list(markdown = TRUE)
