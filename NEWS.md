@@ -6,7 +6,10 @@
 - Drops `vignettes/data-raw/`, 163 KB of `.annot` files that nothing reads,
   from the repository and the tarball.
 - The bundled scaffold fallback follows ggseg-atlas-template#10: R >= 4.2.0, a
-  `ggseg.formats` floor, and the sibling remotes the scaffold needs.
+  `ggseg.formats` floor, and the sibling remotes the scaffold needs. Its 3D
+  render test drops `skip_if_not_installed("ggseg.meshes")`, which guarded a
+  call that never touches ggseg.meshes and so skipped in every generated
+  package.
 
 # ggseg.extra 1.9.9.9155
 
