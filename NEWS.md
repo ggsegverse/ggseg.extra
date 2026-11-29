@@ -3,7 +3,7 @@
 - `withr` moves from Suggests to Imports: `lta_from_register_dat()` calls
   `withr::defer()` at runtime, so a depends-only install could not convert a
   `register.dat`.
-- Drops `vignettes/data-raw/`, 168 KB of `.annot` files that nothing reads,
+- Drops `vignettes/data-raw/`, 163 KiB of `.annot` files that nothing reads,
   from the repository and the tarball.
 - The bundled scaffold fallback follows ggseg-atlas-template#10: R >= 4.2.0, a
   `ggseg.formats` floor, and the sibling remotes the scaffold needs.
