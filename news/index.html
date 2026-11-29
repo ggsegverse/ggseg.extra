@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9155</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9156</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9155" id="ggsegextra-1999155">ggseg.extra 1.9.9.9155<a class="anchor" aria-label="anchor" href="#ggsegextra-1999155"></a></h2>
-<div class="section level3">
+<ul><li>A LUT declaring <code>hemi</code> as <code>mid</code> is read as midline rather than as undeclared. <code>NA</code> is a legal <code>hemi</code>, so the value was dropped in silence where <code>ggseg.formats</code> would have repaired it.</li>
+</ul><div class="section level3">
 <h3 id="bug-fixes-1-9-9-9155">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-9-9-9155"></a></h3>
 <ul><li>
 <code>check_mni152_grid()</code> now tests the tkregister frame <code>mni152.register.dat</code> was actually built for, instead of voxel size. It compares the composed scanner-to-tkreg transform and splits the difference into axis order (categorical, so refused – this now catches the <code>LIA</code> order <code>mri_convert --conform</code> produces, which was displaced by hundreds of millimetres in silence) and displacement in millimetres (silent below one voxel, warned about with the measured figure via <code>ggseg_extra_mni152_displacement_warning</code>, refused past about the width of a gyrus). Neither voxel size nor extent enters the transform, so the FSL 2 mm CIFTI grayordinate grid is exact and no longer warns at all, and the 1.6 mm grid is within one voxel.</li>
