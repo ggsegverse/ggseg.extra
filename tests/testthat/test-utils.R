@@ -816,12 +816,10 @@ describe("warn_if_large_atlas type-aware default", {
     # 10 subcortical regions of ~101 vertices each. The old flat
     # 50-per-region allowance put the threshold at 10000 and warned on
     # atlases like this; the subcortical budget is 1600 a region.
-    skip_if_not_installed("sf")
     expect_no_warning(warn_if_large_atlas(ten_region_subcortical()))
   })
 
   it("lets a caller override the budget", {
-    skip_if_not_installed("sf")
     expect_warning(
       warn_if_large_atlas(
         ten_region_subcortical(),
