@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9157</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9158</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,13 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9158" id="ggsegextra-1999158">ggseg.extra 1.9.9.9158<a class="anchor" aria-label="anchor" href="#ggsegextra-1999158"></a></h2>
+<ul><li>
+<code>withr</code> moves from Suggests to Imports: <code>lta_from_register_dat()</code> calls <code><a href="https://withr.r-lib.org/reference/defer.html" class="external-link">withr::defer()</a></code> at runtime, so a depends-only install could not convert a <code>register.dat</code>.</li>
+<li>Drops <code>vignettes/data-raw/</code>, 163 KB of <code>.annot</code> files that nothing reads, from the repository and the tarball.</li>
+<li>The bundled scaffold fallback follows ggseg-atlas-template#10: R &gt;= 4.2.0, a <code>ggseg.formats</code> floor, and the sibling remotes the scaffold needs. Its 3D render test drops <code>skip_if_not_installed("ggseg.meshes")</code>, which guarded a call that never touches ggseg.meshes and so skipped in every generated package.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9155" id="ggsegextra-1999155">ggseg.extra 1.9.9.9155<a class="anchor" aria-label="anchor" href="#ggsegextra-1999155"></a></h2>
 <ul><li>Follows ggseg.formats in renaming the atlas type <code>wm</code> to <code>white_matter</code>. <code><a href="../reference/create_white_matter_atlas.html">create_white_matter_atlas()</a></code> replaces <code><a href="../reference/create_white_matter_atlas.html">create_wm_from_volume()</a></code>, which is deprecated, and <code>type = "wm"</code> is still accepted with a deprecation warning rather than aborting a build script.</li>
