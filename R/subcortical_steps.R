@@ -9,6 +9,13 @@ subcort_create_meshes <- function(
   verbose,
   decimate = 0.5
 ) {
+  # Once, here, rather than inside each worker. tessellate_label() converts
+  # an incompatible volume to a single shared path, so fanning out first has
+  # every worker find the file missing and write it at the same time, and a
+  # worker can read a half-written volume. Converting up front also stops the
+  # whole volume being re-read once per label.
+  input_volume <- ensure_fs_compatible_nifti(input_volume, dirs$meshes)
+
   p <- progressor(steps = nrow(colortable))
 
   meshes_list <- safe_future_map2(

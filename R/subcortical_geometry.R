@@ -182,6 +182,10 @@ tessellate_label <- function(
     return(read_fs_surface(paths$smooth, verbose = verbose))
   }
 
+  # Kept for callers that reach a single label directly -- the cerebellar
+  # deep-nucleus loop and the tests. subcort_create_meshes() has already
+  # converted before its fan-out, and a converted volume returns here at the
+  # datatype check, so this is a header read rather than a second conversion.
   volume_file <- ensure_fs_compatible_nifti(volume_file, output_dir)
 
   remapped <- tessellate_remap_label(

@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9161
+
+- A subcortical build converts a FreeSurfer-incompatible volume once, before
+  the parallel fan-out. Each worker used to convert it to the same path, so
+  they raced to write one file and a worker could read a half-written
+  volume.
+
 # ggseg.extra 1.9.9.9160
 
 - The `wm` deprecation warnings name the version that deprecated them,

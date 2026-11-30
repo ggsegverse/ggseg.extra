@@ -1805,3 +1805,53 @@ describe("prune_stale_snapshots cache format", {
     expect_identical(list.files(dir, pattern = "\\.rda$"), "axial_1_a.rda")
   })
 })
+
+
+describe("subcort_create_meshes() converts the volume before fanning out", {
+  it("converts once and hands every worker the converted path", {
+    # tessellate_label() converts an incompatible volume to one shared path.
+    # Per worker that is a check-then-write race -- each finds the file
+    # missing and writes it at the same time, and a worker can read a
+    # half-written volume -- so the conversion belongs above the fan-out.
+    seen <- new.env()
+    seen$converted <- 0L
+    seen$volumes <- character()
+    mock_mesh <- list(
+      vertices = data.frame(x = 1:3, y = 1:3, z = 1:3),
+      faces = list(i = 1, j = 2, k = 3)
+    )
+    local_mocked_bindings(
+      ensure_fs_compatible_nifti = function(volume_file, output_dir) {
+        seen$converted <- seen$converted + 1L
+        "converted.nii.gz"
+      },
+      tessellate_label = function(volume_file, ...) {
+        seen$volumes <- c(seen$volumes, volume_file)
+        mock_mesh
+      },
+      get_tkras_to_world = function(...) diag(4),
+      progressor = function(...) function(...) NULL,
+      future_map2 = mock_future_map2,
+      furrr_options = function(...) list(),
+      center_meshes = function(x) x
+    )
+
+    colortable <- data.frame(
+      idx = c(10, 11, 12),
+      label = c("Left-Putamen", "Right-Putamen", "Left-Thalamus"),
+      stringsAsFactors = FALSE
+    )
+
+    subcort_create_meshes(
+      "incompatible.nii.gz",
+      colortable,
+      list(meshes = withr::local_tempdir()),
+      skip_existing = FALSE,
+      verbose = FALSE,
+      decimate = 1
+    )
+
+    expect_identical(seen$converted, 1L)
+    expect_identical(seen$volumes, rep("converted.nii.gz", 3L))
+  })
+})
