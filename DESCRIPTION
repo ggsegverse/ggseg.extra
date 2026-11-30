@@ -1,6 +1,6 @@
 Package: ggseg.extra
 Title: Create Brain Atlases for the 'ggsegverse' Plotting Ecosystem
-Version: 1.9.9.9157
+Version: 1.9.9.9158
 Authors@R: c(
     person(
         given = "Athanasia Mo",
@@ -53,7 +53,8 @@ Imports:
     sf,
     stats,
     tools,
-    utils
+    utils,
+    withr
 Suggests:
     base64enc,
     ciftiTools (>= 0.17.4),
@@ -74,7 +75,6 @@ Suggests:
     spelling,
     terra,
     testthat (>= 3.0.0),
-    withr,
     princurve
 VignetteBuilder:
     knitr,
