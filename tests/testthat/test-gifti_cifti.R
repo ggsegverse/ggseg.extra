@@ -44,7 +44,6 @@ describe("detect_hemi_from_gifti_filename", {
 
 describe("read_gifti_annotation", {
   it("errors when file does not exist", {
-    skip_if_not_installed("freesurferformats")
     expect_error(
       read_gifti_annotation("nonexistent.label.gii"),
       "not found"
@@ -52,8 +51,6 @@ describe("read_gifti_annotation", {
   })
 
   it("returns tibble with correct structure", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L, 0L),
       colortable_df = data.frame(
@@ -91,8 +88,6 @@ describe("read_gifti_annotation", {
   })
 
   it("extracts 0-indexed vertex indices", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L),
       colortable_df = data.frame(
@@ -127,8 +122,6 @@ describe("read_gifti_annotation", {
   })
 
   it("warns and skips files with undetectable hemisphere", {
-    skip_if_not_installed("freesurferformats")
-
     tmp <- withr::local_tempfile(
       pattern = "unknown",
       fileext = ".label.gii"
@@ -148,8 +141,6 @@ describe("read_gifti_annotation", {
 
 describe("read_cifti_annotation", {
   it("errors when file does not exist", {
-    skip_if_not_installed("ciftiTools")
-
     expect_error(
       read_cifti_annotation("nonexistent.dlabel.nii"),
       "not found"
@@ -157,8 +148,6 @@ describe("read_cifti_annotation", {
   })
 
   it("returns tibble with correct structure", {
-    skip_if_not_installed("ciftiTools")
-
     n <- 10242L
     mock_cii <- list(
       data = list(
@@ -199,8 +188,6 @@ describe("read_cifti_annotation", {
   })
 
   it("uses maxColorValue = 1 for CIFTI colours", {
-    skip_if_not_installed("ciftiTools")
-
     n <- 10242L
     mock_cii <- list(
       data = list(
@@ -235,8 +222,6 @@ describe("read_cifti_annotation", {
   })
 
   it("errors when vertex count does not match fsaverage5", {
-    skip_if_not_installed("ciftiTools")
-
     mock_cii <- list(
       data = list(
         cortex_left = matrix(rep(1L, 5000), ncol = 1),
@@ -275,8 +260,6 @@ describe("read_cifti_annotation", {
 
 describe("create_cortical_from_gifti", {
   it("creates ggseg_atlas from GIFTI files", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L, 0L),
       colortable_df = data.frame(
@@ -388,8 +371,6 @@ describe("parse_parcellation_values", {
 
 describe("read_neuromaps_annotation", {
   it("auto-detects continuous data and bins it", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     mock_gii <- list(data = list(rnorm(n)))
 
@@ -422,8 +403,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("auto-detects integer parcellation data", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     mock_gii <- list(data = list(c(rep(1, 5000), rep(2, 5000), rep(0, 242))))
 
@@ -446,8 +425,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("handles all-NaN medial wall in continuous data", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     vals <- rnorm(n)
     vals[1:1000] <- NaN
@@ -477,8 +454,6 @@ describe("read_neuromaps_annotation", {
 
 describe("create_cortical_from_cifti", {
   it("creates ggseg_atlas from CIFTI file", {
-    skip_if_not_installed("ciftiTools")
-
     n <- 10242L
     mock_cii <- list(
       data = list(
@@ -532,8 +507,6 @@ describe("create_cortical_from_cifti", {
   })
 
   it("auto-derives atlas_name from filename", {
-    skip_if_not_installed("ciftiTools")
-
     n <- 10242L
     mock_cii <- list(
       data = list(
@@ -579,8 +552,6 @@ describe("create_cortical_from_cifti", {
   })
 
   it("calls cortical_project_and_build", {
-    skip_if_not_installed("ciftiTools")
-
     .cap$pipeline_called <- FALSE
     n <- 10242L
     mock_cii <- list(
@@ -630,8 +601,6 @@ describe("create_cortical_from_cifti", {
 
 describe("create_cortical_from_gifti", {
   it("auto-derives atlas_name from filename", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L),
       colortable_df = data.frame(
@@ -669,8 +638,6 @@ describe("create_cortical_from_gifti", {
   })
 
   it("calls cortical_project_and_build", {
-    skip_if_not_installed("freesurferformats")
-
     .cap$pipeline_called <- FALSE
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L),
@@ -715,7 +682,6 @@ describe("create_cortical_from_gifti", {
 
 describe("read_cifti_annotation with subcortical voxels", {
   it("warns that the subcortical voxels are skipped", {
-    skip_if_not_installed("ciftiTools")
     cii <- mock_subcortical_cii()
     cii$data$cortex_left <- matrix(rep(101L, 10242L), ncol = 1)
     local_mocked_bindings(

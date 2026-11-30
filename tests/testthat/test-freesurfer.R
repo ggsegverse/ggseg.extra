@@ -16,7 +16,6 @@ local_mock_vol2surf <- function(env = parent.frame()) {
 
 describe("check_fs", {
   it("returns logical", {
-    skip_if_not_installed("freesurfer")
     result <- check_fs()
     expect_type(result, "logical")
   })
@@ -41,7 +40,6 @@ describe("check_fs", {
   })
 
   it("does not abort when abort = FALSE", {
-    skip_if_not_installed("freesurfer")
     result <- check_fs(abort = FALSE)
     expect_type(result, "logical")
   })
@@ -847,7 +845,6 @@ describe("scanner_to_tkreg against freesurferformats", {
     # sign flips could be anything and no consumer would notice. This is the
     # only assertion that the function really is a scanner-to-tkreg
     # transform rather than an arbitrary shared basis.
-    skip_if_not_installed("freesurferformats")
     mgz <- test_path("testdata/volumetric/aseg.mgz")
     header <- freesurferformats::read.fs.mgh(mgz, with_header = TRUE)$header
 
@@ -1069,7 +1066,6 @@ describe("check_mni152_grid", {
     # read_nifti_grid() left every test in this block green. This writes the
     # real FSL 2 mm grayordinate grid (91x109x91, LAS, MNI origin) and drives
     # the check through the reader.
-    skip_if_not_installed("RNifti")
     path <- withr::local_tempfile(fileext = ".nii.gz")
     img <- RNifti::asNifti(array(0L, dim = c(91L, 109L, 91L)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -1094,7 +1090,6 @@ describe("check_mni152_grid", {
     # The warn verdict driven from a file rather than a mock, and the only
     # assertion that `call` reaches the condition: without it the warning is
     # attributed to this internal helper instead of the caller.
-    skip_if_not_installed("RNifti")
     path <- withr::local_tempfile(fileext = ".nii.gz")
     img <- RNifti::asNifti(array(0L, dim = c(91L, 109L, 91L)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -1259,7 +1254,6 @@ describe("validate_registration without FreeSurfer", {
 
 describe("registration = NULL", {
   it("is refused by project_volume_anatomical() before any command runs", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(
       check_fs = function(...) invisible(TRUE),
       resolve_volume_path = function(...) {
@@ -1274,7 +1268,6 @@ describe("registration = NULL", {
   })
 
   it("is refused by prepare_subcortical_mni152()", {
-    skip_if_not_installed("RNifti")
     vol <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol)
     local_mocked_bindings(

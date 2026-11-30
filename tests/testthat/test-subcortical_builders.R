@@ -51,7 +51,6 @@ describe("subcortical_slabs", {
   })
 
   it("reads a path volume in the builder's reorient frame (round-trip)", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(10, 12, 14))
     arr[2:4, 5:9, 8:12] <- 17L
     f <- withr::local_tempfile(fileext = ".nii.gz")

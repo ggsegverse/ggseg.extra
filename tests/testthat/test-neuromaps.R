@@ -42,7 +42,6 @@ describe("detect_hemi_from_neuromaps_filename", {
 
 describe("read_neuromaps_annotation", {
   it("errors when file does not exist", {
-    skip_if_not_installed("gifti")
     expect_error(
       read_neuromaps_annotation("nonexistent.func.gii"),
       "not found"
@@ -50,7 +49,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("errors for volume files", {
-    skip_if_not_installed("gifti")
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     writeLines("mock", tmp)
 
@@ -61,8 +59,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("validates label_table columns", {
-    skip_if_not_installed("gifti")
-
     bad_lt <- data.frame(name = "x", stringsAsFactors = FALSE)
 
     tmp <- withr::local_tempfile(
@@ -78,8 +74,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("returns tibble with correct structure", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     mock_gii <- list(
       data = list(
@@ -109,8 +103,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("uses label_table for custom region names and colours", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     mock_gii <- list(
       data = list(
@@ -147,8 +139,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("extracts 0-indexed vertex indices", {
-    skip_if_not_installed("gifti")
-
     n <- 10242L
     values <- rep(0, n)
     values[1:3] <- 1
@@ -172,8 +162,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("errors when vertex count does not match fsaverage5", {
-    skip_if_not_installed("gifti")
-
     mock_gii <- list(data = list(rep(1, 5000)))
 
     local_mocked_bindings(
@@ -194,8 +182,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("warns and skips files with undetectable hemisphere", {
-    skip_if_not_installed("gifti")
-
     tmp <- withr::local_tempfile(
       pattern = "unknown",
       fileext = ".func.gii"
@@ -215,12 +201,10 @@ describe("read_neuromaps_annotation", {
 
 describe("create_cortical_from_neuromaps", {
   it("creates ggseg_atlas from neuromaps", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
     )
-    skip_if_not_installed("gifti")
 
     n <- 10242L
     mock_gii <- list(
@@ -273,12 +257,10 @@ describe("create_cortical_from_neuromaps", {
   })
 
   it("derives atlas_name from source and desc", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
     )
-    skip_if_not_installed("gifti")
 
     n <- 10242L
     mock_gii <- list(
@@ -320,7 +302,6 @@ describe("create_cortical_from_neuromaps", {
   })
 
   it("routes volume annotations through read_neuromaps_volume", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
@@ -377,12 +358,10 @@ describe("create_cortical_from_neuromaps", {
   })
 
   it("warns for non-default space/density", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
     )
-    skip_if_not_installed("gifti")
 
     n <- 10242L
     mock_gii <- list(
@@ -424,12 +403,10 @@ describe("create_cortical_from_neuromaps", {
   })
 
   it("calls cortical_project_and_build", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
     )
-    skip_if_not_installed("gifti")
 
     .cap$pipeline_called <- FALSE
     n <- 10242L

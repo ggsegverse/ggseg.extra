@@ -95,7 +95,6 @@ describe("read_surface_mesh()", {
   })
 
   it("reads the same geometry FreeSurfer holds", {
-    skip_if_not_installed("freesurferformats")
     path <- fsaverage5_surface()
     mesh <- read_surface_mesh(path, space = flat_space(), face_index_base = 1L)
     direct <- freesurferformats::read.fs.surface(path)

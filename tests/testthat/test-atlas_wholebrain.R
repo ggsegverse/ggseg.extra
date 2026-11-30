@@ -1658,8 +1658,6 @@ describe("wholebrain_project_to_surface", {
   })
 
   it("prints verbose fill_surface_labels message", {
-    skip_if_not_installed("RNifti")
-
     tmp_dir <- withr::local_tempdir()
     surf_dir <- file.path(tmp_dir, "surface_overlays")
     dir.create(surf_dir, recursive = TRUE)
@@ -1705,8 +1703,6 @@ describe("wholebrain_project_to_surface", {
   })
 
   it("skips label not in colortable", {
-    skip_if_not_installed("RNifti")
-
     tmp_dir <- withr::local_tempdir()
     surf_dir <- file.path(tmp_dir, "surface_overlays")
     dir.create(surf_dir, recursive = TRUE)
@@ -1750,8 +1746,6 @@ describe("wholebrain_project_to_surface", {
   })
 
   it("uses RGB columns for colour when color column missing", {
-    skip_if_not_installed("RNifti")
-
     tmp_dir <- withr::local_tempdir()
     surf_dir <- file.path(tmp_dir, "surface_overlays")
     dir.create(surf_dir, recursive = TRUE)
@@ -2200,7 +2194,6 @@ describe("wholebrain_refine_cortical_projection", {
   })
 
   it("errors when overlay file is missing", {
-    skip_if_not_installed("RNifti")
     config <- list(verbose = FALSE, subject = "fsaverage5")
     tmp <- withr::local_tempdir()
     dirs <- list(base = tmp)
@@ -2229,7 +2222,6 @@ describe("wholebrain_refine_cortical_projection", {
   })
 
   it("removes subcortical labels and refills surface", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempdir()
     surf_dir <- file.path(tmp, "surface_overlays")
     dir.create(surf_dir)
@@ -2338,7 +2330,6 @@ describe("fill_missing_rgb", {
 
 describe("wholebrain_prepare_cerebellar_volume", {
   it("keeps only cerebellar indices in output", {
-    skip_if_not_installed("RNifti")
     vol <- array(0L, dim = c(5, 5, 5))
     vol[1, 1, 1] <- 1L
     vol[2, 2, 2] <- 2L
@@ -2360,7 +2351,6 @@ describe("wholebrain_prepare_cerebellar_volume", {
   })
 
   it("returns output_file invisibly", {
-    skip_if_not_installed("RNifti")
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(
       RNifti::asNifti(array(0L, dim = c(3, 3, 3))),
@@ -2379,7 +2369,6 @@ describe("wholebrain_prepare_cerebellar_volume", {
 
 describe("wholebrain_prepare_subcortical_volume", {
   it("zeros non-subcortical non-cortical voxels", {
-    skip_if_not_installed("RNifti")
     local_no_aseg_ribbon()
     vol <- array(0L, dim = c(6, 3, 3))
     vol[1, 1, 1] <- 10L
@@ -2403,7 +2392,6 @@ describe("wholebrain_prepare_subcortical_volume", {
   })
 
   it("writes subcortical voxels under their target index", {
-    skip_if_not_installed("RNifti")
     local_no_aseg_ribbon()
     vol <- array(0L, dim = c(6, 3, 3))
     vol[1, 1, 1] <- 3L
@@ -2705,7 +2693,6 @@ describe("wholebrain_log_summary", {
 
 describe("wholebrain_refine_cortical_projection verbose", {
   it("logs progress steps when verbose is enabled", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempdir()
     surf_dir <- file.path(tmp, "surface_overlays")
     dir.create(surf_dir)
@@ -2894,7 +2881,6 @@ describe("wholebrain_run_cerebellar space handling", {
 
 describe("wholebrain_prepare_cerebellar_volume orientation", {
   it("reorients non-RAS output to RAS", {
-    skip_if_not_installed("RNifti")
     vol <- array(0L, dim = c(5, 5, 5))
     vol[1, 1, 1] <- 1L
     nii <- RNifti::asNifti(vol)
@@ -2920,7 +2906,6 @@ describe("wholebrain_prepare_cerebellar_volume orientation", {
 
 describe("wholebrain_prepare_subcortical_volume left-high", {
   it("handles a negative x-axis xform and reorients output to RAS", {
-    skip_if_not_installed("RNifti")
     local_no_aseg_ribbon()
     vol <- array(0L, dim = c(6, 3, 3))
     vol[1, 1, 1] <- 10L
@@ -2948,7 +2933,6 @@ describe("wholebrain_prepare_subcortical_volume left-high", {
   })
 
   it("splits cortex at the 1-based midline voxel", {
-    skip_if_not_installed("RNifti")
     local_no_aseg_ribbon()
     # 5 cortical voxels along x (3x3 in y/z so read_volume keeps it 3D);
     # world_x = voxel_x - 2, so the world origin sits at 0-based voxel 2
@@ -3001,8 +2985,6 @@ describe("write_projection_volume", {
   expected <- c(1L, 0L, 2L, 0L, 0L, 1L, 2L, 2L)
 
   it("returns the input and writes nothing when every id is listed", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("freesurferformats")
     source_dir <- withr::local_tempdir()
     output_dir <- withr::local_tempdir()
     listed <- zero_unlisted_labels(labels, 1:2)
@@ -3023,7 +3005,6 @@ describe("write_projection_volume", {
   })
 
   it("writes a NIfTI copy with unlisted ids zeroed and the transform kept", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempdir()
     source_image <- RNifti::asNifti(labels)
     RNifti::pixdim(source_image) <- c(1.5, 1.5, 1.5)
@@ -3043,7 +3024,6 @@ describe("write_projection_volume", {
   })
 
   it("writes an MGZ copy with the voxel-to-world transform kept", {
-    skip_if_not_installed("freesurferformats")
     tmp <- withr::local_tempdir()
     vox2ras <- matrix(
       c(-1.5, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 1.5, 0, 90, -126, -72, 1),
@@ -3069,7 +3049,6 @@ describe("write_projection_volume", {
   })
 
   it("leaves an MGZ without RAS information without it", {
-    skip_if_not_installed("freesurferformats")
     tmp <- withr::local_tempdir()
     source_file <- file.path(tmp, "labels.mgz")
     freesurferformats::write.fs.mgh(source_file, labels)
@@ -3082,7 +3061,6 @@ describe("write_projection_volume", {
   })
 
   it("keeps a non-RAS NIfTI orientation and its header codes", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempdir()
     xform <- structure(
       matrix(
@@ -3120,7 +3098,6 @@ describe("wholebrain_project_to_surface unlisted labels", {
   )
 
   it("projects the lookup-table-only copy of the volume", {
-    skip_if_not_installed("RNifti")
     tmp_dir <- withr::local_tempdir()
     .cap$kept_idx <- NULL
     .cap$projected <- NULL
@@ -3157,7 +3134,6 @@ describe("wholebrain_project_to_surface unlisted labels", {
   })
 
   it("fills vertices carrying unlisted ids from their neighbours", {
-    skip_if_not_installed("RNifti")
     output_dir <- withr::local_tempdir()
     local_fake_fsaverage(
       n_vertices = 4L,
@@ -3190,7 +3166,6 @@ describe("wholebrain_project_to_surface unlisted labels", {
 
 describe("refine_cortical_overlays unlisted labels", {
   it("zeros ids outside the cortical lookup table before refilling", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempdir()
     surf_dir <- file.path(tmp, "surface_overlays")
     dir.create(surf_dir)
@@ -3487,7 +3462,6 @@ describe("create_wholebrain_from_volume without FreeSurfer", {
 
 describe("wholebrain cortex context on a coarse grid", {
   it("keeps the atlas's own labels when it cannot regrid", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -3518,7 +3492,6 @@ describe("wholebrain cortex context on a coarse grid", {
   })
 
   it("writes on the finer grid when it can regrid", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -3616,7 +3589,6 @@ describe("posterior fossa context", {
   }
 
   it("fills the fossa behind a solid mantle", {
-    skip_if_not_installed("RNifti")
     result <- write_context(fossa_volume(), fossa_aseg())
 
     expect_identical(sum(result == 8L), 25L)
@@ -3626,7 +3598,6 @@ describe("posterior fossa context", {
   })
 
   it("fills the fossa even when the atlas keeps its own cortical ribbon", {
-    skip_if_not_installed("RNifti")
     # Cortex on three x-slices only: a ribbon, not a mantle, so the cerebral
     # context stays the atlas's own. The fossa is empty either way, so it is
     # filled regardless.
@@ -3641,7 +3612,6 @@ describe("posterior fossa context", {
   })
 
   it("never writes fossa context over a structure", {
-    skip_if_not_installed("RNifti")
     result <- write_context(fossa_volume(structure_slice = 5), fossa_aseg())
 
     # The whole x = 5 slice is a structure, so the cerebellum there is not
@@ -3652,7 +3622,6 @@ describe("posterior fossa context", {
   })
 
   it("is skipped entirely when no aseg can be had", {
-    skip_if_not_installed("RNifti")
     arr <- fossa_volume()
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -3801,8 +3770,6 @@ describe("wholebrain label stamping", {
   }
 
   it("keeps only the cerebellar labels, each as its own value", {
-    skip_if_not_installed("RNifti")
-
     arr <- array(0L, dim = c(4, 4, 2))
     arr[1, 1, 1] <- 7L
     arr[2, 2, 1] <- 8L
@@ -3822,8 +3789,6 @@ describe("wholebrain label stamping", {
   })
 
   it("remaps each subcortical label onto its target index", {
-    skip_if_not_installed("RNifti")
-
     arr <- array(0L, dim = c(4, 4, 2))
     arr[1, 1, 1] <- 10L
     arr[2, 2, 1] <- 11L
@@ -4446,7 +4411,6 @@ describe("volumes derived from a source keep the source's geometry", {
     # the ordering: setting it after the xforms rescales an affine that
     # already carries the voxel size, so a 2 mm source came out displaced by
     # (dim - 1) * voxel_size -- 78 mm here, ~180 mm on a real volume.
-    skip_if_not_installed("freesurferformats")
     vox2ras <- matrix(
       c(-2, 0, 0, 40, 0, 0, 2, -40, 0, -2, 0, 30, 0, 0, 0, 1),
       nrow = 4,

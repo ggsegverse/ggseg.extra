@@ -2,7 +2,6 @@
 
 describe("coregister_volume validation", {
   it("errors for invalid dof", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol_file)
@@ -14,7 +13,6 @@ describe("coregister_volume validation", {
   })
 
   it("errors when input volume does not exist", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     expect_error(
       coregister_volume("does/not/exist.nii.gz", verbose = FALSE),
@@ -23,7 +21,6 @@ describe("coregister_volume validation", {
   })
 
   it("errors when input is neither path nor RNifti", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     expect_error(
       coregister_volume(123, verbose = FALSE),
@@ -32,7 +29,6 @@ describe("coregister_volume validation", {
   })
 
   it("errors when target subject volume is missing", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol_file)
@@ -62,7 +58,6 @@ describe("project_volume_anatomical validation", {
   }
 
   it("refuses mni152 registration on a right-handed volume", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     # mni152.register.dat assumes an LAS grid, so on a right-handed volume it
     # mirrors the parcels; with the default lut their labels carry no
@@ -80,7 +75,6 @@ describe("project_volume_anatomical validation", {
   })
 
   it("leaves the header branch alone on the same volume", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- right_handed_volume()
     fake_dir <- withr::local_tempdir()
@@ -98,7 +92,6 @@ describe("project_volume_anatomical validation", {
   })
 
   it("errors for threshold outside [0, 1]", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol_file)
@@ -116,7 +109,6 @@ describe("project_volume_anatomical validation", {
   })
 
   it("errors for invalid id_offset", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol_file)
@@ -134,7 +126,6 @@ describe("project_volume_anatomical validation", {
   })
 
   it("errors when target aparc+aseg is missing", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     file.create(vol_file)
@@ -152,7 +143,6 @@ describe("project_volume_anatomical validation", {
   })
 
   it("errors when a shifted label id collides with surviving context", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     subj_dir <- fs::path(fake_dir, "cvs_avg35_inMNI152", "mri")
     fs::dir_create(subj_dir)
@@ -670,7 +660,6 @@ describe("coregister_volume execution", {
   }
 
   it("reuses an existing LTA when skip_existing and the file exists", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     make_subject(fake_dir)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -691,7 +680,6 @@ describe("coregister_volume execution", {
   })
 
   it("binarises both volumes, defaults the LTA path, then runs mri_coreg", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     make_subject(fake_dir)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -727,7 +715,6 @@ describe("coregister_volume execution", {
   })
 
   it("passes raw volumes to mri_coreg when binarise is FALSE", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     make_subject(fake_dir)
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -909,7 +896,6 @@ describe("project_merged_labels", {
 
 describe("project_volume_anatomical execution", {
   it("projects labels end-to-end with FreeSurfer steps mocked", {
-    skip_if_not_installed("RNifti")
     local_test_workdir()
     subj_dir <- fs::path("subjects", "cvs_avg35_inMNI152", "mri")
     fs::dir_create(subj_dir)
@@ -1051,7 +1037,6 @@ describe("protected_context_ids", {
 
 describe("project_volume_anatomical early collision check", {
   it("aborts before registration when a shifted id hits protected cortex", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     subj_dir <- fs::path(fake_dir, "cvs_avg35_inMNI152", "mri")
     fs::dir_create(subj_dir)
@@ -1090,7 +1075,6 @@ describe("project_volume_anatomical early collision check", {
   })
 
   it("leaves the late check to catch what protection does not shield", {
-    skip_if_not_installed("RNifti")
     fake_dir <- withr::local_tempdir()
     subj_dir <- fs::path(fake_dir, "cvs_avg35_inMNI152", "mri")
     fs::dir_create(subj_dir)
@@ -1139,7 +1123,6 @@ describe("project_volume_anatomical early collision check", {
 
 describe("write_merged_volume", {
   it("writes a readable RAS nifti, flipping a non-RAS reference", {
-    skip_if_not_installed("RNifti")
     merged <- array(
       c(2L, 17L, 211L, 0L, 41L, 0L, 1011L, 5L),
       dim = c(2, 2, 2)
@@ -1170,7 +1153,6 @@ describe("write_merged_volume", {
 
 describe("write_brain_mask", {
   it("produces a 0/1 mask nifti from a volume on disk", {
-    skip_if_not_installed("RNifti")
     src <- withr::local_tempfile(fileext = ".nii.gz")
     arr <- array(c(0L, 5L, 0L, 9L, 0L, 0L, 3L, 0L), dim = c(2, 2, 2))
     RNifti::writeNifti(RNifti::asNifti(arr), src)
@@ -1186,7 +1168,6 @@ describe("write_brain_mask", {
 
 describe("resolve_volume_path RNifti object", {
   it("writes an RNifti object to a temp nifti path", {
-    skip_if_not_installed("RNifti")
     img <- RNifti::asNifti(array(1L, dim = c(2, 2, 2)))
     p <- resolve_volume_path(img)
     withr::defer(unlink(p))

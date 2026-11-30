@@ -31,9 +31,6 @@ describe("cifti_subcortical_lut", {
 
 describe("read_cifti_subcortical", {
   it("errors when the file does not exist", {
-    skip_if_not_installed("ciftiTools")
-    skip_if_not_installed("RNifti")
-
     expect_error(
       read_cifti_subcortical("nonexistent.dlabel.nii"),
       "not found"
@@ -41,8 +38,6 @@ describe("read_cifti_subcortical", {
   })
 
   it("errors when the CIFTI has no subcortical voxels", {
-    skip_if_not_installed("ciftiTools")
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(
       read_cifti = function(...) mock_subcortical_cii(subcort = NULL),
       .package = "ciftiTools"
@@ -57,8 +52,6 @@ describe("read_cifti_subcortical", {
   })
 
   it("writes the label volume with the CIFTI transform and its LUT", {
-    skip_if_not_installed("ciftiTools")
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(
       read_cifti = function(...) mock_subcortical_cii(),
       .package = "ciftiTools"

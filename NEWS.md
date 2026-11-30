@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9159
+
+- Drops 315 `skip_if_not_installed()` guards on packages `R CMD check`
+  installs, and the versioned `freesurfer` guard the DESCRIPTION floor
+  already names. The FreeSurfer CLI gate in `helper-fs.R` is untouched.
+
 # ggseg.extra 1.9.9.9158
 
 - `withr` moves from Suggests to Imports: `lta_from_register_dat()` calls

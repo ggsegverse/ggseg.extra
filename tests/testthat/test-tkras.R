@@ -58,7 +58,6 @@ describe("a tessellated structure keeps its side", {
     # order the x axis can come back reflected -- and a mesh on the wrong
     # side is a defect, not an approximation, however tight its vertices are.
     skip_if_no_freesurfer()
-    skip_if_not_installed("RNifti")
 
     # Two blobs either side of the midline, in a right-handed (RAS) volume:
     # +x is anatomical right, so label 10 is left and label 20 is right.

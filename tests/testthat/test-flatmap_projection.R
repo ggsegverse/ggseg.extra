@@ -168,7 +168,6 @@ describe("drop_small_rings", {
 
 describe("read_flatmap_surface invalid surface", {
   it("errors when the GIFTI lacks pointset or triangle arrays", {
-    skip_if_not_installed("gifti") # nolint: object_usage_linter.
     local_mocked_bindings(
       readgii = function(file) {
         list(data = list(pointset = NULL, triangle = NULL))

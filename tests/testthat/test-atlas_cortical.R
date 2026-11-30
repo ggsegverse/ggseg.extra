@@ -20,7 +20,6 @@ mock_cortical_pipeline_bindings <- function() {
 
 describe("create_cortical_from_annotation", {
   it("validates annotation files exist", {
-    skip_if_not_installed("freesurferformats")
     expect_error(
       create_cortical_from_annotation(
         input_annot = "nonexistent.annot",
@@ -31,8 +30,6 @@ describe("create_cortical_from_annotation", {
   })
 
   it("creates atlas from annotation", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -50,8 +47,6 @@ describe("create_cortical_from_annotation", {
   })
 
   it("includes vertices for 3D rendering", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -70,7 +65,6 @@ describe("create_cortical_from_annotation", {
 
   it("can render with ggseg3d", {
     skip_render_on_windows()
-    skip_if_not_installed("freesurferformats")
 
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
@@ -171,8 +165,6 @@ describe("create_cortical_from_annotation pipeline flow", {
 
 describe("read_annotation_data", {
   it("reads annotation data from files", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -187,8 +179,6 @@ describe("read_annotation_data", {
   })
 
   it("returns data for both hemispheres", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -199,8 +189,6 @@ describe("read_annotation_data", {
   })
 
   it("creates proper labels with hemisphere prefix", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -214,8 +202,6 @@ describe("read_annotation_data", {
   })
 
   it("includes vertex indices as list column", {
-    skip_if_not_installed("freesurferformats")
-
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)
 
@@ -229,7 +215,6 @@ describe("read_annotation_data", {
   })
 
   it("errors when files not found", {
-    skip_if_not_installed("freesurferformats")
     expect_error(
       read_annotation_data("nonexistent.annot"),
       "not found"
@@ -240,8 +225,6 @@ describe("read_annotation_data", {
 
 describe("create_cortical_from_labels", {
   it("creates atlas from label files", {
-    skip_if_not_installed("freesurferformats")
-
     labels <- unlist(test_label_files())
     atlas <- create_cortical_from_labels(
       labels,
@@ -256,8 +239,6 @@ describe("create_cortical_from_labels", {
   })
 
   it("correctly parses hemisphere from filename", {
-    skip_if_not_installed("freesurferformats")
-
     labels <- unlist(test_label_files())
     atlas <- create_cortical_from_labels(
       labels,
@@ -271,8 +252,6 @@ describe("create_cortical_from_labels", {
   })
 
   it("stores vertices correctly", {
-    skip_if_not_installed("freesurferformats")
-
     labels <- unlist(test_label_files())
     atlas <- create_cortical_from_labels(
       labels,
@@ -285,8 +264,6 @@ describe("create_cortical_from_labels", {
   })
 
   it("accepts custom names and colours via input_lut", {
-    skip_if_not_installed("freesurferformats")
-
     labels <- unlist(test_label_files())
     custom_lut <- data.frame(
       stringsAsFactors = FALSE,
@@ -318,8 +295,6 @@ describe("create_cortical_from_labels", {
   })
 
   it("does not require FreeSurfer for label files", {
-    skip_if_not_installed("freesurferformats")
-
     labels <- unlist(test_label_files())
     expect_no_error(
       create_cortical_from_labels(
@@ -333,7 +308,6 @@ describe("create_cortical_from_labels", {
 
 describe("read_label_vertices", {
   it("reads vertex indices from label file", {
-    skip_if_not_installed("freesurferformats")
     label_file <- test_label_files()$lh_region1
     vertices <- read_label_vertices(label_file)
 
@@ -343,7 +317,6 @@ describe("read_label_vertices", {
   })
 
   it("handles different label files", {
-    skip_if_not_installed("freesurferformats")
     label_file <- test_label_files()$lh_region2
     vertices <- read_label_vertices(label_file)
 
@@ -352,7 +325,6 @@ describe("read_label_vertices", {
   })
 
   it("handles right hemisphere labels", {
-    skip_if_not_installed("freesurferformats")
     label_file <- test_label_files()$rh_region1
     vertices <- read_label_vertices(label_file)
 
@@ -734,7 +706,6 @@ describe("cortical_read_data verbose paths", {
 
 describe("create_cortical_from_labels verbose and LUT paths", {
   it("prints verbose output when verbose is TRUE", {
-    skip_if_not_installed("freesurferformats")
     local_mocked_bindings(
       ggseg_atlas = mock_ggseg_atlas(),
       ggseg_data_cortical = function(...) list(...),
@@ -753,7 +724,6 @@ describe("create_cortical_from_labels verbose and LUT paths", {
   })
 
   it("extracts colours from RGB columns in LUT", {
-    skip_if_not_installed("freesurferformats")
     labels <- unlist(test_label_files())
     rgb_lut <- data.frame(
       stringsAsFactors = FALSE,
@@ -781,7 +751,6 @@ describe("create_cortical_from_labels verbose and LUT paths", {
   })
 
   it("sets NULL colour when LUT lacks hex and RGB columns", {
-    skip_if_not_installed("freesurferformats")
     labels <- unlist(test_label_files())
     bad_lut <- data.frame(
       stringsAsFactors = FALSE,
@@ -806,7 +775,6 @@ describe("create_cortical_from_labels verbose and LUT paths", {
   })
 
   it("passes correct atlas_name and components to cortical_project_and_build", {
-    skip_if_not_installed("freesurferformats")
     .cap$captured_args <- NULL
     local_mocked_bindings(
       check_fs = function(abort = FALSE) invisible(TRUE),
@@ -836,7 +804,6 @@ describe("create_cortical_from_labels verbose and LUT paths", {
 
 describe("create_cortical_from_labels hemi fallback", {
   it("defaults to both hemispheres when all hemi values are NA", {
-    skip_if_not_installed("freesurferformats")
     .cap$captured_hemisphere <- NULL
     local_mocked_bindings(
       check_fs = function(abort = FALSE) invisible(TRUE),
@@ -877,8 +844,6 @@ describe("create_cortical_from_labels hemi fallback", {
 
 describe("create_cortical_from_gifti verbose", {
   it("emits 'from GIFTI' message when verbose", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L),
       colortable_df = data.frame(
@@ -923,8 +888,6 @@ describe("create_cortical_from_gifti verbose", {
 
 describe("create_cortical_from_cifti verbose", {
   it("emits 'from CIFTI' message when verbose", {
-    skip_if_not_installed("ciftiTools")
-
     n <- 10242L
     mock_cii <- list(
       data = list(
@@ -974,12 +937,10 @@ describe("create_cortical_from_cifti verbose", {
 
 describe("create_cortical_from_neuromaps verbose", {
   it("emits 'Fetching neuromaps' and 'from neuromaps' messages", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"
     )
-    skip_if_not_installed("gifti")
 
     n <- 10242L
     mock_gii <- list(data = list(c(rep(1, 5000), rep(2, 5242))))
@@ -1016,7 +977,6 @@ describe("create_cortical_from_neuromaps verbose", {
   })
 
   it("emits 'Volume annotation detected' for .nii.gz files", {
-    skip_if_not_installed("neuromapr")
     skip_if_not(
       exists("fetch_neuromaps_annotation", envir = asNamespace("neuromapr")),
       "neuromapr without neuromaps support"

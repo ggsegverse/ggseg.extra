@@ -28,9 +28,6 @@ describe("tessellate_label", {
 
 describe("decimate_mesh", {
   it("reduces face count by specified percent", {
-    skip_if_not_installed("Rvcg")
-    skip_if_not_installed("rgl")
-
     mesh <- list(
       vertices = data.frame(
         x = c(0, 1, 0, 0, 1, 1, 0, 1),
@@ -51,9 +48,6 @@ describe("decimate_mesh", {
   })
 
   it("returns correct data.frame structure", {
-    skip_if_not_installed("Rvcg")
-    skip_if_not_installed("rgl")
-
     mesh <- list(
       vertices = data.frame(
         x = c(0, 1, 0, 0, 1, 1, 0, 1),
@@ -80,9 +74,6 @@ describe("decimate_mesh", {
   })
 
   it("works on real aseg meshes", {
-    skip_if_not_installed("Rvcg")
-    skip_if_not_installed("rgl")
-
     mesh <- atlas_meshes(ggseg.formats::aseg())$mesh[[1]]
 
     result <- decimate_mesh(mesh, percent = 0.5)
@@ -155,7 +146,6 @@ describe("tessellate_label", {
   })
 
   it("runs full pipeline when no cached files", {
-    skip_if_not_installed("RNifti")
     tmp_dir <- withr::local_tempdir()
 
     local_mocked_bindings(
@@ -182,7 +172,6 @@ describe("tessellate_label", {
   })
 
   it("errors when pretess fails", {
-    skip_if_not_installed("RNifti")
     tmp_dir <- withr::local_tempdir()
     local_mocked_bindings(
       check_fs = function(abort = FALSE) invisible(TRUE),
@@ -196,7 +185,6 @@ describe("tessellate_label", {
   })
 
   it("errors when tessellation fails", {
-    skip_if_not_installed("RNifti")
     tmp_dir <- withr::local_tempdir()
     local_mocked_bindings(
       check_fs = function(abort = FALSE) invisible(TRUE),
@@ -213,7 +201,6 @@ describe("tessellate_label", {
   })
 
   it("falls back to unsmoothed mesh when smoothing fails", {
-    skip_if_not_installed("RNifti")
     tmp_dir <- withr::local_tempdir()
     local_mocked_bindings(
       check_fs = function(abort = FALSE) invisible(TRUE),
@@ -408,7 +395,6 @@ describe("generate_region_palette", {
 
 describe("ensure_fs_compatible_nifti", {
   it("returns the input unchanged when the header cannot be read", {
-    skip_if_not_installed("RNifti")
     expect_identical(
       ensure_fs_compatible_nifti("/no/such/volume.nii.gz", tempdir()),
       "/no/such/volume.nii.gz"
@@ -416,7 +402,6 @@ describe("ensure_fs_compatible_nifti", {
   })
 
   it("returns the input unchanged for a FreeSurfer-compatible datatype", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 6, 6))
     arr[2:4, 2:4, 2:4] <- 5L
     f <- withr::local_tempfile(fileext = ".nii.gz")
@@ -429,7 +414,6 @@ describe("ensure_fs_compatible_nifti", {
   })
 
   it("converts an incompatible datatype to INT32 in output_dir", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 6, 6))
     arr[2:4, 2:4, 2:4] <- 1000L
     f <- withr::local_tempfile(fileext = ".nii.gz")
@@ -449,7 +433,6 @@ describe("ensure_fs_compatible_nifti", {
   })
 
   it("reuses a previously converted file without rewriting it", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 6, 6))
     arr[2:4, 2:4, 2:4] <- 1000L
     f <- withr::local_tempfile(fileext = ".nii.gz")
@@ -474,7 +457,6 @@ describe("tessellate_remap_label", {
   })
 
   it("remaps a label > 255 to a 0/1 mask with tessellation label 1", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 6, 6))
     arr[2:4, 2:4, 2:4] <- 1000L
     arr[1, 1, 1] <- 5L
@@ -492,7 +474,6 @@ describe("tessellate_remap_label", {
   })
 
   it("reuses an existing remapped file when skip_existing", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 6, 6))
     arr[2:4, 2:4, 2:4] <- 1000L
     f <- withr::local_tempfile(fileext = ".nii.gz")
@@ -582,7 +563,6 @@ describe("tessellate_remap_label", {
     # RNifti cannot read .mgz, so this used to throw and the structure
     # vanished from the atlas. .mgz is a documented input, and FreeSurfer
     # thalamic nuclei and hippocampal subfields all use ids above 255.
-    skip_if_not_installed("freesurferformats")
     dir <- withr::local_tempdir()
     vol <- file.path(dir, "v.mgz")
     freesurferformats::write.fs.mgh(
@@ -607,7 +587,6 @@ describe("tessellate_remap_label", {
     # Reading through read_volume() would hand back a bare array for .mgz,
     # leaving asNifti() no header to inherit: the mask would be written with a
     # default affine and the structure would move.
-    skip_if_not_installed("freesurferformats")
     dir <- withr::local_tempdir()
     vol <- file.path(dir, "v.mgz")
     freesurferformats::write.fs.mgh(
@@ -630,7 +609,6 @@ describe("tessellate_remap_label", {
   })
 
   it("reuses an isolated label it already wrote when skip_existing", {
-    skip_if_not_installed("freesurferformats")
     dir <- withr::local_tempdir()
     vol <- file.path(dir, "v.mgz")
     freesurferformats::write.fs.mgh(vol, a_volume(8203L))
