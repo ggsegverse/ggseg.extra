@@ -1,3 +1,12 @@
+# ggseg.extra 1.9.9.9161
+
+- A subcortical build that reruns step 2 because its inputs changed clears
+  the per-label meshes first. `tessellate_label()` reuses those by filename
+  when `skip_existing` is set, so a changed `decimate` or volume reran the
+  step and handed back the previous run's geometry. A step that reruns
+  because nothing was cached keeps them, so an interrupted build still
+  resumes.
+
 # ggseg.extra 1.9.9.9160
 
 - The `wm` deprecation warnings name the version that deprecated them,

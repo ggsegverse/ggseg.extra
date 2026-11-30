@@ -839,3 +839,84 @@ describe("warn_if_large_atlas type-aware default", {
     )
   })
 })
+
+
+describe("clear_step_dir()", {
+  it("empties a directory that has files, and says how many", {
+    dir <- withr::local_tempdir()
+    file.create(file.path(dir, c("lh.thalamus", "rh.thalamus")))
+
+    expect_message(
+      expect_true(clear_step_dir(dir, verbose = TRUE)),
+      "2 files"
+    )
+    expect_length(list.files(dir), 0L)
+    expect_true(dir.exists(dir))
+  })
+
+  it("does nothing to an empty or absent directory", {
+    expect_false(clear_step_dir(withr::local_tempdir()))
+    expect_false(clear_step_dir(file.path(tempdir(), "no-such-dir")))
+    expect_false(clear_step_dir(NULL))
+  })
+})
+
+
+describe("load_or_run_step() says why a step runs", {
+  # subcort_resolve_meshes() clears its per-label meshes on a rejected cache
+  # and keeps them on an interrupted build, so `stale` has to tell those
+  # apart rather than just reporting "running".
+  it("reuses a cache whose signature still matches", {
+    # save_cache_rds() stamps the file with the cache format and package
+    # version. A bare saveRDS() does not, and then the staleness check fires
+    # for that reason instead -- which would make the test below pass while
+    # proving nothing about signatures.
+    dir <- withr::local_tempdir()
+    save_cache_rds(dir, step.rds = list(1))
+    files <- file.path(dir, "step.rds")
+    record_step_signature(files, step_signature("same"))
+
+    out <- suppressMessages(load_or_run_step(
+      2L,
+      steps = 2L,
+      files = files,
+      skip_existing = TRUE,
+      signature = step_signature("same")
+    ))
+
+    expect_false(out$run)
+    expect_false(out$stale)
+  })
+
+  it("marks a rerun stale when the recorded signature no longer matches", {
+    dir <- withr::local_tempdir()
+    save_cache_rds(dir, step.rds = list(1))
+    files <- file.path(dir, "step.rds")
+    record_step_signature(files, step_signature("before"))
+
+    out <- suppressMessages(load_or_run_step(
+      2L,
+      steps = 2L,
+      files = files,
+      skip_existing = TRUE,
+      signature = step_signature("after")
+    ))
+
+    expect_true(out$run)
+    expect_true(out$stale)
+  })
+
+  it("does not mark a rerun stale when there was no cache to reject", {
+    dir <- withr::local_tempdir()
+    out <- load_or_run_step(
+      2L,
+      steps = 2L,
+      files = file.path(dir, "step.rds"),
+      skip_existing = TRUE,
+      signature = step_signature("x")
+    )
+
+    expect_true(out$run)
+    expect_false(out$stale)
+  })
+})
