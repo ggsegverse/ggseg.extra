@@ -633,7 +633,6 @@ describe("load_tract_grid", {
   })
 
   it("treats a NIfTI header with no affine as unreadable", {
-    skip_if_not_installed("RNifti")
     # Both xform codes zero: RNifti::xform() hands back the identity, which
     # reads as a valid affine, so coordinates would be mapped through it and
     # this documented fallback would never fire.
@@ -752,7 +751,6 @@ describe("compute_streamline_density", {
 
 describe("load_tract_grid", {
   it("warns and falls back when the mgz header lacks RAS info", {
-    skip_if_not_installed("freesurferformats")
     # Written without a vox2ras matrix, so ras_good_flag is -1. This used to
     # borrow the shared aseg fixture, which carried the same defect by
     # accident; the fixture now has a valid header, and a test about missing
@@ -772,7 +770,6 @@ describe("load_tract_grid", {
     # NOT recoverable from the affine, so a reader that returned the affine
     # alone would leave the grid check measuring nothing. Deliberately
     # non-cubic and non-square so a transposed or recycled read shows up.
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempfile(fileext = ".nii")
     img <- RNifti::asNifti(array(0L, dim = c(7, 9, 11)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -790,14 +787,12 @@ describe("load_tract_grid", {
     # this needs the shared fixture, which carries a valid header. Its data
     # array is 4-D (74x56x43x1), so the frame dimension must not leak into the
     # field of view.
-    skip_if_not_installed("freesurferformats")
     mgz <- test_path("testdata/volumetric/aseg.mgz")
 
     expect_identical(read_volume_grid(mgz)$dim, c(74L, 56L, 43L))
   })
 
   it("screens a singular mgz affine at the reader, not at solve()", {
-    skip_if_not_installed("freesurferformats")
     # The .nii branch screens the affine via nifti_affine_is_set(); the mgz
     # branch did not, and load_tract_grid() is a second consumer that calls
     # read_vox2ras() directly. A singular matrix therefore skipped the
@@ -817,7 +812,6 @@ describe("load_tract_grid", {
   })
 
   it("recovers the voxel size when the affine is unreadable", {
-    skip_if_not_installed("RNifti")
     tmp <- withr::local_tempfile(fileext = ".nii")
     nii <- RNifti::asNifti(array(0L, dim = c(5, 5, 5)))
     RNifti::pixdim(nii) <- c(2, 2, 2)
@@ -1028,7 +1022,6 @@ describe("streamlines_to_volume orientation", {
   }
 
   it("places a RAS point where the reoriented reference volume puts it", {
-    skip_if_not_installed("freesurferformats")
     tmp <- tempfile(fileext = ".mgz")
     on.exit(unlink(tmp))
     d <- 12L
@@ -1054,7 +1047,6 @@ describe("streamlines_to_volume orientation", {
   })
 
   it("returns a volume in RAS, not the template's native layout", {
-    skip_if_not_installed("freesurferformats")
     tmp <- tempfile(fileext = ".mgz")
     on.exit(unlink(tmp))
     d <- 12L

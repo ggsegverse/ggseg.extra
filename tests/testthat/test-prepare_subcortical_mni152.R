@@ -20,7 +20,6 @@ describe("prepare_subcortical_mni152 registration", {
   }
 
   it("refuses mni152 when the header declares no affine at all", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     vol_file <- affineless_volume()
     skip_if_not(attr(RNifti::xform(RNifti::readNifti(vol_file)), "code") == 0L)
@@ -32,7 +31,6 @@ describe("prepare_subcortical_mni152 registration", {
   })
 
   it("refuses mni152 when the affine is declared but singular", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     img <- RNifti::asNifti(array(0L, dim = c(4, 4, 4)))
@@ -49,7 +47,6 @@ describe("prepare_subcortical_mni152 registration", {
   })
 
   it("refuses its default mni152 registration on a right-handed volume", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) TRUE)
     # The default is registration = "mni152", which assumes an LAS grid: on a
     # right-handed volume -- including any this package wrote itself -- the
@@ -184,17 +181,6 @@ describe("prepare_subcortical_mni152 registration call", {
   # get right: nearest-neighbour resampling, and the *resolved* registration.
   # Anything else turns integer parcel ids into values the volume never held.
 
-  # `mri_vol2vol()` and `fs_flag_cmd()` are new in freesurfer 1.9.0, and
-  # mocking a binding that does not exist errors rather than skips, so the
-  # floor is named here the way helper-fs.R names it.
-  local_skip_unless_fs_pkg <- function() {
-    skip_if_not_installed(
-      "freesurfer",
-      minimum_version = freesurfer_min_version()
-    )
-    skip_if_not_installed("RNifti")
-  }
-
   dims <- c(4L, 4L, 4L)
   # A declared LAS affine on the reference tkreg frame -- see
   # mni152_frame_origin() for why the origin is not (0, 0, 0) -- which is what
@@ -278,8 +264,6 @@ describe("prepare_subcortical_mni152 registration call", {
   }
 
   it("resamples the parcels onto the aseg grid with nearest neighbour", {
-    local_skip_unless_fs_pkg()
-
     in_path <- withr::local_tempfile(fileext = ".nii.gz")
     write_vol(make_parcels(), in_path)
     subjects_dir <- local_subjects_dir()
@@ -316,7 +300,6 @@ describe("prepare_subcortical_mni152 registration call", {
   })
 
   it("hands the wrapper the resolved registration, not the argument", {
-    local_skip_unless_fs_pkg()
     # `registration = "header"` resolves to itself, so it cannot tell a
     # resolved value from a passed-through one. A transform file can: the
     # wrapper must receive the converted LTA, never the spelling "mni152".
@@ -345,7 +328,6 @@ describe("prepare_subcortical_mni152 registration call", {
   })
 
   it("carries a 2 mm grayordinate volume through to the registration", {
-    local_skip_unless_fs_pkg()
     # The motivating case: a 2 mm volume sharing the reference field of view,
     # which is the CIFTI grayordinate situation. Every other fixture here is
     # 1 mm, so nothing else proves a non-1 mm volume reaches mri_vol2vol with

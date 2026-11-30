@@ -2,7 +2,6 @@
 
 describe("wholebrain cortex context from the aseg ribbon", {
   it("keeps only the voxels the ribbon covers when the mantle is solid", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -36,7 +35,6 @@ describe("wholebrain cortex context from the aseg ribbon", {
   })
 
   it("never writes context over a structure", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(8, 5, 5))
     arr[2, 2, 2] <- 10L
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -62,7 +60,6 @@ describe("wholebrain cortex context from the aseg ribbon", {
   })
 
   it("keeps a cortical mask that is already a ribbon", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(6, 3, 3))
     arr[1:2, , ] <- 1000L
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -87,7 +84,6 @@ describe("wholebrain cortex context from the aseg ribbon", {
   })
 
   it("does not look for an aseg when the atlas has no cortex", {
-    skip_if_not_installed("RNifti")
     arr <- array(0L, dim = c(4, 3, 3))
     arr[1, 1, 1] <- 10L
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -120,7 +116,6 @@ describe("wholebrain cortex context from the aseg ribbon", {
 
 describe("the default cortical backdrop", {
   it("never looks for an aseg", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -153,7 +148,6 @@ describe("the default cortical backdrop", {
   })
 
   it("keeps a solid mantle the aseg ribbon would have replaced", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -185,7 +179,6 @@ describe("the default cortical backdrop", {
   })
 
   it("leaves the posterior fossa empty, as the atlas does", {
-    skip_if_not_installed("RNifti")
     arr <- array(1000L, dim = c(12, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
@@ -419,7 +412,6 @@ describe("aseg_context_volume", {
   })
 
   it("warns and returns NULL when the resampled grid differs", {
-    skip_if_not_installed("RNifti")
     resampled <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(array(3L, dim = c(2, 2, 2))), resampled)
     local_mocked_bindings(aseg_volume_path = function(...) "aseg.mgz")
@@ -439,7 +431,6 @@ describe("aseg_context_volume", {
   })
 
   it("keeps the cortex and posterior fossa indices and nothing else", {
-    skip_if_not_installed("RNifti")
     aseg <- array(0L, dim = c(2, 2, 2))
     aseg[1, 1, 1] <- 3L
     aseg[2, 1, 1] <- 42L
@@ -470,7 +461,6 @@ describe("aseg_context_volume", {
   })
 
   it("judges the space on the cortical ribbon, not the posterior fossa", {
-    skip_if_not_installed("RNifti")
     # The fossa is wanted exactly where the atlas has nothing, so an atlas
     # labelling grey matter only - MarsAtlas - fails the overlap gate if the
     # fossa counts towards it, and loses its context entirely.
@@ -651,7 +641,6 @@ describe("the writers report the context they wrote", {
   })
 
   it("reports both sides of a midline split", {
-    skip_if_not_installed("RNifti")
     vol <- as_oriented_nifti(array(0L, dim = c(4, 1, 1)))
     mask <- array(TRUE, dim = c(4, 1, 1))
 
@@ -666,7 +655,6 @@ describe("the writers report the context they wrote", {
   })
 
   it("reports one side when the mask is on one side only", {
-    skip_if_not_installed("RNifti")
     vol <- as_oriented_nifti(array(0L, dim = c(4, 1, 1)))
     mask <- array(c(TRUE, FALSE, FALSE, FALSE), dim = c(4, 1, 1))
 
@@ -681,8 +669,6 @@ describe("the writers report the context they wrote", {
   })
 
   it("splits an MGZ at the volume's own midline, not at voxel 1", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("freesurferformats")
     # read_volume() hands back a bare array for an MGZ, and RNifti::xform() of
     # a bare array is the identity with code 0: the midline lands at voxel 1
     # and every other column comes out right cortex.
@@ -744,7 +730,6 @@ describe("the writers report the context they wrote", {
   })
 
   it("reports nothing when the parcellation has no cortical labels", {
-    skip_if_not_installed("RNifti")
     arr <- array(10L, dim = c(4, 2, 2))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)

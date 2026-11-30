@@ -52,7 +52,6 @@ describe("integration tests", {
 
   it("creates atlas from labels and renders with ggseg3d", {
     skip_render_on_windows()
-    skip_if_not_installed("freesurferformats")
 
     labels <- unlist(test_label_files())
     atlas <- create_cortical_from_labels(
@@ -73,8 +72,6 @@ describe("integration tests", {
   # to be nothing at all: the atlas was a few shapes floating in empty space
   # with no way to tell where on the brain they sat.
   it("gives a sparse label atlas a cortical silhouette to sit on", {
-    skip_if_not_installed("freesurferformats")
-
     atlas <- create_cortical_from_labels(
       unlist(test_label_files()),
       atlas_name = "context_test",
@@ -97,7 +94,6 @@ describe("integration tests", {
 
   it("creates atlas from annotation and renders with ggseg3d", {
     skip_render_on_windows()
-    skip_if_not_installed("freesurferformats")
 
     annots <- test_annot_files()
     annot_files <- c(annots$lh, annots$rh)

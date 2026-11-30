@@ -6,7 +6,6 @@ describe("tract_centerline_from_points", {
   })
 
   it("orders a straight point cloud into a centerline along its length", {
-    skip_if_not_installed("princurve")
     t <- seq(0, 1, length.out = 300)
     line <- cbind(x = t * 100, y = 0, z = 0)
     cl <- tract_centerline_from_points(line, n_points = 20L)
@@ -19,7 +18,6 @@ describe("tract_centerline_from_points", {
   })
 
   it("resamples roughly uniformly along arc length", {
-    skip_if_not_installed("princurve")
     t <- seq(0, 1, length.out = 300)
     line <- cbind(t * 100, 0, 0)
     cl <- tract_centerline_from_points(line, n_points = 20L)
@@ -28,7 +26,6 @@ describe("tract_centerline_from_points", {
   })
 
   it("follows a curved (quarter-circle) tract", {
-    skip_if_not_installed("princurve")
     a <- seq(0, pi / 2, length.out = 300)
     arc <- cbind(x = cos(a) * 50, y = 0, z = sin(a) * 50)
     cl <- tract_centerline_from_points(arc, n_points = 30L)
@@ -50,8 +47,6 @@ describe("create_tract_from_volume argument forwarding", {
         invisible(NULL)
       }
     )
-    skip_if_not_installed("princurve")
-    skip_if_not_installed("RNifti")
 
     arr <- array(0L, dim = c(40L, 40L, 40L))
     for (i in 5:35) {
@@ -81,8 +76,6 @@ describe("create_tract_from_volume argument forwarding", {
         invisible(NULL)
       }
     )
-    skip_if_not_installed("princurve")
-    skip_if_not_installed("RNifti")
 
     arr <- array(0L, dim = c(40L, 40L, 40L))
     for (i in 5:35) {
@@ -107,9 +100,6 @@ describe("create_tract_from_volume argument forwarding", {
 
 describe("create_tract_from_volume segmentation check", {
   it("aborts before reading the volume when 2D steps lack a segmentation", {
-    skip_if_not_installed("princurve")
-    skip_if_not_installed("RNifti")
-
     expect_error(
       create_tract_from_volume(
         input_volume = "never_read.nii.gz",
@@ -122,9 +112,6 @@ describe("create_tract_from_volume segmentation check", {
 
 describe("create_tract_from_volume", {
   it("builds a type=tract atlas from a label volume (3D)", {
-    skip_if_not_installed("princurve")
-    skip_if_not_installed("RNifti")
-
     # two diagonal "tracts" of voxels in a small volume
     arr <- array(0L, dim = c(40L, 40L, 40L))
     for (k in 5:35) {

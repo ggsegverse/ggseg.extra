@@ -1,7 +1,6 @@
 describe("create_cortical_from_annotation on fsaverage5", {
   it("builds the Desikan-Killiany atlas from the shipped aparc annotations", {
     skip_if_no_freesurfer()
-    skip_if_not_installed("freesurferformats")
 
     # Desikan-Killiany is a sensible atlas and no longer trips the vertex
     # warning, which used to fire on 7 shipped atlases in 10.

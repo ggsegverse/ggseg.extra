@@ -28,8 +28,6 @@ describe("read_volume", {
   })
 
   it("reads NIfTI files when RNifti available", {
-    skip_if_not_installed("RNifti")
-
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     vol <- array(1:27, dim = c(3, 3, 3))
     RNifti::writeNifti(as_oriented_nifti(vol), tmp)
@@ -43,8 +41,6 @@ describe("read_volume", {
 
 describe("read_volume with reorient FALSE", {
   it("returns niftiImage when reorient is FALSE", {
-    skip_if_not_installed("RNifti")
-
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     vol <- array(1:27, dim = c(3, 3, 3))
     RNifti::writeNifti(vol, tmp)
@@ -187,8 +183,6 @@ describe("read_volume NIfTI reorientation", {
   }
 
   it("reorients a native-LAS NIfTI to RAS+", {
-    skip_if_not_installed("RNifti")
-
     out <- read_volume(make_las_nii(TRUE))
 
     # [1,1,1] in LAS is the most-Right voxel, so in RAS+ it sits at dim1 = 4
@@ -200,7 +194,6 @@ describe("read_volume NIfTI reorientation", {
   })
 
   it("warns rather than trusting a header that declares no affine", {
-    skip_if_not_installed("RNifti")
     # Both xform codes zero: RNifti reports "RAS" whatever the voxel order is
     # and an orientation<- assignment is a no-op, so the same LAS data would
     # otherwise come back mirrored and unannounced.
@@ -215,7 +208,6 @@ describe("read_volume NIfTI reorientation", {
   })
 
   it("stays quiet when reorient is FALSE and there is no affine", {
-    skip_if_not_installed("RNifti")
     nii <- make_las_nii(FALSE)
 
     expect_no_warning(read_volume(nii, reorient = FALSE))
@@ -642,8 +634,6 @@ describe("get_lut", {
 
 describe("read_label_vertices", {
   it("warns and returns empty for malformed file", {
-    skip_if_not_installed("freesurferformats")
-
     tmp <- withr::local_tempfile(fileext = ".label")
     writeLines("", tmp)
 
@@ -659,8 +649,6 @@ describe("read_label_vertices", {
   })
 
   it("reads standard FreeSurfer label file", {
-    skip_if_not_installed("freesurferformats")
-
     tmp <- withr::local_tempfile(fileext = ".label")
     content <- c(
       "#!ascii label from subject",
@@ -677,8 +665,6 @@ describe("read_label_vertices", {
   })
 
   it("returns 0-indexed vertex indices", {
-    skip_if_not_installed("freesurferformats")
-
     tmp <- withr::local_tempfile(fileext = ".label")
     content <- c(
       "#!ascii label",
@@ -802,8 +788,6 @@ describe("cifti_label_regions", {
 
 describe("read_annotation_data", {
   it("warns and skips files without hemisphere prefix", {
-    skip_if_not_installed("freesurferformats")
-
     tmp <- withr::local_tempfile(fileext = ".annot")
     writeLines("dummy", tmp)
 
@@ -825,8 +809,6 @@ describe("read_annotation_data", {
   })
 
   it("skips regions with zero matching vertices", {
-    skip_if_not_installed("freesurferformats")
-
     tmp_dir <- withr::local_tempdir()
     tmp_lh <- file.path(tmp_dir, "lh.test.annot")
     writeLines("dummy", tmp_lh)
@@ -863,8 +845,6 @@ describe("read_annotation_data", {
 
 describe("read_neuromaps_volume", {
   it("registers the volume with FreeSurfer's MNI152 transform", {
-    skip_if_not_installed("RNifti")
-
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
     dir.create(surf_dir, recursive = TRUE)
@@ -904,7 +884,6 @@ describe("read_neuromaps_volume", {
 
   it("names parcels from label_table for an integer volume", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -939,7 +918,6 @@ describe("read_neuromaps_volume", {
 
   it("projects volume to surface and returns atlas data", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -972,7 +950,6 @@ describe("read_neuromaps_volume", {
 
   it("auto-assigns colours to regions without colour", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -999,7 +976,6 @@ describe("read_neuromaps_volume", {
 
   it("handles continuous values with binning", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -1029,7 +1005,6 @@ describe("read_neuromaps_volume", {
 
   it("errors when mri_vol2surf fails to produce output", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
 
@@ -1047,7 +1022,6 @@ describe("read_neuromaps_volume", {
 
   it("includes medial wall as unknown region for parcellation data", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -1075,8 +1049,6 @@ describe("read_neuromaps_volume", {
 
 describe("read_cifti_annotation", {
   it("skips label_table entries with zero matching vertices", {
-    skip_if_not_installed("ciftiTools")
-
     local_mocked_bindings(
       read_cifti = function(...) {
         list(
@@ -1111,8 +1083,6 @@ describe("read_cifti_annotation", {
   })
 
   it("creates unknown region for unlabeled vertices", {
-    skip_if_not_installed("ciftiTools")
-
     local_mocked_bindings(
       read_cifti = function(...) {
         list(
@@ -1378,8 +1348,6 @@ describe("read_neuromaps_volume interpolation", {
   }
 
   it("samples a label volume with nearest-neighbour interpolation", {
-    skip_if_not_installed("RNifti")
-
     expect_match(
       projected_with(local_nifti_volume(c(0, 1, 2))),
       "--interp nearest",
@@ -1388,8 +1356,6 @@ describe("read_neuromaps_volume interpolation", {
   })
 
   it("samples a continuous volume with trilinear interpolation", {
-    skip_if_not_installed("RNifti")
-
     expect_match(
       projected_with(
         local_nifti_volume(c(0.25, 1.5, 2.75)),
@@ -1401,7 +1367,6 @@ describe("read_neuromaps_volume interpolation", {
   })
 
   it("takes a label_table as a declaration that the volume holds labels", {
-    skip_if_not_installed("RNifti")
     label_table <- data.frame(idx = 1:2, region = c("frontal", "parietal"))
 
     expect_match(
@@ -1412,7 +1377,6 @@ describe("read_neuromaps_volume interpolation", {
   })
 
   it("aborts before projecting when the volume does not exist", {
-    skip_if_not_installed("RNifti")
     local_mocked_bindings(check_fs = function(...) invisible(TRUE))
 
     expect_error(read_neuromaps_volume("absent.nii.gz"), "Volume not found")
@@ -1423,7 +1387,6 @@ describe("read_neuromaps_volume interpolation", {
 describe("read_neuromaps_volume vertex count mismatch", {
   it("aborts when projected surface has wrong vertex count", {
     local_mock_mni152_path()
-    skip_if_not_installed("RNifti")
 
     output_dir <- withr::local_tempdir()
     surf_dir <- file.path(output_dir, "surface_overlays")
@@ -1449,7 +1412,6 @@ describe("read_neuromaps_volume vertex count mismatch", {
 
 describe("read_neuromaps_annotation", {
   it("rejects unusable breaks before reading any file", {
-    skip_if_not_installed("gifti")
     gii_file <- file.path(
       withr::local_tempdir(),
       "source_hemi-L_feature.func.gii"
@@ -1467,7 +1429,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("takes a single number as that many quantile bins", {
-    skip_if_not_installed("gifti")
     gii_file <- file.path(
       withr::local_tempdir(),
       "source_hemi-L_feature.func.gii"
@@ -1487,7 +1448,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("bins a continuous map on the edges given as breaks", {
-    skip_if_not_installed("gifti")
     gii_file <- file.path(
       withr::local_tempdir(),
       "source_hemi-L_feature.func.gii"
@@ -1507,8 +1467,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("skips label_table entries with zero matching vertices", {
-    skip_if_not_installed("gifti")
-
     tmp_dir <- withr::local_tempdir()
     gii_file <- file.path(tmp_dir, "source_hemi-L_feature.func.gii")
     file.create(gii_file)
@@ -1534,8 +1492,6 @@ describe("read_neuromaps_annotation", {
   })
 
   it("creates unknown region for unlabeled vertices", {
-    skip_if_not_installed("gifti")
-
     tmp_dir <- withr::local_tempdir()
     gii_file <- file.path(tmp_dir, "source_hemi-L_feature.func.gii")
     file.create(gii_file)
@@ -1558,8 +1514,6 @@ describe("read_neuromaps_annotation", {
 
 describe("read_volume dimensionality and reorientation", {
   it("reorients a non-RAS NIfTI to RAS when reorient is TRUE", {
-    skip_if_not_installed("RNifti")
-
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     vol <- array(0L, dim = c(3, 3, 3))
     vol[1, 1, 1] <- 5L
@@ -1580,8 +1534,6 @@ describe("read_volume dimensionality and reorientation", {
   })
 
   it("aborts when the volume is not three-dimensional", {
-    skip_if_not_installed("RNifti")
-
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     vol <- array(1L, dim = c(3, 3, 3, 2))
     RNifti::writeNifti(as_oriented_nifti(vol), tmp)

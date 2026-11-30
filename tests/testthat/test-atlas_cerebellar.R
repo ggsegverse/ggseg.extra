@@ -3,9 +3,6 @@
 # Test fixture helpers ----
 
 create_mock_suit_surface <- function() {
-  skip_if_not_installed("gifti")
-  skip_if_not_installed("base64enc")
-
   dir <- withr::local_tempdir(.local_envir = parent.frame())
   surf_file <- file.path(dir, "SUIT.flat.surf.gii")
 
@@ -46,9 +43,6 @@ create_mock_suit_surface <- function() {
 
 
 create_mock_suit_labels <- function(n_vertices = 4) {
-  skip_if_not_installed("gifti")
-  skip_if_not_installed("base64enc")
-
   dir <- withr::local_tempdir(.local_envir = parent.frame())
   label_file <- file.path(dir, "Lobules-SUIT.label.gii")
 
@@ -108,8 +102,6 @@ describe("suit_3d_path", {
 
 describe("read_flatmap_surface", {
   it("extracts 2D coordinates and faces from GIFTI surface", {
-    skip_if_not_installed("gifti")
-
     surf <- create_mock_suit_surface()
     result <- read_flatmap_surface(surf)
 
@@ -121,7 +113,6 @@ describe("read_flatmap_surface", {
   })
 
   it("errors on missing file", {
-    skip_if_not_installed("gifti")
     expect_error(
       read_flatmap_surface("nonexistent.surf.gii"),
       "not found"
@@ -129,8 +120,6 @@ describe("read_flatmap_surface", {
   })
 
   it("reads bundled SUIT flatmap correctly", {
-    skip_if_not_installed("gifti")
-
     result <- read_flatmap_surface(suit_flatmap_path())
 
     expect_identical(result$n_vertices, 28935L)
@@ -139,8 +128,6 @@ describe("read_flatmap_surface", {
   })
 
   it("errors on invalid GIFTI file", {
-    skip_if_not_installed("gifti")
-
     tmp <- withr::local_tempfile(fileext = ".surf.gii")
     writeLines(
       '<?xml version="1.0"?><GIFTI Version="1.0"
@@ -155,8 +142,6 @@ describe("read_flatmap_surface", {
 
 describe("cerebellar_build_sf_flatmap", {
   it("errors when no vertices match the flatmap", {
-    skip_if_not_installed("gifti")
-
     components <- list(
       vertices_df = data.frame(
         label = "fake_region",
@@ -443,7 +428,6 @@ describe("build_suit_region_row missing label names", {
 
 describe("read_suit_parcellation", {
   it("errors on missing files", {
-    skip_if_not_installed("gifti")
     expect_error(
       read_suit_parcellation("nonexistent.label.gii"),
       "not found"
@@ -451,8 +435,6 @@ describe("read_suit_parcellation", {
   })
 
   it("parses mock GIFTI label file", {
-    skip_if_not_installed("gifti")
-
     label_file <- create_mock_suit_labels()
     result <- read_suit_parcellation(label_file)
 
@@ -515,9 +497,6 @@ describe("create_cerebellar_from_gifti", {
   })
 
   it("runs full pipeline with bundled flatmap", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 28935)
 
     atlas <- create_cerebellar_from_gifti(
@@ -598,7 +577,6 @@ describe("create_cerebellar_from_volume", {
 
 describe("read_cerebellar_annotation", {
   it("errors on missing files", {
-    skip_if_not_installed("freesurferformats")
     expect_error(
       read_cerebellar_annotation("nonexistent.annot"),
       "not found"
@@ -606,8 +584,6 @@ describe("read_cerebellar_annotation", {
   })
 
   it("parses annotation with cerebellar hemisphere detection", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L, 2L, 3L),
       colortable_df = data.frame(
@@ -642,8 +618,6 @@ describe("read_cerebellar_annotation", {
   })
 
   it("errors when no regions found", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = integer(0),
       colortable_df = data.frame(
@@ -737,9 +711,6 @@ describe("resolve_cerebellar_lut", {
 
 describe("read_suit_parcellation edge cases", {
   it("handles labels without LUT entry", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 4)
 
     local_mocked_bindings(
@@ -760,9 +731,6 @@ describe("read_suit_parcellation edge cases", {
   })
 
   it("warns and skips GIFTI files with empty data arrays", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 4)
 
     local_mocked_bindings(
@@ -780,9 +748,6 @@ describe("read_suit_parcellation edge cases", {
   })
 
   it("handles matrix-format data arrays", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 4)
 
     local_mocked_bindings(
@@ -800,9 +765,6 @@ describe("read_suit_parcellation edge cases", {
   })
 
   it("returns empty tibble when all labels are zero", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 4)
 
     local_mocked_bindings(
@@ -817,9 +779,6 @@ describe("read_suit_parcellation edge cases", {
   })
 
   it("skips regions with zero vertices after filtering", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     lt <- matrix(
       c(
         "0",
@@ -926,8 +885,6 @@ describe("cerebellar region naming edge cases", {
 
 describe("read_cerebellar_volume", {
   it("samples volume onto surface and returns atlas data", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(10, 10, 10))
     vol[3:5, 3:5, 3:5] <- 1L
     vol[6:8, 6:8, 6:8] <- 2L
@@ -950,8 +907,6 @@ describe("read_cerebellar_volume", {
   })
 
   it("errors when no regions found after sampling", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(vol), vol_file)
@@ -970,9 +925,6 @@ describe("read_cerebellar_volume", {
 
 describe("sample_volume_at_surface", {
   it("maps surface vertices to volume voxels", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
     vol[4, 4, 4] <- 2L
@@ -988,9 +940,6 @@ describe("sample_volume_at_surface", {
   })
 
   it("handles a double-typed (float) label volume without erroring", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
-
     vol <- array(0, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1
     vol[4, 4, 4] <- 2
@@ -1009,9 +958,6 @@ describe("sample_volume_at_surface", {
 
 describe("cerebellar pipeline orchestration", {
   it("create_cerebellar_from_gifti derives atlas_name from file", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     label_file <- create_mock_suit_labels(n_vertices = 28935)
 
     atlas <- create_cerebellar_from_gifti(
@@ -1023,8 +969,6 @@ describe("cerebellar pipeline orchestration", {
   })
 
   it("create_cerebellar_from_annotation derives atlas_name", {
-    skip_if_not_installed("freesurferformats")
-
     mock_annot <- list(
       label_codes = c(1L, 1L, 2L),
       colortable_df = data.frame(
@@ -1082,8 +1026,6 @@ describe("cerebellar pipeline orchestration", {
 
 describe("cerebellar_build_sf_flatmap", {
   it("builds flatmap polygons from the SUIT surface", {
-    skip_if_not_installed("gifti")
-
     components <- list(
       vertices_df = data.frame(
         label = "left_I-IV",
@@ -1103,8 +1045,6 @@ describe("cerebellar_build_sf_flatmap", {
   })
 
   it("verbose mode prints progress messages", {
-    skip_if_not_installed("gifti")
-
     components <- list(
       vertices_df = data.frame(
         label = "left_I-IV",
@@ -1128,7 +1068,6 @@ describe("cerebellar_build_sf_flatmap", {
 
 describe("transform_mni_to_suit", {
   it("errors on missing input volume", {
-    skip_if_not_installed("RNifti")
     expect_error(
       transform_mni_to_suit("nonexistent.nii.gz", "xfm.nii"),
       "not found"
@@ -1136,7 +1075,6 @@ describe("transform_mni_to_suit", {
   })
 
   it("errors on missing deformation field", {
-    skip_if_not_installed("RNifti")
     vol <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(array(0L, dim = c(3, 3, 3))), vol)
 
@@ -1147,7 +1085,6 @@ describe("transform_mni_to_suit", {
   })
 
   it("errors on invalid deformation field dimensions", {
-    skip_if_not_installed("RNifti")
     vol <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(array(0L, dim = c(3, 3, 3))), vol)
 
@@ -1161,8 +1098,6 @@ describe("transform_mni_to_suit", {
   })
 
   it("resamples volume using nearest-neighbor interpolation", {
-    skip_if_not_installed("RNifti")
-
     # Identity sform (world coordinate = 0-based voxel index), fixed
     # independently of RNifti::voxelToWorld()/worldToVoxel() so the expected
     # correspondence between a SUIT voxel and its source MNI voxel isn't
@@ -1195,8 +1130,6 @@ describe("transform_mni_to_suit", {
   })
 
   it("resamples volume using trilinear interpolation", {
-    skip_if_not_installed("RNifti")
-
     # Distinct values at the 8 corners of a unit cube let the expected
     # interpolated value be computed independently from the textbook
     # trilinear formula, rather than from the function under test.
@@ -1502,9 +1435,6 @@ describe("fill_unlabelled_from_mesh_neighbors", {
 
 describe("rescue_orphaned_region", {
   it("finds nearest unassigned vertices to orphaned voxel centroid", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
-
     vol <- array(0L, dim = c(10, 10, 10))
     vol[5, 5, 5] <- 7L
 
@@ -1557,7 +1487,6 @@ describe("rescue_orphaned_region", {
   })
 
   it("returns empty integer when label has no voxels", {
-    skip_if_not_installed("RNifti")
     vol <- array(0L, dim = c(3, 3, 3))
     result <- rescue_orphaned_region(
       vol,
@@ -1571,9 +1500,6 @@ describe("rescue_orphaned_region", {
   })
 
   it("falls back to nearest vertices when all are assigned", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[3, 3, 3] <- 1L
 
@@ -1623,8 +1549,6 @@ describe("rescue_orphaned_region", {
   it("will not hand back a vertex no triangle uses", {
     # A vertex in no face looks like a rescue but yields no geometry, which
     # is how 17Networks_14 left buckner17.
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
 
     vol <- array(0L, dim = c(10, 10, 10))
     vol[5, 5, 5] <- 7L
@@ -1671,7 +1595,6 @@ describe("rescue_orphaned_region", {
   })
 
   it("gives back nothing when no drawable vertex exists", {
-    skip_if_not_installed("RNifti")
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -1700,8 +1623,6 @@ describe("rescue_orphaned_region", {
 
 describe("read_cerebellar_volume deep nucleus and orphan branches", {
   it("marks Dentate as deep nucleus when no surface vertices found", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
     vol[3, 3, 3] <- 2L
@@ -1739,8 +1660,6 @@ describe("read_cerebellar_volume deep nucleus and orphan branches", {
   })
 
   it("rescues orphaned non-nucleus region via nearest vertices", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
 
@@ -1770,8 +1689,6 @@ describe("read_cerebellar_volume deep nucleus and orphan branches", {
   })
 
   it("auto-fills NA colours for non-unknown regions", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
     vol[3, 3, 3] <- 2L
@@ -1796,8 +1713,6 @@ describe("read_cerebellar_volume deep nucleus and orphan branches", {
   })
 
   it("uses colour from LUT color column when present", {
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
 
@@ -2024,7 +1939,6 @@ describe("cerebellar_read_data", {
 
 describe("cerebellar_project_and_build", {
   it("builds atlas without deep nuclei when deep_data is NULL", {
-    skip_if_not_installed("gifti")
     components <- list(
       core = data.frame(
         hemi = "left",
@@ -2090,8 +2004,6 @@ describe("cerebellar_process_deep_nuclei", {
   }
 
   it("draws the left nucleus left of the right one in either orientation", {
-    skip_if_not_installed("terra")
-    skip_if_not_installed("RNifti")
     deep_data <- tibble(
       hemi = c("left", "right"),
       region = "Dentate",
@@ -2124,8 +2036,6 @@ describe("cerebellar_process_deep_nuclei", {
   })
 
   it("returns NULL sf/meshes when vol_idx column missing", {
-    skip_if_not_installed("terra")
-
     deep_data <- tibble(
       hemi = "midline",
       region = "Dentate",
@@ -2154,9 +2064,6 @@ describe("cerebellar_process_deep_nuclei", {
   })
 
   it("creates sf geometries from deep nuclei voxels", {
-    skip_if_not_installed("terra")
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(20, 20, 20))
     vol[8:12, 8:12, 8:12] <- 1L
 
@@ -2195,9 +2102,6 @@ describe("cerebellar_process_deep_nuclei", {
   })
 
   it("skips labels with zero voxels in volume", {
-    skip_if_not_installed("terra")
-    skip_if_not_installed("RNifti")
-
     vol <- array(0L, dim = c(10, 10, 10))
     vol[3:5, 3:5, 3:5] <- 1L
 
@@ -2233,8 +2137,6 @@ describe("cerebellar_process_deep_nuclei", {
 
   it("creates 3D meshes when FreeSurfer available", {
     skip_if_no_freesurfer()
-    skip_if_not_installed("terra")
-    skip_if_not_installed("RNifti")
 
     vol <- array(0L, dim = c(20, 20, 20))
     vol[5:15, 5:15, 5:15] <- 1L
@@ -2276,7 +2178,6 @@ describe("cerebellar_process_deep_nuclei", {
 describe("get_tkras_to_world", {
   it("computes the correct transform matrix from FreeSurfer mri_info", {
     skip_if_no_freesurfer()
-    skip_if_not_installed("RNifti")
 
     vol <- array(0L, dim = c(10, 10, 10))
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
@@ -2433,9 +2334,6 @@ describe("run_cerebellar_creation verbose output", {
 
 describe("read_suit_parcellation vertex overlap warning", {
   it("warns when vertices assigned to multiple regions across files", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
-
     make_label_gii <- function(values, lt = NULL) {
       dir <- withr::local_tempdir(.local_envir = parent.frame(2))
       label_file <- file.path(
@@ -2517,8 +2415,6 @@ describe("read_suit_parcellation vertex overlap warning", {
 
 describe("create_cerebellar_from_volume integration", {
   it("runs the full pipeline with a real NIfTI volume", {
-    skip_if_not_installed("RNifti")
-    skip_if_not_installed("gifti")
     skip_on_cran()
 
     vol <- array(0L, dim = c(112, 93, 66))
@@ -2612,7 +2508,6 @@ describe("resample_trilinear", {
 
 describe("prepare_suit_resample", {
   it("errors when the input volume is not 3D", {
-    skip_if_not_installed("RNifti")
     xfm <- array(0, dim = c(2, 2, 2, 1, 3))
     mni_vol <- RNifti::asNifti(array(0, dim = c(3, 3, 3, 2)))
     expect_error(prepare_suit_resample(xfm, mni_vol), "must be 3D")
@@ -2622,7 +2517,6 @@ describe("prepare_suit_resample", {
 
 describe("create_cerebellar_from_volume atlas_name derivation", {
   it("derives atlas_name from the volume filename when not provided", {
-    skip_if_not_installed("RNifti")
     vol_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(array(0L, dim = c(3, 3, 3))), vol_file)
     local_mocked_bindings(
@@ -2743,8 +2637,6 @@ describe("split_cerebellar_surface_deep", {
 
 describe("cerebellar_project_and_build with deep nuclei", {
   it("processes deep nuclei, merges views, and gathers when present", {
-    skip_if_not_installed("gifti")
-
     components <- list(
       core = data.frame(
         hemi = "left",
@@ -2884,7 +2776,6 @@ describe("extract_deep_meshes", {
 
 describe("build_deep_nucleus_sf polygonisation failure", {
   it("warns and returns NULL when terra::as.polygons yields no polygons", {
-    skip_if_not_installed("terra")
     vol <- array(0L, dim = c(5, 5, 5))
     vol[2, 2, 2] <- 1L
     local_mocked_bindings(as.polygons = function(...) NULL, .package = "terra")
@@ -2920,8 +2811,6 @@ describe("build_deep_nuclei_meshes without FreeSurfer", {
 
 describe("read_suit_parcellation empty data array", {
   it("warns and skips a GIFTI whose first data array is empty", {
-    skip_if_not_installed("gifti")
-    skip_if_not_installed("base64enc")
     label_file <- create_mock_suit_labels(n_vertices = 4)
     local_mocked_bindings(
       readgii = function(file) list(data = list(integer(0)), label = NULL),
@@ -2940,7 +2829,6 @@ describe("read_suit_parcellation empty data array", {
 
 describe("read_cerebellar_annotation no matching vertices", {
   it("errors when annotation regions have no matching vertices", {
-    skip_if_not_installed("freesurferformats")
     mock_annot <- list(
       label_codes = c(999L, 999L),
       colortable_df = data.frame(
@@ -2999,7 +2887,6 @@ describe("build_cerebellar_volume_row missing region", {
 
 describe("sample_volume_at_surface invalid surface", {
   it("errors when the GIFTI surface has no pointset", {
-    skip_if_not_installed("gifti")
     local_mocked_bindings(
       readgii = function(file) list(data = list(pointset = NULL)),
       .package = "gifti"
@@ -3066,7 +2953,6 @@ describe("warn_no_hemisphere_split", {
 
 describe("suit_drawable_vertices", {
   it("is the vertices the flatmap triangulation actually uses", {
-    skip_if_not_installed("gifti")
     flat <- read_flatmap_surface(suit_flatmap_path())
     drawable <- suit_drawable_vertices()
 
@@ -3077,7 +2963,6 @@ describe("suit_drawable_vertices", {
   })
 
   it("caches, so the template is read once a session", {
-    skip_if_not_installed("gifti")
     first <- suit_drawable_vertices()
     local_mocked_bindings(read_flatmap_surface = function(...) {
       cli::cli_abort("should not be read again")
@@ -3096,7 +2981,6 @@ describe("read_cerebellar_volume orientation", {
   # cerebellar cortex. Asserting on `read_volume()` directly would only prove
   # that RNifti reorients arrays, so this pins the argument at the call site.
   it("reads the volume in the file's native order", {
-    skip_if_not_installed("RNifti")
     seen <- new.env(parent = emptyenv())
     local_mocked_bindings(
       read_volume = function(volume, reorient = TRUE, ...) {

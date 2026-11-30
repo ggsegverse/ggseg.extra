@@ -292,7 +292,6 @@ describe("build_contour_sf", {
   })
 
   it("keeps the top of a projection up and its left side left", {
-    skip_if_not_installed("terra")
     projections <- withr::local_tempdir("projections_")
     d <- function(n) file.path(projections, paste0("coronal_1_", n, ".rda"))
     write_projection_fixture(d("top"), 8:12, 15:18)
@@ -1213,7 +1212,6 @@ describe("atlas_smooth(method =)", {
   }
 
   it("keeps narrow holes open with the default method", {
-    skip_if_not_installed("smoothr")
     # The default has to preserve sulci: a brain's shape is largely its
     # holes, so a default that fills them is wrong on unseen geometry.
     result <- atlas_smooth(ring_atlas(), smoothness = 0.6)
@@ -1226,7 +1224,6 @@ describe("atlas_smooth(method =)", {
   })
 
   it("keeps holes open with chaikin", {
-    skip_if_not_installed("smoothr")
     result <- atlas_smooth(
       ring_atlas(),
       smoothness = 0.6,
@@ -1236,7 +1233,6 @@ describe("atlas_smooth(method =)", {
   })
 
   it("keeps holes open with ksmooth", {
-    skip_if_not_installed("smoothr")
     result <- atlas_smooth(
       ring_atlas(),
       smoothness = 0.4,
@@ -1246,7 +1242,6 @@ describe("atlas_smooth(method =)", {
   })
 
   it("defaults to chaikin", {
-    skip_if_not_installed("smoothr")
     expect_identical(
       atlas_smooth(ring_atlas(), smoothness = 0.6),
       atlas_smooth(
@@ -1465,7 +1460,6 @@ describe("atlas_smooth vertex budget", {
   })
 
   it("holds a vertex-moving default near the size it found", {
-    skip_if_not_installed("smoothr")
     # Moving vertices cannot shrink geometry the way a close does, and on
     # shapes already as sparse as they can be the budget has nothing to trim
     # back to. It still has to do its job: without it the growth runs away.
