@@ -253,7 +253,7 @@ create_white_matter_atlas <- function(
 #' @export
 create_wm_from_volume <- function(...) {
   lifecycle::deprecate_warn(
-    "1.9.9.9155",
+    "1.9.9.9156",
     "create_wm_from_volume()",
     "create_white_matter_atlas()"
   )
@@ -272,7 +272,7 @@ migrate_atlas_type_arg <- function(type) {
     return(type)
   }
   lifecycle::deprecate_warn(
-    "1.9.9.9155",
+    "1.9.9.9156",
     I('`type = "wm"`'),
     I('`type = "white_matter"`')
   )

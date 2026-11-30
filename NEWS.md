@@ -1,7 +1,7 @@
 # ggseg.extra 1.9.9.9160
 
 - The `wm` deprecation warnings name the version that deprecated them,
-  1.9.9.9155, rather than ggseg.formats' 0.1.0. They told users the change
+  1.9.9.9156, rather than ggseg.formats' 0.1.0. They told users the change
   landed in a version this package never had.
 
 # ggseg.extra 1.9.9.9159
