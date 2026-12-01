@@ -1,5 +1,9 @@
 # ggseg.extra 1.9.9.9161
 
+- A subcortical build converts a FreeSurfer-incompatible volume once, before
+  the parallel fan-out. Each worker used to convert it to the same path, so
+  they raced to write one file and a worker could read a half-written
+  volume.
 - A subcortical build that reruns step 2 because its inputs changed clears
   the per-label meshes first. `tessellate_label()` reuses those by filename
   when `skip_existing` is set, so a changed `decimate` or volume reran the
