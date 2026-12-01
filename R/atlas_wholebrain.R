@@ -336,7 +336,7 @@
 #'   input_volume = "my_atlas.nii.gz",
 #'   input_lut = lut,
 #'   atlas_name = "my_atlas",
-#'   subcortical_opts = list(vertex_size_limits = c(3e6, 3e7))
+#'   subcortical_opts = list(vertex_size_limits = c(10, NA))
 #' )
 #' result$cortical   # surface-based cortical atlas
 #' result$subcortical # mesh-based subcortical atlas

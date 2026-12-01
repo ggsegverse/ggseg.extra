@@ -1266,6 +1266,38 @@ describe("download_suit_xfm", {
     expect_identical(list.files(tmp), character(0))
   })
 
+  it("names RNifti when it is missing, rather than blaming the download", {
+    # The header read sits in a tryCatch(error = NULL), which cannot tell a
+    # malformed file from an uninstalled RNifti. Without the guard both
+    # arrived as "not a valid NIfTI image. Please try again." and the user
+    # re-downloaded a file that was fine.
+    big <- withr::local_tempfile(fileext = ".nii")
+    writeBin(raw(2e6), big)
+    local_mocked_bindings(
+      check_installed = function(pkg, reason = NULL, ...) {
+        cli::cli_abort("{pkg} {reason}")
+      },
+      .package = "rlang"
+    )
+
+    expect_error(
+      validate_suit_xfm_download(big),
+      "RNifti to read NIfTI volumes",
+      fixed = TRUE
+    )
+  })
+
+  it("still reports a malformed file as a bad download", {
+    # The guard must not swallow the case it sits in front of.
+    big <- withr::local_tempfile(fileext = ".nii")
+    writeBin(raw(2e6), big)
+
+    expect_error(
+      validate_suit_xfm_download(big),
+      "not a valid NIfTI image"
+    )
+  })
+
   it("atomically caches a valid downloaded NIfTI file", {
     local_test_workdir()
     tmp <- "cache"
