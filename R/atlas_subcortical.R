@@ -714,6 +714,16 @@ subcort_resolve_meshes <- function(config, dirs, colortable) {
     )
   }
 
+  # A rejected cache means the volume, the LUT or `decimate` changed, and the
+  # per-label meshes under dirs$meshes were built from the old ones.
+  # tessellate_label() reuses those by filename when skip_existing is set, so
+  # without this the step reruns and hands back the previous run's geometry.
+  # A step that simply had nothing cached -- an interrupted build -- keeps
+  # them, because resuming is the whole point of skip_existing.
+  if (isTRUE(cached$stale)) {
+    clear_step_dir(dirs$meshes, config$verbose)
+  }
+
   meshes_list <- subcort_create_meshes(
     config$input_volume,
     colortable,

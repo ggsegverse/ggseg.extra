@@ -324,12 +324,12 @@ load_or_run_step <- function(
       ))
 
   if (recompute) {
-    return(dispatch_step(files, signature))
+    return(dispatch_step(files, signature, stale = TRUE))
   }
 
   if (files_exist && skip_existing) {
     warn_unverified_reuse(step_name)
-    return(list(run = FALSE, data = read_step_cache(files)))
+    return(list(run = FALSE, data = read_step_cache(files), stale = FALSE))
   }
 
   if (step_requested) {
@@ -341,7 +341,7 @@ load_or_run_step <- function(
   }
 
   warn_unverified_reuse(step_name)
-  list(run = FALSE, data = read_step_cache(files))
+  list(run = FALSE, data = read_step_cache(files), stale = FALSE)
 }
 
 
@@ -401,11 +401,15 @@ recomputes_stale_cache <- function(files, step_num, step_name, step_requested) {
 #' unstamped, and [recomputes_stale_cache()] catches them on the next run
 #' whatever the signature says.
 #' @noRd
-dispatch_step <- function(files, signature) {
+dispatch_step <- function(files, signature, stale = FALSE) {
   if (!is.null(signature) && all(dir.exists(dirname(files)))) {
     record_step_signature(files, signature)
   }
-  list(run = TRUE, data = NULL)
+  # `stale` says WHY the step runs: TRUE when a cache existed and was
+  # rejected, FALSE when there was nothing to reuse. A step whose own
+  # per-item files are reusable needs that difference -- see
+  # subcort_resolve_meshes().
+  list(run = TRUE, data = NULL, stale = stale)
 }
 
 
@@ -730,4 +734,28 @@ atlas_vertex_budget <- function(type) {
     return(budgets[["cortical"]])
   }
   budgets[[type]]
+}
+
+
+#' Empty a step's working directory before it is rebuilt
+#'
+#' Only for a step whose cache was rejected: its per-item files were built
+#' from inputs this run does not use, and the step's own `skip_existing`
+#' would otherwise read them back by name.
+#' @noRd
+clear_step_dir <- function(dir, verbose = get_verbose()) {
+  if (is.null(dir) || !dir.exists(dir)) {
+    return(invisible(FALSE))
+  }
+  existing <- list.files(dir, full.names = TRUE)
+  if (length(existing) == 0L) {
+    return(invisible(FALSE))
+  }
+  if (verbose) {
+    cli::cli_alert_info(
+      "Clearing {length(existing)} file{?s} built from the previous inputs."
+    )
+  }
+  unlink(existing, recursive = TRUE, force = TRUE)
+  invisible(TRUE)
 }
