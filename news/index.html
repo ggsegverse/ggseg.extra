@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9160</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9161</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,10 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9161" id="ggsegextra-1999161">ggseg.extra 1.9.9.9161<a class="anchor" aria-label="anchor" href="#ggsegextra-1999161"></a></h2>
+<ul><li>Cache signatures hash the projection and tube parameters that were actually resolved. They named <code>projection_opts</code> and <code>tube_opts</code>, which are argument names rather than config fields, so they hashed <code>NULL</code>: changing <code>projfrac</code>, <code>tube_radius</code> or any of their siblings reused the earlier step and returned an atlas built with the old value.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9160" id="ggsegextra-1999160">ggseg.extra 1.9.9.9160<a class="anchor" aria-label="anchor" href="#ggsegextra-1999160"></a></h2>
 <ul><li>The <code>wm</code> deprecation warnings name the version that deprecated them, 1.9.9.9156, rather than ggseg.formats’ 0.1.0. They told users the change landed in a version this package never had.</li>
