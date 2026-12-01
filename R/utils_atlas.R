@@ -721,7 +721,7 @@ check_lut_label_collisions <- function(lut) {
   cli::cli_abort(c(
     "{.arg input_lut} has {length(clashing)} label{?s} that collide once made
      filesystem-safe.",
-    "x" = "{examples}",
+    rlang::set_names(examples, rep("x", length(examples))),
     "i" = "Spaces and brackets become {.code _} and {.code /} becomes
      {.code -}, so these rows would name one label, one snapshot file and one
      region. Rename them in the lookup table.",
