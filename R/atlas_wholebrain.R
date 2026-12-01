@@ -966,7 +966,13 @@ wholebrain_resolve_projection <- function(config, dirs) {
     signature = step_signature(
       config$input_volume,
       config$input_lut,
-      config$projection_opts
+      # projection_opts is the argument's name; validate_wholebrain_config()
+      # resolves it into these fields, so hashing the group hashed NULL.
+      config$projfrac,
+      config$projfrac_range,
+      config$subject,
+      config$registration,
+      config$min_vertices
     )
   )
 

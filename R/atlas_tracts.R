@@ -416,7 +416,12 @@ tract_resolve_step1 <- function(
     signature = step_signature(
       config$input_tracts,
       config$input_lut,
-      config$tube_opts
+      # tube_opts is the argument's name; tract_setup_pipeline() resolves it
+      # into these fields, so hashing the group hashed NULL.
+      config$tube_radius,
+      config$tube_segments,
+      config$n_points,
+      config$centerline_method
     )
   )
 

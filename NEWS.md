@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9161
+
+- Cache signatures hash the projection and tube parameters that were actually
+  resolved. They named `projection_opts` and `tube_opts`, which are argument
+  names rather than config fields, so they hashed `NULL`: changing `projfrac`,
+  `tube_radius` or any of their siblings reused the earlier step and returned
+  an atlas built with the old value.
+
 # ggseg.extra 1.9.9.9160
 
 - The `wm` deprecation warnings name the version that deprecated them,
