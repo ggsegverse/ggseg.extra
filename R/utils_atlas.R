@@ -710,11 +710,7 @@ check_lut_label_collisions <- function(lut) {
   examples <- vapply(
     clashing,
     function(one) {
-      paste0(
-        one,
-        " <- ",
-        paste(unique(source_label[safe == one]), collapse = ", ")
-      )
+      paste0(one, " <- ", toString(unique(source_label[safe == one])))
     },
     character(1)
   )
