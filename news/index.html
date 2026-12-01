@@ -71,7 +71,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9161" id="ggsegextra-1999161">ggseg.extra 1.9.9.9161<a class="anchor" aria-label="anchor" href="#ggsegextra-1999161"></a></h2>
-<ul><li>A subcortical build that reruns step 2 because its inputs changed clears the per-label meshes first. <code>tessellate_label()</code> reuses those by filename when <code>skip_existing</code> is set, so a changed <code>decimate</code> or volume reran the step and handed back the previous run’s geometry. A step that reruns because nothing was cached keeps them, so an interrupted build still resumes.</li>
+<ul><li>A subcortical build converts a FreeSurfer-incompatible volume once, before the parallel fan-out. Each worker used to convert it to the same path, so they raced to write one file and a worker could read a half-written volume.</li>
+<li>A subcortical build that reruns step 2 because its inputs changed clears the per-label meshes first. <code>tessellate_label()</code> reuses those by filename when <code>skip_existing</code> is set, so a changed <code>decimate</code> or volume reran the step and handed back the previous run’s geometry. A step that reruns because nothing was cached keeps them, so an interrupted build still resumes.</li>
 <li>Cache signatures hash the projection and tube parameters that were actually resolved. They named <code>projection_opts</code> and <code>tube_opts</code>, which are argument names rather than config fields, so they hashed <code>NULL</code>: changing <code>projfrac</code>, <code>tube_radius</code> or any of their siblings reused the earlier step and returned an atlas built with the old value.</li>
 </ul></div>
     <div class="section level2">
