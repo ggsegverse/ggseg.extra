@@ -1,5 +1,23 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9162
+
+- A missing RNifti is reported as a missing package.
+  [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
+  read the downloaded header inside a
+  [`tryCatch()`](https://rdrr.io/r/base/conditions.html) that could not
+  tell an uninstalled RNifti from a malformed file, so it told the user
+  to download again.
+- An extraction that yields no valid contours aborts instead of warning
+  and saving an empty cache, which a later step read back as an infinite
+  bounding box. The message names `vertex_size_limits` as the usual
+  cause.
+- The
+  [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
+  example asked for `vertex_size_limits = c(3e6, 3e7)`. Those count
+  vertices per polygon, so it excluded every real region; it now shows
+  `c(10, NA)`.
+
 ## ggseg.extra 1.9.9.9161
 
 - A subcortical build converts a FreeSurfer-incompatible volume once,

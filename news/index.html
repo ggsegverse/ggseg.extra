@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9161</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9162</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,12 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9162" id="ggsegextra-1999162">ggseg.extra 1.9.9.9162<a class="anchor" aria-label="anchor" href="#ggsegextra-1999162"></a></h2>
+<ul><li>A missing RNifti is reported as a missing package. <code><a href="../reference/suit_deformation_field.html">suit_deformation_field()</a></code> read the downloaded header inside a <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> that could not tell an uninstalled RNifti from a malformed file, so it told the user to download again.</li>
+<li>An extraction that yields no valid contours aborts instead of warning and saving an empty cache, which a later step read back as an infinite bounding box. The message names <code>vertex_size_limits</code> as the usual cause.</li>
+<li>The <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> example asked for <code>vertex_size_limits = c(3e6, 3e7)</code>. Those count vertices per polygon, so it excluded every real region; it now shows <code>c(10, NA)</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9161" id="ggsegextra-1999161">ggseg.extra 1.9.9.9161<a class="anchor" aria-label="anchor" href="#ggsegextra-1999161"></a></h2>
 <ul><li>A subcortical build converts a FreeSurfer-incompatible volume once, before the parallel fan-out. Each worker used to convert it to the same path, so they raced to write one file and a worker could read a half-written volume.</li>
