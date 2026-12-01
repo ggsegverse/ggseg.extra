@@ -1,7 +1,7 @@
 # ggseg.extra 1.9.9.9162
 
-- A lookup table whose labels collide once they are made filesystem-safe is
-  rejected when the pipeline validates it, naming the rows that clash. The
+- A lookup table whose labels collide once they are made safe for filenames
+  is rejected when the pipeline validates it, naming the rows that clash. The
   build used to finish the meshes and snapshots first and only then fail on
   duplicate labels.
 
