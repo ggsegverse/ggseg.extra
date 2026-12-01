@@ -444,3 +444,52 @@ describe("cache_input over several paths", {
     expect_false(identical(step_signature(f), before))
   })
 })
+
+
+describe("the pipeline signatures hash the options that were resolved", {
+  # projection_opts and tube_opts are argument names: the validators flatten
+  # them into individual config fields, so a signature naming the group
+  # hashed NULL and every parameter in it was invisible to the cache.
+  capture_signature <- function(fn, config, dirs) {
+    seen <- new.env()
+    local_mocked_bindings(
+      load_or_run_step = function(..., signature) {
+        seen$sig <- signature
+        stop("stop here: the signature is what this test is after")
+      }
+    )
+    try(fn(config, dirs), silent = TRUE)
+    seen$sig
+  }
+
+  it("a changed projfrac changes the wholebrain projection signature", {
+    dirs <- list(base = withr::local_tempdir())
+    config <- list(
+      input_volume = "vol.nii.gz",
+      input_lut = "lut.txt",
+      projfrac = 0.5,
+      projfrac_range = c(0, 1, 0.1),
+      subject = "fsaverage5",
+      registration = "header",
+      min_vertices = 50L,
+      steps = 1L,
+      skip_existing = FALSE,
+      verbose = FALSE
+    )
+    base <- capture_signature(wholebrain_resolve_projection, config, dirs)
+
+    changed <- config
+    changed$projfrac <- 0.9
+    expect_false(identical(
+      base,
+      capture_signature(wholebrain_resolve_projection, changed, dirs)
+    ))
+
+    same <- config
+    same$verbose <- TRUE
+    expect_identical(
+      base,
+      capture_signature(wholebrain_resolve_projection, same, dirs)
+    )
+  })
+})

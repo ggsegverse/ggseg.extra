@@ -6,6 +6,11 @@
   step and handed back the previous run's geometry. A step that reruns
   because nothing was cached keeps them, so an interrupted build still
   resumes.
+- Cache signatures hash the projection and tube parameters that were actually
+  resolved. They named `projection_opts` and `tube_opts`, which are argument
+  names rather than config fields, so they hashed `NULL`: changing `projfrac`,
+  `tube_radius` or any of their siblings reused the earlier step and returned
+  an atlas built with the old value.
 
 # ggseg.extra 1.9.9.9160
 
