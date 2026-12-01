@@ -684,6 +684,53 @@ check_lut_hemi <- function(lut) {
 }
 
 
+#' Reject labels that collide once they are made filesystem-safe
+#'
+#' `sanitize_label()` maps spaces and brackets to `_` and `/` to `-`, so two
+#' rows that differ in the source table can end up the same label. Nothing
+#' downstream can tell them apart: they name the same snapshot file, and the
+#' finished atlas fails `assert_atlas_core()` on duplicate labels -- after the
+#' meshes and snapshots have been built, which is hours on a real atlas.
+#'
+#' @param lut A lookup table, or the path to a lookup table file.
+#' @noRd
+check_lut_label_collisions <- function(lut) {
+  if (rlang::is_string(lut) && file.exists(lut)) {
+    lut <- read_lut(lut)
+  }
+  if (!is.data.frame(lut) || !"label" %in% names(lut)) {
+    return(invisible(lut))
+  }
+  source_label <- as.character(lut$label)
+  safe <- sanitize_label(source_label)
+  clashing <- unique(safe[duplicated(safe)])
+  if (length(clashing) == 0L) {
+    return(invisible(lut))
+  }
+  examples <- vapply(
+    clashing,
+    function(one) {
+      paste0(
+        one,
+        " <- ",
+        paste(unique(source_label[safe == one]), collapse = ", ")
+      )
+    },
+    character(1)
+  )
+  cli::cli_abort(c(
+    "{.arg input_lut} has {length(clashing)} label{?s} that collide once made
+     filesystem-safe.",
+    "x" = "{examples}",
+    "i" = "Spaces and brackets become {.code _} and {.code /} becomes
+     {.code -}, so these rows would name one label, one snapshot file and one
+     region. Rename them in the lookup table.",
+    "i" = "Left as it is, the build finishes the meshes and snapshots first
+     and only then fails on duplicate labels."
+  ))
+}
+
+
 #' The hemisphere of a lookup table row
 #'
 #' A `hemi` column wins over the name: it is the more explicit of the two, and

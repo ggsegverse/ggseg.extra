@@ -899,6 +899,7 @@ validate_wholebrain_config <- function(
   lut <- if (is.character(input_lut)) read_lut(input_lut) else input_lut
   check_lut_type(lut)
   check_lut_hemi(lut)
+  check_lut_label_collisions(lut)
 
   validate_registration(registration, subject, input_volume)
 

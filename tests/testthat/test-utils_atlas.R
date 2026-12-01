@@ -1472,3 +1472,51 @@ describe("check_vertex_space()", {
     )))
   })
 })
+
+
+describe("check_lut_label_collisions()", {
+  it("names the rows that become one label", {
+    # sanitize_label() maps "(" to "_", drops ")" and squeezes repeats, so
+    # these two differ in the table and are identical afterwards.
+    lut <- data.frame(
+      idx = c(10L, 11L),
+      label = c("Left Thalamus (whole)", "Left_Thalamus_whole"),
+      stringsAsFactors = FALSE
+    )
+
+    expect_error(
+      check_lut_label_collisions(lut),
+      "Left_Thalamus_whole"
+    )
+    expect_error(check_lut_label_collisions(lut), "collide")
+  })
+
+  it("catches a collision made by the slash rule too", {
+    lut <- data.frame(
+      idx = c(1L, 2L),
+      label = c("ctx/lh", "ctx-lh"),
+      stringsAsFactors = FALSE
+    )
+    expect_error(check_lut_label_collisions(lut), "ctx-lh")
+  })
+
+  it("passes a table whose labels stay distinct", {
+    lut <- data.frame(
+      idx = c(10L, 11L),
+      label = c("Left-Thalamus", "Right-Thalamus"),
+      stringsAsFactors = FALSE
+    )
+    expect_silent(expect_identical(check_lut_label_collisions(lut), lut))
+  })
+
+  it("passes a table with no label column, and reads a path", {
+    expect_silent(check_lut_label_collisions(data.frame(idx = 1L)))
+
+    path <- withr::local_tempfile(fileext = ".txt")
+    writeLines(
+      c("10 Left-Thalamus 0 118 14 0", "11 Left-Caudate 122 186 220 0"),
+      path
+    )
+    expect_invisible(check_lut_label_collisions(path))
+  })
+})
