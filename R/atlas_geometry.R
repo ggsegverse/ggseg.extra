@@ -638,7 +638,19 @@ extract_contours <- function(
   contours <- combine_region_contours(contourobjs)
   contours <- filter_valid_geometries(contours)
   if (nrow(contours) == 0) {
-    cli::cli_warn("No valid contours found after extraction")
+    # Warning and carrying on wrote an empty contours.rda, and the first
+    # consumer to ask for an extent got Inf from st_bbox() of nothing. The
+    # cause is nearly always a vertex_size_limits that excludes every
+    # polygon: it counts VERTICES per polygon, and real ones have tens to
+    # thousands.
+    cli::cli_abort(c(
+      "No valid contours were extracted.",
+      "i" = "An atlas needs at least one polygon; carrying on writes an
+             empty cache and an infinite bounding box downstream.",
+      "i" = "If {.arg vertex_size_limits} is set, check its range: it counts
+             vertices per polygon, so something like {.code c(10, NA)} drops
+             slivers while keeping real regions."
+    ))
   }
   contours$y_axis <- "up"
 

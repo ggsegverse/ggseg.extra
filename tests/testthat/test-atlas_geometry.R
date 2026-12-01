@@ -409,7 +409,7 @@ describe("extract_contours", {
     expect_identical(saved$contours$y_axis, rep("up", nrow(saved$contours)))
   })
 
-  it("warns and saves empty when every contour is invalid", {
+  it("aborts when every contour is invalid, leaving no cache", {
     input_dir <- withr::local_tempdir("masks_")
     output_dir <- withr::local_tempdir("output_")
     write_projection_fixture(file.path(input_dir, "region1.rda"), 2:5, 2:5)
@@ -436,14 +436,54 @@ describe("extract_contours", {
       .package = "furrr"
     )
 
-    expect_warning(
-      {
-        result <- extract_contours(input_dir, output_dir, verbose = FALSE)
-      },
-      "No valid contours"
+    # It used to warn, write an empty contours.rda and return 0 rows. The
+    # empty cache was the real damage: a later step read it back, asked for an
+    # extent, and got Inf from st_bbox() of nothing.
+    expect_error(
+      extract_contours(input_dir, output_dir, verbose = FALSE),
+      "No valid contours were extracted"
     )
-    expect_identical(nrow(result), 0L)
-    expect_true(file.exists(file.path(output_dir, "contours.rda")))
+    expect_false(file.exists(file.path(output_dir, "contours.rda")))
+  })
+
+  it("points at vertex_size_limits, the usual cause of an empty set", {
+    # c(3e6, 3e7) shipped in an example and excludes every real polygon,
+    # since the limits count vertices and regions have tens to thousands.
+    input_dir <- withr::local_tempdir("masks_")
+    output_dir <- withr::local_tempdir("output_")
+    write_projection_fixture(file.path(input_dir, "region1.rda"), 2:5, 2:5)
+
+    local_mocked_bindings(
+      global = function(r, ...) data.frame(max = 255),
+      .package = "terra"
+    )
+    local_mocked_bindings(
+      get_contours = function(...) {
+        sf::st_sf(
+          geometry = sf::st_sfc(sf::st_polygon(list(matrix(
+            c(0, 0, 1, 0, 1, 1, 0, 0),
+            ncol = 2,
+            byrow = TRUE
+          ))))
+        )
+      },
+      progressor = function(...) function(...) NULL,
+      filter_valid_geometries = function(sf_obj) sf_obj[0, ]
+    )
+    local_mocked_bindings(
+      future_map = function(.x, .f, ...) lapply(.x, .f),
+      .package = "furrr"
+    )
+
+    expect_error(
+      extract_contours(
+        input_dir,
+        output_dir,
+        verbose = FALSE,
+        vertex_size_limits = c(3e6, 3e7)
+      ),
+      "vertices per polygon"
+    )
   })
 
   it("logs progress when verbose is TRUE", {

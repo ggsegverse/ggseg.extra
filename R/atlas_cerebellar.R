@@ -565,6 +565,11 @@ validate_suit_xfm_download <- function(tmp_path) {
       "Download appears incomplete. Please try again."
     )
   }
+  # Before the header read, not after: the tryCatch below cannot tell "this
+  # file is malformed" from "RNifti is not installed", and reported both as a
+  # bad download -- so a missing package sent the user back to re-download a
+  # file that was never the problem.
+  rlang::check_installed("RNifti", reason = "to read NIfTI volumes")
   # RNifti::niftiHeader() warns (rather than errors) and returns NULL for a
   # malformed file; the warning is redundant with the cli_abort() below.
   header <- suppressWarnings(tryCatch(
