@@ -525,21 +525,10 @@ atlas_context_pattern <- function(atlas) {
     unique(geometry$label),
     ggseg.formats::atlas_labels(atlas)
   )
-  if (length(context) == 0) {
-    return("^$")
-  }
-  paste0("^(", paste(rx_escape(context), collapse = "|"), ")$")
-}
-
-
-#' Escape regex metacharacters in a string
-#'
-#' Character class is ordered for TRE (the engine `grepl()` uses by default):
-#' `]` must come first to be literal, and metacharacters are listed plainly
-#' rather than backslash-escaped (backslash is literal inside a TRE class).
-#' @noRd
-rx_escape <- function(x) {
-  gsub("([][{}()*+?.^$|])", "\\\\\\1", x)
+  # ggseg.formats owns turning literals into a pattern, and its version
+  # escapes a backslash where rx_escape() did not, and returns a pattern that
+  # matches NOTHING for an empty set where "^$" matched the empty string.
+  ggseg.formats::labels_to_pattern(context)
 }
 
 

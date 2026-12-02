@@ -876,8 +876,33 @@ describe("context_pattern for one atlas", {
 
   it("matches nothing when the atlas draws no context", {
     atlas <- ggseg.formats::atlas_context_remove(ggseg.formats::dk())
+    pattern <- context_pattern(atlas)
 
-    expect_false(any(grepl(context_pattern(atlas), atlas_labels(atlas))))
+    expect_false(any(grepl(pattern, atlas_labels(atlas))))
+    # The old "^$" matched the empty string, so a label of "" counted as
+    # context. Checking only the atlas's own labels could not see that.
+    expect_false(grepl(pattern, ""))
+  })
+
+  it("builds the pattern with ggseg.formats' rule, not one of its own", {
+    # rx_escape() escaped a different character class -- it missed the
+    # backslash -- so the same label could be a literal in one package and a
+    # pattern in the other. Pinning the delegation is what keeps them one
+    # rule; the escaping itself is ggseg.formats' to test.
+    atlas <- ggseg.formats::atlas_region_contextual(
+      ggseg.formats::aseg(),
+      "Thalamus",
+      match_on = "label"
+    )
+    context <- setdiff(
+      unique(ggseg.formats::atlas_geom(atlas)$label),
+      atlas_labels(atlas)
+    )
+
+    expect_identical(
+      context_pattern(atlas),
+      ggseg.formats::labels_to_pattern(context)
+    )
   })
 
   it("rejects what is not an atlas", {
