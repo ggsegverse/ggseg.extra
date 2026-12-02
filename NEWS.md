@@ -1,3 +1,7 @@
+# ggseg.extra 1.9.9.9166
+
+- The cortical view vocabulary has one owner instead of eight copies, and a
+  test pins every exported `views` default to it.
 # ggseg.extra 1.9.9.9165
 
 - `context_pattern()` builds its pattern with
