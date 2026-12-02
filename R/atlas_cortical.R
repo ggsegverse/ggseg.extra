@@ -49,7 +49,7 @@
 create_cortical_from_annotation <- function(
   input_annot,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   atlas_name = NULL,
@@ -210,7 +210,7 @@ create_cortical_from_labels <- function(
 create_cortical_from_gifti <- function(
   gifti_files,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   atlas_name = NULL,
@@ -287,7 +287,7 @@ create_cortical_from_gifti <- function(
 create_cortical_from_cifti <- function(
   cifti_file,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   atlas_name = NULL,
@@ -379,7 +379,7 @@ create_cortical_from_neuromaps <- function(
   space = "fsaverage",
   density = "10k",
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   label_table = NULL,
@@ -594,6 +594,16 @@ detect_neuromaps_volume <- function(gifti_files, config) {
 }
 
 
+#' The cortical snapshot views
+#'
+#' The single definition of the view vocabulary, so a default, a validator and
+#' a fallback cannot drift apart. It was written out at eight sites.
+#' @noRd
+cortical_views <- function() {
+  c("lateral", "medial", "superior", "inferior")
+}
+
+
 #' Check the requested cortical views and hemispheres exist
 #'
 #' An unknown view has no camera, and the projection used to skip it without
@@ -604,12 +614,7 @@ check_cortical_views <- function(
   hemisphere = NULL,
   call = rlang::caller_env()
 ) {
-  check_known_values(
-    views,
-    c("lateral", "medial", "superior", "inferior"),
-    "views",
-    call
-  )
+  check_known_values(views, cortical_views(), "views", call)
   if (!is.null(hemisphere)) {
     check_known_values(hemisphere, c("lh", "rh"), "hemisphere", call)
   }
@@ -652,7 +657,7 @@ run_cortical_creation <- function(
   header_msg,
   input_files,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   hemisphere_fn = NULL
 ) {
   start_time <- Sys.time()

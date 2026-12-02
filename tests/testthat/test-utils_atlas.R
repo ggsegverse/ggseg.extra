@@ -1520,3 +1520,44 @@ describe("check_lut_label_collisions()", {
     expect_invisible(check_lut_label_collisions(path))
   })
 })
+
+describe("cortical_views", {
+  it("is what every exported `views` default is built from", {
+    # The vocabulary was written out at eight sites. These are the defaults a
+    # user sees, so if one drifts from the owner the plots quietly lose a view.
+    defaults <- lapply(
+      list(
+        create_cortical_from_annotation,
+        create_cortical_from_gifti,
+        create_cortical_from_cifti,
+        create_cortical_from_neuromaps
+      ),
+      function(f) eval(formals(f)$views)
+    )
+    for (d in defaults) {
+      expect_identical(d, cortical_views())
+    }
+  })
+
+  it("is the set the validator accepts, and nothing else", {
+    expect_no_error(check_cortical_views(cortical_views()))
+    expect_error(check_cortical_views("sideways"))
+  })
+})
+
+describe("stub_atlas", {
+  it("builds every atlas type the constructor accepts", {
+    # It listed four of the five, so a white_matter stub fell through to
+    # subcortical data and died in the constructor on a type mismatch.
+    for (type in ggseg.formats::atlas_types()) {
+      expect_identical(
+        ggseg.formats::atlas_type(stub_atlas(type = type)),
+        type
+      )
+    }
+  })
+
+  it("still defaults to a subcortical atlas", {
+    expect_identical(ggseg.formats::atlas_type(stub_atlas()), "subcortical")
+  })
+})

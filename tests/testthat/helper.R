@@ -54,7 +54,13 @@ stub_atlas <- function(
   regions = "a",
   labels = regions,
   hemi = NA_character_,
-  type = c("subcortical", "cerebellar", "cortical", "tract"),
+  # The real vocabulary, so a new atlas type cannot make stub_atlas() reject
+  # a type the constructor accepts. "subcortical" stays first to keep it the
+  # default.
+  type = c(
+    "subcortical",
+    setdiff(ggseg.formats::atlas_types(), "subcortical")
+  ),
   atlas = "stub"
 ) {
   type <- match.arg(type)
@@ -85,7 +91,15 @@ stub_atlas_data <- function(type, labels) {
     tract = ggseg.formats::ggseg_data_tract(
       centerlines = stub_centerlines(labels)
     ),
-    ggseg.formats::ggseg_data_subcortical(meshes = stub_meshes(labels))
+    white_matter = ggseg.formats::ggseg_data_white_matter(
+      meshes = stub_meshes(labels)
+    ),
+    subcortical = ggseg.formats::ggseg_data_subcortical(
+      meshes = stub_meshes(labels)
+    ),
+    # No silent fallback: an unlisted type used to get subcortical data and
+    # then fail in the constructor with a type mismatch instead of here.
+    stop("stub_atlas() has no data for atlas type ", type)
   )
 }
 

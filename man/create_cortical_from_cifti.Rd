@@ -7,7 +7,7 @@
 create_cortical_from_cifti(
   cifti_file,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   atlas_name = NULL,

@@ -1,3 +1,8 @@
+# ggseg.extra 1.9.9.9166
+
+- The cortical view vocabulary has one owner instead of eight copies, and a
+  test pins every exported `views` default to it.
+
 # ggseg.extra 1.9.9.9163
 
 - A lookup table whose labels collide once they are made safe for filenames

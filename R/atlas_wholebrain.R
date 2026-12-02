@@ -2108,7 +2108,7 @@ wholebrain_run_cortical <- function(
 wholebrain_cortical_inputs <- function(config, dirs, projection, split, opts) {
   views <- opts$views
   if (is.null(views)) {
-    views <- c("lateral", "medial", "superior", "inferior")
+    views <- cortical_views()
   }
   check_cortical_views(views)
 
