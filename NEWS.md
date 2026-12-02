@@ -5,6 +5,12 @@
   The local version did not escape a backslash, and for an atlas with no
   context it returned `"^$"`, which matches the empty string rather than
   nothing.
+# ggseg.extra 1.9.9.9164
+
+- A whole-brain build keeps the lookup table's `display` names. The hand-off
+  to the subcortical and cerebellar pipelines passed a fixed set of columns
+  and `display` was not among them, so `lut_display()` fell back to a
+  mechanical name and every curated name was lost without a word.
 
 # ggseg.extra 1.9.9.9163
 
