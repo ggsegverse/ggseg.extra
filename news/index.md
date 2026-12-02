@@ -1,5 +1,12 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9163
+
+- A lookup table whose labels collide once they are made safe for
+  filenames is rejected when the pipeline validates it, naming the rows
+  that clash. The build used to finish the meshes and snapshots first
+  and only then fail on duplicate labels.
+
 ## ggseg.extra 1.9.9.9162
 
 - A missing RNifti is reported as a missing package.
