@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9165
+
+- `context_pattern()` builds its pattern with
+  `ggseg.formats::labels_to_pattern()` rather than escaping the labels itself.
+  The local version did not escape a backslash, and for an atlas with no
+  context it returned `"^$"`, which matches the empty string rather than
+  nothing.
 # ggseg.extra 1.9.9.9164
 
 - A whole-brain build keeps the lookup table's `display` names. The hand-off
