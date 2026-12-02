@@ -1,6 +1,18 @@
 # Changelog
 
-## ggseg.extra 1.9.9.9164
+## ggseg.extra 1.9.9.9166
+
+- The cortical view vocabulary has one owner instead of eight copies,
+  and a test pins every exported `views` default to it. \# ggseg.extra
+  1.9.9.9165
+
+- [`context_pattern()`](https://ggsegverse.github.io/ggseg.extra/reference/context_pattern.md)
+  builds its pattern with
+  [`ggseg.formats::labels_to_pattern()`](https://ggsegverse.github.io/ggseg.formats/reference/labels_to_pattern.html)
+  rather than escaping the labels itself. The local version did not
+  escape a backslash, and for an atlas with no context it returned
+  `"^$"`, which matches the empty string rather than nothing. \#
+  ggseg.extra 1.9.9.9164
 
 - A whole-brain build keeps the lookup table’s `display` names. The
   hand-off to the subcortical and cerebellar pipelines passed a fixed

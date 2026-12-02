@@ -13,7 +13,7 @@ inflated mesh triangles to 2D via orthographic projection.
 create_cortical_from_annotation(
   input_annot,
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   atlas_name = NULL,

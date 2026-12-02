@@ -20,7 +20,7 @@ create_cortical_from_neuromaps(
   space = "fsaverage",
   density = "10k",
   hemisphere = c("rh", "lh"),
-  views = c("lateral", "medial", "superior", "inferior"),
+  views = cortical_views(),
   verbose = get_verbose(),
   ...,
   label_table = NULL,
