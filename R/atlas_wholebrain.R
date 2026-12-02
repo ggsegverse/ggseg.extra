@@ -2163,9 +2163,13 @@ sub_pipeline_lut <- function(colortable) {
     "B",
     "A",
     intersect("hemi", names(colortable)),
-    # The author's declaration travels with the row. Dropping it here is what
-    # made the whole-brain pipeline ignore a `context` column it was handed.
-    intersect("context", names(colortable))
+    # The author's declarations travel with the row. Dropping `context` here
+    # is what made the whole-brain pipeline ignore a column it was handed, and
+    # `display` went the same way: lut_display() falls back to a mechanical
+    # name when the column is absent, so every whole-brain subcortical and
+    # cerebellar atlas lost the curated names silently.
+    intersect("context", names(colortable)),
+    intersect("display", names(colortable))
   )
   lut <- as.data.frame(colortable[, columns, drop = FALSE])
   rownames(lut) <- NULL
