@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9164
+
+- A whole-brain build keeps the lookup table's `display` names. The hand-off
+  to the subcortical and cerebellar pipelines passed a fixed set of columns
+  and `display` was not among them, so `lut_display()` fell back to a
+  mechanical name and every curated name was lost without a word.
+
 # ggseg.extra 1.9.9.9163
 
 - A lookup table whose labels collide once they are made safe for filenames

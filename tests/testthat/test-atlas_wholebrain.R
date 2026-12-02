@@ -3854,6 +3854,31 @@ describe("sub_pipeline_lut", {
     expect_identical(sub_pipeline_lut(miccai_style()), miccai_style())
   })
 
+  it("carries the author's display names to the sub-pipeline", {
+    # lut_display() falls back to a mechanical name when the column is
+    # absent, so dropping it here lost every curated name in a whole-brain
+    # subcortical or cerebellar atlas, silently -- the same way `context`
+    # was lost before it.
+    ct <- miccai_style()
+    ct$display <- c("Right accumbens area", "Left basal forebrain")
+
+    handed_over <- sub_pipeline_lut(ct)
+
+    expect_true("display" %in% names(handed_over))
+    expect_identical(handed_over$display, ct$display)
+    expect_identical(
+      lut_display(handed_over[1, ], "fallback"),
+      "Right accumbens area"
+    )
+  })
+
+  it("still falls back when the author declared no display", {
+    expect_identical(
+      lut_display(sub_pipeline_lut(miccai_style())[1, ], "fallback"),
+      "fallback"
+    )
+  })
+
   it("carries a declared hemisphere and nothing else the pipeline added", {
     ct <- miccai_style()
     ct$hemi <- c("right", "left")
