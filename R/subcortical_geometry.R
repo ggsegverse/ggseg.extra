@@ -19,8 +19,7 @@ ensure_fs_compatible_nifti <- function(volume_file, output_dir) {
   if (is.null(hdr) || length(hdr$datatype) == 0) {
     return(volume_file)
   }
-  # FreeSurfer supports: 2 (UINT8), 4 (INT16 with slope), 8 (INT32),
-  # 16 (FLOAT32), 64 (FLOAT64). Datatype 256 (INT16 without slope) fails.
+  # FreeSurfer datatypes: 2, 4, 8, 16, 64. 256 (INT8) is not supported.
   fs_ok <- c(2L, 4L, 8L, 16L, 64L)
   if (hdr$datatype %in% fs_ok) {
     return(volume_file)
@@ -182,10 +181,7 @@ tessellate_label <- function(
     return(read_fs_surface(paths$smooth, verbose = verbose))
   }
 
-  # Kept for callers that reach a single label directly -- the cerebellar
-  # deep-nucleus loop and the tests. subcort_create_meshes() has already
-  # converted before its fan-out, and a converted volume returns here at the
-  # datatype check, so this is a header read rather than a second conversion.
+  # Kept for callers reaching a single label directly.
   volume_file <- ensure_fs_compatible_nifti(volume_file, output_dir)
 
   remapped <- tessellate_remap_label(
@@ -326,9 +322,7 @@ decimate_mesh <- function(mesh, percent = 0.5) {
 read_fs_surface <- function(file, verbose = get_verbose()) {
   dpv_file <- paste0(file, ".dpv")
 
-  # On success this is the mesh; on failure it is the condition itself, so
-  # FreeSurfer's own stderr -- not the rendered cli message -- can be chained
-  # onto whatever the fallback path reports.
+  # On failure this is the condition, carrying FreeSurfer's own stderr.
   surf2asc_result <- tryCatch(
     {
       surf2asc(file, dpv_file, verbose = verbose)
@@ -375,10 +369,7 @@ read_fs_surface <- function(file, verbose = get_verbose()) {
     surf2asc_result
   }
 
-  # A mesh whose faces point outside its vertex table would otherwise travel
-  # on as a warning and surface much later as a broken atlas. The fallback is
-  # the usual culprit: freesurferformats cannot reliably read the QUAD
-  # surfaces mri_tessellate writes.
+  # Faces pointing outside the vertex table would surface much later.
   face_idx <- unlist(mesh$faces, use.names = FALSE)
   if (!all(face_idx %in% seq_len(nrow(mesh$vertices)))) {
     cli::cli_abort(
@@ -414,9 +405,7 @@ read_fs_surface <- function(file, verbose = get_verbose()) {
 generate_colortable_from_volume <- function(volume_file) {
   vol_labels <- volume_label_ids(volume_file)
 
-  # Names are synthesized because the pipeline needs something to key on;
-  # colours are not, because nothing downstream renders with them and an
-  # invented palette would claim an authority the volume never gave us.
+  # Names are synthesized, colours are not: nothing downstream needs them.
   data.frame(
     idx = vol_labels,
     label = sprintf("region_%04d", vol_labels),

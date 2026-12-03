@@ -1,6 +1,4 @@
-# Capture the command mri_vol2surf (and friends) would run, without a
-# FreeSurfer install. Returns an environment whose `cmd` holds the last
-# command built.
+# Capture the command mri_vol2surf would run, without FreeSurfer.
 local_mock_vol2surf <- function(env = parent.frame()) {
   cap <- new.env()
   local_mocked_bindings(
@@ -249,10 +247,7 @@ local_mock_lta_convert <- function(write = TRUE, env = parent.frame()) {
     run_cmd = function(cmd, ...) {
       seen$cmd <- cmd
       if (write) {
-        # `--outlta` is the last argument, so everything after it is the
-        # path. Taking the tail and stripping quotes rather than matching
-        # them: shQuote() uses single quotes on Unix and double on
-        # Windows, and a pattern for one silently fails on the other.
+        # `--outlta` is the last argument.
         out <- gsub('^["\']|["\']$', "", sub(".*--outlta ", "", cmd))
         writeLines("lta", out)
       }
@@ -305,11 +300,7 @@ describe("lta_from_register_dat", {
 })
 
 describe("vol2vol_registration_opt lifetime", {
-  # `vol2vol_registration_opt()` now reaches `lta_from_register_dat()` through
-  # `vol2vol_registration()`, so the LTA's lifetime depends on `envir` being
-  # forwarded across that hop. Dropping the forward deletes the file the
-  # moment the opt helper returns, and the command then names a path that is
-  # already gone -- on the default `registration = "mni152"` path.
+  # vol2vol_registration_opt() now reaches lta_from_register_dat().
   it("keeps the LTA alive until its own caller returns, not its callee", {
     local_mock_lta_convert()
     reg_dat <- withr::local_tempfile(fileext = ".dat")
@@ -773,9 +764,7 @@ describe("warn_if_subject_space_volume", {
 
 describe("volume_grid", {
   it("rejects a grid with a missing dimension", {
-    # A 2-D mgz gives dim(mgh$data)[1:3] = c(x, y, NA). Without the anyNA
-    # screen that reaches `if (NA)` as "missing value where TRUE/FALSE
-    # needed" instead of the clean no-grid refusal.
+    # A 2-D mgz gives dim()[1:3] = c(x, y, NA).
     volume <- withr::local_tempfile(fileext = ".mgz")
     file.create(volume)
     local_mocked_bindings(
@@ -823,9 +812,7 @@ describe("volume_grid", {
 
 describe("scanner_to_tkreg", {
   it("is independent of voxel size for a fixed field of view", {
-    # The voxel sizes cancel out of vox2tkr %*% solve(vox2ras), which is why
-    # keying the grid check on voxel size was wrong: 1 mm and 2 mm volumes of
-    # the same extent have the SAME tkreg frame.
+    # Voxel sizes cancel out of vox2tkr %*% solve(vox2ras).
     las <- function(d, n, origin) {
       a <- cbind(c(-d, 0, 0), c(0, d, 0), c(0, 0, d))
       list(vox2ras = rbind(cbind(a, origin), c(0, 0, 0, 1)), dim = n)
@@ -840,11 +827,7 @@ describe("scanner_to_tkreg", {
 
 describe("scanner_to_tkreg against freesurferformats", {
   it("agrees with mghheader.scanner2tkreg on a real mgz", {
-    # The LIA `mdc` constant is an orthogonal LEFT factor of both maps that
-    # tkreg_mismatch() compares, so it cancels out of every difference: the
-    # sign flips could be anything and no consumer would notice. This is the
-    # only assertion that the function really is a scanner-to-tkreg
-    # transform rather than an arbitrary shared basis.
+    # The LIA mdc constant is an orthogonal left factor of both maps.
     mgz <- test_path("testdata/volumetric/aseg.mgz")
     header <- freesurferformats::read.fs.mgh(mgz, with_header = TRUE)$header
 
@@ -858,9 +841,7 @@ describe("scanner_to_tkreg against freesurferformats", {
 
 
 describe("tkreg_mismatch", {
-  # A mirror differs in the axes with the translations EQUAL, and a shifted
-  # field of view differs only in position. Measuring one without the other
-  # lets the other through silently.
+  # A mirror differs in the axes with the translations equal.
   las <- function(d, n, origin, mdc) {
     a <- mdc %*% diag(rep(d, 3))
     list(vox2ras = rbind(cbind(a, origin), c(0, 0, 0, 1)), dim = n)
@@ -905,18 +886,13 @@ describe("tkreg_mismatch", {
   })
 
   it("does not call a fraction of a degree of rotation an axis difference", {
-    # A rotated sform is NOT an axis-order error -- the permutation is
-    # identical. Comparing the linear parts unrounded made a 0.01 degree
-    # rotation (float32 sform noise, or an ANTs/FLIRT composed affine) abort
-    # as though it had been through mri_convert --conform.
+    # A rotated sform is not an axis-order error.
     expect_false(tkreg_mismatch(rotated_about_z(0.01))$axes_differ)
     expect_false(tkreg_mismatch(rotated_about_z(1))$axes_differ)
   })
 
   it("measures a rotation that the translation parts cannot see", {
-    # Rotating about the field-of-view centre leaves BOTH translations
-    # identical, so a translation-only measure reported 0.0 mm while the edge
-    # of the brain moved millimetres. Over the reference corners it shows up.
+    # Rotating about the field-of-view centre leaves both translations equal.
     grid <- rotated_about_z(1)
     a <- scanner_to_tkreg(grid)
     b <- scanner_to_tkreg(mni152_1mm_grid())
@@ -948,9 +924,7 @@ describe("check_mni152_grid", {
   })
 
   it("accepts the 2 mm grayordinate grid in silence", {
-    # The motivating case, and the one the old voxel-size test got backwards:
-    # this grid shares the reference 182x218x182 mm extent, so the transform
-    # is exact and there is nothing to warn about.
+    # The motivating case, which the old voxel-size test got backwards.
     local_mocked_bindings(volume_grid = function(...) grayordinate_2mm)
     expect_no_condition(
       expect_true(check_mni152_grid("volume.nii")),
@@ -964,17 +938,13 @@ describe("check_mni152_grid", {
   })
 
   it("refuses a conformed volume, which a determinant test lets through", {
-    # mri_convert --conform yields LIA at 1 mm: left-handed and 1 mm, so the
-    # old handedness-plus-voxel-size test passed it in total silence while
-    # the parcels were displaced by hundreds of millimetres.
+    # mri_convert --conform yields LIA at 1 mm.
     local_mocked_bindings(volume_grid = function(...) conformed)
     expect_error(check_mni152_grid("volume.nii"), "wrong axes")
   })
 
   it("refuses a shift past the tolerable ceiling", {
-    # A shift is not categorical, but it is not harmless without limit
-    # either: past about a gyrus the label lands on another structure, so
-    # warning and continuing would be the same silence this check replaced.
+    # A shift is not categorical, but not harmless without limit.
     shifted <- grid_of(1, c(4, 4, 4), c(0, 0, 0), las_mdc)
     expect_gt(tkreg_mismatch(shifted)$displacement_mm, mni152_max_shift_mm())
 
@@ -1012,9 +982,7 @@ describe("check_mni152_grid", {
   })
 
   it("accepts a tiny volume that shares the reference frame", {
-    # Guards the fixture arithmetic the call-site tests depend on: a 4x4x4
-    # volume is on the reference tkreg frame at origin (1, -19, 17), and
-    # displaced 25.5 mm at (0, 0, 0).
+    # Guards the fixture arithmetic the call-site tests depend on.
     local_mocked_bindings(
       volume_grid = function(...) {
         grid_of(1, c(4, 4, 4), mni152_frame_origin(c(4, 4, 4)), las_mdc)
@@ -1050,10 +1018,7 @@ describe("check_mni152_grid", {
     local_mocked_bindings(
       volume_grid = function(...) grid_of(1, c(4, 4, 4), c(0, 0, 0), ras_mdc)
     )
-    # expect_error() alone is indifferent to a warning raised BEFORE the abort,
-    # so it has to be nested this way round. The inversion
-    # expect_error(expect_no_warning(...)) does not work: the outer
-    # expect_error swallows the inner expectation's failure.
+    # expect_error() is indifferent to a warning raised before the abort.
     expect_no_warning(
       expect_error(check_mni152_grid("volume.nii"), "right-handed"),
       class = "ggseg_extra_mni152_displacement_warning"
@@ -1061,11 +1026,7 @@ describe("check_mni152_grid", {
   })
 
   it("accepts a real conformant volume on disk, in silence", {
-    # Everything else here mocks volume_grid(), so no test proved that a
-    # conformant FILE is accepted: fabricating the dimensions in
-    # read_nifti_grid() left every test in this block green. This writes the
-    # real FSL 2 mm grayordinate grid (91x109x91, LAS, MNI origin) and drives
-    # the check through the reader.
+    # Everything else mocks volume_grid().
     path <- withr::local_tempfile(fileext = ".nii.gz")
     img <- RNifti::asNifti(array(0L, dim = c(91L, 109L, 91L)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -1087,9 +1048,7 @@ describe("check_mni152_grid", {
   })
 
   it("warns on a real off-centre volume, blaming the caller", {
-    # The warn verdict driven from a file rather than a mock, and the only
-    # assertion that `call` reaches the condition: without it the warning is
-    # attributed to this internal helper instead of the caller.
+    # The warn verdict driven from a file rather than a mock.
     path <- withr::local_tempfile(fileext = ".nii.gz")
     img <- RNifti::asNifti(array(0L, dim = c(91L, 109L, 91L)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -1116,9 +1075,7 @@ describe("check_mni152_grid", {
   })
 
   it("refuses when no grid can be read, rather than passing silently", {
-    # Orientation is exactly what this transform depends on and exactly what
-    # an unreadable header does not state, so silence here was strictly
-    # weaker than the abort it replaced.
+    # Orientation is what this transform depends on.
     local_mocked_bindings(volume_grid = function(...) NULL)
     expect_error(check_mni152_grid("volume.nii"), "orientation is unknown")
   })

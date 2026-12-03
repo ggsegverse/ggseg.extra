@@ -1,10 +1,4 @@
 # aseg cortical ribbon ----
-#
-# Whether the FreeSurfer `aseg` can supply the grey-brain backdrop for a
-# whole-brain atlas, and the volume it becomes. Pure array geometry: it
-# asks whether the cortical ribbon is resolved or has been filled solid,
-# and builds the context volume accordingly. Separate from the pipeline
-# that consumes it because the calibration story stands on its own.
 
 #' FreeSurfer `aseg` indices for the left and right cortical ribbon
 #' @noRd
@@ -85,9 +79,7 @@ regrid_onto_aseg <- function(
   if (is.null(aseg)) {
     return(NULL)
   }
-  # NIfTI, not the `aseg`'s own `.mgz`: the volume is read back through
-  # RNifti, which does not read `.mgz` at all, and the path that does
-  # silently mirrored the result left for right.
+  # NIfTI, not .mgz: RNifti does not read .mgz at all.
   resampling <- resample_volume_to_grid(
     input_volume,
     aseg,
@@ -440,10 +432,7 @@ aseg_context_volume <- function(
 
   context[!context %in% aseg_context_idx()] <- 0L
 
-  # The gate asks whether the two volumes are in the same space, and only the
-  # cortical ribbon can answer: the posterior fossa labels are wanted precisely
-  # where the atlas has nothing, so counting them makes an atlas that labels
-  # grey matter only look mis-spaced.
+  # Only the cortical ribbon can answer whether the volumes share a space.
   ribbon <- context
   ribbon[!ribbon %in% aseg_cortex_idx()] <- 0L
   if (!ribbon_lands_on_volume(ribbon, brain_mask)) {

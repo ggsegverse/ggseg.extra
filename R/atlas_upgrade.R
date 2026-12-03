@@ -95,11 +95,7 @@ upgrade_one_atlas <- function(name, env, repair = FALSE) {
   new <- attempt$atlas
   status <- attempt$status
 
-  # ggseg.formats repairs a legacy `hemi` spelling at the boundary, so an
-  # upgrade can change stored data without the constructor ever refusing it.
-  # What separates an upgrade from a repair is whether contents changed, not
-  # which path produced the atlas -- and a repair stays opt-in, so without
-  # `repair` nothing that rewrites stored data is written.
+  # ggseg.formats repairs a legacy `hemi` spelling at the boundary.
   identical_contents <- contents_identical(old, new)
   if (!identical_contents) {
     if (!repair) {
@@ -124,9 +120,7 @@ upgrade_one_atlas <- function(name, env, repair = FALSE) {
     schema_before = before,
     schema_after = ggseg.formats::atlas_schema(new),
     identical_contents = identical_contents,
-    # A legacy list atlas carries no stamp and reads as schema 0, so the
-    # version comparison catches both kinds of staleness -- the old
-    # representation and the old schema -- without asking about S7 at all.
+    # A legacy list atlas carries no stamp and reads as schema 0.
     changed = before != ggseg.formats::atlas_schema(new),
     note = NA_character_,
     stringsAsFactors = FALSE
@@ -153,8 +147,6 @@ upgrade_or_repair <- function(old, repair) {
     return(refused(new))
   }
 
-  # The migration verbs take an atlas the constructor refuses and return one
-  # it accepts. They change stored data, which is why this is opt-in.
   repaired <- try(ggseg.formats::migrate_atlas_hemi(old), silent = TRUE)
   if (inherits(repaired, "try-error")) {
     return(refused(repaired))

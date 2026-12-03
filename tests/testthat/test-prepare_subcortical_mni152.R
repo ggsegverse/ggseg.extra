@@ -48,9 +48,7 @@ describe("prepare_subcortical_mni152 registration", {
 
   it("refuses its default mni152 registration on a right-handed volume", {
     local_mocked_bindings(check_fs = function(...) TRUE)
-    # The default is registration = "mni152", which assumes an LAS grid: on a
-    # right-handed volume -- including any this package wrote itself -- the
-    # parcels go in mirrored.
+    # The default registration = "mni152" assumes an LAS grid.
     vol_file <- right_handed_volume()
 
     expect_error(
@@ -176,16 +174,10 @@ describe("prepare_subcortical_mni152", {
 
 
 describe("prepare_subcortical_mni152 registration call", {
-  # The end-to-end test above needs a real FreeSurfer, so it is skipped
-  # wherever ordinary CI runs. These cover what the mri_vol2vol call has to
-  # get right: nearest-neighbour resampling, and the *resolved* registration.
-  # Anything else turns integer parcel ids into values the volume never held.
+  # The end-to-end test needs a real FreeSurfer.
 
   dims <- c(4L, 4L, 4L)
-  # A declared LAS affine on the reference tkreg frame -- see
-  # mni152_frame_origin() for why the origin is not (0, 0, 0) -- which is what
-  # `registration = "mni152"` requires: a bare array declares no handedness
-  # and is refused.
+  # A declared LAS affine on the reference tkreg frame.
   write_vol <- function(arr, path, voxel = 1) {
     img <- RNifti::asNifti(arr)
     RNifti::pixdim(img) <- rep(voxel, 3)
@@ -196,9 +188,7 @@ describe("prepare_subcortical_mni152 registration call", {
     path
   }
 
-  # 999 is present in the volume but absent from `labels`, so the handover
-  # assertion below actually exercises the filter rather than echoing the
-  # fixture back.
+  # 999 is in the volume but absent from `labels`.
   make_parcels <- function() {
     parcels <- array(0L, dim = dims)
     parcels[1, 1, 1] <- 211L
@@ -300,9 +290,7 @@ describe("prepare_subcortical_mni152 registration call", {
   })
 
   it("hands the wrapper the resolved registration, not the argument", {
-    # `registration = "header"` resolves to itself, so it cannot tell a
-    # resolved value from a passed-through one. A transform file can: the
-    # wrapper must receive the converted LTA, never the spelling "mni152".
+    # registration = "header" resolves to itself.
     local_mock_mni152_path()
     lta <- withr::local_tempfile(fileext = ".lta")
     local_mocked_bindings(
@@ -328,11 +316,7 @@ describe("prepare_subcortical_mni152 registration call", {
   })
 
   it("carries a 2 mm grayordinate volume through to the registration", {
-    # The motivating case: a 2 mm volume sharing the reference field of view,
-    # which is the CIFTI grayordinate situation. Every other fixture here is
-    # 1 mm, so nothing else proves a non-1 mm volume reaches mri_vol2vol with
-    # a resolved registration. It must arrive in SILENCE -- the transform is
-    # exact for this grid -- so restoring a voxel-size check makes this fail.
+    # A 2 mm volume sharing the reference field of view.
     local_mock_mni152_path()
     lta <- withr::local_tempfile(fileext = ".lta")
     local_mocked_bindings(

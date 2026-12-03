@@ -54,9 +54,7 @@ describe("subcortical_slabs", {
     arr <- array(0L, dim = c(10, 12, 14))
     arr[2:4, 5:9, 8:12] <- 17L
     f <- withr::local_tempfile(fileext = ".nii.gz")
-    # Non-RAS on disk so read_volume() must reorient; subcortical_views() owns
-    # that read, so a path must agree with the same volume already in the
-    # builder's frame rather than the raw on-disk array.
+    # Non-RAS on disk, so read_volume() must reorient.
     img <- RNifti::asNifti(arr)
     RNifti::sform(img) <- structure(diag(4), code = 2L)
     RNifti::orientation(img) <- "LAS"
@@ -222,9 +220,7 @@ describe("the views/slabs rename", {
   })
 
   it("accepts `views` without a warning", {
-    # `class =` is load-bearing: a bare expect_no_warning() does not see a
-    # lifecycle deprecation at all, so without it this passes even when the
-    # non-deprecated path warns.
+    # `class =` is load-bearing: expect_no_warning() misses lifecycle.
     expect_no_warning(
       resolve_renamed_views("V", lifecycle::deprecated(), "f"),
       class = "lifecycle_warning_deprecated"

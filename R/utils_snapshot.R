@@ -4,9 +4,7 @@
 run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
   # nolint: object_usage_linter
   # nocov start
-  # Rewrites the command to launch the Freeview GUI headlessly via `open -g`
-  # (macOS) or `fsxvfb` (Linux virtual framebuffer); neither can run under a
-  # headless CI without a display, so this branch is excluded from coverage.
+  # Freeview needs a display, so this branch cannot run under CI.
   if (no_ui) {
     if (Sys.info()["sysname"] == "Darwin") {
       fv_args <- sub("^freeview[[:space:]]*", "", cmd)
@@ -25,20 +23,8 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
   }
   # nocov end
   full_cmd <- paste0(freesurfer::get_fs(), cmd)
-  # `bash -c` stays: freesurfer::get_fs() returns a shell prologue that sources
-  # FreeSurferEnv.sh, so a shell has to evaluate it. One shell interprets the
-  # command before and after this change -- `system()` passed a single-quoted
-  # string to /bin/sh, which handed it to bash verbatim -- so what goes is the
-  # extra process, not a round of quoting.
-  #
-  # shortcut: processx buffers all stdout in memory where `ignore.stdout`
-  # discarded it at the file descriptor. Only the last 10 lines are ever
-  # read, and only on failure, so a very chatty tool over a multi-hour run
-  # holds more than it needs. Upgrade to stdout_line_callback with a ring
-  # buffer if a build ever runs out of memory here.
-  # stderr is captured rather than discarded even when it is not being shown:
-  # it is the only thing that says *why* a FreeSurfer tool failed, and these
-  # builds run for hours before they get the chance to.
+  # shortcut: processx buffers all stdout where `ignore.stdout` discarded it;
+  # use stdout_line_callback if a chatty tool ever exhausts memory.
   proc <- tryCatch(
     processx::run(
       "bash",
@@ -46,9 +32,7 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
       error_on_status = FALSE,
       echo = verbose >= 2
     ),
-    # `error_on_status = FALSE` only covers a process that started. A spawn
-    # failure throws from C, which would lose both the command being run and
-    # the condition class callers catch.
+    # A spawn failure throws from C, losing the class callers catch.
     error = function(cnd) {
       cli::cli_abort(
         c(
@@ -62,18 +46,13 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
   )
   exit_code <- proc$status
   if (exit_code != 0) {
-    # processx reports a signal as its negation where system() reported
-    # 128 + signal. Keep the number users can search for: an OOM-killed
-    # mris_* tool has always been 137 here.
+    # processx negates a signal where system() gave 128 + signal.
     # nolint next: object_usage_linter. Used in the cli template below.
     reported <- if (exit_code < 0) 128L - exit_code else exit_code
     cli::cli_abort(
       c(
         "FreeSurfer command failed (exit {reported}).",
         "x" = "{cmd}",
-        # Both streams: several FreeSurfer tools print their fatal
-        # `ERROR:` line to stdout, which was genuinely discarded before
-        # and is captured for free now.
         fs_stderr_bullets(split_stream_lines(c(proc$stdout, proc$stderr)))
       ),
       class = "ggseg_extra_fs_command_error"
@@ -85,13 +64,9 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
 
 #' Split a captured stream into non-blank lines
 #'
-#' processx hands back one string per stream, which may be empty if the
-#' command said nothing. Takes one or several, so a caller can pass both
-#' streams at once. Splits on a lone carriage return as well as a
-#' newline, because `readLines()` did and FreeSurfer tools draw progress with
-#' bare CRs: without it a whole progress log arrives as one line, which then
-#' fills the error report as a single bullet that the terminal overwrites in
-#' place.
+#' Takes one or several streams. Splits on a lone carriage return as well as
+#' a newline, as `readLines()` did, because FreeSurfer tools draw progress
+#' with bare CRs.
 #' @noRd
 split_stream_lines <- function(txt) {
   txt <- txt[!is.na(txt)]
@@ -139,9 +114,6 @@ get_contours <- function(
   rlang::check_installed("terra", reason = "for contour extraction")
   mx <- terra::global(raster_object, fun = "max", na.rm = TRUE)[1, 1]
 
-  # A projection holds presence, not brightness: anything above zero is the
-  # region. The old grey-level gate existed to find what value libpng had
-  # handed back for white, which a matrix never needs.
   if (is.na(mx) || mx <= 0) {
     return(NULL)
   }
@@ -334,8 +306,6 @@ densest_cortex_slice <- function(vol, cortex_ids, dims, axis, from, to) {
   if (all(counts == 0)) {
     return(NULL)
   }
-  # Break ties toward the slab midpoint, so a slab whose slices are equally
-  # informative keeps the position it would have had anyway.
   best <- idx[counts == max(counts)]
   mid <- (from + to) / 2
   best[which.min(abs(best - mid))]
@@ -368,16 +338,9 @@ slice_along_axis <- function(vol, axis, i) {
 detect_cortex_labels <- function(vol) {
   vol_labels <- unique(as.vector(vol))
 
-  # The plain-aseg cortex labels win whenever the volume carries both of them.
-  # An aparc+aseg parcellates the whole ribbon into 1000+/2000+ and keeps
-  # essentially no 3/42 behind, so their presence says the cortex is labelled
-  # the plain way -- whatever else happens to sit in the 1000-2999 range.
-  #
-  # That distinction matters because a subcortical parcellation embedded in an
-  # aseg routinely shifts its parcel ids clear of the aseg's own, and landing
-  # them in the 1000s used to be read as "this is an aparc+aseg". The parcels
-  # were then taken for left cortex, the right hemisphere came up empty, and
-  # the brain silhouette was drawn from the parcels instead of the ribbon.
+  # Plain-aseg 3/42 win over the 1000-2999 range: an embedded
+  # subcortical parcellation shifted into the 1000s was once read as
+  # aparc+aseg, emptying the right hemisphere.
   if (all(c(3L, 42L) %in% vol_labels)) {
     return(list(left = 3L, right = 42L))
   }

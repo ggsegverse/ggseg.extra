@@ -497,19 +497,14 @@ describe("fill_unlabelled_with_context", {
     expect_identical(fill_unlabelled_with_context(labels, "rh_cortex"), labels)
   })
 
-  # The backdrop is the part no label claimed. With no labels at all there is
-  # nothing for it to be the backdrop of, and filling anyway would turn a
-  # parcellation that failed to read into a plausible grey brain rather than
-  # the error it should be.
+  # The backdrop is the part no label claimed.
   it("adds nothing when the parcellation covers no vertex", {
     labels <- rep(NA_character_, 3L)
 
     expect_identical(fill_unlabelled_with_context(labels, "lh_cortex"), labels)
   })
 
-  # FreeSurfer ships lh.cortex.label, so a real parcellation can arrive already
-  # using the backdrop's name. Merging the two would fold a region the user
-  # coloured into the grey behind everything else, without saying so.
+  # FreeSurfer ships lh.cortex.label.
   it("leaves a parcellation that already uses the backdrop's name alone", {
     labels <- c("lh_cortex", NA_character_, "lh_a")
 
@@ -533,9 +528,7 @@ describe("fill_unlabelled_with_context", {
 
 
 describe("build_vertex_label_vector context naming", {
-  # On a cortical surface the prefix is not decoration: ggseg.formats reads the
-  # hemisphere back off it when laying views out, and a label it cannot parse
-  # becomes a view of its own, putting the backdrop beside the regions.
+  # On a cortical surface the prefix is not decoration.
   it("gives the cortical backdrop a hemisphere ggseg.formats can read", {
     vertices_df <- data.frame(
       label = "lh_a",
@@ -591,9 +584,7 @@ describe("cortical_build_sf_projected", {
   })
 
   it("normalises every geometry to MULTIPOLYGON", {
-    # A column mixing POLYGON and MULTIPOLYGON breaks st_coordinates() as
-    # soon as anything downstream casts or rbinds it, so the type is part of
-    # this function's contract rather than an accident of st_combine().
+    # A column mixing POLYGON and MULTIPOLYGON breaks st_coordinates().
     local_mocked_bindings(project_mesh_to_polygons = function(...) {
       projected_stub()
     })

@@ -66,8 +66,7 @@ read_cifti_subcortical <- function(
   list(volume = output_file, lut = cifti_subcortical_lut(cii))
 }
 
-# Before 0.17.4, read_cifti() did not default to reading every brain structure
-# in the file, so subcortical voxels could be skipped without a trace.
+# Before 0.17.4 read_cifti() did not read every brain structure.
 #' @noRd
 ciftitools_min_version <- function() {
   "0.17.4"
@@ -89,8 +88,7 @@ cifti_subcortical_volume <- function(cii) {
   volume
 }
 
-# FreeSurfer reads voxel size from pixdim and prefers the qform, so setting
-# only the sform leaves a 2 mm volume read as 1 mm and shifted.
+# FreeSurfer reads voxel size from pixdim and prefers the qform.
 #' @noRd
 write_cifti_label_volume <- function(volume, trans_mat, output_file) {
   xform <- structure(trans_mat, code = 4L)

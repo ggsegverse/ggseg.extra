@@ -7,10 +7,7 @@ options(
   rgl.useNULL = TRUE
 )
 
-# Tests stamp caches directly rather than always going through a pipeline, so
-# the test process claims the manifests the way setup_atlas_dirs() does for a
-# real run. The guard itself is tested by moving the claim, not by leaving it
-# unset here.
+# Tests stamp caches directly rather than via a pipeline.
 claim_cache_manifests()
 
 testdata_dir <- function() {
@@ -40,23 +37,17 @@ test_lut_file <- function() {
   file.path(testdata_dir(), "volumetric", "lut.txt")
 }
 
-# ggseg3d's renderer relies on a native geometry/plotly stack that segfaults
-# intermittently on the parallel Windows CI runner; the render path is not
-# OS-specific, so skip it there.
+# ggseg3d's renderer segfaults in this stack.
 skip_render_on_windows <- function() {
   skip_on_os("windows")
 }
 
-# The pipelines are tested with their atlas-building step mocked out, and the
-# accessors refuse anything that is not an atlas, so the stand-in has to be a
-# real one rather than a list carrying the class attribute.
+# The pipelines are tested with their atlas-building step mocked.
 stub_atlas <- function(
   regions = "a",
   labels = regions,
   hemi = NA_character_,
-  # The real vocabulary, so a new atlas type cannot make stub_atlas() reject
-  # a type the constructor accepts. "subcortical" stays first to keep it the
-  # default.
+  # The real vocabulary, so a new type cannot be silently rejected.
   type = c(
     "subcortical",
     setdiff(ggseg.formats::atlas_types(), "subcortical")

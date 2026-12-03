@@ -1,8 +1,6 @@
 .cap <- new.env()
 
-# Extract the atlas-creation calls from a generated data-raw/create-atlas.R.
-# The scaffold ships every pipeline commented out, so the comment prefix is
-# stripped and lines are accumulated until they parse as a complete call.
+# Extract the atlas-creation calls from a generated create-atlas.R.
 scaffold_pipeline_calls <- function(path) {
   lines <- readLines(path, warn = FALSE)
   code <- sub("^#[[:blank:]]?", "", lines[startsWith(lines, "#")])
@@ -183,9 +181,7 @@ describe("setup_atlas_repo template files", {
   })
 
   it("excludes only commented_code_linter, and only from create-atlas.R", {
-    # A blanket data-raw exclusion would also silence object_usage_linter,
-    # which is the one worth keeping there. create-atlas.R is a menu of
-    # commented-out example invocations, so only that linter misfires.
+    # A blanket data-raw exclusion would also silence object_usage_linter.
     config <- readLines(file.path(tmp, ".lintr"), warn = FALSE)
 
     expect_match(config, "create-atlas\\.R", all = FALSE)

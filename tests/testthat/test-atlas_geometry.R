@@ -436,9 +436,7 @@ describe("extract_contours", {
       .package = "furrr"
     )
 
-    # It used to warn, write an empty contours.rda and return 0 rows. The
-    # empty cache was the real damage: a later step read it back, asked for an
-    # extent, and got Inf from st_bbox() of nothing.
+    # It used to warn, write an empty contours.rda and return 0 rows.
     expect_error(
       extract_contours(input_dir, output_dir, verbose = FALSE),
       "No valid contours were extracted"
@@ -708,9 +706,7 @@ describe("make_multipolygon", {
     expect_identical(result$filenm, c("region1", "region2"))
   })
 
-  # The fixture is stamped, so the manifest check passes and the y-axis
-  # guard is what fires. No pipeline writes an unstamped contour file any
-  # more, so this is the only way left to reach that guard.
+  # The fixture is stamped, so the manifest check passes.
   it("aborts on contours cached before the y-up convention", {
     contourfile <- save_contours_fixture(
       withr::local_tempfile(fileext = ".rda"),
@@ -1340,9 +1336,7 @@ describe("smoothness scale", {
 })
 
 
-# A three-by-three grid of square parcels sharing every interior edge, with a
-# staircase along one of them so there is something to round off. Anything
-# that pulls the shared edges apart shows up as a hole in the union.
+# A 3x3 grid of parcels sharing every interior edge.
 grid_atlas <- function(n = 3L, cell = 10, steps = 8L) {
   edge <- function(from, to) {
     t <- seq(0, 1, length.out = steps + 1L)[-(steps + 1L)]
@@ -1500,9 +1494,7 @@ describe("atlas_smooth vertex budget", {
   })
 
   it("holds a vertex-moving default near the size it found", {
-    # Moving vertices cannot shrink geometry the way a close does, and on
-    # shapes already as sparse as they can be the budget has nothing to trim
-    # back to. It still has to do its job: without it the growth runs away.
+    # Moving vertices cannot shrink geometry the way a close does.
     atlas <- grid_atlas(n = 4L)
     free <- n_vertices(atlas_smooth(atlas, 0.4, vertex_budget = "free"))
     preserved <- n_vertices(atlas_smooth(atlas, 0.4))
@@ -1512,9 +1504,7 @@ describe("atlas_smooth vertex budget", {
   })
 
   it("never hands back more than the rounding gave it", {
-    # A pass that closes its own gaps can cost more vertices than the
-    # simplification saved; the trim backs such a pass out rather than
-    # leaving the geometry bigger than it found it.
+    # Closing its own gaps can cost more than the simplification saved.
     simplified <- ggseg.formats::atlas_geom(
       ggseg.formats::as_sf_atlas(atlas_simplify(grid_atlas(n = 4L), 0.25))
     )
@@ -1655,9 +1645,7 @@ describe("atlas_polish", {
     after <- ggseg.formats::atlas_sf(polished)
     untouched <- before$label == "region1"
 
-    # Shape, not encoding: geometry_op_subset() runs st_make_valid() over the
-    # whole table, so an excluded row can come back with collinear vertices
-    # dropped. It must not come back a different shape.
+    # geometry_op_subset() runs st_make_valid() over the whole frame.
     expect_true(sf::st_equals(
       sf::st_geometry(after)[untouched],
       sf::st_geometry(before)[untouched],
@@ -1783,11 +1771,7 @@ describe("label selection by function", {
 
 
 describe("labels and exclude leave everything else untouched", {
-  # `exclude` has to mean untouched. Keeping a row out of the operation is not
-  # enough on its own: these verbs round-trip the atlas through sf, repair
-  # validity, close gaps and trim corners, and each of those ran over the whole
-  # frame. An excluded label came back with its geometry rewritten -- same
-  # shape, different vertices -- which no caller asked for.
+  # `exclude` has to mean untouched.
   geom_of <- function(atlas, label) {
     g <- ggseg.formats::atlas_geom(atlas)
     g$geometry[[which(g$label == label)]]
@@ -1849,10 +1833,7 @@ describe("labels and exclude leave everything else untouched", {
   })
 
   it("keeps each view's geometry on its own row for a multi-view sf atlas", {
-    # The match key carries `view` as well as `label`. An sf atlas keeps one
-    # row per label per view, so without the view component every row of a
-    # label collapses onto the first and each one comes back holding another
-    # view's polygon -- the wrong anatomy, not a shifted outline.
+    # The match key carries `view` as well as `label`.
     a <- ggseg.formats::as_sf_atlas(aseg())
     g <- ggseg.formats::atlas_geom(a)
     b <- atlas_smooth(a, smoothness = 1, exclude = "^cortex")
@@ -1926,10 +1907,7 @@ describe("claim_pieces()", {
   }
 
   it("gives a sliver to a bordering row the operation selected", {
-    # A sliver handed to an unselected row is thrown away: that row's
-    # geometry is restored verbatim afterwards, so the merge is undone and
-    # the gap stays open. Preferring a selected neighbour closes it without
-    # reaching outside the selection.
+    # A sliver handed to an unselected row is thrown away.
     geom <- sf::st_sfc(square(0, 0), square(1, 0))
     sliver <- sf::st_sfc(square(0.9, 0.2, 0.2))
 

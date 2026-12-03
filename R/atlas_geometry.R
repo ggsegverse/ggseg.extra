@@ -1,5 +1,4 @@
 # Geometry processing functions for atlas creation ----
-# These functions are shared across volumetric and cortical atlas pipelines
 
 #' Round off an atlas's voxel staircase
 #'
@@ -138,8 +137,6 @@ atlas_smooth <- function(
     return(atlas)
   }
 
-  # Smoothing is an sf/GEOS operation; work on the sf representation and
-  # restore the atlas's original representation afterwards.
   was_polygon <- ggseg.formats::is_atlas_polygon(atlas)
   sf_data <- ggseg.formats::atlas_geom(ggseg.formats::as_sf_atlas(atlas))
 
@@ -341,13 +338,8 @@ atlas_dilate <- function(atlas, amount, labels = NULL, exclude = NULL) {
   emptied <- sf::st_is_empty(sf_data$geometry)
   sf_data <- sf_data[!emptied, , drop = FALSE]
 
-  # Buffering only writes into the masked rows, so an unselected row is never
-  # reshaped here -- but the sf round-trip still re-creates its coordinate
-  # columns, which on an atlas storing them as arrays returns a row that is
-  # equal without being identical. The original is captured before `atlas` is
-  # reassigned, or the restore would read back the rehydrated object and do
-  # nothing. Rows erosion removed are not resurrected: the restore only writes
-  # to keys that still exist.
+  # The sf round-trip re-creates coordinate columns, so an excluded row
+  # must be restored verbatim.
   original <- atlas
   atlas <- rehydrate_smoothed_atlas(atlas, sf_data, was_polygon)
   atlas <- drop_eroded_regions(atlas, unique(sf_data$label), emptied)
@@ -388,9 +380,8 @@ count_vertices <- function(atlas) {
   sf_data <- ggseg.formats::atlas_sf(atlas)
   counts <- vertices_per_row(sf_data)
 
-  # exclude = NULL keeps a missing label as its own level. Dropping it would
-  # lose its vertices from the total, which is the one number this function
-  # promises to agree with the large-atlas warning on.
+  # exclude = NULL keeps a missing label as its own level, so its
+  # vertices still count toward the total.
   labels <- factor(
     sf_data$label,
     levels = unique(sf_data$label),
@@ -534,8 +525,7 @@ trim_rounded_corners <- function(
     if (isTRUE(close_gaps)) {
       sf_data <- close_gaps_by_view(sf_data, previous, rows)
     }
-    # Closing the gaps the simplification opened can cost more vertices than
-    # the simplification saved, so a pass is kept only if it came out ahead.
+    # Closing the gaps can cost more vertices than the pass saved.
     trimmed <- sum(vertices_per_row(sf_data[rows, , drop = FALSE]))
     if (trimmed >= grown) {
       return(previous)
@@ -638,11 +628,8 @@ extract_contours <- function(
   contours <- combine_region_contours(contourobjs)
   contours <- filter_valid_geometries(contours)
   if (nrow(contours) == 0) {
-    # Warning and carrying on wrote an empty contours.rda, and the first
-    # consumer to ask for an extent got Inf from st_bbox() of nothing. The
-    # cause is nearly always a vertex_size_limits that excludes every
-    # polygon: it counts VERTICES per polygon, and real ones have tens to
-    # thousands.
+    # Carrying on wrote an empty contours.rda, and st_bbox() of nothing
+    # gave the first consumer Inf.
     cli::cli_abort(c(
       "No valid contours were extracted.",
       "i" = "An atlas needs at least one polygon; carrying on writes an
@@ -805,10 +792,8 @@ geometry_op_subset <- function(sf_data, labels, exclude, op, what) {
   }
 
   sf_data$.op_order <- seq_len(nrow(sf_data))
-  # Validity is repaired on the rows the operation touched, not on the whole
-  # frame. `st_make_valid()` normalises a polygon whether or not it needed
-  # repairing, so running it over the unselected rows rewrote geometry the
-  # caller asked to be left alone.
+  # st_make_valid() normalises whether or not repair was needed, so it
+  # must not touch unselected rows.
   target <- sf::st_make_valid(op(sf_data[mask, , drop = FALSE]))
   rest <- sf_data[!mask, , drop = FALSE]
 
@@ -848,18 +833,7 @@ restore_unselected <- function(result, original, labels, exclude) {
     return(result)
   }
 
-  # sf keeps one row per label and view; the polygon representation keeps one
-  # row per label and carries the view inside the nested geometry.
-  #
-  # Two things the obvious `paste(label, view)` gets wrong. A space separator
-  # is ambiguous -- label "a b" with view "c" keys the same as label "a" with
-  # view "b c" -- so the parts are joined on a character no label contains.
-  # And nothing makes label and view unique together: `validate_sf()` enforces
-  # no such constraint, unlike `validate_polygons()`. `match()` returns the
-  # first hit, so duplicate keys would all resolve to one destination and the
-  # assignment would write one row's geometry onto another's. Numbering each
-  # occurrence within its group keeps every row addressable; row order is
-  # stable because `geometry_op_subset()` restores it from `.op_order`.
+  # paste(label, view) is wrong here: a space is legal in a label.
   key <- function(d) {
     base <- if ("view" %in% names(d)) {
       paste(d$label, d$view, sep = "\x1f")
@@ -878,9 +852,6 @@ restore_unselected <- function(result, original, labels, exclude) {
     return(result)
   }
 
-  # One assignment serves both representations: `validate_sf()` requires the
-  # geometry column to be named `geometry`, and the polygon representation
-  # names its list-column the same, so there is no sf-specific case to make.
   after$geometry[hit[found]] <- before$geometry[unselected][found]
 
   ggseg.formats::set_atlas_geom(result, after)
@@ -911,9 +882,6 @@ drop_eroded_regions <- function(atlas, surviving_labels, emptied) {
   ))
 
   core <- ggseg.formats::atlas_core(atlas)
-  # core and palette are keyed on the same labels, so they move together or
-  # the intermediate atlas is invalid; the setter lands both in one step and
-  # carries the palette across for the labels that survive.
   ggseg.formats::set_atlas_core(
     atlas,
     core[!core$label %in% lost, , drop = FALSE]
@@ -957,9 +925,6 @@ simplify_sf_topology <- function(sf_data, keep = 0.05) {
     length(unique(sf_data[[group_col]])) > 1
 
   if (multi_group) {
-    # Each view is a separate picture, so shared boundaries are only shared
-    # within one. Row order is draw order, so the groups are put back in the
-    # order they arrived in rather than the order they were simplified in.
     groups <- split(seq_len(nrow(sf_data)), sf_data[[group_col]])
     parts <- lapply(groups, function(rows) {
       group_sf <- sf_data[rows, , drop = FALSE]
@@ -975,8 +940,7 @@ simplify_sf_topology <- function(sf_data, keep = 0.05) {
     sf_data <- rmapshaper::ms_simplify(sf_data, keep = keep, keep_shapes = TRUE)
   }
 
-  # Drop the temporary grouping column in both paths so it never leaks into
-  # the returned atlas (a stray column breaks rbind() in smooth_sf_subset()).
+  # A stray grouping column breaks rbind() in smooth_sf_subset().
   if (".view_group" %in% names(sf_data)) {
     sf_data$.view_group <- NULL
   }
@@ -1018,8 +982,6 @@ smooth_sf_light <- function(
     "smoothr",
     reason = paste0("for the \"", method, "\" smoothing method")
   )
-  # Corner-rounding methods move vertices rather than dilating the shape, so
-  # every ring survives and enclosed holes stay open.
   native <- native_smoothness(smoothness, method)
   args <- switch(
     method,
@@ -1062,9 +1024,7 @@ check_smoothness <- function(smoothness) {
 }
 
 
-# Native parameter reached at smoothness = 1, per method. `spline` takes a
-# vertex multiplier that is only meaningful from 2 upwards, so it is scaled
-# between that floor and its maximum rather than from zero.
+# spline's multiplier is meaningless below 2, so it scales from there.
 smoothness_scale <- list(
   close = 5,
   chaikin = 5,
@@ -1422,12 +1382,8 @@ polygons_within <- function(g) {
 #' @noRd
 claim_pieces <- function(pieces, geom, selected = NULL) {
   bordering <- sf::st_intersects(pieces, sf::st_boundary(geom))
-  # A sliver handed to a row the caller excluded is a sliver thrown away: the
-  # unselected geometry is restored verbatim afterwards, so the merge is
-  # undone and the gap stays open. Preferring a bordering row the operation
-  # did touch closes it without reaching outside the selection. The slivers
-  # lie along the boundary the operation moved, so such a row almost always
-  # borders them; where none does, the first bordering row still takes it.
+  # A sliver merged into an excluded row is undone by the verbatim
+  # restore, leaving the gap open.
   prefer <- function(hit) {
     if (length(hit) == 0L) {
       return(NA_integer_)
@@ -1529,9 +1485,6 @@ settle_smoothed_geometry <- function(
   if (isTRUE(close_gaps)) {
     sf_data <- close_gaps_by_view(sf_data, before, selected)
   }
-  # Arc-length smoothing moves vertices without adding any, so there is no
-  # rounding growth for the budget to take back -- and running the
-  # simplification pass anyway would move shapes for nothing.
   if (identical(vertex_budget, "preserve") && !identical(method, "arc")) {
     sf_data <- trim_rounded_corners(
       sf_data,

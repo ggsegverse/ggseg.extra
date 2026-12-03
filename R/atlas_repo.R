@@ -224,8 +224,7 @@ download_atlas_template <- function(url = template_url()) {
 
   if (!dir.exists(fallback)) {
     # nocov start
-    # Defensive: the bundled fallback ships with the package, so a correct
-    # install always finds it; this abort is unreachable in practice.
+    # Defensive: the bundled fallback ships with the package.
     cli::cli_abort(c(
       "Template not found",
       "x" = "Could not download template or find bundled fallback",
@@ -239,9 +238,7 @@ download_atlas_template <- function(url = template_url()) {
 
 
 # nocov start
-# Network download over GitHub + archive extraction: unavailable on CI, so the
-# whole helper is excluded from coverage (download_atlas_template's fallback
-# path is tested).
+# Network + archive extraction, so unavailable on CI.
 #' @keywords internal
 #' @noRd
 try_download_template <- function(url) {
@@ -485,10 +482,7 @@ copy_template_files <- function(path, template_dir) {
     all.files = TRUE,
     no.. = TRUE
   )
-  # .github/ in the template is the template's own infrastructure (its
-  # smoke-test workflow and the scripts that drive it), not something a
-  # generated package should carry. Workflows come from
-  # use_atlas_github_actions() instead.
+  # .github/ is the template's own infrastructure, not an atlas's.
   files <- files[!grepl("^\\.git(/|$)|^\\.github(/|$)", files)]
 
   for (f in files) {

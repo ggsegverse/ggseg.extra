@@ -105,9 +105,7 @@ describe("atlas_view_remove_sparse()", {
   })
 })
 
-# Empty a view without naming it: take out exactly the regions one view
-# draws. Those regions appear in the other views too, so they thin out
-# while the chosen view is left drawing nothing but context.
+# Empty a view without naming it.
 empty_one_view <- function(atlas, view) {
   context <- ggseg.formats::atlas_context(atlas)
   pairs <- view_label_pairs(atlas)
@@ -156,10 +154,7 @@ describe("atlas_view_remove_empty()", {
     expect_equal(atlas_view_remove_empty(atlas), atlas)
   })
 
-  # Two notions of "empty" live in the ecosystem -- this counts drawn
-  # regions per view, ggseg.formats reads core membership. They have to be
-  # the same notion, or the reporter and this verb disagree about what they
-  # are talking about.
+  # Two notions of "empty" live in the ecosystem.
   it("drops exactly the views atlas_view_region_counts() scores zero", {
     atlas <- ggseg.formats::aseg()
     target <- ggseg.formats::atlas_views(atlas)[[
@@ -214,10 +209,7 @@ describe("atlas_view_remove_empty()", {
   })
 
   it("errors rather than returning an atlas with no views left", {
-    # Contextual, not removed: the geometry survives and keeps drawing, so
-    # every view still exists and every one of them draws no *region*.
-    # Removing the regions outright takes their geometry with them and
-    # leaves no view to be empty in the first place.
+    # Contextual, not removed: the geometry survives and keeps drawing.
     all_context <- ggseg.formats::atlas_region_contextual(
       ggseg.formats::aseg(),
       ".",

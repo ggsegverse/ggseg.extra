@@ -392,9 +392,7 @@ describe("coords2sf polygon closing", {
 
 
 describe("coords2sf() ring hierarchy", {
-  # A square with a square hole. `.subid` is the ring index within a polygon
-  # (1 = exterior, 2+ = holes); treating each ring as its own polygon fills the
-  # hole, which turns thin ribbons (a cortical slice) into solid blobs.
+  # A square with a hole; .subid is the ring index.
   ring_coords <- function() {
     outer <- data.frame(
       .long = c(0, 10, 10, 0),

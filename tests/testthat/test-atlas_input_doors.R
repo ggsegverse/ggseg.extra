@@ -1,10 +1,4 @@
-# An atlas reaches these verbs in one of three representations: the S7 object
-# this release builds, the plain tagged list every atlas package published
-# before ggseg.formats 3.0.0 still ships, and an S7 atlas stamped with an
-# older schema. Editing a published atlas is what this package's verbs are
-# for, so the legacy list is the common case rather than the exotic one --
-# and every other fixture in this suite is a current S7 atlas, which is how
-# three legacy-only bugs got through.
+# An atlas reaches these verbs in one of three representations.
 
 door_atlas <- function() {
   square <- function(x0, y0, side = 1) {
@@ -64,9 +58,7 @@ representations <- list(
   stale_schema = as_stale_atlas
 )
 
-# An S7 object carries a frozen copy of its class, and two copies of the same
-# class are not `identical()`, so comparing the objects whole would report a
-# difference that is not one. Compare everything an atlas actually holds.
+# An S7 object carries a frozen copy of its class.
 expect_same_atlas <- function(object, expected) {
   expect_identical(
     ggseg.formats::atlas_name(object),

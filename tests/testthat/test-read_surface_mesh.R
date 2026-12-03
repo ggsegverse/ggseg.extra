@@ -42,9 +42,7 @@ describe("shift_face_base()", {
   })
 
   it("returns integers even when handed doubles", {
-    # read_fs_surface() and freesurferformats both hand back doubles, and a
-    # vertex number stored as a measurement compares equal to its own
-    # rounding error rather than exactly.
+    # Both readers hand back doubles.
     out <- shift_face_base(
       data.frame(i = 1, j = 2, k = 3),
       from = 1L,
@@ -140,10 +138,7 @@ describe("read_surface_mesh()", {
 })
 
 describe("read_surface_mesh() reproduces the bundled meshes", {
-  # The reason this matters: formats' build script asserts the geometry it
-  # writes is identical to what is already bundled. If reading through here
-  # moved a coordinate, switching that script over would either fail the
-  # assertion or silently replace the geometry every atlas indexes.
+  # formats' build script asserts the geometry it writes.
   it("returns exactly the vertices and faces ggseg.formats ships", {
     home <- Sys.getenv("FREESURFER_HOME")
     skip_if(!nzchar(home), "FREESURFER_HOME not set")

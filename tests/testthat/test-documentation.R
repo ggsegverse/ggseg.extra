@@ -1,33 +1,18 @@
 describe("documented examples", {
-  # Every example in the package is wrapped in \dontrun{}, so R CMD check
-  # never executes one: they need FreeSurfer, a subject directory and hours.
-  # \donttest{} would not help, because that *does* run under
-  # --run-donttest and would fail for want of FreeSurfer. So the examples are
-  # parsed rather than run, which catches the failure that can actually
-  # happen here -- an argument renamed in a signature, leaving the example
-  # calling something that no longer exists while every check stays green.
+  # Every example is wrapped in \dontrun{}, so R CMD check never runs them.
 
-  # Arguments a function deliberately takes through `...` rather than as a
-  # formal. Each entry is a decision, not an oversight, so the list is short
-  # and explicit: anything absent from it must match a formal.
+  # Arguments deliberately taken through `...`.
   dots_arguments <- list(
     # The RStudio New Project wizard passes its fields through `...`.
     new_project_setup_atlas_repo = "atlas_name"
   )
 
-  # Functions whose `...` forwards to another exported function, so that
-  # function's formals are legitimate arguments too. Declaring the target
-  # rather than listing names keeps the check honest: an argument retired from
-  # the target stops being a formal there and is caught here, which is exactly
-  # how `tube_radius` was found still documented after `tube_opts` replaced it.
+  # Functions whose `...` forwards to another exported function.
   dots_forwarded_to <- list(
     create_tract_from_volume = "create_tract_from_tractography"
   )
 
-  # Under R CMD check the package is installed and its help database is the
-  # thing to read. Under devtools the source man/ is present and the installed
-  # database is either absent or stale, so that wins. Either way the Rd read
-  # here is the Rd of the build being tested.
+  # Under R CMD check the installed help database is what is read.
   package_rd_db <- function() {
     root <- test_path("..", "..")
     if (dir.exists(file.path(root, "man"))) {

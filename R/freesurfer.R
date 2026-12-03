@@ -73,12 +73,8 @@ mri_surf2surf_rereg <- function(
   invisible(run_cmd(cmd, verbose = verbose))
 }
 
-# Releases before 1.9.0 lack `fs_sitrep()`, and lack `mri_vol2vol()` and
-# `fs_flag_cmd()` entirely -- both are new in 1.9.0 and both are reached by
-# `prepare_subcortical_mni152()`. A bare presence check passes on an older
-# release and the pipeline fails later, so the floor is a version. Tests that
-# mock a 1.9.0-only binding must name this floor too: mocking a binding that
-# does not exist errors rather than skips.
+# Version floor, not presence: 1.9.0 adds mri_vol2vol()/fs_flag_cmd().
+# Mocking a binding that does not exist errors rather than skips.
 #' @noRd
 freesurfer_min_version <- function() {
   "1.9.0"
@@ -373,8 +369,6 @@ volume_grid <- function(input_volume) {
     error = function(e) NULL
   )
 
-  # Both readers screen the affine themselves. The dimensions they do not:
-  # a 2-D mgz yields NA for the third, and tkreg needs all three.
   if (is.null(grid)) {
     return(NULL)
   }
@@ -566,8 +560,6 @@ check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
     )
   }
 
-  # Reported before the general axis-order message, and before computing the
-  # mismatch, because it is the common case and names the consequence.
   if (det(grid$vox2ras[1:3, 1:3]) > 0) {
     cli::cli_abort(
       c(
@@ -618,9 +610,7 @@ check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
     )
   }
 
-  # Anisotropic volumes take the SMALLEST voxel: a thick-slice volume must not
-  # be allowed millimetres of silent in-plane error on the strength of its
-  # slice thickness.
+  # Smallest voxel: a thick slice must not licence in-plane error.
   voxel_sizes <- sqrt(colSums(grid$vox2ras[1:3, 1:3]^2))
   if (mismatch$displacement_mm > min(voxel_sizes)) {
     cli::cli_warn(
@@ -632,9 +622,7 @@ check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
           {.val {round(mismatch$displacement_mm, 1)}} mm. They keep their axis
           order, and the shift is under {.val {mni152_max_shift_mm()}} mm, so
           this is a warning rather than a refusal.",
-        # Not every caller exposes `registration`: read_neuromaps_volume()
-        # hardcodes "mni152" and takes no such argument, so the remedy must
-        # not name one unconditionally.
+        # read_neuromaps_volume() takes no `registration`, so do not name one.
         "i" = "If the placement must be exact, resample onto the 1 mm LAS
           MNI152 grid first. Callers that expose {.arg registration} also
           accept {.code registration = \"header\"}."
@@ -694,8 +682,6 @@ validate_registration <- function(registration, subject, input_volume = NULL) {
     return(invisible(NULL))
   }
 
-  # FreeSurfer's own transform is resolved at projection time, so a pipeline
-  # whose projection is cached or skipped needs no FreeSurfer installation.
   if (!is.null(input_volume)) {
     check_mni152_grid(input_volume)
   }

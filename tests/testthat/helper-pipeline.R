@@ -6,12 +6,7 @@ mock_future_map2 <- function(.x, .y, .f, ...) {
   mapply(.f, .x, .y, SIMPLIFY = FALSE)
 }
 
-# Real directories from the real setup_atlas_dirs(), not a hand-built list.
-# These used to return two or three unrelated tempdirs, a shape the pipeline
-# never sees: production nests snapshots/ and meshes/ under base/, which is why
-# finalize_atlas() can clear the intermediates with a single recursive unlink()
-# of base. Siblings survive that, so a test using the old shape could not tell
-# cleanup from a no-op.
+# Real directories from setup_atlas_dirs(), not a hand-built list.
 local_atlas_dirs <- function() {
   setup_atlas_dirs(
     withr::local_tempdir(.local_envir = parent.frame()),
@@ -85,11 +80,7 @@ local_cache_file <- function(
   file
 }
 
-# Runs the calling test from a fresh temp directory, with pipeline output
-# going to a relative "out" directory. Inputs created there by relative name
-# are reported by that name, so pipeline messages read the same on every run
-# and machine. Resolve test_path() fixtures before calling this: they are
-# relative to tests/testthat.
+# Runs the test from a fresh temp directory.
 local_test_workdir <- function(env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   withr::local_dir(dir, .local_envir = env)
@@ -196,9 +187,7 @@ mock_ggseg_atlas <- function(returns = NULL) {
     ggseg.formats::assert_atlas_core(core, atlas)
     testthat::expect_gt(nrow(core), 0L)
     if (!is.null(palette)) {
-      # `label` is the key a palette is built on ecosystem-wide, so a palette
-      # naming anything else cannot colour the atlas it ships with. Not part of
-      # assert_atlas_core(), which judges `core` alone.
+      # `label` is the key a palette is built on ecosystem-wide.
       testthat::expect_true(all(names(palette) %in% core$label))
     }
 

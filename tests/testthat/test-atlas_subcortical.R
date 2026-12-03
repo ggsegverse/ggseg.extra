@@ -1036,10 +1036,7 @@ describe("subcort_resolve_snapshots", {
   })
 
   it("still verifies the snapshots when step 4 was requested", {
-    # The volume the wholebrain pipeline hands down is not cache-stamped, so a
-    # reusable slabs.rds is no guarantee the projections match it. Returning
-    # early here is what made step 5 trace stale files and abort with "No
-    # contours were extracted from any region".
+    # The wholebrain volume is not cache-stamped.
     seen <- new.env(parent = emptyenv())
     local_mocked_bindings(
       load_or_run_step = reuse,
@@ -1237,9 +1234,7 @@ describe("subcortical pipeline snapshot pruning", {
 
 describe("create_wm_from_volume()", {
   it("is the subcortical pipeline under another name", {
-    # The whole design: one pipeline, two types. Asserted by capturing what
-    # the wrapper hands over rather than by rebuilding an atlas, so the test
-    # says what it means -- that nothing differs but the type.
+    # One pipeline, two types.
     seen <- new.env()
     local_mocked_bindings(
       create_subcortical_from_volume = function(...) {
@@ -1322,9 +1317,7 @@ describe("create_wm_from_volume()", {
 
 describe("the pre-0.1.0 `wm` spelling", {
   it("is accepted as the type, deprecated", {
-    # arg_match0() would otherwise abort on a build script written against
-    # the old spelling. expect_no_warning() cannot see a lifecycle warning
-    # without the class, so name it.
+    # arg_match0() would abort on a script written against the old spelling.
     expect_warning(
       out <- migrate_atlas_type_arg("wm"),
       class = "lifecycle_warning_deprecated"

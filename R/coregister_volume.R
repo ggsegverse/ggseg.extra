@@ -233,9 +233,6 @@ project_volume_anatomical <- function(
   reg_file <- resolve_registration(registration)$path
   check_registration_grid(reg_file, dim(prep$arr_aparc), dim(prep$arr))
 
-  # The protected context is knowable now, so the ids it rules out fail here
-  # rather than after registration has run. project_merged_labels() repeats
-  # the check against everything that actually survived.
   validate_ids_clear_of_context(
     parcel_ids = prep$label_ids,
     shifted_ids = as.integer(prep$label_ids) + id_offset,
@@ -575,8 +572,7 @@ validate_ids_clear_of_context <- function(
 ) {
   parcel_ids <- as.integer(parcel_ids)
   shifted_ids <- as.integer(shifted_ids)
-  # Recycling would quietly report the wrong ids rather than fail, and this
-  # is the guard that exists to stop a silent mismatch.
+  # Recycling would report the wrong ids rather than fail.
   stopifnot(length(parcel_ids) == length(shifted_ids))
 
   context_ids <- setdiff(
@@ -882,8 +878,7 @@ warn_labels_lost_to_protection <- function(
     return(invisible(NULL))
   }
 
-  # argmax_idx indexes into label_ids, and is NA wherever no label won the
-  # voxel, so those have to go before they index label_ids as NA.
+  # argmax_idx is NA wherever no label won the voxel.
   had <- unique(argmax_idx[kept_before])
   left <- unique(argmax_idx[kept_after])
   lost <- setdiff(had[!is.na(had)], left[!is.na(left)])

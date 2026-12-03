@@ -1,13 +1,6 @@
 # Snapshot functions ----
 
 # Volume extraction helpers ----
-# These functions handle all orientation logic for converting 3D volumes
-# to 2D images with correct neuroimaging orientation.
-#
-# Standard neuroimaging conventions (RAS coordinates):
-# - Axial: looking from above, anterior at top, left on left (neurological)
-# - Coronal: looking from front, superior at top, left on left
-# - Sagittal: looking from left, superior at top, anterior at right
 
 #' Extract 2D slice from 3D volume
 #'
@@ -223,11 +216,7 @@ snapshot_cortex_slice <- function(
 
 #' @noRd
 cortex_slice_label <- function(hemi) {
-  # extract_hemi_from_view() returns NULL for every view but sagittal, and
-  # paste0("cortex_", NULL) is "cortex_" -- a trailing underscore the user
-  # then sees in atlas_geom(). An axial or coronal context slice has no
-  # hemisphere to name, so it is just "cortex". context_pattern() matches
-  # either, so nothing downstream changes.
+  # paste0("cortex_", NULL) is "cortex_", not "cortex".
   if (length(hemi) == 0L || is.na(hemi) || !nzchar(hemi)) {
     return("cortex")
   }

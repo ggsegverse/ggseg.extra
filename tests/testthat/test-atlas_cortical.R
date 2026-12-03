@@ -3,10 +3,7 @@
 # nolint next: object_length_linter.
 mock_cortical_pipeline_bindings <- function() {
   list(
-    # Geometry for the labels core actually declares. A real build cannot
-    # produce a polygon for a region absent from core, so a mock with a fixed
-    # label hides anything that reconciles the two -- and drifts the moment a
-    # test passes different components.
+    # Geometry for the labels core actually declares.
     cortical_build_sf_projected = function(components, ...) {
       do.call(rbind, lapply(components$core$label, mock_sf_polygon))
     },
@@ -1093,10 +1090,7 @@ describe("create_cortical_from_annotation unknown context", {
       hemi = rep(c("left", "right"), each = n_regions),
       region = rep(regions, 2),
       label = paste(rep(c("lh", "rh"), each = n_regions), regions, sep = "_"),
-      # Context keeps the backdrop grey; the parcels get colours of their
-      # own, as a real annotation's would. A table where every region is the
-      # backdrop grey carries no colour at all, and the atlas would rightly
-      # report no palette.
+      # Context keeps the backdrop grey; parcels get their own colours.
       colour = rep(
         ifelse(
           is_context_region(regions) | grepl("medial", regions, TRUE),
@@ -1182,9 +1176,7 @@ describe("create_cortical_from_annotation unknown context", {
 
 
 describe("cortical_finalize", {
-  # Every create_*() routes through this or finalize_atlas(), so the pair of
-  # them is where "nothing ships carrying sf" is decided. finalize_atlas()
-  # already has this test; this is the other half.
+  # Every create_*() routes through this or finalize_atlas().
   finalize <- function(atlas) {
     cortical_finalize(
       atlas,
@@ -1220,9 +1212,7 @@ describe("cortical_finalize", {
   })
 
   it("leaves an atlas that carries no 2D geometry alone", {
-    # A vertex-only atlas is neither sf nor polygons, and stays that way.
-    # The invariant is that nothing ships *as sf*, not that everything is
-    # polygons -- there is nothing here to convert.
+    # A vertex-only atlas is neither sf nor polygons.
     atlas <- ggseg.formats::ggseg_atlas(
       atlas = "t",
       type = "cortical",

@@ -2082,14 +2082,10 @@ describe("wholebrain_classify_labels additional verbose branches", {
   })
 
   it("checks cortical_labels and cerebellar_labels too", {
-    # Only subcortical_labels used to be checked, so a typo in either of the
-    # other two was intersect()ed away and the label the caller meant went to
-    # automatic classification instead -- the override replaced by a guess.
+    # Only subcortical_labels used to be checked.
     ad <- make_atlas_data_v("region_a", 10)
 
-    # The second warning is the harm itself: with the override not matching,
-    # the label it was meant to classify falls through to the vertex-count
-    # guess. Asserting both says the typo is reported *and* what it costs.
+    # The second warning is the harm itself.
     expect_warning(
       expect_warning(
         wholebrain_classify_labels(
@@ -2276,9 +2272,7 @@ describe("wholebrain_refine_cortical_projection", {
 
 describe("fill_missing_rgb", {
   it("adds missing R/G/B/A columns without inventing colours", {
-    # A table with no colour columns carries no colours, so it gets the
-    # columns and nothing else: the atlas will report no palette, and
-    # plotting supplies one.
+    # A table with no colour columns carries no colours.
     ct <- data.frame(
       idx = 1:2,
       label = c("a", "b"),
@@ -2773,9 +2767,7 @@ describe("wholebrain_cerebellar_to_suit", {
     dirs <- list(base = withr::local_tempdir())
     .cap$captured <- NULL
     .cap$template <- NULL
-    # Separate slots on purpose: transform_mni_to_suit() forces its own
-    # arguments, so the deformation-field call runs partway through the
-    # capture and one shared slot would overwrite the other.
+    # transform_mni_to_suit() forces its own arguments.
     local_mocked_bindings(
       suit_deformation_field = function(template, ...) {
         .cap$template <- template
@@ -2934,9 +2926,7 @@ describe("wholebrain_prepare_subcortical_volume left-high", {
 
   it("splits cortex at the 1-based midline voxel", {
     local_no_aseg_ribbon()
-    # 5 cortical voxels along x (3x3 in y/z so read_volume keeps it 3D);
-    # world_x = voxel_x - 2, so the world origin sits at 0-based voxel 2
-    # (1-based voxel 3).
+    # 5 cortical voxels along x, 3x3 in y/z so read_volume keeps it 3D.
     arr <- array(1000L, dim = c(5, 3, 3))
     nii <- RNifti::asNifti(arr)
     m <- diag(4)
@@ -2954,9 +2944,7 @@ describe("wholebrain_prepare_subcortical_volume left-high", {
     )
 
     arr_out <- as.array(RNifti::readNifti(out_file))
-    # Midline is 1-based voxel 3: x-slices 1-3 left (3L), 4-5 right (42L),
-    # each slice holding 3x3 = 9 voxels. The pre-fix 0-based midline (2)
-    # would have given 18 left / 27 right.
+    # Midline is 1-based voxel 3.
     expect_identical(sum(arr_out == 3L), 27L)
     expect_identical(sum(arr_out == 42L), 18L)
   })
@@ -3467,9 +3455,7 @@ describe("wholebrain cortex context on a coarse grid", {
     RNifti::writeNifti(as_oriented_nifti(arr), vol_file)
     out_file <- withr::local_tempfile(fileext = ".nii.gz")
 
-    # A solid mantle six times the ribbon, but a ribbon one voxel thick:
-    # what a 4 mm parcellation resamples the aseg into. With no finer grid
-    # to move to, the atlas's own labels are still the best silhouette.
+    # A solid mantle six times the ribbon, one voxel thick.
     left <- right <- array(FALSE, dim = dim(arr))
     left[1, , ] <- TRUE
     right[12, , ] <- TRUE
@@ -3598,9 +3584,7 @@ describe("posterior fossa context", {
   })
 
   it("fills the fossa even when the atlas keeps its own cortical ribbon", {
-    # Cortex on three x-slices only: a ribbon, not a mantle, so the cerebral
-    # context stays the atlas's own. The fossa is empty either way, so it is
-    # filled regardless.
+    # Cortex on three x-slices only: a ribbon, not a mantle.
     arr <- array(0L, dim = c(12, 5, 5))
     arr[1:3, , ] <- 1000L
     result <- write_context(arr, fossa_aseg())
@@ -3855,10 +3839,7 @@ describe("sub_pipeline_lut", {
   })
 
   it("carries the author's display names to the sub-pipeline", {
-    # lut_display() falls back to a mechanical name when the column is
-    # absent, so dropping it here lost every curated name in a whole-brain
-    # subcortical or cerebellar atlas, silently -- the same way `context`
-    # was lost before it.
+    # lut_display() falls back to a mechanical name when the column is absent.
     ct <- miccai_style()
     ct$display <- c("Right accumbens area", "Left basal forebrain")
 
@@ -4064,9 +4045,7 @@ describe("declared cortical hemisphere", {
   })
 
   it("keeps a parcel that declares nothing on both surfaces", {
-    # A lookup table naming each structure once for both hemispheres is
-    # supposed to produce lh_ and rh_. Breaking this would delete half of
-    # every bilateral atlas.
+    # A table naming each structure once for both hemispheres.
     row <- ct("bankssts")
 
     expect_true(label_belongs_to_hemi(row, "bankssts", "left"))
@@ -4153,10 +4132,7 @@ describe("declared cortical hemisphere", {
 
 describe("warn_volume_only_subcortical", {
   it("names labels that were never on the surface to be measured", {
-    # Separate from the vertex-count warning because the claims differ: that
-    # one says a label was sized and found small, this one says a label was
-    # never measured. Reporting only the first left the rest unaccounted for
-    # -- 31 of them on the shipped aseg.
+    # Separate from the vertex-count warning: the claims differ.
     expect_warning(
       warn_volume_only_subcortical(c("Brain-Stem", "4th-Ventricle")),
       "Brain-Stem"
@@ -4264,9 +4240,7 @@ describe("white matter in a whole-brain volume", {
     out
   }
 
-  # White matter sits directly under the ribbon and the surface projection
-  # samples through it, so it banks a lot of vertices. That is what makes the
-  # vertex-count fallback call it cortical.
+  # White matter sits directly under the ribbon.
   atlas_data <- function() {
     out <- data.frame(
       source_label = c("wm_left", "wm_right", "thalamus", "bankssts"),
@@ -4301,9 +4275,7 @@ describe("white matter in a whole-brain volume", {
   })
 
   it("does not put white matter in the cortical mantle", {
-    # The reason this type exists. White matter is the interior the mantle
-    # encloses; drawing it fills the sulci that the white-matter punch is
-    # there to open up, and the ribbon stops reading as a ribbon.
+    # White matter is the interior the mantle encloses.
     split <- classify(
       colortable = lut(c(
         "white_matter",
@@ -4342,11 +4314,7 @@ describe("white matter in a whole-brain volume", {
 })
 
 describe("volumes derived from a source keep the source's geometry", {
-  # read_volume() always hands back a bare array -- it drops the affine even
-  # for NIfTI input -- so `asNifti(result, reference = vol)` silently wrote
-  # every derived volume on a default affine. Structures then sat in the
-  # wrong place in world space, and the meshes tessellated from them
-  # followed: this is why whole-brain atlases shipped mirrored.
+  # read_volume() drops the affine even for NIfTI.
   source_volume <- test_path("testdata", "volumetric", "aseg.mgz")
 
   world_x <- function(array, xform, label) {
@@ -4432,10 +4400,7 @@ describe("volumes derived from a source keep the source's geometry", {
   })
 
   it("keeps world coordinates on a volume that is not 1 mm", {
-    # The shipped fixture is 1 mm, which makes `pixdim<-` a no-op and hides
-    # the ordering: setting it after the xforms rescales an affine that
-    # already carries the voxel size, so a 2 mm source came out displaced by
-    # (dim - 1) * voxel_size -- 78 mm here, ~180 mm on a real volume.
+    # The shipped fixture is 1 mm, which makes pixdim<- a no-op.
     vox2ras <- matrix(
       c(-2, 0, 0, 40, 0, 0, 2, -40, 0, -2, 0, 30, 0, 0, 0, 1),
       nrow = 4,

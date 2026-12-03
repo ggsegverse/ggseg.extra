@@ -135,11 +135,7 @@ to_coords <- function(x, n) {
 #' @importFrom dplyr group_by group_split
 #' @importFrom sf st_polygon st_sfc st_sf st_zm st_cast st_crs
 coords2sf <- function(x, vertex_size_limits = NULL) {
-  # Group by polygon, not by ring. `.subid` is the ring index within a polygon
-  # (1 = exterior, >1 = holes) and `.id` the polygon index, so grouping by both
-  # would make every ring its own solid polygon and silently fill every hole --
-  # turning a thin cortical ribbon into a filled blob wherever its sulci are
-  # enclosed.
+  # Group by polygon, not ring: .subid is the ring index (1 = exterior).
   dt <- group_by(x, .id)
   dt_split <- group_split(dt)
 

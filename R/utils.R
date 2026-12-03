@@ -24,8 +24,7 @@ as_verbosity <- function(x) {
   if (is.logical(x) && !is.na(x)) {
     return(as.integer(x))
   }
-  # A factor's integer value is its level index, not its label, so read it
-  # as text: factor("2") must mean 2, as "2" does.
+  # A factor's integer value is its level index: factor("2") must mean 2.
   if (is.factor(x)) {
     x <- as.character(x)
   }
@@ -405,10 +404,7 @@ dispatch_step <- function(files, signature, stale = FALSE) {
   if (!is.null(signature) && all(dir.exists(dirname(files)))) {
     record_step_signature(files, signature)
   }
-  # `stale` says WHY the step runs: TRUE when a cache existed and was
-  # rejected, FALSE when there was nothing to reuse. A step whose own
-  # per-item files are reusable needs that difference -- see
-  # subcort_resolve_meshes().
+  # `stale` says WHY the step runs, not whether it must.
   list(run = TRUE, data = NULL, stale = stale)
 }
 

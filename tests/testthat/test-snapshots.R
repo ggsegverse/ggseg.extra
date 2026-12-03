@@ -269,9 +269,7 @@ describe("snapshot_cortex_slice when extract_slice_2d returns NULL", {
 
 
 describe("snapshot_partial_projection skip and zero paths", {
-  # The caller stamps whatever it is handed back, so letting an earlier run's
-  # file stand must look like "wrote nothing". Returning its path would
-  # re-stamp a projection this run did not draw.
+  # The caller stamps whatever it is handed back.
   it("returns NULL, leaving the file alone, when skip_existing finds one", {
     outdir <- withr::local_tempdir("partial_skip_")
     outfile <- as.character(fs::path(outdir, "axial_1_test.rda"))

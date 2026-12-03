@@ -82,9 +82,7 @@ describe("tissue_class()", {
   })
 
   it("does not count wmparc white matter as cortex", {
-    # wmparc's own ids are not aseg ids, and `aparc+aseg` is what the
-    # composition is measured against, so they never arrive. Unlabelled is
-    # the honest answer for a value this does not know.
+    # wmparc ids are not aseg ids.
     expect_identical(
       as.character(tissue_class(c(3000L, 4035L, 5001L, 5002L))),
       rep("other", 4L)
@@ -106,9 +104,7 @@ describe("tissue_class()", {
   })
 
   it("keeps cerebellar white matter out of cerebellar grey", {
-    # `cerebellar_grey_idx()` excludes 7 and 46 so the cerebellum draws as a
-    # foliated shell rather than a lump. Asked what tissue they are, the
-    # answer is still white matter.
+    # cerebellar_grey_idx() excludes 7 and 46.
     expect_false(any(c(7L, 46L) %in% cerebellar_grey_idx()))
     expect_identical(
       as.character(tissue_class(c(7L, 46L))),
@@ -188,10 +184,7 @@ describe("classify_labels_by_anatomy()", {
   })
 
   it("leaves every grey verdict where it was when white matter is added", {
-    # White matter competes against the grey tissues one by one, not against
-    # their total, so the grey shares are measured on the denominator they
-    # always were. A label already classified by its grey does not move
-    # because it also touches some white matter.
+    # White matter competes against the grey tissues one by one.
     comp <- data.frame(
       idx = 1:3,
       label = c("temporal", "lobule", "thalamus"),
@@ -383,9 +376,7 @@ describe("lut_classify_anatomy()", {
     arr[1:10, 1, 1] <- 1L
     volume <- write_test_volume(arr)
 
-    # Unlabelled filler, not white matter: a label nine-tenths in cerebral
-    # white matter is typed `white_matter` now, which would answer a
-    # different question than the floor this test is about.
+    # Unlabelled filler, not white matter.
     aseg <- array(0L, dim = c(10L, 10L, 10L))
     aseg[1, 1, 1] <- 1001L
     local_aseg(aseg)

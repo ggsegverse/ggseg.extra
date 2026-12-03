@@ -158,8 +158,6 @@ as_classifiable_lut <- function(lut) {
   if (nrow(lut) == 0L) {
     cli::cli_abort("{.arg lut} has no rows to classify")
   }
-  # Every verdict is computed per index and written back per row, so a
-  # repeated index or name would hand one label's anatomy to another.
   check_lut_unique(lut$idx, "idx")
   check_lut_unique(lut$label, "label")
   lut
@@ -194,8 +192,6 @@ lut_type_column <- function(lut, classified_idx, verdict) {
   type <- rep("subcortical", nrow(lut))
   row <- match(lut$idx, classified_idx)
   type[!is.na(row)] <- verdict[row[!is.na(row)]]
-  # Index 0 is the background, not a structure; it has no anatomy and the
-  # pipeline never asks about it.
   type[lut$idx == 0L] <- NA_character_
   type
 }
@@ -454,23 +450,14 @@ classify_labels_by_anatomy <- function(
     composition$brainstem
   share <- function(x) ifelse(grey > 0, x / grey, 0)
 
-  # White matter competes against the grey tissues rather than against the
-  # grey total, so the grey shares above are measured on exactly the
-  # denominator they always were and no grey verdict moves because this test
-  # was added.
   tissue <- grey + composition$white_matter
   white_share <- ifelse(tissue > 0, composition$white_matter / tissue, 0)
 
-  # A stray voxel or two of the winning tissue should not decide a label that
-  # is otherwise unlabelled, hence the floor on the raw fraction as well as
-  # the share.
   is_cerebellar <- share(composition$cerebellum) >= min_cerebellar &
     composition$cerebellum >= min_fraction &
     composition$cerebellum >= composition$cortex &
     composition$cerebellum >= composition$subcortex &
     composition$cerebellum >= composition$brainstem
-  # Cerebellum is settled first, as it is against the cortex: a lobule label
-  # reaching into the cerebellar peduncles is still a cerebellar region.
   is_white <- !is_cerebellar &
     white_share >= min_white &
     composition$white_matter >= min_fraction &
@@ -566,8 +553,7 @@ read_label_volume <- function(file) {
       as.array(read_volume(file, reorient = FALSE)),
       error = function(e) NULL
     ),
-    # RNifti warns on its way to erroring on a truncated header. The error is
-    # the signal; the warning would only duplicate it, less clearly.
+    # RNifti warns on its way to erroring; the error is the signal.
     warning = function(w) invokeRestart("muffleWarning")
   )
   if (is.null(arr) || length(dim(arr)) != 3L) {
@@ -576,8 +562,7 @@ read_label_volume <- function(file) {
   if (is.integer(arr)) {
     return(arr)
   }
-  # Label ids stored as float must round, not truncate: 2.9999 is label 3.
-  # Done in one pass because a 1mm grid is millions of voxels per copy.
+  # Float label ids must round, not truncate: 2.9999 is label 3.
   dims <- dim(arr)
   arr <- as.integer(round(as.double(arr)))
   dim(arr) <- dims

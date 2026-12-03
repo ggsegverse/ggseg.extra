@@ -1,13 +1,4 @@
 # Flatmap projection for atlases drawn on an unfolded surface ----
-#
-# Projects a parcellation onto an already-unfolded surface. Unlike cortical
-# projection, flatmap coordinates are 2D to begin with — no camera, backface
-# culling, or orthographic projection needed.
-#
-# Nothing here is specific to one anatomy. The SUIT cerebellar flatmap is the
-# only surface this is used with today; the caller supplies the surface, the
-# backdrop label and the area thresholds, because those are properties of the
-# surface rather than of the projection.
 
 #' Read an unfolded surface from GIFTI
 #'

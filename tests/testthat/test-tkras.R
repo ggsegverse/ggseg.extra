@@ -7,9 +7,7 @@ describe("mesh_tkras_to_world()", {
   }
 
   it("leaves a mesh alone under the identity", {
-    # Which is what a FreeSurfer-conformed volume produces, and is why the
-    # missing transform was invisible: every atlas built from conformed data
-    # was correct by coincidence.
+    # A conformed volume gives the identity, which is why this was invisible.
     out <- mesh_tkras_to_world(mesh(), diag(4))
     expect_equal(out$vertices, mesh()$vertices, ignore_attr = TRUE)
   })
@@ -53,10 +51,7 @@ describe("mesh_tkras_to_world()", {
 
 describe("a tessellated structure keeps its side", {
   it("puts a left-sided label on the left of a non-conformed volume", {
-    # The regression this file exists for. tkRAS is derived from a volume's
-    # dimensions alone, so for a volume that is not in FreeSurfer's conformed
-    # order the x axis can come back reflected -- and a mesh on the wrong
-    # side is a defect, not an approximation, however tight its vertices are.
+    # The regression this file exists for.
     skip_if_no_freesurfer()
 
     # Two blobs either side of the midline, in a right-handed (RAS) volume:
@@ -157,11 +152,7 @@ describe("check_mesh_hemispheres()", {
 
 
 describe("the hemisphere contract is checked where atlases are built", {
-  # These drive the real assembly functions rather than a hand-made frame.
-  # The check was vacuous in production for exactly that reason: it was
-  # handed `components$meshes_df`, which build_atlas_components() keeps to
-  # `label` and `mesh`, so it read an absent `hemi` and passed everything.
-  # A unit test on a frame that happens to carry `hemi` cannot see that.
+  # These drive the real assembly functions, not a hand-made frame.
   mesh_at <- function(x) {
     list(
       vertices = data.frame(x = x + c(0, 1, 0), y = c(0, 0, 1), z = c(0, 0, 0)),
@@ -306,18 +297,14 @@ describe("mri_info_matrix()", {
     "  0.00000    0.00000    1.00000   -1.50000 ",
     "  0.00000   -1.00000    0.00000    1.50000 ",
     "  0.00000    0.00000    0.00000    1.00000 ",
-    # Trailing newline, as the real tool emits: without the blank-line filter
-    # in split_stream_lines() the tail would pick the blank up and the parse
-    # would fail on a perfectly good volume.
+    # Trailing newline, as the real tool emits.
     "",
     sep = "\n"
   )
 
   it("ignores anything the tool writes to stderr after the matrix", {
-    # The reason this runs through processx. `system2(stdout = TRUE,
-    # stderr = TRUE)` interleaves the streams, so a late warning joined the
-    # last four lines and was parsed as geometry -- silently, because the
-    # numbers it folded in still produced a 4x4 of plausible values.
+    # system2(stdout = TRUE, stderr = TRUE) interleaved the streams, so a
+    # late warning joined the last four lines and was parsed as geometry.
     local_mocked_bindings(
       run = function(...) {
         list(
@@ -335,10 +322,8 @@ describe("mri_info_matrix()", {
   })
 
   it("passes the volume path whole, so spaces cannot split it", {
-    # This replaces a test that asserted the path was shQuote()d. Without a
-    # shell there is nothing to quote for: the path is one argument, and a
-    # space in it cannot become an argument boundary. The guarantee got
-    # stronger, so the assertion changed rather than went away.
+    # Replaces an shQuote() assertion: with no shell there is nothing to
+    # quote for, so a space cannot become an argument boundary.
     seen <- new.env(parent = emptyenv())
     local_mocked_bindings(
       run = function(command, args, ...) {
@@ -381,10 +366,8 @@ describe("mri_info_matrix()", {
   })
 
   it("does not evaluate braces in what the tool printed", {
-    # The abort bullets are cli templates, so a brace in captured output is
-    # run as R code in the calling frame. FreeSurfer echoes the path it was
-    # given, and a directory named `sub-01_{run}` is ordinary in BIDS-shaped
-    # data, so this is reachable without anything unusual happening.
+    # Abort bullets are cli templates, so a brace in captured output runs
+    # as R code. A BIDS directory named `sub-01_{run}` reaches this.
     withr::local_envvar(GGSEG_BRACE_CANARY = "untouched")
     local_mocked_bindings(
       run = function(...) {
@@ -425,8 +408,7 @@ describe("mri_info_matrix()", {
   })
 
   it("names the volume when the binary cannot be started at all", {
-    # processx throws from C when exec fails, which loses the volume path.
-    # A half-moved FREESURFER_HOME is the ordinary way to reach this.
+    # processx throws from C when exec fails, losing the volume path.
     local_mocked_bindings(
       run = function(...) stop("cannot start processx process"),
       .package = "processx"

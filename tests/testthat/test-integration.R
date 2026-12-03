@@ -1,10 +1,5 @@
 describe("integration tests", {
-  # The whole-brain and neuromaps tutorials cannot be built in CI -- one needs
-  # a Harvard-Oxford volume that ships only with FSL, the other downloads its
-  # annotation at run time -- so the pipelines behind them are exercised here
-  # instead. This is the same check the subcortical case above makes: that the
-  # default step set actually reaches the end and hands back what it built,
-  # rather than running everything and returning NULL.
+  # The whole-brain and neuromaps tutorials cannot be built in CI.
   it("returns the three-way split from the full whole-brain pipeline", {
     skip_if_no_freesurfer()
 
@@ -29,11 +24,7 @@ describe("integration tests", {
     expect_null(result$cerebellar)
   })
 
-  # The pipeline once ran every step, reported success and handed back NULL:
-  # its ceiling dropped when a stage was removed while atlas assembly stayed
-  # gated on the old last step. Only the `steps = 1:3` path was ever asserted
-  # to return anything, so nothing caught it. This runs the default steps,
-  # which is what the tutorials and every user actually call.
+  # The pipeline once ran every step, reported success and returned NULL.
   it("returns an atlas from the full default subcortical pipeline", {
     skip_if_no_freesurfer()
 
@@ -68,9 +59,7 @@ describe("integration tests", {
     })
   })
 
-  # A handful of label files cover a fraction of the mantle, and the rest used
-  # to be nothing at all: the atlas was a few shapes floating in empty space
-  # with no way to tell where on the brain they sat.
+  # A handful of label files cover a fraction of the mantle.
   it("gives a sparse label atlas a cortical silhouette to sit on", {
     atlas <- create_cortical_from_labels(
       unlist(test_label_files()),
