@@ -438,6 +438,32 @@ describe("project_mesh_to_polygons", {
     expect_identical(unique(result$view), "lateral")
   })
 
+  it("asks ggseg3d for the viewpoint, translating lh/rh to left/right", {
+    # ggseg3d owns the camera table and names hemispheres left/right; this
+    # package carries FreeSurfer's lh/rh.
+    asked <- new.env(parent = emptyenv())
+    asked$presets <- character()
+    local_mocked_bindings(
+      get_brain_mesh = function(hemi, surface) mesh,
+      .package = "ggseg.formats"
+    )
+    local_mocked_bindings(
+      camera_preset_to_position = function(preset) {
+        asked$presets <- c(asked$presets, preset)
+        c(-350, 0, 0)
+      },
+      .package = "ggseg3d"
+    )
+
+    project_mesh_to_polygons(
+      components,
+      hemisphere = c("lh", "rh"),
+      views = "lateral"
+    )
+
+    expect_setequal(asked$presets, c("left lateral", "right lateral"))
+  })
+
   it("skips view/hemisphere combinations with no camera preset", {
     local_mocked_bindings(
       get_brain_mesh = function(hemi, surface) mesh,
