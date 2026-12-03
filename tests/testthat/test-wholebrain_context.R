@@ -171,9 +171,7 @@ describe("the default cortical backdrop", {
       sum(as.array(RNifti::readNifti(out_file)) %in% c(3L, 42L))
     }
 
-    # Every cortical voxel, against the 150 the ribbon covers: the whole
-    # point is that the same volume gives a different backdrop only on
-    # request.
+    # Every cortical voxel, against the 150 the ribbon covers.
     expect_identical(silhouette_of("atlas"), 300L)
     expect_identical(silhouette_of("aseg"), 150L)
   })
@@ -461,9 +459,7 @@ describe("aseg_context_volume", {
   })
 
   it("judges the space on the cortical ribbon, not the posterior fossa", {
-    # The fossa is wanted exactly where the atlas has nothing, so an atlas
-    # labelling grey matter only - MarsAtlas - fails the overlap gate if the
-    # fossa counts towards it, and loses its context entirely.
+    # The fossa is wanted exactly where the atlas has nothing.
     aseg <- array(0L, dim = c(4, 4, 4))
     # nolint next: commas_linter. air formats empty subscripts without spaces.
     aseg[,, 1] <- 3L
@@ -669,9 +665,7 @@ describe("the writers report the context they wrote", {
   })
 
   it("splits an MGZ at the volume's own midline, not at voxel 1", {
-    # read_volume() hands back a bare array for an MGZ, and RNifti::xform() of
-    # a bare array is the identity with code 0: the midline lands at voxel 1
-    # and every other column comes out right cortex.
+    # read_volume() hands back a bare array for an MGZ.
     vox2ras <- rbind(
       c(1, 0, 0, -1.5),
       c(0, 1, 0, -1.5),

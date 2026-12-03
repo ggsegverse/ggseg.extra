@@ -560,9 +560,7 @@ describe("tessellate_remap_label", {
   })
 
   it("isolates an above-255 label from an MGZ as an MGZ", {
-    # RNifti cannot read .mgz, so this used to throw and the structure
-    # vanished from the atlas. .mgz is a documented input, and FreeSurfer
-    # thalamic nuclei and hippocampal subfields all use ids above 255.
+    # RNifti cannot read .mgz, so this used to throw.
     dir <- withr::local_tempdir()
     vol <- file.path(dir, "v.mgz")
     freesurferformats::write.fs.mgh(
@@ -584,9 +582,7 @@ describe("tessellate_remap_label", {
   })
 
   it("keeps the affine, so the mesh is tessellated where the label is", {
-    # Reading through read_volume() would hand back a bare array for .mgz,
-    # leaving asNifti() no header to inherit: the mask would be written with a
-    # default affine and the structure would move.
+    # read_volume() hands back a bare array for .mgz.
     dir <- withr::local_tempdir()
     vol <- file.path(dir, "v.mgz")
     freesurferformats::write.fs.mgh(

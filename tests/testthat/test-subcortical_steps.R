@@ -315,9 +315,7 @@ describe("subcort_create_snapshots", {
     expect_type(result, "list")
     expect_true("slabs" %in% names(result))
     expect_true("cortex_slices" %in% names(result))
-    # Structures are projected through their slab so small deep ones survive;
-    # the context silhouette takes a single slice per view, whatever the view
-    # type, so its sulci are not unioned shut.
+    # Structures are projected through their slab.
     expect_gt(.cap$snapshot_calls, 0)
     expect_gt(.cap$cortex_calls, 0L)
   })
@@ -562,9 +560,7 @@ describe("default_subcortical_slabs", {
   })
 
   it("names the slab for the hemisphere its structures are in", {
-    # A right-hemisphere-only lookup table sits wholly right of the volume
-    # midline, and a slab named sagittal_left draws it in a panel the rest of
-    # the ecosystem reads as left.
+    # A right-only lookup table sits wholly right of the midline.
     vol <- array(0L, dim = c(40, 40, 40))
     vol[22:34, 12:28, 12:28] <- 53L
 
@@ -1566,9 +1562,7 @@ describe("structure snapshot staleness", {
     record_snapshot_signatures(dirs$snapshots, signatures)
     .cap$drawn <- 0L
 
-    # Rebuilt volume: 42 is now the right cortical hemisphere and Pallidum_l
-    # has been reindexed to 6, holding a different set of voxels. Reusing the
-    # old projection here is what renders a nucleus as a solid hemisphere.
+    # Rebuilt volume: 42 is now the right cortical hemisphere.
     moved <- array(0L, dim = c(4, 4, 4))
     moved[2, , ] <- 6L
     draw(
@@ -1620,9 +1614,7 @@ describe("structure snapshot staleness", {
 
 
 describe("pipeline step ceilings", {
-  # Removing a stage once lowered a pipeline's ceiling without lowering the
-  # step its atlas assembly was gated on. Every step then ran, the run
-  # reported success, and the function returned NULL.
+  # Removing a stage once lowered a ceiling without lowering the step.
   it("leaves the subcortical assembly step reachable by default", {
     config <- resolve_common_config(
       output_dir = withr::local_tempdir(),
@@ -1681,10 +1673,7 @@ describe("subcort_context_table", {
   regions <- data.frame(idx = c(17L, 18L), label = c("hippocampus", "amygdala"))
 
   it("does not draw a label no lookup table mentions", {
-    # Drawing it anyway is a guess, and it reads well only when the volume
-    # happens to be shaped like an aseg: a whole parcellation came back as a
-    # hundred grey shapes, white matter among them, filling the sulci the
-    # backdrop exists to show.
+    # Drawing it anyway is a guess.
     vol <- array(c(0L, 17L, 18L, 2L, 41L, 3L, 0L, 17L), dim = c(2, 2, 2))
 
     expect_identical(nrow(subcort_context_table(vol, regions)), 0L)
@@ -1747,9 +1736,7 @@ describe("subcort_context_table", {
 
 describe("subcort_mesh_one", {
   it("reports a structure lost to tessellation even when not verbose", {
-    # `verbose` silences progress chatter. A structure that fails to
-    # tessellate is absent from the finished atlas, which is data loss, and it
-    # used to vanish with no signal at all whenever verbose was FALSE.
+    # `verbose` silences progress chatter, not data loss.
     local_mocked_bindings(
       tessellate_label = function(...) stop("tessellation blew up")
     )
@@ -1809,10 +1796,7 @@ describe("prune_stale_snapshots cache format", {
 
 describe("subcort_create_meshes() converts the volume before fanning out", {
   it("converts once and hands every worker the converted path", {
-    # tessellate_label() converts an incompatible volume to one shared path.
-    # Per worker that is a check-then-write race -- each finds the file
-    # missing and writes it at the same time, and a worker can read a
-    # half-written volume -- so the conversion belongs above the fan-out.
+    # tessellate_label() converts an incompatible volume once.
     seen <- new.env()
     seen$converted <- 0L
     seen$volumes <- character()

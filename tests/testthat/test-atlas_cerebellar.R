@@ -321,11 +321,7 @@ describe("detect_cerebellar_hemi", {
 
 describe("cerebellar region naming", {
   it("removes a Left/Right/Vermis/midline prefix", {
-    # The cerebellar pipeline now uses the shared label_to_region(), so its
-    # names match the cortical, subcortical and tract pipelines. midline and
-    # vermis are hemisphere values this package assigns, and leaving them
-    # unstripped is why every shipped cerebellar region was called
-    # "midline_<something>".
+    # The pipeline now uses the shared label_to_region().
     expect_identical(label_to_region("Left I-IV"), "i iv")
     expect_identical(label_to_region("Right Crus I"), "crus i")
     expect_identical(label_to_region("Vermis VI"), "vi")
@@ -986,9 +982,7 @@ describe("cerebellar pipeline orchestration", {
     )
 
     local_mocked_bindings(
-      # Geometry for whatever labels core declares. Hardcoding them meant the
-      # mock had to be kept in step with the pipeline's naming by hand, and
-      # was not: it still said "left_I-IV" after the regions were normalised.
+      # Geometry for whatever labels core declares.
       cerebellar_build_sf_flatmap = function(components, ...) {
         labels <- components$core$label
         square <- function(x) {
@@ -1096,10 +1090,7 @@ describe("transform_mni_to_suit", {
   })
 
   it("resamples volume using nearest-neighbor interpolation", {
-    # Identity sform (world coordinate = 0-based voxel index), fixed
-    # independently of RNifti::voxelToWorld()/worldToVoxel() so the expected
-    # correspondence between a SUIT voxel and its source MNI voxel isn't
-    # derived from the same round-trip the code under test performs.
+    # Identity sform: world coordinate equals 0-based voxel index.
     mni <- array(0L, dim = c(5, 5, 5))
     mni[2, 3, 4] <- 42L
     mni_nii <- RNifti::asNifti(mni)
@@ -1108,9 +1099,7 @@ describe("transform_mni_to_suit", {
     mni_file <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(mni_nii, mni_file)
 
-    # SUIT voxel (1,1,1) targets MNI voxel (2,3,4) (0-based world c(1,2,3));
-    # every other SUIT voxel targets an out-of-bounds world coordinate, so it
-    # should resample to background (0), not to the marker value.
+    # SUIT voxel (1,1,1) targets MNI voxel (2,3,4).
     xfm <- array(100, dim = c(2, 2, 2, 1, 3))
     xfm[1, 1, 1, 1, ] <- c(1, 2, 3)
     xfm_file <- withr::local_tempfile(fileext = ".nii")
@@ -1128,9 +1117,7 @@ describe("transform_mni_to_suit", {
   })
 
   it("resamples volume using trilinear interpolation", {
-    # Distinct values at the 8 corners of a unit cube let the expected
-    # interpolated value be computed independently from the textbook
-    # trilinear formula, rather than from the function under test.
+    # Distinct corner values make the interpolated result checkable.
     mni <- array(0, dim = c(3, 3, 3))
     mni[1, 1, 1] <- 10
     mni[2, 1, 1] <- 20
@@ -1265,10 +1252,7 @@ describe("download_suit_xfm", {
   })
 
   it("names RNifti when it is missing, rather than blaming the download", {
-    # The header read sits in a tryCatch(error = NULL), which cannot tell a
-    # malformed file from an uninstalled RNifti. Without the guard both
-    # arrived as "not a valid NIfTI image. Please try again." and the user
-    # re-downloaded a file that was fine.
+    # The tryCatch cannot tell a malformed file from a missing RNifti.
     big <- withr::local_tempfile(fileext = ".nii")
     writeBin(raw(2e6), big)
     local_mocked_bindings(
@@ -2927,12 +2911,7 @@ describe("suit_drawable_vertices", {
 
 
 describe("read_cerebellar_volume orientation", {
-  # The read at R/atlas_cerebellar.R must stay `reorient = FALSE`: the vertex
-  # labels come from `sample_volume_at_surface()`, which maps surface vertices
-  # through the FILE's affine. Reorienting the array without reorienting that
-  # mapping samples every vertex from the mirrored voxel, swapping the whole
-  # cerebellar cortex. Asserting on `read_volume()` directly would only prove
-  # that RNifti reorients arrays, so this pins the argument at the call site.
+  # The read must stay reorient = FALSE: vertex labels are in native order.
   it("reads the volume in the file's native order", {
     seen <- new.env(parent = emptyenv())
     local_mocked_bindings(

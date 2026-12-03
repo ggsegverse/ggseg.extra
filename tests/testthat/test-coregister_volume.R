@@ -59,9 +59,7 @@ describe("project_volume_anatomical validation", {
 
   it("refuses mni152 registration on a right-handed volume", {
     local_mocked_bindings(check_fs = function(...) TRUE)
-    # mni152.register.dat assumes an LAS grid, so on a right-handed volume it
-    # mirrors the parcels; with the default lut their labels carry no
-    # hemisphere, so no later check sees it.
+    # mni152.register.dat assumes an LAS grid.
     vol_file <- right_handed_volume()
 
     expect_error(
@@ -790,10 +788,7 @@ describe("project_merged_labels", {
       ),
       "removed entirely by cortex protection"
     )
-    # voxel 1 aparc = 2 (cerebral WM) -> protected, stays 2
-    # voxel 2 aparc = 17, prob .9 > .3, not protected -> 12 + 200 = 212
-    # voxel 3 aparc = 1011 (cortex) -> protected, stays 1011
-    # voxel 4 prob .1 < .3 -> not kept, stays 50
+    # voxel 1 aparc = 2 is protected cerebral WM.
     expect_identical(as.vector(merged), c(2L, 212L, 1011L, 50L))
   })
 
@@ -814,10 +809,7 @@ describe("project_merged_labels", {
       }
     )
 
-    # 811 + 200 = 1011, and protect_cortex keeps voxel 3 as cortex 1011, so
-    # the parcel and the ribbon would share an id in the merged volume.
-    # 811 also takes voxel 2, so it is not lost to protection entirely --
-    # this is the collision on its own, not the protection warning.
+    # 811 + 200 = 1011, and protect_cortex keeps voxel 3 as cortex.
     expect_error(
       project_merged_labels(
         prep,

@@ -178,9 +178,7 @@ describe("get_skip_existing", {
   })
 
   it("defaults to not reusing a cache", {
-    # A step cache records which ggseg.extra wrote it, not what it was built
-    # from, so reuse cannot tell that the volume has changed. Running the step
-    # costs time; reusing it can cost correctness.
+    # A step cache records which ggseg.extra wrote it.
     withr::local_options(ggseg.extra.skip_existing = NULL)
     withr::local_envvar(GGSEG_EXTRA_SKIP_EXISTING = NA)
     expect_false(get_skip_existing())
@@ -813,9 +811,7 @@ describe("warn_if_large_atlas type-aware default", {
   }
 
   it("uses the atlas type's budget rather than a flat allowance", {
-    # 10 subcortical regions of ~101 vertices each. The old flat
-    # 50-per-region allowance put the threshold at 10000 and warned on
-    # atlases like this; the subcortical budget is 1600 a region.
+    # 10 subcortical regions of ~101 vertices each.
     expect_no_warning(warn_if_large_atlas(ten_region_subcortical()))
   })
 
@@ -863,14 +859,9 @@ describe("clear_step_dir()", {
 
 
 describe("load_or_run_step() says why a step runs", {
-  # subcort_resolve_meshes() clears its per-label meshes on a rejected cache
-  # and keeps them on an interrupted build, so `stale` has to tell those
-  # apart rather than just reporting "running".
+  # subcort_resolve_meshes() clears per-label meshes on a rejected cache.
   it("reuses a cache whose signature still matches", {
-    # save_cache_rds() stamps the file with the cache format and package
-    # version. A bare saveRDS() does not, and then the staleness check fires
-    # for that reason instead -- which would make the test below pass while
-    # proving nothing about signatures.
+    # save_cache_rds() stamps the file with format and package version.
     dir <- withr::local_tempdir()
     save_cache_rds(dir, step.rds = list(1))
     files <- file.path(dir, "step.rds")

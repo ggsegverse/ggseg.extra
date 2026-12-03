@@ -302,9 +302,7 @@ describe("reusable_cache_file", {
 
 describe("step_signature", {
   it("changes when the package version changes", {
-    # The reason a format integer is not enough: a release that computes
-    # something different writes the same format, so the cache looked current
-    # and the atlas came out built by the old code.
+    # A format integer is not enough: a release can compute differently.
     before <- step_signature("a")
     local_mocked_bindings(
       packageVersion = function(...) package_version("99.9.9"),
@@ -325,9 +323,7 @@ describe("step_signature", {
     writeLines("one", f)
     first <- step_signature(f)
 
-    # moved, metadata intact: the build directory is allowed to move.
-    # `fs::file_touch()` sets the time rather than `file.copy(copy.date =)`,
-    # which is not honoured on every platform.
+    # The build directory is allowed to move.
     other <- file.path(withr::local_tempdir(), "vol.nii.gz")
     file.copy(f, other)
     fs::file_touch(
@@ -430,9 +426,7 @@ describe("clear_atlas_cache", {
 
 describe("cache_input over several paths", {
   it("notices a change in any one of them", {
-    # The creators take a vector of annotation files, and a signature that
-    # only looked at a length-one path read the vector as plain text, so
-    # touching one of two annots went unnoticed.
+    # The creators take a vector of annotation files.
     dir <- withr::local_tempdir()
     f <- file.path(dir, c("lh.annot", "rh.annot"))
     writeLines("a", f[1])
@@ -447,9 +441,7 @@ describe("cache_input over several paths", {
 
 
 describe("the pipeline signatures hash the options that were resolved", {
-  # projection_opts and tube_opts are argument names: the validators flatten
-  # them into individual config fields, so a signature naming the group
-  # hashed NULL and every parameter in it was invisible to the cache.
+  # projection_opts and tube_opts are argument names, flattened by validators.
   capture_signature <- function(fn, config, dirs) {
     seen <- new.env()
     local_mocked_bindings(

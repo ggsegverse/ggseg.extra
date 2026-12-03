@@ -39,9 +39,7 @@ local_fake_fsaverage <- function(
   tmp_dir
 }
 
-# Capture the arguments the pipeline passes to mri_vol2surf, writing a
-# stand-in overlay so the caller can read it back. Returns an environment
-# whose `args` holds the arguments after `output_file`.
+# Capture the arguments the pipeline passes to mri_vol2surf.
 local_mock_mri_vol2surf <- function(overlay = c(1L, 2L), env = parent.frame()) {
   cap <- new.env()
   local_mocked_bindings(

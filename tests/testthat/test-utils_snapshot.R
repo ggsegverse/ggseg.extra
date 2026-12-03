@@ -13,9 +13,7 @@ describe("create_cortex_slices picking by content", {
   }
 
   it("takes the slice holding the most cortex, not the slab midpoint", {
-    # Axial and coronal only: sagittal picks the thinnest section instead,
-    # since cortex area there peaks where the slice skims the sheet. See
-    # thinnest_cortex_slice().
+    # Axial and coronal only: sagittal picks the thinnest section.
     slabs <- rbind(
       data.frame(name = "cor", type = "coronal", start = 1, end = 8),
       data.frame(name = "ax", type = "axial", start = 1, end = 8)
@@ -95,9 +93,7 @@ describe("create_cortex_slices", {
   })
 
   it("takes an unnamed sagittal slice from its own slab midpoint", {
-    # A sagittal slab at an explicit position must get its cortex reference
-    # from the same plane; a fixed fallback would draw the silhouette
-    # somewhere other than where the tracts were projected.
+    # A sagittal slab needs its cortex reference from the same volume.
     views <- data.frame(
       name = "sagittal",
       type = "sagittal",
@@ -526,9 +522,7 @@ describe("detect_context_labels", {
   })
 
   it("excludes cerebellar white matter but keeps cerebellar cortex", {
-    # Including cerebellar WM would draw the cerebellum as a solid mass while
-    # the cerebrum is a ribbon, and it merges with the occipital lobe in
-    # sagittal views.
+    # Cerebellar WM would draw the cerebellum as a solid mass.
     vol <- array(c(7L, 8L, 46L, 47L), dim = c(2, 2, 1))
     result <- detect_context_labels(vol)
     expect_false(any(c(7, 46) %in% result))
@@ -607,17 +601,14 @@ describe("projection_raster", {
 })
 
 describe("split_stream_lines()", {
-  # New with the processx change, and load-bearing: mri_info_matrix() takes
-  # the last four lines of stdout, so a trailing blank would be parsed as
-  # geometry and fail a perfectly good volume.
+  # Load-bearing: mri_info_matrix() takes the last four lines of stdout, so
+  # a trailing blank would be parsed as geometry.
   it("drops blank lines, including a trailing one", {
     expect_identical(split_stream_lines("a\n\nb\n"), c("a", "b"))
   })
 
   it("splits on CRLF and on a lone carriage return", {
-    # readLines() ended a line at a bare CR, and FreeSurfer tools draw
-    # progress with them. Without this a whole progress log arrives as one
-    # line and fills the error report as a single unreadable bullet.
+    # readLines() ended a line at a bare CR; FreeSurfer tools use them.
     expect_identical(split_stream_lines("a\r\nb"), c("a", "b"))
     expect_identical(
       split_stream_lines("step 1\rstep 2\nERROR"),
@@ -637,9 +628,7 @@ describe("split_stream_lines()", {
 
 describe("run_cmd() console output", {
   it("shows what FreeSurfer is saying at verbose 2", {
-    # The live output is the only sign of life on a build that runs for
-    # hours. Ownership of it moved from this package's own cat() to
-    # processx's echo, and nothing followed it across.
+    # Live output moved from the package's own cat() to processx's echo.
     skip_on_os("windows")
     local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
     expect_output(
@@ -655,8 +644,7 @@ describe("run_cmd() console output", {
   })
 
   it("puts a tool's stdout in the failure report, not just its stderr", {
-    # Several FreeSurfer tools print their fatal ERROR: line to stdout, which
-    # system() discarded; processx captures it for free.
+    # Some tools print their fatal ERROR: to stdout, which system() lost.
     skip_on_os("windows")
     local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
     expect_error(
@@ -669,8 +657,7 @@ describe("run_cmd() console output", {
 
 describe("run_cmd() failure reporting", {
   it("reports a signal as 128 + signal, the number system() gave", {
-    # processx returns the negated signal. 137 is what an OOM-killed mris_*
-    # tool has always reported here, and what a user would search for.
+    # processx negates the signal; 137 is the number users search for.
     local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
     local_mocked_bindings(
       run = function(...) list(status = -9L, stdout = "", stderr = ""),
@@ -680,8 +667,7 @@ describe("run_cmd() failure reporting", {
   })
 
   it("keeps its condition class when the shell cannot be started", {
-    # Callers catch ggseg_extra_fs_command_error; a spawn failure throwing
-    # straight from C would slip past every one of them.
+    # A spawn failure throwing from C would slip past every caller.
     local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
     local_mocked_bindings(
       run = function(...) stop("cannot start processx process"),

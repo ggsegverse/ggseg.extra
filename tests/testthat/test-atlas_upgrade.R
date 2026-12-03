@@ -110,9 +110,7 @@ describe("upgrade_atlas_package()", {
 
 
 describe("upgrade_atlas_package(repair =)", {
-  # An atlas carrying a pre-vocabulary `hemi` is refused by the current
-  # constructor, so it cannot be upgraded without being changed first. This
-  # is `ggsegAal`'s `.aal3_cerebellum` in miniature.
+  # A pre-vocabulary `hemi` is refused by the current constructor.
   stale_hemi_atlas <- function() {
     atlas <- legacy_copy_of(ggseg.formats::dk())
     atlas$core$hemi[1] <- "middle"
@@ -164,9 +162,7 @@ describe("upgrade_atlas_package(repair =)", {
 
 
 describe("upgrade_atlas_package() failures", {
-  # A core missing a required column is refused by the constructor for a
-  # reason no migration verb addresses, which is what separates it from the
-  # legacy `hemi` spellings the boundary repairs on its own.
+  # A core missing a required column is refused by the constructor.
   broken_atlas <- function() {
     atlas <- legacy_copy_of(ggseg.formats::dk())
     atlas$core$label <- NULL
@@ -220,12 +216,7 @@ describe("upgrade_atlas_package() failures", {
   })
 
   it("classifies an atlas the verb rescues as repaired", {
-    # Unreachable with the installed ggseg.formats, whose boundary repairs
-    # every `hemi` spelling the verb knows, so the real retry always fails.
-    # The branch is defence against that boundary ever repairing less, and
-    # standing a rescuing verb in its place pins the contract: rescued by the
-    # verb, so the contents never changed and `identical_contents` stays TRUE,
-    # where the contents-changed path reports FALSE for the same status.
+    # Unreachable with the installed ggseg.formats, whose boundary repairs hemi.
     nameless <- legacy_copy_of(ggseg.formats::dk())
     nameless$atlas <- NULL
     local_mocked_bindings(
@@ -243,18 +234,14 @@ describe("upgrade_atlas_package() failures", {
   })
 
   it("upgrades a legacy brain_atlas without leaking its deprecation", {
-    # Converting a pre-2.0 `brain_atlas` is deprecated in ggseg.formats and
-    # warns on every call. Upgrading a package is a loop over objects, so one
-    # warning per atlas would bury the report this function exists to print.
+    # Converting a pre-2.0 brain_atlas is deprecated upstream.
     dir <- fake_atlas_package(list(
       .dk = structure(
         as.list(ggseg.formats::dk()),
         class = c("brain_atlas", "list")
       )
     ))
-    # `expect_no_warning()` and `expect_silent()` both let a
-    # `lifecycle_warning_deprecated` through, so the warning has to be
-    # collected by hand for the assertion to mean anything.
+    # Neither expect_no_warning() nor expect_silent() sees a lifecycle warning.
     seen <- character()
     withCallingHandlers(
       result <- suppressMessages(upgrade_atlas_package(dir)),
@@ -295,10 +282,7 @@ describe("the note naming what an upgrade would rewrite", {
     expect_no_match(result$note, "core$,", fixed = TRUE)
   })
 
-  # Conversion never rewrites a palette or a type, so the next three cannot
-  # be reached through `upgrade_atlas_package()`; the note's contract is
-  # still worth pinning, because it is what tells a maintainer which part
-  # moved.
+  # Conversion never rewrites a palette or a type.
 
   it("names the palette", {
     recoloured <- ggseg.formats::set_atlas_palette(

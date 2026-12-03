@@ -1,7 +1,4 @@
-# A valid tract atlas carrying the given centerline labels. The volumetric
-# geometry code only reads `centerlines$label` (coordinates come from the
-# separate `streamlines` argument), but ggseg.formats requires real point and
-# tangent columns, so we supply dummy ones.
+# A valid tract atlas carrying the given centerline labels.
 make_test_tract_atlas <- function(labels = "tract_a") {
   cl <- data.frame(label = labels, stringsAsFactors = FALSE)
   cl$points <- lapply(
@@ -633,9 +630,7 @@ describe("load_tract_grid", {
   })
 
   it("treats a NIfTI header with no affine as unreadable", {
-    # Both xform codes zero: RNifti::xform() hands back the identity, which
-    # reads as a valid affine, so coordinates would be mapped through it and
-    # this documented fallback would never fire.
+    # Both xform codes zero: xform() hands back the identity.
     tmp <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(RNifti::asNifti(array(0L, dim = c(4, 4, 4))), tmp)
 
@@ -751,10 +746,7 @@ describe("compute_streamline_density", {
 
 describe("load_tract_grid", {
   it("warns and falls back when the mgz header lacks RAS info", {
-    # Written without a vox2ras matrix, so ras_good_flag is -1. This used to
-    # borrow the shared aseg fixture, which carried the same defect by
-    # accident; the fixture now has a valid header, and a test about missing
-    # headers should be making its own anyway.
+    # Written without a vox2ras matrix, so ras_good_flag is -1.
     headerless <- withr::local_tempfile(fileext = ".mgz")
     freesurferformats::write.fs.mgh(headerless, array(0L, dim = c(4, 4, 4)))
 
@@ -766,10 +758,7 @@ describe("load_tract_grid", {
   })
 
   it("reads the real dimensions, not just the affine, for a nii", {
-    # The dims are what make the field-of-view test possible, and they are
-    # NOT recoverable from the affine, so a reader that returned the affine
-    # alone would leave the grid check measuring nothing. Deliberately
-    # non-cubic and non-square so a transposed or recycled read shows up.
+    # The dims make the field-of-view test possible and are not recoverable.
     tmp <- withr::local_tempfile(fileext = ".nii")
     img <- RNifti::asNifti(array(0L, dim = c(7, 9, 11)))
     RNifti::pixdim(img) <- c(2, 2, 2)
@@ -783,21 +772,14 @@ describe("load_tract_grid", {
   })
 
   it("reads the real dimensions for an mgz too", {
-    # A plainly written mgz has ras_good_flag = -1 and no derivable affine, so
-    # this needs the shared fixture, which carries a valid header. Its data
-    # array is 4-D (74x56x43x1), so the frame dimension must not leak into the
-    # field of view.
+    # A plainly written mgz has ras_good_flag = -1.
     mgz <- test_path("testdata/volumetric/aseg.mgz")
 
     expect_identical(read_volume_grid(mgz)$dim, c(74L, 56L, 43L))
   })
 
   it("screens a singular mgz affine at the reader, not at solve()", {
-    # The .nii branch screens the affine via nifti_affine_is_set(); the mgz
-    # branch did not, and load_tract_grid() is a second consumer that calls
-    # read_vox2ras() directly. A singular matrix therefore skipped the
-    # documented voxel_size fallback and reached solve() as a Lapack
-    # "system is exactly singular" error instead.
+    # The .nii branch screens the affine; the mgz branch did not.
     mgz <- test_path("testdata/volumetric/aseg.mgz")
     local_mocked_bindings(
       mghheader.vox2ras = function(...) matrix(0, 4, 4),
@@ -999,13 +981,7 @@ describe("detect_coords_are_voxels", {
 
 
 describe("streamlines_to_volume orientation", {
-  # An LIA template, the layout FreeSurfer's aseg.mgz uses: voxel axes 2 and 3
-  # are swapped relative to RAS. It must be .mgz, not .nii: read_volume()
-  # returns a bare array for .mgz (no affine attached), so RNifti::orientation()
-  # reports "RAS" for a native-layout array and an orientation<- assignment is a
-  # silent no-op. The tract volume and the cortex reference are sliced by the
-  # same code, so both must end up in RAS, or the 2D projection shows axial
-  # tracts over coronal cortex and sagittal tracts rotated 90 degrees.
+  # An LIA template, the layout FreeSurfer's aseg.mgz uses.
   lia_mgz <- function(path, d = 12L) {
     xform <- rbind(
       c(-1, 0, 0, d / 2),

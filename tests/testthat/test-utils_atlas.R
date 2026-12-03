@@ -129,9 +129,7 @@ describe("lut_hemi", {
 
 describe("label_to_region", {
   it("flattens every separator a build script might key on", {
-    # A script keying a `name` column on `region` has to key on what the
-    # pipeline derives. Handling underscores but not hyphens is how one
-    # region silently joins to NA.
+    # A script keying `name` on `region` keys on what the pipeline declares.
     expect_identical(
       label_to_region("Central_Lateral-Lateral_Posterior-Medial_Pulvinar_Left"),
       "central lateral lateral posterior medial pulvinar"
@@ -254,15 +252,7 @@ describe("normalise_hemi", {
   })
 
   it("agrees with ggseg.formats on every spelling it repairs", {
-    # Parsing source spellings is this package's job, but the spellings
-    # ggseg.formats already repairs must be read the same way. `mid` was read
-    # as NA here while ggseg.formats made it "midline", and NA is a legal
-    # hemi value, so the constructor accepted the loss in silence.
-    #
-    # ggseg.formats keeps its vocabulary internal, so this asks it through the
-    # exported legacy conversion rather than reaching into it: whatever that
-    # path makes of a spelling is what normalise_hemi() must make of it. A
-    # hand-written expectation is what let the two drift.
+    # Parsing source spellings is this package's job.
     geom <- ggseg.formats::atlas_geom(ggseg.formats::dk())[1, ]
     lab <- geom$label[[1]]
     legacy <- function(hemi) {
@@ -885,10 +875,7 @@ describe("context_pattern for one atlas", {
   })
 
   it("builds the pattern with ggseg.formats' rule, not one of its own", {
-    # rx_escape() escaped a different character class -- it missed the
-    # backslash -- so the same label could be a literal in one package and a
-    # pattern in the other. Pinning the delegation is what keeps them one
-    # rule; the escaping itself is ggseg.formats' to test.
+    # rx_escape() missed the backslash.
     atlas <- ggseg.formats::atlas_region_contextual(
       ggseg.formats::aseg(),
       "Thalamus",
@@ -926,10 +913,7 @@ describe("context_pattern", {
     )))
   })
 
-  # A parcellation's own medial wall is demoted to backdrop during the build,
-  # so from a plotting point of view it is the same thing as a generated one.
-  # While the pattern missed it, `exclude = context_pattern()` protected
-  # nothing on an annotation atlas.
+  # A parcellation's own medial wall is demoted during the build.
   it("matches the backdrops a parcellation carries", {
     expect_true(all(grepl(
       context_pattern(),
@@ -987,11 +971,7 @@ describe("validate_steps", {
 
 describe("resolve_opts", {
   it("keeps an entry the caller explicitly set to NULL as NULL", {
-    # modifyList drops a NULL rather than storing one, so the entry is absent
-    # rather than NULL -- which reads back as NULL and is what the caller
-    # asked for. Pinned because the two routes to NULL are not obviously the
-    # same, and `projfrac_range = NULL` is a documented way to switch off
-    # multi-depth sampling.
+    # modifyList drops a NULL rather than storing one.
     out <- resolve_opts(
       list(b = NULL),
       "opts",
@@ -1220,10 +1200,7 @@ describe("check_atlas_coverage", {
   })
 
   it("cannot be handed a core that repeats a label", {
-    # The check counts the label vocabulary rather than the rows of `core`,
-    # so that a repeated label would not read as half coverage. The atlas
-    # class now rejects the state outright, which is why there is no
-    # half-covered atlas to hand it.
+    # The check counts the label vocabulary, not the rows of core.
     atlas <- coverage_atlas(10, 10)
     core <- ggseg.formats::atlas_core(atlas)
     expect_error(atlas@core <- rbind(core, core), "must be unique")
@@ -1415,8 +1392,6 @@ describe("carries_no_colour()", {
 
   it("is true when the only colour is the backdrop grey", {
     # A wholly black parcellation arrives with its backdrop already grey.
-    # Counting that grey made the table look like it held two colours, and
-    # the atlas shipped 82 identical blacks.
     expect_true(carries_no_colour(c("#000000", "#000000", "#BEBEBE")))
   })
 
@@ -1453,9 +1428,7 @@ describe("check_vertex_space()", {
   })
 
   it("warns when the atlas was built against a denser surface", {
-    # The failure this exists to stop: three distributed atlases carry
-    # fsaverage7 indices under a cortical type, and nothing caught it when
-    # they were built.
+    # Three distributed atlases carry fsaverage7 indices.
     expect_warning(
       check_vertex_space(cortical_atlas(c(0:10, 163841L))),
       "do not fit"

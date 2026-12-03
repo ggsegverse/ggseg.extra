@@ -58,9 +58,7 @@ describe("build_vertex_labels_flatmap", {
     expect_identical(labels, c("lh_a", "rh_b", "cerebellum"))
   })
 
-  # The flatmap is one mesh with no hemisphere split, so the surface the
-  # parcellation does not cover is a single backdrop rather than one per
-  # hemisphere -- and it has to be one context_pattern() recognises.
+  # The flatmap is one mesh with no hemisphere split.
   it("names the uncovered flatmap as a backdrop", {
     vertices_df <- data.frame(
       label = "left_I-IV",

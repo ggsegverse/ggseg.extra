@@ -194,9 +194,7 @@ describe("read_volume NIfTI reorientation", {
   })
 
   it("warns rather than trusting a header that declares no affine", {
-    # Both xform codes zero: RNifti reports "RAS" whatever the voxel order is
-    # and an orientation<- assignment is a no-op, so the same LAS data would
-    # otherwise come back mirrored and unannounced.
+    # Both xform codes zero: RNifti reports "RAS" whatever the order.
     nii <- make_las_nii(FALSE)
 
     expect_warning(out <- read_volume(nii), "native voxel order")
@@ -531,9 +529,7 @@ describe("write_lut", {
   })
 
   it("keeps long labels distinct when they share a 29-character prefix", {
-    # A cap at 29 characters cut `Ch_123_(Basal_Forebrain)_right` to
-    # `..._righ`, losing the hemisphere suffix, and collapsed any two labels
-    # differing only past that point into one region.
+    # A 29-character cap cut `Ch_123_(Basal_Forebrain)_right`.
     labels <- c(
       "Ch_123_(Basal_Forebrain)_left",
       "Ch_123_(Basal_Forebrain)_right"
@@ -1643,9 +1639,7 @@ describe("affine_is_invertible", {
 })
 
 describe("read_volume()", {
-  # Exported, and until now only ever mocked: every other test in this package
-  # replaces it. These pin the public contract, above all the orientation
-  # promise, which is the reason it is exported at all.
+  # Exported, and until now only ever mocked.
   write_nifti <- function(arr, path, affine = NULL) {
     img <- RNifti::asNifti(arr)
     if (!is.null(affine)) {
@@ -1669,11 +1663,7 @@ describe("read_volume()", {
   })
 
   it("returns a 3D array whose class depends on the format", {
-    # Documented rather than tidied: a NIfTI keeps RNifti's class and its
-    # header, and `wholebrain_cortex_by_midline()` reads the affine off it via
-    # `inherits(vol, "niftiImage")` to place the left/right midline. Stripping
-    # the class sends that function to its file-reading fallback, which
-    # decides hemisphere assignment, so it is not a tidy-up to make here.
+    # Documented rather than tidied: a NIfTI keeps RNifti's class.
     arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
     path <- write_nifti(
       arr,
@@ -1687,10 +1677,7 @@ describe("read_volume()", {
   })
 
   it("reorients to RAS+, and leaves the native order alone when asked not to", {
-    # An LAS affine: x counts the opposite way to RAS, so reorienting has to
-    # flip that axis and `reorient = FALSE` has to not. This is the promise a
-    # build script depends on when it computes a bounding box the pipelines
-    # will compare voxel coordinates against.
+    # An LAS affine: x counts the opposite way to RAS.
     arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
     path <- write_nifti(
       arr,
@@ -1706,9 +1693,7 @@ describe("read_volume()", {
   })
 
   it("warns when the file declares no orientation to reorient from", {
-    # writeNifti() leaves both qform and sform codes at zero unless an affine
-    # is set, and a volume with no declared orientation cannot be reoriented.
-    # Silently returning voxel order as though it were RAS is the trap.
+    # writeNifti() leaves both xform codes at zero unless an affine is set.
     arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
     path <- write_nifti(arr, withr::local_tempfile(fileext = ".nii.gz"))
     expect_warning(read_volume(path))

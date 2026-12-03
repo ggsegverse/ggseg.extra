@@ -511,10 +511,7 @@ describe("resolve_tube_radius", {
   })
 
   it("computes density-based radius", {
-    # Both streamlines used to span the whole centerline, so the density was
-    # 2 at every point and the radius came out uniform -- this test never
-    # exercised the variation it is named for. They now cover different
-    # stretches, which is what a real bundle looks like.
+    # Both streamlines used to span the whole centerline.
     centerline <- matrix(c(1:5, rep(0, 10)), ncol = 3)
     streamlines <- list(
       matrix(c(1:5, rep(0, 10)), ncol = 3),
@@ -1289,9 +1286,7 @@ describe("tract loss reporting", {
   })
 
   it("names a tract_names length mismatch instead of leaving it to furrr", {
-    # furrr reports this as "Can't recycle length 3 and length 2 at location
-    # 2", which names neither the tracts, nor tract_names, nor the lookup
-    # table the names usually come from.
+    # furrr reports this as "Can't recycle length 3 and length 2".
     expect_error(
       check_tract_names_length(list(1, 2), c("a", "b", "c")),
       "3 names for 2 tracts"
@@ -1308,10 +1303,7 @@ describe("tube_radius = density", {
   centerline <- function() cbind(1:10, 0, 0)
 
   it("reports that a lone centerline has no density to follow", {
-    # A volume-derived tract has no streamlines, only the centerline pulled
-    # out of the volume, so every point counts exactly itself: the density is
-    # 1 throughout and the tube came out uniform at the *maximum* of the
-    # range, silently, while the docs recommend "density".
+    # A volume-derived tract has no streamlines.
     expect_warning(
       radii <- resolve_tube_radius(
         "density",
