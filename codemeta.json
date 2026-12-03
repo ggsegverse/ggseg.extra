@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/ggsegverse/ggseg.extra",
   "issueTracker": "https://github.com/ggsegverse/ggseg.extra/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.9.9.9167",
+  "version": "1.9.9.9168",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -401,6 +401,18 @@
     },
     "10": {
       "@type": "SoftwareApplication",
+      "identifier": "processx",
+      "name": "processx",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=processx"
+    },
+    "11": {
+      "@type": "SoftwareApplication",
       "identifier": "progressr",
       "name": "progressr",
       "provider": {
@@ -411,7 +423,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=progressr"
     },
-    "11": {
+    "12": {
       "@type": "SoftwareApplication",
       "identifier": "rlang",
       "name": "rlang",
@@ -423,7 +435,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=rlang"
     },
-    "12": {
+    "13": {
       "@type": "SoftwareApplication",
       "identifier": "rmapshaper",
       "name": "rmapshaper",
@@ -435,7 +447,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=rmapshaper"
     },
-    "13": {
+    "14": {
       "@type": "SoftwareApplication",
       "identifier": "sf",
       "name": "sf",
@@ -447,22 +459,22 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=sf"
     },
-    "14": {
+    "15": {
       "@type": "SoftwareApplication",
       "identifier": "stats",
       "name": "stats"
     },
-    "15": {
+    "16": {
       "@type": "SoftwareApplication",
       "identifier": "tools",
       "name": "tools"
     },
-    "16": {
+    "17": {
       "@type": "SoftwareApplication",
       "identifier": "utils",
       "name": "utils"
     },
-    "17": {
+    "18": {
       "@type": "SoftwareApplication",
       "identifier": "withr",
       "name": "withr",
@@ -476,7 +488,7 @@
     },
     "SystemRequirements": "FreeSurfer (subcortical/wholebrain pipelines), \n    Connectome Workbench (optional, for CIFTI resampling),\n    V8 (>= 6.0.0, required by the 'rmapshaper' dependency), \n    GDAL (>= 2.0.1), \n    GEOS (>= 3.4.0), \n    PROJ (>= 4.8.0), \n    sqlite3"
   },
-  "fileSize": "4547.892KB",
+  "fileSize": "4557.855KB",
   "citation": [
     {
       "@type": "CreativeWork",
