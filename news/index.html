@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9166</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9167</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9167" id="ggsegextra-1999167">ggseg.extra 1.9.9.9167<a class="anchor" aria-label="anchor" href="#ggsegextra-1999167"></a></h2>
+<ul><li>
+<code><a href="../reference/read_volume.html">read_volume()</a></code> is exported. The atlas pipelines compare voxel coordinates against what it returns, so a build script computing a bounding box has to see the volume in the same orientation; reading the file another way puts the box in a different frame and the geometry lands in the wrong place.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9166" id="ggsegextra-1999166">ggseg.extra 1.9.9.9166<a class="anchor" aria-label="anchor" href="#ggsegextra-1999166"></a></h2>
 <ul><li><p>The cortical view vocabulary has one owner instead of eight copies, and a test pins every exported <code>views</code> default to it. # ggseg.extra 1.9.9.9165</p></li>
 <li><p><code><a href="../reference/context_pattern.html">context_pattern()</a></code> builds its pattern with <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/labels_to_pattern.html" class="external-link">ggseg.formats::labels_to_pattern()</a></code> rather than escaping the labels itself. The local version did not escape a backslash, and for an atlas with no context it returned <code>"^$"</code>, which matches the empty string rather than nothing. # ggseg.extra 1.9.9.9164</p></li>
@@ -127,7 +132,7 @@
 <div class="section level3">
 <h3 id="bug-fixes-1-9-9-9151">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-9-9-9151"></a></h3>
 <ul><li>
-<code>read_volume()</code> and <code>read_vox2ras()</code> now treat a NIfTI header whose xform codes are both zero as carrying no affine: it warns and returns the native order rather than taking <code>RNifti</code>’s default “RAS” at face value, which mirrored an LAS volume stored that way.</li>
+<code><a href="../reference/read_volume.html">read_volume()</a></code> and <code>read_vox2ras()</code> now treat a NIfTI header whose xform codes are both zero as carrying no affine: it warns and returns the native order rather than taking <code>RNifti</code>’s default “RAS” at face value, which mirrored an LAS volume stored that way.</li>
 <li>A whole-brain atlas built from an <code>.mgz</code> now splits its cortical silhouette at the volume’s own midline. The midline landed at voxel 1, so the atlas had no left-hemisphere backdrop.</li>
 <li>
 <code>check_mni152_grid()</code> refuses a volume whose header declares no affine at all, instead of passing it silently. Handedness is exactly what it needs and exactly what such a header does not state.</li>
@@ -151,7 +156,7 @@
 <h3 id="bug-fixes-1-9-9-9150">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-9-9-9150"></a></h3>
 <ul><li><p>Every verb that takes an atlas from the user now upgrades it at the boundary through <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/as_ggseg_atlas.html" class="external-link">ggseg.formats::as_ggseg_atlas()</a></code>. An atlas from a package built before ggseg.formats 3.0.0, or stamped with an older schema, was carried through the verbs as-is and handed back in the same stale representation.</p></li>
 <li><p>Volumes derived from a source that is not 1 mm keep their world coordinates. <code>pixdim&lt;-</code> rescales the xforms already on an image rather than filling in missing voxel sizes, so setting it after the matrices multiplied a 2 mm affine by its voxel size twice and displaced every structure by <code>(dim - 1) * voxel_size</code>. The 1 mm test fixture made it invisible.</p></li>
-<li><p>Whole-brain atlases built from an MGZ volume are no longer mirrored or displaced. <code>read_volume()</code> returns a bare array for MGZ, so the derived volumes the pipeline writes were given a default affine instead of the source’s, and every mesh tessellated from them followed. NIfTI sources were unaffected and keep their own orientation and header codes.</p></li>
+<li><p>Whole-brain atlases built from an MGZ volume are no longer mirrored or displaced. <code><a href="../reference/read_volume.html">read_volume()</a></code> returns a bare array for MGZ, so the derived volumes the pipeline writes were given a default affine instead of the source’s, and every mesh tessellated from them followed. NIfTI sources were unaffected and keep their own orientation and header codes.</p></li>
 <li><p>The hemisphere contract is checked where atlases are built, not just where meshes happen to carry a <code>hemi</code> column. <code>check_mesh_hemispheres()</code> was handed a frame that carries only <code>label</code> and <code>mesh</code>, so it read an absent column and passed every atlas, mirrored or not. Tract and cerebellar pipelines are covered too; a mirrored atlas now aborts at creation.</p></li>
 </ul><p>This section becomes the 2.0.0 release notes at submission. It is the first CRAN release of ggseg.extra, the atlas-building package of the ggsegverse, renamed and restructured from ‘ggsegExtra’ for the ggsegverse 2.0 architecture. Every pipeline now returns a single <code>ggseg_atlas</code> object holding 2D polygons and 3D meshes together, and geometry shaping has moved out of atlas creation into cheap post-creation verbs you can retune without rebuilding. Twelve <code>create_*()</code> entry points cover cortical, subcortical, cerebellar, whole-brain and white-matter tract atlases, built from FreeSurfer annotations and labels, GIFTI, CIFTI, neuromaps, NIfTI/MGZ parcellation volumes and tractography files.</p>
 </div>
@@ -247,7 +252,7 @@
 <li><p>The context silhouette is taken from a single representative slice per view rather than projected through the slab, and is never dilated – all of which used to flatten the mantle into a blob.</p></li>
 <li><p>Label ids colliding with the FreeSurfer indices the silhouette uses are moved onto free values before the volume and lookup table are written, so a real structure no longer absorbs the silhouette.</p></li>
 <li><p><code>registration = "mni152"</code> refuses a volume in right-handed (RAS) voxel order rather than silently mirroring left and right, and registered surface projections pass <code>--srcsubject</code> so labels come back as integers.</p></li>
-<li><p>Volume handling is honest about what it can place: <code>read_volume()</code> says when it cannot orient an MGZ, <code>coord_to_voxel()</code>’s fallback reads the voxel size from the header, and <code><a href="../reference/create_tract_from_volume.html">create_tract_from_volume()</a></code> declares <code>coord_space = "mm"</code>.</p></li>
+<li><p>Volume handling is honest about what it can place: <code><a href="../reference/read_volume.html">read_volume()</a></code> says when it cannot orient an MGZ, <code>coord_to_voxel()</code>’s fallback reads the voxel size from the header, and <code><a href="../reference/create_tract_from_volume.html">create_tract_from_volume()</a></code> declares <code>coord_space = "mm"</code>.</p></li>
 <li><p>FreeSurfer’s own output travels with a failure: stderr is captured whatever the verbosity, quoted in the error and chained as <code>Caused by error:</code>. A failing command carries the condition class <code>ggseg_extra_fs_command_error</code>.</p></li>
 <li><p>A build with <code>cleanup = TRUE</code> cannot delete files it did not write: every <code>create_*()</code> stops when <code>output_dir/atlas_name</code> already holds files an earlier build did not make. <code>atlas_name</code> must be a single name.</p></li>
 <li><p>Mistakes are reported before the expensive work: an unknown view or hemisphere, a missing <code>input_aseg</code>, an unusable <code>breaks</code>, a missing volume.</p></li>

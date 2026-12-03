@@ -297,6 +297,8 @@ SUIT surfaces and MNI-to-SUIT transforms for cerebellar atlases
 
 Read the formats the creation pipelines accept
 
+- [`read_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/read_volume.md)
+  : Read a neuroimaging volume
 - [`read_annotation_data()`](https://ggsegverse.github.io/ggseg.extra/reference/read_annotation_data.md)
   : Read annotation data from files
 - [`read_gifti_annotation()`](https://ggsegverse.github.io/ggseg.extra/reference/read_gifti_annotation.md)

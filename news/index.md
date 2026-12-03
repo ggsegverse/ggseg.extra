@@ -1,5 +1,14 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9167
+
+- [`read_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/read_volume.md)
+  is exported. The atlas pipelines compare voxel coordinates against
+  what it returns, so a build script computing a bounding box has to see
+  the volume in the same orientation; reading the file another way puts
+  the box in a different frame and the geometry lands in the wrong
+  place.
+
 ## ggseg.extra 1.9.9.9166
 
 - The cortical view vocabulary has one owner instead of eight copies,
@@ -131,10 +140,11 @@
 
 ### Bug fixes
 
-- `read_volume()` and `read_vox2ras()` now treat a NIfTI header whose
-  xform codes are both zero as carrying no affine: it warns and returns
-  the native order rather than taking `RNifti`’s default “RAS” at face
-  value, which mirrored an LAS volume stored that way.
+- [`read_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/read_volume.md)
+  and `read_vox2ras()` now treat a NIfTI header whose xform codes are
+  both zero as carrying no affine: it warns and returns the native order
+  rather than taking `RNifti`’s default “RAS” at face value, which
+  mirrored an LAS volume stored that way.
 - A whole-brain atlas built from an `.mgz` now splits its cortical
   silhouette at the volume’s own midline. The midline landed at voxel 1,
   so the atlas had no left-hemisphere backdrop.
@@ -203,11 +213,12 @@
   invisible.
 
 - Whole-brain atlases built from an MGZ volume are no longer mirrored or
-  displaced. `read_volume()` returns a bare array for MGZ, so the
-  derived volumes the pipeline writes were given a default affine
-  instead of the source’s, and every mesh tessellated from them
-  followed. NIfTI sources were unaffected and keep their own orientation
-  and header codes.
+  displaced.
+  [`read_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/read_volume.md)
+  returns a bare array for MGZ, so the derived volumes the pipeline
+  writes were given a default affine instead of the source’s, and every
+  mesh tessellated from them followed. NIfTI sources were unaffected and
+  keep their own orientation and header codes.
 
 - The hemisphere contract is checked where atlases are built, not just
   where meshes happen to carry a `hemi` column.
@@ -694,7 +705,8 @@ volumes and tractography files.
   surface projections pass `--srcsubject` so labels come back as
   integers.
 
-- Volume handling is honest about what it can place: `read_volume()`
+- Volume handling is honest about what it can place:
+  [`read_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/read_volume.md)
   says when it cannot orient an MGZ, `coord_to_voxel()`’s fallback reads
   the voxel size from the header, and
   [`create_tract_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_volume.md)
