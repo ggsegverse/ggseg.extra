@@ -150,6 +150,10 @@
       -- Creating brain atlas "test_vol" from neuromaps ------------------------------
       i Input files: 'brain_map.nii.gz'
       i Reading neuromaps annotation
+      i `core` of "test_vol" holds 1 row of what looks like contextual geometry rather than a parcel: "unknown".
+      i core is the list of parcels, so backdrop in it is coloured and ordered as a parcel.
+      i Keep the geometry and drop the core row when rebuilding "test_vol", as `dk()` and `aseg()` do.
+      This message is displayed once per session.
       v Reading neuromaps annotation [<time>]
       
 

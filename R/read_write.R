@@ -614,6 +614,94 @@ read_neuromaps_volume <- function(
   fill_missing_colours(result)
 }
 
+
+#' Read a neuroimaging volume
+#'
+#' Reads volume data from the formats the atlas pipelines take: FreeSurfer
+#' MGZ, and NIfTI. By default it reorients to RAS+, so `dim1` runs
+#' Left-to-Right, `dim2` Posterior-to-Anterior and `dim3`
+#' Inferior-to-Superior.
+#'
+#' Returns a 3D array. The class of that array depends on the format, which
+#' is worth knowing before relying on it: a NIfTI comes back as an RNifti
+#' `niftiImage`, an array that still carries its header, while an MGZ comes
+#' back a plain array because `freesurferformats` returns one. Code that needs
+#' the affine for certain reads it from the file rather than from the result.
+#'
+#' Exported because the orientation is the point. The pipelines compare
+#' voxel coordinates against what this returns, so a script computing a
+#' bounding box to feed them has to see the volume in the same frame. Reading
+#' the file another way puts the box in a different frame, and the result is
+#' geometry in the wrong place rather than an error.
+#'
+#' @param file Path to a volume file (`.mgz`, `.nii`, `.nii.gz`).
+#' @param reorient If `TRUE` (default), reorient the volume to RAS+. If
+#'   `FALSE`, return the array in the file's native voxel order.
+#' @return A 3D array, in RAS+ when `reorient = TRUE`.
+#' @export
+#' @examples
+#' \dontrun{
+#' vol <- read_volume("aseg.mgz")
+#' dim(vol)
+#'
+#' # The file's own voxel order, unchanged.
+#' native <- read_volume("aseg.mgz", reorient = FALSE)
+#' }
+
+read_volume <- function(file, reorient = TRUE) {
+  if (!file.exists(file)) {
+    cli::cli_abort("Volume file not found: {.path {file}}")
+  }
+
+  ext <- volume_ext(file)
+
+  vol <- switch(
+    ext,
+    "mgz" = {
+      rlang::check_installed(
+        "freesurferformats",
+        reason = "to read FreeSurfer MGZ files"
+      )
+      mgh <- freesurferformats::read.fs.mgh(file, with_header = TRUE)
+      data <- drop(mgh$data)
+      vox2ras <- tryCatch(
+        freesurferformats::mghheader.vox2ras(mgh$header),
+        error = function(e) NULL
+      )
+      if (reorient && length(dim(data)) == 3L) {
+        reorient_mgz_to_ras(data, vox2ras, file)
+      } else {
+        data
+      }
+    },
+    "nii" = {
+      rlang::check_installed("RNifti", reason = "to read NIfTI files")
+      RNifti::readNifti(file)
+    },
+    cli::cli_abort(c(
+      "Unsupported volume format: {.file {basename(file)}}",
+      "i" = "Supported formats: .mgz, .nii, .nii.gz"
+    ))
+  )
+
+  if (reorient && inherits(vol, "niftiImage")) {
+    if (!nifti_affine_is_set(RNifti::xform(vol))) {
+      warn_native_voxel_order(file)
+    } else if (RNifti::orientation(vol) != "RAS") {
+      RNifti::orientation(vol) <- "RAS"
+    }
+  }
+
+  vol <- drop(as.array(vol))
+  if (length(dim(vol)) != 3L) {
+    cli::cli_abort(c(
+      "Expected a 3D volume, got {length(dim(vol))}D.",
+      "i" = "File: {.path {file}}"
+    ))
+  }
+  vol
+}
+
 #' @noRd
 validate_lut_add_length <- function(x, n, arg_name) {
   if (!length(x) %in% c(1L, n)) {
@@ -892,78 +980,6 @@ volume_ext <- function(file) {
     ext <- tolower(tools::file_ext(sub("\\.gz$", "", file)))
   }
   ext
-}
-
-
-#' Read neuroimaging volume file
-#'
-#' Reads volume data from common neuroimaging formats including
-#' FreeSurfer MGZ and NIfTI. By default, reorients to RAS+ so that
-#' dim1 = Left-to-Right, dim2 = Posterior-to-Anterior,
-#' dim3 = Inferior-to-Superior.
-#'
-#' Always returns a bare 3D array: the header is consumed here and does not
-#' travel with the result. Callers that need the affine read it separately,
-#' via `read_vox2ras()`.
-#'
-#' @param file Path to volume file (.mgz, .nii, .nii.gz)
-#' @param reorient If TRUE (default), reorient the volume to RAS+. If FALSE,
-#'   return the array in the file's native voxel order.
-#' @return 3D array, in RAS+ when `reorient = TRUE`
-#' @keywords internal
-#' @noRd
-read_volume <- function(file, reorient = TRUE) {
-  if (!file.exists(file)) {
-    cli::cli_abort("Volume file not found: {.path {file}}")
-  }
-
-  ext <- volume_ext(file)
-
-  vol <- switch(
-    ext,
-    "mgz" = {
-      rlang::check_installed(
-        "freesurferformats",
-        reason = "to read FreeSurfer MGZ files"
-      )
-      mgh <- freesurferformats::read.fs.mgh(file, with_header = TRUE)
-      data <- drop(mgh$data)
-      vox2ras <- tryCatch(
-        freesurferformats::mghheader.vox2ras(mgh$header),
-        error = function(e) NULL
-      )
-      if (reorient && length(dim(data)) == 3L) {
-        reorient_mgz_to_ras(data, vox2ras, file)
-      } else {
-        data
-      }
-    },
-    "nii" = {
-      rlang::check_installed("RNifti", reason = "to read NIfTI files")
-      RNifti::readNifti(file)
-    },
-    cli::cli_abort(c(
-      "Unsupported volume format: {.file {basename(file)}}",
-      "i" = "Supported formats: .mgz, .nii, .nii.gz"
-    ))
-  )
-
-  if (reorient && inherits(vol, "niftiImage")) {
-    if (!nifti_affine_is_set(RNifti::xform(vol))) {
-      warn_native_voxel_order(file)
-    } else if (RNifti::orientation(vol) != "RAS") {
-      RNifti::orientation(vol) <- "RAS"
-    }
-  }
-
-  vol <- drop(as.array(vol))
-  if (length(dim(vol)) != 3L) {
-    cli::cli_abort(c(
-      "Expected a 3D volume, got {length(dim(vol))}D.",
-      "i" = "File: {.path {file}}"
-    ))
-  }
-  vol
 }
 
 

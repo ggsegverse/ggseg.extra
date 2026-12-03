@@ -167,6 +167,7 @@ reference:
   - title: Reading Parcellation Files
     desc: Read the formats the creation pipelines accept
     contents:
+      - read_volume
       - read_annotation_data
       - read_gifti_annotation
       - read_cifti_annotation

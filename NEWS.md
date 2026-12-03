@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9167
+
+- `read_volume()` is exported. The atlas pipelines compare voxel coordinates
+  against what it returns, so a build script computing a bounding box has to
+  see the volume in the same orientation; reading the file another way puts
+  the box in a different frame and the geometry lands in the wrong place.
+
 # ggseg.extra 1.9.9.9166
 
 - The cortical view vocabulary has one owner instead of eight copies, and a

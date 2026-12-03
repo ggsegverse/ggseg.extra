@@ -1641,3 +1641,76 @@ describe("affine_is_invertible", {
     expect_false(affine_is_invertible(affine))
   })
 })
+
+describe("read_volume()", {
+  # Exported, and until now only ever mocked: every other test in this package
+  # replaces it. These pin the public contract, above all the orientation
+  # promise, which is the reason it is exported at all.
+  write_nifti <- function(arr, path, affine = NULL) {
+    img <- RNifti::asNifti(arr)
+    if (!is.null(affine)) {
+      RNifti::qform(img) <- structure(affine, code = 2L)
+    }
+    RNifti::writeNifti(img, path)
+    path
+  }
+
+  it("refuses a file that is not there", {
+    expect_error(
+      read_volume(file.path(tempdir(), "no-such-volume.nii.gz")),
+      "Volume file not found"
+    )
+  })
+
+  it("refuses a format it cannot read", {
+    path <- withr::local_tempfile(fileext = ".img")
+    writeLines("not a volume", path)
+    expect_error(read_volume(path), "Unsupported volume format")
+  })
+
+  it("returns a 3D array whose class depends on the format", {
+    # Documented rather than tidied: a NIfTI keeps RNifti's class and its
+    # header, and `wholebrain_cortex_by_midline()` reads the affine off it via
+    # `inherits(vol, "niftiImage")` to place the left/right midline. Stripping
+    # the class sends that function to its file-reading fallback, which
+    # decides hemisphere assignment, so it is not a tidy-up to make here.
+    arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
+    path <- write_nifti(
+      arr,
+      withr::local_tempfile(fileext = ".nii.gz"),
+      diag(c(1, 1, 1, 1))
+    )
+    out <- read_volume(path)
+    expect_true(is.array(out))
+    expect_identical(dim(out), c(2L, 3L, 4L))
+    expect_s3_class(out, "niftiImage")
+  })
+
+  it("reorients to RAS+, and leaves the native order alone when asked not to", {
+    # An LAS affine: x counts the opposite way to RAS, so reorienting has to
+    # flip that axis and `reorient = FALSE` has to not. This is the promise a
+    # build script depends on when it computes a bounding box the pipelines
+    # will compare voxel coordinates against.
+    arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
+    path <- write_nifti(
+      arr,
+      withr::local_tempfile(fileext = ".nii.gz"),
+      diag(c(-1, 1, 1, 1))
+    )
+
+    native <- read_volume(path, reorient = FALSE)
+    ras <- read_volume(path)
+
+    expect_equal(as.vector(native), as.vector(arr))
+    expect_equal(as.vector(ras), as.vector(arr[2:1, , , drop = FALSE]))
+  })
+
+  it("warns when the file declares no orientation to reorient from", {
+    # writeNifti() leaves both qform and sform codes at zero unless an affine
+    # is set, and a volume with no declared orientation cannot be reoriented.
+    # Silently returning voxel order as though it were RAS is the trap.
+    arr <- array(as.double(seq_len(24)), dim = c(2, 3, 4))
+    path <- write_nifti(arr, withr::local_tempfile(fileext = ".nii.gz"))
+    expect_warning(read_volume(path))
+  })
+})
