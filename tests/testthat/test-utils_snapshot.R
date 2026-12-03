@@ -605,3 +605,91 @@ describe("projection_raster", {
     expect_identical(region_bbox(proj)[3:4], c(7, 10))
   })
 })
+
+describe("split_stream_lines()", {
+  # New with the processx change, and load-bearing: mri_info_matrix() takes
+  # the last four lines of stdout, so a trailing blank would be parsed as
+  # geometry and fail a perfectly good volume.
+  it("drops blank lines, including a trailing one", {
+    expect_identical(split_stream_lines("a\n\nb\n"), c("a", "b"))
+  })
+
+  it("splits on CRLF and on a lone carriage return", {
+    # readLines() ended a line at a bare CR, and FreeSurfer tools draw
+    # progress with them. Without this a whole progress log arrives as one
+    # line and fills the error report as a single unreadable bullet.
+    expect_identical(split_stream_lines("a\r\nb"), c("a", "b"))
+    expect_identical(
+      split_stream_lines("step 1\rstep 2\nERROR"),
+      c(
+        "step 1",
+        "step 2",
+        "ERROR"
+      )
+    )
+  })
+
+  it("returns nothing for empty or absent output", {
+    expect_identical(split_stream_lines(""), character())
+    expect_identical(split_stream_lines(NULL), character())
+  })
+})
+
+describe("run_cmd() console output", {
+  it("shows what FreeSurfer is saying at verbose 2", {
+    # The live output is the only sign of life on a build that runs for
+    # hours. Ownership of it moved from this package's own cat() to
+    # processx's echo, and nothing followed it across.
+    skip_on_os("windows")
+    local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
+    expect_output(
+      run_cmd("echo to-stdout; echo to-stderr >&2", verbose = 2L),
+      "to-stderr"
+    )
+  })
+
+  it("stays quiet below verbose 2", {
+    skip_on_os("windows")
+    local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
+    expect_silent(run_cmd("echo to-stdout; echo to-stderr >&2", verbose = 1L))
+  })
+
+  it("puts a tool's stdout in the failure report, not just its stderr", {
+    # Several FreeSurfer tools print their fatal ERROR: line to stdout, which
+    # system() discarded; processx captures it for free.
+    skip_on_os("windows")
+    local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
+    expect_error(
+      run_cmd("echo 'ERROR: boom on stdout'; exit 1", verbose = 1L),
+      "boom on stdout"
+    )
+  })
+})
+
+
+describe("run_cmd() failure reporting", {
+  it("reports a signal as 128 + signal, the number system() gave", {
+    # processx returns the negated signal. 137 is what an OOM-killed mris_*
+    # tool has always reported here, and what a user would search for.
+    local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
+    local_mocked_bindings(
+      run = function(...) list(status = -9L, stdout = "", stderr = ""),
+      .package = "processx"
+    )
+    expect_error(run_cmd("mris_sphere", verbose = 1L), "exit 137")
+  })
+
+  it("keeps its condition class when the shell cannot be started", {
+    # Callers catch ggseg_extra_fs_command_error; a spawn failure throwing
+    # straight from C would slip past every one of them.
+    local_mocked_bindings(get_fs = function() "", .package = "freesurfer")
+    local_mocked_bindings(
+      run = function(...) stop("cannot start processx process"),
+      .package = "processx"
+    )
+    expect_error(
+      run_cmd("anything", verbose = 1L),
+      class = "ggseg_extra_fs_command_error"
+    )
+  })
+})

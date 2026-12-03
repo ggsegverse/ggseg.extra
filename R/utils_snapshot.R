@@ -25,29 +25,56 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
   }
   # nocov end
   full_cmd <- paste0(freesurfer::get_fs(), cmd)
+  # `bash -c` stays: freesurfer::get_fs() returns a shell prologue that sources
+  # FreeSurferEnv.sh, so a shell has to evaluate it. One shell interprets the
+  # command before and after this change -- `system()` passed a single-quoted
+  # string to /bin/sh, which handed it to bash verbatim -- so what goes is the
+  # extra process, not a round of quoting.
+  #
+  # shortcut: processx buffers all stdout in memory where `ignore.stdout`
+  # discarded it at the file descriptor. Only the last 10 lines are ever
+  # read, and only on failure, so a very chatty tool over a multi-hour run
+  # holds more than it needs. Upgrade to stdout_line_callback with a ring
+  # buffer if a build ever runs out of memory here.
   # stderr is captured rather than discarded even when it is not being shown:
   # it is the only thing that says *why* a FreeSurfer tool failed, and these
   # builds run for hours before they get the chance to.
-  err_file <- tempfile(pattern = "fs_stderr", fileext = ".log")
-  on.exit(unlink(err_file), add = TRUE)
-  exit_code <- system(
-    paste("bash -c", shQuote(full_cmd), "2>", shQuote(err_file)),
-    ignore.stdout = verbose < 2
+  proc <- tryCatch(
+    processx::run(
+      "bash",
+      c("-c", full_cmd),
+      error_on_status = FALSE,
+      echo = verbose >= 2
+    ),
+    # `error_on_status = FALSE` only covers a process that started. A spawn
+    # failure throws from C, which would lose both the command being run and
+    # the condition class callers catch.
+    error = function(cnd) {
+      cli::cli_abort(
+        c(
+          "Could not start {.code bash} to run a FreeSurfer command.",
+          "x" = "{cmd}"
+        ),
+        class = "ggseg_extra_fs_command_error",
+        parent = cnd
+      )
+    }
   )
-  stderr_lines <- if (verbose >= 2 || exit_code != 0) {
-    read_stderr_log(err_file)
-  } else {
-    character()
-  }
-  if (verbose >= 2 && length(stderr_lines) > 0) {
-    cat(stderr_lines, sep = "\n")
-  }
+  exit_code <- proc$status
   if (exit_code != 0) {
+    # processx reports a signal as its negation where system() reported
+    # 128 + signal. Keep the number users can search for: an OOM-killed
+    # mris_* tool has always been 137 here.
+    # nolint next: object_usage_linter. Used in the cli template below.
+    reported <- if (exit_code < 0) 128L - exit_code else exit_code
     cli::cli_abort(
       c(
-        "FreeSurfer command failed (exit {exit_code}).",
+        "FreeSurfer command failed (exit {reported}).",
         "x" = "{cmd}",
-        fs_stderr_bullets(stderr_lines)
+        # Both streams: several FreeSurfer tools print their fatal
+        # `ERROR:` line to stdout, which was genuinely discarded before
+        # and is captured for free now.
+        fs_stderr_bullets(split_stream_lines(c(proc$stdout, proc$stderr)))
       ),
       class = "ggseg_extra_fs_command_error"
     )
@@ -56,13 +83,22 @@ run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
 }
 
 
-#' Read a captured stderr log, tolerating a command that never wrote one
+#' Split a captured stream into non-blank lines
+#'
+#' processx hands back one string per stream, which may be empty if the
+#' command said nothing. Takes one or several, so a caller can pass both
+#' streams at once. Splits on a lone carriage return as well as a
+#' newline, because `readLines()` did and FreeSurfer tools draw progress with
+#' bare CRs: without it a whole progress log arrives as one line, which then
+#' fills the error report as a single bullet that the terminal overwrites in
+#' place.
 #' @noRd
-read_stderr_log <- function(err_file) {
-  if (!file.exists(err_file)) {
+split_stream_lines <- function(txt) {
+  txt <- txt[!is.na(txt)]
+  if (length(txt) == 0) {
     return(character())
   }
-  lines <- readLines(err_file, warn = FALSE)
+  lines <- unlist(strsplit(txt, "\r\n|\r|\n"))
   lines[nzchar(trimws(lines))]
 }
 

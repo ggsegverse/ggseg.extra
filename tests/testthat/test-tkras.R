@@ -298,3 +298,153 @@ describe("hemi_for_labels()", {
     expect_null(hemi_for_labels(data.frame(label = "a"), "a"))
   })
 })
+
+describe("mri_info_matrix()", {
+  matrix_stdout <- paste(
+    "niiRead(): detected input as 64 bit double, reading in as 32 bit float",
+    " -1.00000    0.00000    0.00000    1.50000 ",
+    "  0.00000    0.00000    1.00000   -1.50000 ",
+    "  0.00000   -1.00000    0.00000    1.50000 ",
+    "  0.00000    0.00000    0.00000    1.00000 ",
+    # Trailing newline, as the real tool emits: without the blank-line filter
+    # in split_stream_lines() the tail would pick the blank up and the parse
+    # would fail on a perfectly good volume.
+    "",
+    sep = "\n"
+  )
+
+  it("ignores anything the tool writes to stderr after the matrix", {
+    # The reason this runs through processx. `system2(stdout = TRUE,
+    # stderr = TRUE)` interleaves the streams, so a late warning joined the
+    # last four lines and was parsed as geometry -- silently, because the
+    # numbers it folded in still produced a 4x4 of plausible values.
+    local_mocked_bindings(
+      run = function(...) {
+        list(
+          status = 0L,
+          stdout = matrix_stdout,
+          stderr = "WARNING: ignoring 1.23 4.56 7.89 0.00 in the header"
+        )
+      },
+      .package = "processx"
+    )
+    out <- mri_info_matrix("--vox2ras-tkr", "volume.nii.gz")
+    expect_identical(dim(out), c(4L, 4L))
+    expect_identical(out[1, 1], -1)
+    expect_identical(out[4, ], c(0, 0, 0, 1))
+  })
+
+  it("passes the volume path whole, so spaces cannot split it", {
+    # This replaces a test that asserted the path was shQuote()d. Without a
+    # shell there is nothing to quote for: the path is one argument, and a
+    # space in it cannot become an argument boundary. The guarantee got
+    # stronger, so the assertion changed rather than went away.
+    seen <- new.env(parent = emptyenv())
+    local_mocked_bindings(
+      run = function(command, args, ...) {
+        seen$args <- args
+        list(status = 0L, stdout = matrix_stdout, stderr = "")
+      },
+      .package = "processx"
+    )
+    mri_info_matrix("--vox2ras", "/data/my atlas/vol.nii.gz")
+    expect_identical(
+      seen$args,
+      c("--vox2ras", "/data/my atlas/vol.nii.gz")
+    )
+  })
+
+  it("ignores informational lines printed ahead of the matrix", {
+    local_mocked_bindings(
+      run = function(...) {
+        list(status = 0L, stdout = matrix_stdout, stderr = "")
+      },
+      .package = "processx"
+    )
+    expect_identical(
+      mri_info_matrix("--vox2ras-tkr", "vol.nii.gz"),
+      matrix(c(-1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 1.5, -1.5, 1.5, 1), 4, 4)
+    )
+  })
+
+  it("errors when the output does not parse into a complete 4x4", {
+    local_mocked_bindings(
+      run = function(...) {
+        list(status = 0L, stdout = "1 2 3\n4 5 6", stderr = "")
+      },
+      .package = "processx"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras-tkr", "vol.nii.gz"),
+      "did not return a valid 4x4 matrix"
+    )
+  })
+
+  it("does not evaluate braces in what the tool printed", {
+    # The abort bullets are cli templates, so a brace in captured output is
+    # run as R code in the calling frame. FreeSurfer echoes the path it was
+    # given, and a directory named `sub-01_{run}` is ordinary in BIDS-shaped
+    # data, so this is reachable without anything unusual happening.
+    withr::local_envvar(GGSEG_BRACE_CANARY = "untouched")
+    local_mocked_bindings(
+      run = function(...) {
+        list(
+          status = 1L,
+          stdout = "",
+          stderr = paste0(
+            "No such file: /data/{Sys.setenv(GGSEG_BRACE_CANARY=",
+            "'evaluated')}/vol.nii.gz"
+          )
+        )
+      },
+      .package = "processx"
+    )
+    expect_error(mri_info_matrix("--vox2ras", "vol.nii.gz"))
+    expect_identical(Sys.getenv("GGSEG_BRACE_CANARY"), "untouched")
+  })
+
+  it("reports both streams when the tool fails", {
+    local_mocked_bindings(
+      run = function(...) {
+        list(status = 2L, stdout = "partial output", stderr = "No such file")
+      },
+      .package = "processx"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras", "missing.nii.gz"),
+      "failed for.*exit 2"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras", "missing.nii.gz"),
+      "No such file"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras", "missing.nii.gz"),
+      "partial output"
+    )
+  })
+
+  it("names the volume when the binary cannot be started at all", {
+    # processx throws from C when exec fails, which loses the volume path.
+    # A half-moved FREESURFER_HOME is the ordinary way to reach this.
+    local_mocked_bindings(
+      run = function(...) stop("cannot start processx process"),
+      .package = "processx"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras", "my-volume.nii.gz"),
+      "my-volume.nii.gz"
+    )
+  })
+
+  it("says so when a failing tool printed nothing at all", {
+    local_mocked_bindings(
+      run = function(...) list(status = 1L, stdout = "", stderr = ""),
+      .package = "processx"
+    )
+    expect_error(
+      mri_info_matrix("--vox2ras", "vol.nii.gz"),
+      "produced no error output"
+    )
+  })
+})

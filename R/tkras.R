@@ -32,10 +32,16 @@ get_tkras_to_world <- function(volume_path) {
 #'
 #' `mri_info` can print informational/warning lines (e.g. about a missing
 #' qform) ahead of the requested matrix, so only the matrix's own 4 lines
-#' -- always the last non-empty lines of output -- are parsed; naively
+#' -- always the last non-empty lines of stdout -- are parsed; naively
 #' parsing every line would silently fold stray numbers from those messages
 #' into the matrix. Aborts loudly if the subprocess fails or the tail lines
 #' don't parse into a complete 4x4 matrix, rather than returning garbage.
+#'
+#' Only *stdout* is parsed, which is why this runs through processx rather
+#' than `system2()`. `system2(stdout = TRUE, stderr = TRUE)` interleaves the
+#' two streams into one vector, so a warning printed after the matrix landed
+#' in the last four lines and was read as geometry. Taking the tail of a
+#' merged stream is only safe while the tool happens to say nothing late.
 #' @noRd
 mri_info_matrix <- function(flag, volume_path) {
   # Resolved under `freesurfer::fs_dir()` rather than off PATH, like every
@@ -44,23 +50,34 @@ mri_info_matrix <- function(flag, volume_path) {
   # `FREESURFER_HOME` leads another -- and reading a volume's geometry from a
   # different FreeSurfer than the one tessellating it is a very quiet way to
   # be wrong.
-  lines <- system2(
-    as.character(fs::path(freesurfer::fs_dir(), "bin", "mri_info")),
-    c(flag, shQuote(volume_path)),
-    stdout = TRUE,
-    stderr = TRUE
+  bin <- as.character(fs::path(freesurfer::fs_dir(), "bin", "mri_info"))
+  proc <- tryCatch(
+    processx::run(bin, c(flag, volume_path), error_on_status = FALSE),
+    # `error_on_status = FALSE` only covers a process that started. A binary
+    # that is missing, or built for another architecture, throws from C --
+    # losing the volume path this function goes out of its way to name. A
+    # half-moved FREESURFER_HOME is the ordinary way to get here.
+    error = function(cnd) {
+      cli::cli_abort(
+        "Could not run {.path {bin}} for {.path {volume_path}}.",
+        parent = cnd
+      )
+    }
   )
-  status <- attr(lines, "status")
-  if (!is.null(status) && status != 0L) {
+  if (proc$status != 0L) {
     cli::cli_abort(c(
       "{.code mri_info {flag}} failed for {.path {volume_path}} \\
-       (exit {status}).",
-      "x" = paste(lines, collapse = "\n")
+       (exit {proc$status}).",
+      # Through fs_stderr_bullets() rather than pasted in raw: these lines
+      # are a cli template, and a brace in them is evaluated as R code. A
+      # volume path like `sub-01_{run}` echoed back on stderr would replace
+      # the diagnosis with an unrelated glue error, after a build that has
+      # already run for hours.
+      fs_stderr_bullets(split_stream_lines(c(proc$stdout, proc$stderr)))
     ))
   }
 
-  lines <- trimws(lines)
-  lines <- lines[nzchar(lines)]
+  lines <- trimws(split_stream_lines(proc$stdout))
   vals <- suppressWarnings(as.numeric(unlist(
     strsplit(utils::tail(lines, 4L), "\\s+")
   )))

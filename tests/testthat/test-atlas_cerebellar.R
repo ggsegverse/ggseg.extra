@@ -1,5 +1,3 @@
-.cap <- new.env()
-
 # Test fixture helpers ----
 
 create_mock_suit_surface <- function() {
@@ -2229,83 +2227,6 @@ describe("get_tkras_to_world", {
     )
   })
 })
-
-describe("mri_info_matrix", {
-  it("shell-quotes the volume path so spaces don't split arguments", {
-    .cap$captured_args <- NULL
-    local_mocked_bindings(
-      system2 = function(command, args, ...) {
-        .cap$captured_args <- args
-        structure(
-          c(" 1 0 0 0", " 0 1 0 0", " 0 0 1 0", " 0 0 0 1"),
-          status = 0L
-        )
-      },
-      .package = "base"
-    )
-
-    mri_info_matrix("--vox2ras", "/data/my atlas/vol.nii.gz")
-
-    expect_identical(
-      .cap$captured_args,
-      c("--vox2ras", shQuote("/data/my atlas/vol.nii.gz"))
-    )
-  })
-
-  it("ignores informational lines mri_info prints ahead of the matrix", {
-    local_mocked_bindings(
-      system2 = function(...) {
-        structure(
-          c(
-            paste0(
-              "niiRead(): detected input as 64 bit double, ",
-              "reading in as 32 bit float"
-            ),
-            "  -1.00000    0.00000    0.00000    2.00000 ",
-            "   0.00000    0.00000    1.00000   -2.00000 ",
-            "   0.00000   -1.00000    0.00000    2.00000 ",
-            "   0.00000    0.00000    0.00000    1.00000 "
-          ),
-          status = 0L
-        )
-      },
-      .package = "base"
-    )
-
-    out <- mri_info_matrix("--vox2ras-tkr", "vol.nii.gz")
-    expect_identical(
-      out,
-      matrix(c(-1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 2, -2, 2, 1), 4, 4)
-    )
-  })
-
-  it("errors when the mri_info subprocess fails", {
-    local_mocked_bindings(
-      system2 = function(...) {
-        structure(character(0), status = 1L)
-      },
-      .package = "base"
-    )
-
-    expect_error(
-      mri_info_matrix("--vox2ras-tkr", "vol.nii.gz"),
-      "failed for.*exit 1"
-    )
-  })
-
-  it("errors when the output doesn't parse into a complete 4x4 matrix", {
-    local_mocked_bindings(
-      system2 = function(...) c("1 2 3", "4 5 6"),
-      .package = "base"
-    )
-
-    expect_error(
-      mri_info_matrix("--vox2ras-tkr", "vol.nii.gz"),
-      "did not return a valid 4x4 matrix"
-    )
-  })
-})
-
 
 describe("run_cerebellar_creation verbose output", {
   it("prints header and input files when verbose", {

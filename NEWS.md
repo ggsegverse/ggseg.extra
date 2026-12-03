@@ -1,3 +1,16 @@
+# ggseg.extra 1.9.9.9168
+
+- FreeSurfer subprocesses run through processx rather than `system()` and
+  `system2()`. Quoting is unchanged; the extra `/bin/sh` and the stderr
+  temporary file are gone.
+- `mri_info` output is read from stdout alone. The two streams used to be
+  interleaved before the matrix parser took the last four lines, so a warning
+  printed after the matrix was read as geometry.
+- A failing command reports its stdout as well as its stderr, and a tool that
+  cannot be started names the command or volume instead of raising a C-level
+  process error.
+- A command killed by a signal still reports `128 + signal`.
+
 # ggseg.extra 1.9.9.9167
 
 - `read_volume()` is exported. The atlas pipelines compare voxel coordinates
