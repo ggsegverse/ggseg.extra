@@ -9,11 +9,7 @@ subcort_create_meshes <- function(
   verbose,
   decimate = 0.5
 ) {
-  # Once, here, rather than inside each worker. tessellate_label() converts
-  # an incompatible volume to a single shared path, so fanning out first has
-  # every worker find the file missing and write it at the same time, and a
-  # worker can read a half-written volume. Converting up front also stops the
-  # whole volume being re-read once per label.
+  # Converted once here rather than per worker.
   input_volume <- ensure_fs_compatible_nifti(input_volume, dirs$meshes)
 
   p <- progressor(steps = nrow(colortable))
@@ -45,12 +41,7 @@ subcort_create_meshes <- function(
     cli::cli_abort("No meshes were successfully created")
   }
 
-  # Tessellation hands back tkRAS; the meshes are brought into the volume's
-  # own world and left there. They are not re-centred on their own centroid:
-  # that puts every atlas in a frame of its own, so two atlases cannot be
-  # drawn in one scene and none of them sits inside a brain surface. The
-  # shipped `aseg` has always been uncentred, and is the frame the surfaces
-  # in ggseg3d already agree with.
+  # Meshes are left in the volume's world, not re-centred.
   tkr_to_world <- get_tkras_to_world(input_volume)
   meshes_list <- lapply(meshes_list, mesh_tkras_to_world, tkr_to_world)
 
@@ -83,10 +74,8 @@ subcort_mesh_one <- function(
       skip_existing = skip_existing
     ),
     error = function(cnd) {
-      # Not gated on `verbose`. A structure failing to tessellate is absent
-      # from the finished atlas, and `verbose` silences progress chatter, not
-      # data loss -- with it off the structure used to vanish with no signal
-      # at all.
+      # Not gated on `verbose`: a structure failing to tessellate is absent
+      # from the finished atlas.
       cli::cli_warn(
         c(
           "Failed to create a mesh for {.val {label_name}}, which will not be
@@ -195,10 +184,7 @@ subcort_create_snapshots <- function(
     manifest
   )
 
-  # A context shape is one slice, never a projection. Projecting it through
-  # the slab unions everything the slab passes through, which fills sulci in
-  # and leaves a smooth blob; a single slice keeps the anatomy readable.
-  # cortex_slice_for_slab() has already picked that slice for every view.
+  # Projecting a context shape through the slab fills it in.
   signatures <- c(
     signatures,
     subcort_snapshot_context(
@@ -211,7 +197,6 @@ subcort_create_snapshots <- function(
     )
   )
 
-  # Written once, from the main thread, after every pass that draws.
   record_snapshot_signatures(
     dirs$snapshots,
     signatures[file.exists(fs::path(dirs$snapshots, names(signatures)))]
@@ -281,8 +266,7 @@ prune_stale_snapshots <- function(dirs, expected, verbose = TRUE) {
       files <- list.files(dir, pattern = "\\.rda$")
       unnamed <- as.character(fs::path(dir, setdiff(files, expected)))
 
-      # An expected name is not proof this run wrote the file: a structure
-      # with nothing in a slab is skipped, so an unreadable one can survive.
+      # An expected name is not proof this run wrote the file.
       kept <- as.character(fs::path(dir, intersect(files, expected)))
       c(unnamed, stale_cache_files(kept))
     }
@@ -532,12 +516,7 @@ subcort_context_table <- function(vol, colortable, declared = NULL) {
   present <- present[!is.na(present)]
   declared <- declared[declared$idx %in% present, , drop = FALSE]
 
-  # A label the table does not mention is one nobody has said anything
-  # about. It used to be drawn anyway, as `context_<id>`, which is a guess
-  # that reads well only when the volume happens to be shaped like an
-  # `aseg`: a volume carrying a whole parcellation drew a hundred grey
-  # shapes, white matter among them, filling the sulci the backdrop exists
-  # to show. Say nothing instead, and let the table say it.
+  # An unlisted label used to be drawn as `context_<id>`, which is a guess.
   grouped_context_rows(declared)
 }
 
@@ -603,8 +582,6 @@ subcort_snapshot_context <- function(
     )
   })
 
-  # One stamp for the step, not one per slice: stamping rewrites the whole
-  # directory manifest, which the structure pass has just filled.
   stamp_cache_files(lapply(drawn, `[[`, "written"))
 
   stats::setNames(

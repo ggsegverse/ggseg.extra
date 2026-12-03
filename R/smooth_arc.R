@@ -35,9 +35,7 @@ smooth_ring_arc <- function(x, y, span) {
     return(list(x = x, y = y))
   }
 
-  # Half-window in vertices, from the span's share of the perimeter. Capped
-  # below a third of the ring: a window approaching the whole ring collapses
-  # it towards its centroid.
+  # Half-window capped below a third of the ring.
   k <- max(1L, round(n * (span / perimeter) / 2))
   k <- min(k, (n - 1L) %/% 3L)
   if (k < 1L) {
@@ -94,9 +92,7 @@ smooth_sf_arc <- function(sf_data, span) {
   co$X <- reconciled$x
   co$Y <- reconciled$y
 
-  # st_coordinates() on a MULTIPOLYGON names them L1 = ring, L2 = polygon,
-  # L3 = feature; sfheaders names the same three linestring, polygon and
-  # multipolygon.
+  # st_coordinates() names rings L1/L2/L3; sfheaders disagrees.
   rebuilt <- sfheaders::sfc_multipolygon(
     co,
     x = "X",

@@ -276,8 +276,7 @@ tract_create_snapshots <- function(
   cortex_slices <- create_cortex_slices(slabs, dims, vol = aseg_vol)
 
   tract_labels <- centerlines_df$label
-  # center_meshes() translated these for 3D display; rasterising them against
-  # the anatomical reference needs them back in world coordinates.
+  # center_meshes() translated these; rasterising needs them back.
   centerlines <- stats::setNames(
     lapply(centerlines_df$points, uncenter_coords, offset = center_offset),
     tract_labels
@@ -335,9 +334,7 @@ tract_volume_map <- function(
   tract_volumes <- safe_future_pmap(
     list(label = tract_labels, i = seq_along(tract_labels)),
     function(label, i) {
-      # Reuse the centerline computed for the 3D tube (with the configured
-      # n_points / centerline_method) so the 2D projection matches it exactly
-      # instead of recomputing a different one here.
+      # Reuse the 3D tube's centerline so the 2D projection agrees.
       vol <- streamlines_to_volume(
         centerline = centerlines[[label]],
         template_file = input_aseg,
@@ -389,8 +386,7 @@ default_tract_slabs <- function(vol) {
   }
   extent <- apply(labelled, 2, range)
 
-  # Axial and coronal counts match `default_subcortical_slabs()`. The three
-  # sagittal slabs stay: commissural tracts are only seen at the midline.
+  # Sagittal slabs stay: commissural tracts need them.
   slabs <- rbind(
     view_slabs(extent[1, 3], extent[2, 3], 3, "axial"),
     view_slabs(extent[1, 2], extent[2, 2], 3, "coronal"),

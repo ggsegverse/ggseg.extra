@@ -566,13 +566,10 @@ validate_suit_xfm_download <- function(tmp_path) {
       "Download appears incomplete. Please try again."
     )
   }
-  # Before the header read, not after: the tryCatch below cannot tell "this
-  # file is malformed" from "RNifti is not installed", and reported both as a
-  # bad download -- so a missing package sent the user back to re-download a
-  # file that was never the problem.
+  # Read the header before the tryCatch: it cannot tell a malformed file
+  # from a missing RNifti.
   rlang::check_installed("RNifti", reason = "to read NIfTI volumes")
-  # RNifti::niftiHeader() warns (rather than errors) and returns NULL for a
-  # malformed file; the warning is redundant with the cli_abort() below.
+  # niftiHeader() warns and returns NULL for a malformed file.
   header <- suppressWarnings(tryCatch(
     RNifti::niftiHeader(tmp_path),
     error = function(e) NULL
@@ -848,8 +845,7 @@ merge_deep_into_components <- function(components, deep_data, dir) {
 
     deep_colours <- stats::setNames(deep_data$colour, deep_data$label)
     deep_colours <- deep_colours[!duplicated(names(deep_colours))]
-    # Uncoloured nuclei stay NA rather than being given invented colours, so
-    # they behave like every other region: see build_atlas_components().
+    # Uncoloured nuclei stay NA rather than take invented colours.
     if (!is.null(components$palette)) {
       components$palette <- c(components$palette, deep_colours)
     }
@@ -899,8 +895,6 @@ cerebellar_project_and_build <- function(
     deep_meshes_df <- extract_deep_meshes(deep_result$meshes)
   }
 
-  # After the deep nuclei are merged in: their geometry is not on the flatmap,
-  # so checking before this would drop every one of them.
   components <- drop_labels_without_geometry(components, sf_data)
   warn_no_hemisphere_split(components$core$hemi, components$core$label)
   check_mesh_hemispheres(
@@ -1646,10 +1640,8 @@ sample_volume_at_surface <- function(vol, volume_path, suit_3d_surface) {
   nii <- RNifti::readNifti(volume_path)
   vox_coords <- RNifti::worldToVoxel(verts_3d, nii)
 
-  # Label volumes are integer parcellations, but read_volume() returns a double
-  # array for float-typed files (e.g. a SUIT volume from transform_mni_to_suit).
-  # Force integer storage so the neighbour lookup's vapply(integer(1)) template
-  # holds instead of erroring on a double element.
+  # read_volume() returns a double for float-typed files; round, do not
+  # truncate.
   storage.mode(vol) <- "integer"
 
   dims <- dim(vol)
@@ -1797,10 +1789,7 @@ fill_unlabelled_from_mesh_neighbors <- function(labels, faces, n_verts) {
 #' Cached: the template does not change within a session.
 #' @return Integer vector of 0-based vertex indices used by at least one face.
 #' @noRd
-# Areas below which an internal ring is dropped and an inter-region gap is
-# filled, in SUIT flatmap coordinate units. Tuned to this surface's scale, so
-# they live with the cerebellar pipeline rather than with the generic
-# projection -- a surface unfolded to a different extent needs its own.
+# Areas in SUIT flatmap units: ring dropped, gap filled.
 suit_hole_threshold <- 100
 suit_gap_threshold <- 200
 
@@ -1884,8 +1873,6 @@ rescue_orphaned_region <- function(
       (verts_3d[, 3] - centroid_world[3])^2
   )
 
-  # Narrowed before distance, not after: the nearest vertex to a deep
-  # structure is often one of the undrawable ones.
   usable <- drawable + 1L
   usable <- usable[usable >= 1L & usable <= nrow(verts_3d)]
 

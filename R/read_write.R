@@ -732,8 +732,7 @@ cifti_hemi_info <- function(cii) {
   )
 }
 
-# ciftiTools keeps label names as the row names of each label table, not in a
-# column of their own.
+# ciftiTools keeps label names as row names, not a column.
 #' @noRd
 cifti_label_regions <- function(cii) {
   label_maps <- cii$meta$cifti$labels
@@ -939,9 +938,7 @@ nifti_affine_is_set <- function(xform) {
   if (!(length(code) == 1L && !is.na(code) && code > 0L)) {
     return(FALSE)
   }
-  # A declared code is not enough: a singular or non-finite matrix cannot be
-  # solved for the midline, and callers that trust the code alone would hit a
-  # Lapack error instead of the unreadable-affine path.
+  # A declared code is not enough: a singular matrix has no midline.
   affine_is_invertible(xform)
 }
 
@@ -1213,7 +1210,6 @@ parse_parcellation_values <- function(values, hemi, hemi_short, label_table) {
     region_vertices <- which(parcel_ids == pid) - 1L
     if (length(region_vertices) == 0) {
       # nocov start
-      # pid comes from unique(parcel_ids), so a match always exists here
       next
       # nocov end
     }
@@ -1348,9 +1344,7 @@ quantile_bin_breaks <- function(values, n_bins = NULL) {
     n_bins <- max(5L, min(n_bins, 20L))
   }
 
-  # Tied values (thresholded maps, many zeros, or n_bins larger than the number
-  # of distinct values) collapse adjacent quantiles; cut() aborts on duplicate
-  # breaks, so drop them and shrink the bin count to match.
+  # Tied values collapse adjacent bins, so breaks can come back short.
   breaks <- unique(unname(
     stats::quantile(values, probs = seq(0, 1, length.out = n_bins + 1))
   ))
@@ -1477,11 +1471,8 @@ neuromaps_hemi_regions <- function(
 
 #' @noRd
 lut_line <- function(idx, name, red, green, blue, alpha) {
-  # Names are padded to 30 characters for readability but never truncated.
-  # FreeSurfer parses the LUT on whitespace, and its own
-  # FreeSurferColorLUT.txt carries names up to 47 characters, so a cap here
-  # only corrupted long labels -- and silently merged any two that shared a
-  # prefix once cut.
+  # Padded to 30 characters but never truncated: FreeSurfer parses the
+  # LUT on whitespace.
   sprintf(
     "% 3s  % -30s  % 3s % 3s % 3s % 3s",
     idx,

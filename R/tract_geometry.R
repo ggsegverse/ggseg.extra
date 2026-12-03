@@ -292,9 +292,7 @@ compute_parallel_transport_frames <- function(curve) {
   n0 <- cross_product(t0, arbitrary)
   n0_norm <- sqrt(sum(n0^2))
   if (n0_norm < 1e-10) {
-    # Degenerate leading tangent (e.g. a duplicated first point): any unit
-    # vector works as the initial normal. Use a fixed one rather than dividing
-    # by ~0 and propagating NaN through every tube vertex.
+    # Degenerate leading tangent: any unit vector serves as initial normal.
     n0 <- c(1, 0, 0)
     n0_norm <- 1
   }
@@ -417,8 +415,7 @@ streamlines_to_volume <- function(
   }
 
   dims <- dim(read_volume(template_file, reorient = FALSE))
-  # Always resolve the affine: it is needed to reorient the finished volume
-  # even when the coordinates are already voxel indices.
+  # Always resolve the affine: reorienting the finished volume needs it.
   grid <- load_tract_grid(template_file, coords_are_voxels = FALSE)
   vox2ras <- grid$vox2ras
   vol <- array(0L, dim = dims)
@@ -437,12 +434,7 @@ streamlines_to_volume <- function(
   if (is.null(vox2ras)) {
     return(vol)
   }
-  # vol was filled in the template's *native* voxel layout, but downstream
-  # slicing assumes RAS+ -- and the cortex reference is read through
-  # read_volume(reorient = TRUE), which does convert. Reorient with the same
-  # helper so both agree. Note read_volume() returns a bare array whose
-  # reference carries no affine, so RNifti::orientation() reports "RAS" for a
-  # native-layout array and an orientation<- assignment here is a silent no-op.
+  # vol is in the template's native layout; downstream slicing wants RAS+.
   reorient_volume_to_ras(vol, vox2ras)
 }
 
@@ -574,10 +566,7 @@ read_mgz_grid <- function(template_file) {
     {
       mgh <- freesurferformats::read.fs.mgh(template_file, with_header = TRUE)
       vox2ras <- freesurferformats::mghheader.vox2ras(mgh$header)
-      # read_nifti_grid() screens the affine via nifti_affine_is_set(); without
-      # the same screen here an unreadable header yields a singular matrix that
-      # reaches solve() as a Lapack error. The data array can be 4-D, so only
-      # the first three dimensions are the field of view.
+      # Same affine screen as read_nifti_grid(), or an unreadable header passes.
       if (affine_is_invertible(vox2ras)) {
         list(vox2ras = vox2ras, dim = dim(mgh$data)[1:3])
       } else {
@@ -869,9 +858,7 @@ resolve_tract_coord_space <- function(
     return(coords_are_voxels)
   }
 
-  # Flatten to a flat list of matrices. Direct in-memory input is a list of
-  # matrices (one per tract); unlisting those with recursive = FALSE would
-  # collapse each matrix into a numeric vector and lose the coordinate columns.
+  # Flatten: in-memory input is a list of matrices, one per tract.
   all_streamlines <- unlist(
     lapply(streamlines, function(x) if (is.matrix(x)) list(x) else x),
     recursive = FALSE
@@ -931,9 +918,7 @@ center_meshes <- function(meshes_list) {
     }
   }
 
-  # Record the translation so consumers that need world coordinates (the 2D
-  # projection rasterises centerlines against the anatomical reference volume)
-  # can undo it. Without this the whole tract set is offset from the cortex.
+  # Record the translation for consumers needing world coordinates.
   attr(meshes_list, "center_offset") <- centroid
   meshes_list
 }

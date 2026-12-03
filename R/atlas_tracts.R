@@ -233,8 +233,6 @@ tract_setup_pipeline <- function(
     coord_space,
     from_files = is.character(input_tracts)
   )
-  # Carried through so the finished atlas is named what the caller asked for,
-  # not the name derived from the tract labels.
   config$atlas_name <- atlas_name
   list(config = config, dirs = dirs, lut = lut_result)
 }
@@ -416,8 +414,7 @@ tract_resolve_step1 <- function(
     signature = step_signature(
       config$input_tracts,
       config$input_lut,
-      # tube_opts is the argument's name; tract_setup_pipeline() resolves it
-      # into these fields, so hashing the group hashed NULL.
+      # tube_opts is the argument name; hashing the group hashed NULL.
       config$tube_radius,
       config$tube_segments,
       config$n_points,
@@ -669,8 +666,7 @@ tract_resolve_snapshots <- function(config, dirs, step1, input_aseg, slabs) {
 
 
 # nocov start
-# Reads a real aseg volume and caches projections (native
-# geometry): unavailable on CI, so this run path is excluded from coverage.
+# Reads a real aseg and caches projections, so unavailable on CI.
 #' @noRd
 tract_run_snapshots <- function(config, dirs, step1, input_aseg, slabs, files) {
   if (config$verbose) {

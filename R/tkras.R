@@ -1,22 +1,13 @@
 # tkRAS and the volume's own world ----
-#
-# FreeSurfer's tessellation tools emit surfaces in tkRAS, a frame derived from
-# a volume's dimensions and voxel sizes alone. It ignores the orientation the
-# header declares, so tkRAS only coincides with the volume's world coordinates
-# when the volume is in FreeSurfer's conformed order. For anything else the
-# axes are permuted and, where the handedness differs, left and right are
-# swapped. Every mesh built by tessellation has to be brought back.
-#
-# This is why the omission was invisible for so long: for a conformed volume
-# the transform is the identity, so every atlas built from FreeSurfer's own
-# data was right by coincidence.
 
 # nocov start
 #' Compute tkRAS-to-world transform for a NIfTI volume
 #'
-#' FreeSurfer tessellation outputs surfaces in tkRAS coordinates.
-#' This computes the transform to convert them to the volume's world
-#' (scanner RAS / MNI) coordinates: world = vox2ras * inv(vox2ras_tkr) * tkRAS
+#' tkRAS is derived from a volume's dimensions and voxel sizes alone, ignoring
+#' the orientation its header declares, so it coincides with world coordinates
+#' only for a conformed volume. Otherwise the axes are permuted and, where the
+#' handedness differs, left and right are swapped: `world = vox2ras *
+#' inv(vox2ras_tkr) * tkRAS` brings a tessellated surface back.
 #' @noRd
 get_tkras_to_world <- function(volume_path) {
   check_fs(abort = TRUE)
@@ -44,19 +35,11 @@ get_tkras_to_world <- function(volume_path) {
 #' merged stream is only safe while the tool happens to say nothing late.
 #' @noRd
 mri_info_matrix <- function(flag, volume_path) {
-  # Resolved under `freesurfer::fs_dir()` rather than off PATH, like every
-  # other FreeSurfer call in the package. The two can name different
-  # installations -- a shell whose PATH leads one way and an R session whose
-  # `FREESURFER_HOME` leads another -- and reading a volume's geometry from a
-  # different FreeSurfer than the one tessellating it is a very quiet way to
-  # be wrong.
+  # Under fs_dir(), not PATH: the two can name different installations.
   bin <- as.character(fs::path(freesurfer::fs_dir(), "bin", "mri_info"))
   proc <- tryCatch(
     processx::run(bin, c(flag, volume_path), error_on_status = FALSE),
-    # `error_on_status = FALSE` only covers a process that started. A binary
-    # that is missing, or built for another architecture, throws from C --
-    # losing the volume path this function goes out of its way to name. A
-    # half-moved FREESURFER_HOME is the ordinary way to get here.
+    # A missing or wrong-architecture binary throws from C, losing the path.
     error = function(cnd) {
       cli::cli_abort(
         "Could not run {.path {bin}} for {.path {volume_path}}.",
@@ -68,11 +51,7 @@ mri_info_matrix <- function(flag, volume_path) {
     cli::cli_abort(c(
       "{.code mri_info {flag}} failed for {.path {volume_path}} \\
        (exit {proc$status}).",
-      # Through fs_stderr_bullets() rather than pasted in raw: these lines
-      # are a cli template, and a brace in them is evaluated as R code. A
-      # volume path like `sub-01_{run}` echoed back on stderr would replace
-      # the diagnosis with an unrelated glue error, after a build that has
-      # already run for hours.
+      # Escaped: a brace in captured output is run as R code by cli.
       fs_stderr_bullets(split_stream_lines(c(proc$stdout, proc$stderr)))
     ))
   }
@@ -127,10 +106,6 @@ check_mesh_hemispheres <- function(
   hemi = meshes$hemi,
   call = rlang::caller_env()
 ) {
-  # Takes the meshes frame rather than the atlas: a subcortical atlas can
-  # legitimately carry none, and asking an accessor that aborts in that case
-  # would mean catching the abort, which turns the check into one that
-  # silently passes.
   if (is.null(meshes) || !nrow(meshes) || !"mesh" %in% names(meshes)) {
     return(invisible(meshes))
   }
@@ -140,8 +115,6 @@ check_mesh_hemispheres <- function(
     centres = vapply(
       meshes$mesh,
       function(m) {
-        # A row can carry no mesh -- a label whose geometry was dropped, or
-        # one the volume never produced. It has no side to be on.
         if (is.null(m) || is.null(m$vertices)) {
           return(NA_real_)
         }
@@ -213,9 +186,7 @@ check_hemisphere_sides <- function(
   what = "meshes",
   call = rlang::caller_env()
 ) {
-  # Without a hemisphere there is nothing for the geometry to disagree with,
-  # and this check has been vacuous once already for exactly that reason: it
-  # was handed a frame carrying no `hemi` column and passed everything.
+  # Guard: without `hemi` this check passes everything, as it once did.
   if (is.null(hemi) || length(hemi) != length(centres)) {
     return(invisible(NULL))
   }

@@ -135,9 +135,6 @@ prepare_subcortical_mni152 <- function(
   if (identical(registration, "mni152")) {
     check_mni152_grid(in_path)
   }
-  # Validated here even though the option is built later: a bad registration
-  # costs nothing to reject and should not be reported only after the volume
-  # has been read and resampled.
   resolve_registration(registration)
   aseg_mgz <- as.character(
     fs::path(subjects_dir, target_subject, "mri", "aseg.mgz")
@@ -160,8 +157,6 @@ prepare_subcortical_mni152 <- function(
 
   aseg_nii <- tempfile(fileext = ".nii.gz")
   on.exit(unlink(aseg_nii), add = TRUE)
-  # Convert the .mgz aseg the registration targets to NIfTI so RNifti can read
-  # it below.
   freesurfer::mri_convert(file = aseg_mgz, outfile = aseg_nii)
   check_fs_output(aseg_nii, "mri_convert", aseg_mgz)
   aseg_img <- RNifti::readNifti(aseg_nii)
@@ -177,8 +172,7 @@ prepare_subcortical_mni152 <- function(
 
   registered <- tempfile(fileext = ".nii.gz")
   on.exit(unlink(registered), add = TRUE)
-  # Built here rather than up front: a tkregister matrix becomes an LTA
-  # against these two volumes, so it cannot be resolved before they exist.
+  # A tkregister matrix becomes an LTA against these two volumes.
   reg <- vol2vol_registration(
     registration,
     mov = parcels_mni,

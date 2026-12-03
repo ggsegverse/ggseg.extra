@@ -1,10 +1,4 @@
 # Convenience helpers shared by subcortical atlas build scripts ----
-#
-# These extract the patterns repeated across the ggsegFreeSurfer
-# `make_*.R` scripts (thalamus, hippoamyg, brainstem, hypothalamus, hcpa)
-# so a new subcortical atlas needs only its segmentation-specific prep plus
-# a couple of helper calls. They compose the ggseg.formats atlas_* ops and
-# the internal volume reader; the orchestrators can dispatch to them.
 
 #' Build subcortical slabs from a label bounding box
 #'
@@ -64,8 +58,7 @@ subcortical_views <- function(
     c(max(1L, r[1] - pad), min(dims[d], r[2] + pad))
   }
 
-  # volume_projection() slices sagittal on dim1, coronal on dim2, axial on
-  # dim3; keep this mapping in lockstep with that function.
+  # Sagittal dim1, coronal dim2, axial dim3: keep in lockstep.
   specs <- list(
     list(type = "coronal", n = coronal, d = 2L),
     list(type = "axial", n = axial, d = 3L),

@@ -85,11 +85,7 @@ write_cache_manifest <- function(dir, manifest) {
 
 # Cache manifest ownership ----
 
-# Which process may write the cache manifests. `setup_atlas_dirs()` claims
-# them at the top of every pipeline, in the main thread, before any work.
-# Neither kind of parallel worker can hold the claim: a multisession worker
-# starts with a fresh namespace and so has none, and a forked worker inherits
-# the parent's claim but not its pid. One mechanism catches each.
+# setup_atlas_dirs() claims the manifests at the top of every pipeline.
 cache_manifest_owner <- new.env(parent = emptyenv())
 
 #' Claim the cache manifests for the calling process
@@ -323,9 +319,7 @@ cache_input <- function(x) {
       return(one)
     }
     info <- fs::file_info(one)
-    # Whole seconds, and plain numbers rather than fs's own classes. File
-    # systems disagree below a second -- FAT keeps two, network shares
-    # round -- so a file carried across one would otherwise look changed.
+    # Whole seconds: file systems disagree below one, and FAT keeps two.
     list(
       name = basename(one),
       size = as.numeric(info$size),

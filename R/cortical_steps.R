@@ -55,9 +55,7 @@ labels_read_files <- function(
         source_name
       }
 
-      # A lookup table that declares `region` has had it curated by the atlas
-      # author, so it is used as given. Otherwise it is derived from the
-      # identifier, which is what keeps the hemisphere out of `region`.
+      # A declared `region` is curated by the atlas author, so use it as given.
       region <- if (is.null(region_names)) {
         label_to_region(source_name)
       } else {

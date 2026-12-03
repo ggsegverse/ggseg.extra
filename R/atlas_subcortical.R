@@ -402,8 +402,6 @@ subcort_extract_contours <- function(config, dirs, vertex_size_limits) {
   if (!(5L %in% config$steps)) {
     return(invisible(NULL))
   }
-  # Each projection carries its own cache stamp and read_projection() rejects
-  # a stale one, so there is no directory-level check to make.
   extract_contours(
     dirs$snapshots,
     dirs$base,
@@ -715,12 +713,7 @@ subcort_resolve_meshes <- function(config, dirs, colortable) {
     )
   }
 
-  # A rejected cache means the volume, the LUT or `decimate` changed, and the
-  # per-label meshes under dirs$meshes were built from the old ones.
-  # tessellate_label() reuses those by filename when skip_existing is set, so
-  # without this the step reruns and hands back the previous run's geometry.
-  # A step that simply had nothing cached -- an interrupted build -- keeps
-  # them, because resuming is the whole point of skip_existing.
+  # A rejected cache means the volume, LUT or `decimate` changed.
   if (isTRUE(cached$stale)) {
     clear_step_dir(dirs$meshes, config$verbose)
   }
@@ -805,16 +798,7 @@ subcort_resolve_snapshots <- function(
     )
   )
 
-  # Reuse without looking at the snapshots only when step 4 was excluded on
-  # purpose. When it was requested, its `.rds` cache being reusable is not
-  # enough: the volume and lookup table the wholebrain pipeline hands down to
-  # this one are not stamped (see `cache_format_version()`), so a changed
-  # volume leaves a directory of projections drawn from the old one. Step 5
-  # then traces them as though they were current and aborts with "No contours
-  # were extracted from any region", blaming the regions for a stale cache.
-  # subcort_create_snapshots() already checks each snapshot against a
-  # signature of what it was drawn from and redraws only what moved, so
-  # calling it here costs a volume read rather than a full redraw.
+  # Reuse unseen snapshots only when step 4 was excluded on purpose.
   if (!cached$run && !(4L %in% config$steps)) {
     if (config$verbose) {
       cli::cli_alert_success(

@@ -89,9 +89,7 @@ create_tract_from_volume <- function(
   keep <- !(as.integer(lut$idx) %in% as.integer(exclude))
   lut <- lut[keep, , drop = FALSE]
 
-  # One pass over the volume for every label at once. Scanning per label
-  # instead costs a full sweep of the array each time, which dominates the
-  # build well before the curve fitting does.
+  # One pass for every label at once, not a sweep per label.
   label_ids <- as.integer(lut$idx)
   hits <- which(arr %in% label_ids)
   voxels_by_label <- split(hits, arr[hits])
@@ -122,8 +120,7 @@ create_tract_from_volume <- function(
     cli::cli_abort("No tracts yielded a centerline from {.arg input_volume}.")
   }
   if (length(dropped) > 0) {
-    # Not gated on `verbose`, as it used to be: a label missing from the
-    # atlas is data loss, and `verbose` silences progress chatter.
+    # Not gated on `verbose`: a missing label is data loss.
     cli::cli_warn(
       c(
         "{length(dropped)} label{?s} yielded no centerline and {?is/are} not
@@ -154,11 +151,7 @@ create_tract_from_volume <- function(
         output_dir = output_dir,
         verbose = verbose,
         min_coverage = min_coverage,
-        # The centerlines were built in world/mm coordinates just above, so
-        # there is nothing to infer: detect_coords_are_voxels() classifies
-        # any bundle inside [0, 300] as voxel, which a unilateral tract
-        # usually is, and a wrong guess silently places the tract in the
-        # wrong space.
+        # Centerlines were built in world/mm just above; nothing to infer.
         coord_space = "mm"
       ),
       dots

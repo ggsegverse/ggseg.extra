@@ -57,9 +57,7 @@ read_trk <- function(file) {
 
   seek(con, 1000)
 
-  # The header's stored track count is unreliable: the TrackVis spec allows 0
-  # to mean "count not recorded, read to EOF", and some writers leave it so.
-  # Read streamlines until EOF, using a positive n_count only as an upper bound.
+  # The stored track count is unreliable: 0 means 'not recorded'.
   max_tracks <- if (isTRUE(header$n_count > 0L)) header$n_count else Inf
 
   streamlines <- list()

@@ -717,9 +717,6 @@ validate_wholebrain_opts <- function(
   }
 
   list(
-    # Only `views` is read by wholebrain_cortical_inputs(). Anything else
-    # passed validation and was then silently discarded, so the allowed set
-    # is the one entry the pipeline actually honours.
     cortical = validate_pipeline_opts(
       cortical_opts,
       "cortical_opts",
@@ -786,21 +783,11 @@ wholebrain_log_summary <- function(
 
 # Validation ----
 
-# Arg names managed by the wholebrain pipeline for each sub-pipeline.
-# Users cannot set these via *_opts; the wholebrain call owns them.
 # nolint start: object_name_linter.
-# Index values the subcortical pipeline writes into its own volume to build
-# the grey brain outline: 3/42 are the FreeSurfer cortex labels the cortical
-# hemispheres are remapped to, and 7/8/46/47/16 are the cerebellum and
-# brainstem labels the outline is extended with. A subcortical structure
-# carrying one of these indices would be fused with a whole hemisphere of
-# cortex, which lands the silhouette in `core` instead of leaving it as
-# context.
+# 3/42 cortex, 7/8/46/47 cerebellum, 16 brainstem.
 SUBCORT_RESERVED_IDX <- c(3L, 7L, 8L, 16L, 42L, 46L, 47L)
 
 
-# The wholebrain call owns these for every sub-pipeline it drives, so a
-# user cannot set them through a `*_opts` list.
 SUB_PIPELINE_MANAGED_ARGS <- c(
   "input_volume",
   "input_lut",
@@ -811,9 +798,6 @@ SUB_PIPELINE_MANAGED_ARGS <- c(
   "skip_existing",
   "min_coverage"
 )
-# Unlike subcortical/cerebellar, wholebrain does not call a single public
-# cortical builder, so there are no formals to track: the cortical sub-
-# pipeline reads exactly one option.
 CORTICAL_ALLOWED_ARGS <- "views"
 # nolint end
 
@@ -967,8 +951,6 @@ wholebrain_resolve_projection <- function(config, dirs) {
     signature = step_signature(
       config$input_volume,
       config$input_lut,
-      # projection_opts is the argument's name; validate_wholebrain_config()
-      # resolves it into these fields, so hashing the group hashed NULL.
       config$projfrac,
       config$projfrac_range,
       config$subject,
@@ -1489,8 +1471,7 @@ wholebrain_classify_labels <- function(
   declared <- declared_context_labels(colortable)
   if (length(declared)) {
     colortable <- slice(colortable, which(!colortable$label %in% declared))
-    # Classification keys on `source_label` -- the name the volume used --
-    # while `label` has already been given its hemisphere prefix.
+    # Keys on `source_label`: `label` already carries its hemisphere prefix.
     if (!is.null(atlas_data) && "source_label" %in% names(atlas_data)) {
       keep <- which(!atlas_data$source_label %in% declared)
       atlas_data <- slice(atlas_data, keep)
@@ -1568,8 +1549,6 @@ classify_labels_inputs <- function(atlas_data, colortable) {
 
   projected_labels <- names(vertex_counts)
 
-  # Include all volume labels (from colortable) so cerebellar/subcortical
-  # labels that didn't project onto the cortical surface are still classified.
   volume_labels <- if (!is.null(colortable)) colortable$label else character(0)
   all_labels <- union(projected_labels, volume_labels)
 
@@ -1646,9 +1625,6 @@ classify_labels_assign <- function(
 #' how atlases have shipped with half their parcels in the wrong table.
 #' @noRd
 classify_labels_auto <- function(assigned, prep, min_vertices) {
-  # Only apply vertex-count heuristic to labels that actually projected
-  # onto the cortical surface. Labels only in the volume (not projected)
-  # are left unclassified here — they stay subcortical by default.
   vertex_counts <- prep$vertex_counts
   projected_remaining <- intersect(assigned$remaining, prep$projected_labels)
   volume_only <- setdiff(assigned$remaining, prep$projected_labels)
@@ -1969,8 +1945,6 @@ warn_split_labels <- function(arrived) {
   sides <- split(arrived, arrived$source_label)
   hemis <- vapply(sides, function(rows) length(unique(rows$hemi)), integer(1))
   if (length(hemis) == 0L || mean(hemis == 1L) <= 0.5) {
-    # Most labels are on both surfaces, so this lookup table names each
-    # structure once for both hemispheres and is behaving as intended.
     return(invisible(NULL))
   }
 
@@ -2163,11 +2137,8 @@ sub_pipeline_lut <- function(colortable) {
     "B",
     "A",
     intersect("hemi", names(colortable)),
-    # The author's declarations travel with the row. Dropping `context` here
-    # is what made the whole-brain pipeline ignore a column it was handed, and
-    # `display` went the same way: lut_display() falls back to a mechanical
-    # name when the column is absent, so every whole-brain subcortical and
-    # cerebellar atlas lost the curated names silently.
+    # Dropping `context`/`display` here is what made the pipeline ignore
+    # columns it was handed.
     intersect("context", names(colortable)),
     intersect("display", names(colortable))
   )
@@ -2214,8 +2185,6 @@ wholebrain_run_subcortical <- function(
     cortex_subject = config$context$subject,
     verbose = config$verbose
   )
-  # The backdrop is written into the volume here, and the subcortical
-  # pipeline draws only what its table declares, so it is declared here too.
   subcort_lut <- declare_wholebrain_context(
     subcort_lut,
     prepared$context_idx
@@ -2238,8 +2207,7 @@ wholebrain_run_subcortical <- function(
     c(managed, opts)
   )
 
-  # ggseg.formats exports no `set_atlas_name()`, so the name is assigned to
-  # the property directly; the assignment still validates.
+  # ggseg.formats exports no set_atlas_name(); the property validates.
   atlas <- ggseg.formats::set_atlas_name(atlas, subcort_name)
   atlas
 }
@@ -2305,8 +2273,6 @@ wholebrain_run_cerebellar <- function(
 #' interpolating between two label ids gives an id that means nothing.
 #' @noRd
 wholebrain_cerebellar_to_suit <- function(filtered_vol, config, dirs) {
-  # Transform only on an explicit request. Anything else leaves the volume
-  # alone, so a config that never set the field cannot silently resample.
   if (identical(config$cerebellar_space %||% "suit", "suit")) {
     if (config$verbose) {
       cli::cli_alert_info(
@@ -2373,11 +2339,7 @@ fill_missing_rgb <- function(ct, label = "structures") {
   for (col in c("R", "G", "B", "A")) {
     if (!col %in% names(ct)) ct[[col]] <- NA_integer_
   }
-  # A table with no colour anywhere -- every channel zero or NA -- is left
-  # exactly as it is. Colours are never invented here: the atlas says it has
-  # no palette and plotting generates its own, which it does knowing which
-  # labels are regions and which are backdrop. Only a table that carries
-  # some colours has its gaps filled, because there the author chose.
+  # Colours are never invented: no palette means plotting generates one.
   if (colortable_is_unpainted(ct)) {
     ct$A[is.na(ct$A)] <- 0L
     return(ct)
@@ -2454,14 +2416,10 @@ nifti_with_source_geometry <- function(
   out <- RNifti::asNifti(result)
   vox2ras <- source_vox2ras(input_volume, call)
 
-  # Order matters, and not in the obvious direction. `pixdim<-` rescales the
-  # xforms already on the image rather than filling in missing sizes, so
-  # setting it last multiplies a non-1 mm affine by its own voxel size a
-  # second time. Sizes first, then the matrices that already carry them.
+  # `pixdim<-` rescales the xforms already set, so sizes go on first.
   RNifti::pixdim(out) <- sqrt(colSums(vox2ras[1:3, 1:3]^2))
-  # The code matters too: RNifti treats an affine set without an xform code
-  # as unknown and silently keeps the identity, so the matrix has to carry
-  # one.
+  # An affine without an xform code is read as unknown; RNifti keeps the
+  # identity silently.
   RNifti::qform(out) <- structure(vox2ras, code = 1L)
   RNifti::sform(out) <- structure(vox2ras, code = 1L)
   out
@@ -2571,9 +2529,6 @@ wholebrain_prepare_subcortical_volume <- function(
 ) {
   vol <- read_volume(input_volume, reorient = FALSE)
   arr <- as.array(vol)
-  # Decided before anything is written, because it decides which grid
-  # everything is written on: a grid too coarse to carry a ribbon would
-  # leave the backdrop a solid mantle with no sulci in it.
   wants_aseg <- identical(silhouette, "aseg")
   carries <- !wants_aseg ||
     grid_carries_a_ribbon(
@@ -2593,10 +2548,7 @@ wholebrain_prepare_subcortical_volume <- function(
     }
   }
   result <- array(0L, dim = dim(arr))
-  # One match() pass rather than a whole-array scan per label: a 400-parcel
-  # atlas on a 1 mm grid is ~10^9 comparisons the loop way. match() reports
-  # the first hit while the loop let a later entry win, so a repeated source
-  # index is reduced to its last mapping first to keep that behaviour.
+  # match() first-hit, not a per-label scan: a later duplicate used to win.
   last <- !duplicated(subcortical_idx, fromLast = TRUE)
   hit <- match(arr, subcortical_idx[last])
   found <- !is.na(hit)
@@ -2744,8 +2696,7 @@ wholebrain_cortex_by_midline <- function(
   } else {
     source_vox2ras(input_volume)
   }
-  # xform maps 0-based voxel indices to world; slice.index() is 1-based, so
-  # shift the midline voxel to 1-based before comparing.
+  # xform is 0-based, slice.index() is 1-based.
   x0_voxel <- round(solve(xform, c(0, 0, 0, 1))[1]) + 1L
   x_idx <- slice.index(result, 1)
   left_is_high <- xform[1, 1] < 0
