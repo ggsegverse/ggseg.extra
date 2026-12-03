@@ -1,6 +1,6 @@
 Package: ggseg.extra
 Title: Create Brain Atlases for the 'ggsegverse' Plotting Ecosystem
-Version: 1.9.9.9167
+Version: 1.9.9.9168
 Authors@R: c(
     person(
         given = "Athanasia Mo",
@@ -47,6 +47,7 @@ Imports:
     ggseg3d (>= 2.1.2.9016),
     grDevices,
     lifecycle,
+    processx,
     progressr,
     rlang,
     rmapshaper,
