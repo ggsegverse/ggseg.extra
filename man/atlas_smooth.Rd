@@ -103,6 +103,7 @@ voxel tracing, keeps some of the growth.
 }
 
 \examples{
+\dontshow{if (rlang::is_installed("smoothr")) withAutoprint(\{ # examplesIf}
 dk <- ggseg.formats::dk()
 
 # Round off the voxel staircase.
@@ -120,6 +121,7 @@ atlas_smooth(
   labels = context_pattern
 )
 }
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=atlas_polish]{atlas_polish()}}, which simplifies and smooths in one call and is
