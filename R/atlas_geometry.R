@@ -87,7 +87,7 @@
 #' @export
 #' @importFrom sf st_make_valid
 #'
-#' @examples
+#' @examplesIf rlang::is_installed("smoothr")
 #' dk <- ggseg.formats::dk()
 #'
 #' # Round off the voxel staircase.
@@ -226,7 +226,7 @@ atlas_smooth <- function(
 #'   when a build needs to interleave them differently.
 #' @export
 #'
-#' @examples
+#' @examplesIf rlang::is_installed("smoothr")
 #' dk <- ggseg.formats::dk()
 #' sum(count_vertices(dk))
 #'
