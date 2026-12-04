@@ -180,10 +180,21 @@ local_nifti_volume <- function(values = c(0, 1, 2), env = parent.frame()) {
 #'   need a specific atlas downstream.
 #' @return A function with `ggseg_atlas()`'s signature.
 mock_ggseg_atlas <- function(returns = NULL) {
-  function(atlas, type, core, data, palette = NULL, provenance = NULL) {
+  function(
+    atlas,
+    type,
+    core,
+    data,
+    palette = NULL,
+    provenance = NULL,
+    space = NULL
+  ) {
     testthat::expect_type(atlas, "character")
     testthat::expect_length(atlas, 1L)
     testthat::expect_true(type %in% ggseg.formats::atlas_types())
+    if (!is.null(space)) {
+      testthat::expect_true(space %in% ggseg.formats::atlas_spaces())
+    }
     ggseg.formats::assert_atlas_core(core, atlas)
     testthat::expect_gt(nrow(core), 0L)
     if (!is.null(palette)) {

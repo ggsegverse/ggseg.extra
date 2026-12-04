@@ -145,7 +145,7 @@ tract_create_meshes <- function(
   }
   warn_tracts_without_mesh(dropped)
 
-  center_meshes(meshes_list)
+  meshes_list
 }
 
 
@@ -249,8 +249,7 @@ tract_build_core <- function(meshes_list, colours, tract_names) {
     core = core,
     palette = palette,
     centerlines_df = centerlines_df,
-    atlas_name = atlas_name,
-    center_offset = attr(meshes_list, "center_offset")
+    atlas_name = atlas_name
   )
 }
 
@@ -264,8 +263,7 @@ tract_create_snapshots <- function(
   coords_are_voxels,
   skip_existing,
   tract_radius,
-  verbose,
-  center_offset = NULL
+  verbose
 ) {
   aseg_vol <- read_volume(input_aseg)
   dims <- dim(aseg_vol)
@@ -276,11 +274,7 @@ tract_create_snapshots <- function(
   cortex_slices <- create_cortex_slices(slabs, dims, vol = aseg_vol)
 
   tract_labels <- centerlines_df$label
-  # center_meshes() translated these; rasterising needs them back.
-  centerlines <- stats::setNames(
-    lapply(centerlines_df$points, uncenter_coords, offset = center_offset),
-    tract_labels
-  )
+  centerlines <- stats::setNames(centerlines_df$points, tract_labels)
 
   tract_volumes <- tract_volume_map(
     centerlines,

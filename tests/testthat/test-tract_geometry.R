@@ -352,63 +352,6 @@ describe("compute_streamline_density", {
 })
 
 
-describe("center_meshes", {
-  it("centers multiple meshes around origin", {
-    meshes <- list(
-      mesh1 = list(
-        vertices = data.frame(x = 10:12, y = 10:12, z = 10:12),
-        faces = data.frame(i = 1, j = 2, k = 3)
-      ),
-      mesh2 = list(
-        vertices = data.frame(x = 20:22, y = 20:22, z = 20:22),
-        faces = data.frame(i = 1, j = 2, k = 3)
-      )
-    )
-
-    result <- center_meshes(meshes)
-
-    all_verts <- do.call(rbind, lapply(result, function(m) m$vertices))
-    centroid <- c(mean(all_verts$x), mean(all_verts$y), mean(all_verts$z))
-
-    expect_identical(centroid[1], 0, tolerance = 1e-6)
-    expect_identical(centroid[2], 0, tolerance = 1e-6)
-    expect_identical(centroid[3], 0, tolerance = 1e-6)
-  })
-
-  it("preserves mesh structure", {
-    meshes <- list(
-      mesh1 = list(
-        vertices = data.frame(x = 1:3, y = 1:3, z = 1:3),
-        faces = data.frame(i = 1, j = 2, k = 3)
-      )
-    )
-
-    result <- center_meshes(meshes)
-
-    expect_true(all(c("vertices", "faces") %in% names(result$mesh1)))
-    expect_identical(nrow(result$mesh1$vertices), 3L)
-    expect_identical(nrow(result$mesh1$faces), 1L)
-  })
-
-  it("also centers metadata centerline if present", {
-    meshes <- list(
-      mesh1 = list(
-        vertices = data.frame(x = 10:12, y = 10:12, z = 10:12),
-        faces = data.frame(i = 1, j = 2, k = 3),
-        metadata = list(
-          centerline = matrix(c(10, 11, 12, 10, 11, 12, 10, 11, 12), ncol = 3)
-        )
-      )
-    )
-
-    result <- center_meshes(meshes)
-
-    cl <- result$mesh1$metadata$centerline
-    expect_lt(mean(cl[, 1]), 5)
-  })
-})
-
-
 describe("coord_to_voxel", {
   it("adds 1 when coords_are_voxels is TRUE", {
     result <- coord_to_voxel(c(10, 20, 30), c(256, 256, 256), NULL, TRUE)
@@ -1044,52 +987,6 @@ describe("streamlines_to_volume orientation", {
     # The native and RAS layouts differ for an LIA template, so a volume that
     # matched the native one would mean the reorientation never happened.
     expect_false(identical(which(tube > 0), which(native > 0)))
-  })
-})
-
-
-describe("center_meshes offset bookkeeping", {
-  two_meshes <- function() {
-    mk <- function(shift) {
-      list(
-        vertices = data.frame(
-          x = c(0, 1) + shift,
-          y = c(0, 2) + shift,
-          z = c(0, 3) + shift
-        ),
-        metadata = list(
-          centerline = matrix(
-            c(0, 0, 0, 1, 2, 3) + shift,
-            ncol = 3,
-            byrow = TRUE
-          )
-        )
-      )
-    }
-    list(a = mk(0), b = mk(10))
-  }
-
-  it("records the translation it applied", {
-    result <- center_meshes(two_meshes())
-    offset <- attr(result, "center_offset")
-    expect_length(offset, 3)
-    expect_false(any(offset == 0))
-  })
-
-  it("uncenter_coords restores the original world coordinates", {
-    meshes <- two_meshes()
-    original <- meshes$a$metadata$centerline
-    result <- center_meshes(meshes)
-    restored <- uncenter_coords(
-      result$a$metadata$centerline,
-      attr(result, "center_offset")
-    )
-    expect_equal(restored, original, tolerance = testthat_tolerance())
-  })
-
-  it("uncenter_coords is a no-op without an offset", {
-    coords <- matrix(c(1, 2, 3, 4, 5, 6), ncol = 3, byrow = TRUE)
-    expect_identical(uncenter_coords(coords, NULL), coords)
   })
 })
 

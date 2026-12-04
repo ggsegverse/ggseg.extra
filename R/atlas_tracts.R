@@ -67,6 +67,14 @@
 #'   wrong guess does not error -- it places the tract in the wrong space and
 #'   produces a plausible-looking atlas. Declare the space when you know it.
 #'   Whichever applies is reported at `verbose >= 1`.
+#' @param anatomical_space Which anatomical space `input_aseg` -- and so the
+#'   streamlines -- are in. `coord_space` says whether the numbers are voxels
+#'   or millimetres; this says what those millimetres mean. `"mni152"`
+#'   converts the finished centerlines to MNI305, so the atlas can be drawn
+#'   beside one built on `fsaverage`; `"mni305"` records that they are
+#'   already there; `NULL`, the default, leaves the space unrecorded, and
+#'   [ggseg3d::add_atlas()] then refuses to combine the atlas with another
+#'   rather than risk misplacing it. See `ggseg.formats::atlas_space()`.
 #'
 #'   Tractography files need no declaration: `.trk` and `.tck` files are
 #'   always read into RAS world millimetres, and `"voxel"` is an error for
@@ -129,6 +137,7 @@ create_tract_from_tractography <- function(
   cleanup = NULL,
   skip_existing = NULL,
   coord_space = c("infer", "voxel", "mm"),
+  anatomical_space = NULL,
   slabs = lifecycle::deprecated()
 ) {
   rlang::check_dots_empty()
@@ -152,6 +161,7 @@ create_tract_from_tractography <- function(
     cleanup = cleanup,
     skip_existing = skip_existing,
     coord_space = coord_space,
+    anatomical_space = anatomical_space,
     steps = steps,
     centerline_method = tube$centerline_method,
     tube_radius = tube$tube_radius,
@@ -192,6 +202,7 @@ tract_setup_pipeline <- function(
   cleanup,
   skip_existing,
   coord_space,
+  anatomical_space,
   steps,
   centerline_method,
   tube_radius,
@@ -234,6 +245,7 @@ tract_setup_pipeline <- function(
     from_files = is.character(input_tracts)
   )
   config$atlas_name <- atlas_name
+  config$anatomical_space <- anatomical_space
   list(config = config, dirs = dirs, lut = lut_result)
 }
 
@@ -258,7 +270,7 @@ tract_run_pipeline <- function(
   )
 
   if (max(config$steps) == 1L) {
-    atlas <- tract_assemble_3d(step1)
+    atlas <- tract_assemble_3d(step1, tract_space(config))
     return(tract_finalize(atlas, config, dirs, start_time))
   }
 
@@ -282,7 +294,13 @@ tract_run_pipeline <- function(
   tract_extract_contours(config, dirs, vertex_size_limits)
 
   if (tract_total_steps() %in% config$steps) {
-    atlas <- tract_assemble_full(step1, dirs, snaps$slabs, snaps$cortex_slices)
+    atlas <- tract_assemble_full(
+      step1,
+      dirs,
+      snaps$slabs,
+      snaps$cortex_slices,
+      tract_space(config)
+    )
     return(tract_finalize(atlas, config, dirs, start_time))
   }
 
@@ -563,8 +581,7 @@ tract_step1_data <- function(config, prepared, built) {
     atlas_name = config$atlas_name %||% built$atlas_name,
     tube_radius = config$tube_radius,
     tube_segments = config$tube_segments,
-    coords_are_voxels = prepared$coords_are_voxels,
-    center_offset = built$center_offset
+    coords_are_voxels = prepared$coords_are_voxels
   )
 }
 
@@ -692,8 +709,7 @@ tract_run_snapshots <- function(config, dirs, step1, input_aseg, slabs, files) {
     coords_are_voxels,
     config$skip_existing,
     config$tract_radius,
-    config$verbose,
-    step1$center_offset
+    config$verbose
   )
 
   save_cache_rds(
@@ -725,8 +741,18 @@ tract_cached_snapshots <- function(cached, config) {
 }
 
 
+#' The space a tract build lands in, and how to get there
+#'
+#' Resolved against `input_aseg`: the streamlines are in that volume's space,
+#' and the conversion is composed against its voxel grid.
 #' @noRd
-tract_assemble_3d <- function(step1) {
+tract_space <- function(config) {
+  resolve_anatomical_space(config$anatomical_space, config$input_aseg)
+}
+
+
+#' @noRd
+tract_assemble_3d <- function(step1, space = list()) {
   check_centerline_hemispheres(
     step1$centerlines_df,
     hemi = hemi_for_labels(step1$core, step1$centerlines_df$label)
@@ -740,14 +766,24 @@ tract_assemble_3d <- function(step1) {
       source = source_name(step1$core$label)
     ),
     data = ggseg_data_tract(
-      centerlines = step1$centerlines_df
-    )
+      centerlines = centerlines_to_mni305(
+        step1$centerlines_df,
+        space$transform
+      )
+    ),
+    space = space$space
   )
 }
 
 
 #' @noRd
-tract_assemble_full <- function(step1, dirs, slabs, cortex_slices) {
+tract_assemble_full <- function(
+  step1,
+  dirs,
+  slabs,
+  cortex_slices,
+  space = list()
+) {
   contours_file <- as.character(fs::path(dirs$base, "contours.rda"))
   if (!file.exists(contours_file)) {
     cli::cli_abort(c(
@@ -778,8 +814,12 @@ tract_assemble_full <- function(step1, dirs, slabs, cortex_slices) {
     ),
     data = ggseg_data_tract(
       geom = sf_data,
-      centerlines = step1$centerlines_df
-    )
+      centerlines = centerlines_to_mni305(
+        step1$centerlines_df,
+        space$transform
+      )
+    ),
+    space = space$space
   )
 
   atlas <- ggseg.formats::atlas_view_gather(atlas)
