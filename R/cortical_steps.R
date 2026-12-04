@@ -1,19 +1,5 @@
 # Cortical step functions ----
 
-# Camera positions from ggseg3d::camera_preset_to_position
-# Each vector is the camera position; it looks at the origin.
-camera_presets <- list(
-  lh_lateral = c(-350, 0, 0),
-  lh_medial = c(350, 0, 0),
-  lh_superior = c(-120, 0, 330),
-  lh_inferior = c(-120, 0, -330),
-  rh_lateral = c(350, 0, 0),
-  rh_medial = c(-350, 0, 0),
-  rh_superior = c(120, 0, 330),
-  rh_inferior = c(120, 0, -330)
-)
-
-
 # Label atlas step functions ----
 
 #' @noRd

@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9169
+
+- The cortical snapshot pipeline reads its viewpoints from
+  `ggseg3d::camera_preset_to_position()` instead of a local copy of the table.
+  The `superior` viewpoint moves with it: ggseg3d stopped leaning it 20
+  degrees toward the hemisphere being shown, so an atlas rebuilt with a
+  superior view will carry different 2D geometry.
+
 # ggseg.extra 1.9.9.9168
 
 - FreeSurfer subprocesses run through processx rather than `system()` and

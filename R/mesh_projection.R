@@ -407,8 +407,14 @@ project_mesh_to_polygons <- function(
   all_results <- lapply(seq_len(nrow(combos)), function(idx) {
     hemi <- combos$hemi[idx]
     view <- combos$view[idx]
-    key <- paste(hemi, view, sep = "_")
-    cam <- camera_presets[[key]]
+    # ggseg3d owns the viewpoints and names hemispheres left/right; `hemi`
+    # here is FreeSurfer's lh/rh.
+    cam <- tryCatch(
+      ggseg3d::camera_preset_to_position(
+        paste(if (hemi == "lh") "left" else "right", view)
+      ),
+      error = function(cnd) NULL
+    )
     if (is.null(cam)) {
       return(NULL)
     }
