@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9168</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9169</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,10 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9169" id="ggsegextra-1999169">ggseg.extra 1.9.9.9169<a class="anchor" aria-label="anchor" href="#ggsegextra-1999169"></a></h2>
+<ul><li>The cortical snapshot pipeline reads its viewpoints from <code><a href="https://ggsegverse.github.io/ggseg3d/reference/camera_preset_to_position.html" class="external-link">ggseg3d::camera_preset_to_position()</a></code> instead of a local copy of the table. The <code>superior</code> viewpoint moves with it: ggseg3d stopped leaning it 20 degrees toward the hemisphere being shown, so an atlas rebuilt with a superior view will carry different 2D geometry.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9168" id="ggsegextra-1999168">ggseg.extra 1.9.9.9168<a class="anchor" aria-label="anchor" href="#ggsegextra-1999168"></a></h2>
 <ul><li>FreeSurfer subprocesses run through processx rather than <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> and <code><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2()</a></code>. Quoting is unchanged; the extra <code>/bin/sh</code> and the stderr temporary file are gone.</li>
