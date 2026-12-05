@@ -74,8 +74,8 @@ mri_info_matrix <- function(flag, volume_path) {
 #' Move a mesh's vertices from tkRAS into the volume's world coordinates
 #'
 #' Shared by every pipeline that tessellates, because a mesh left in tkRAS is
-#' wrong in a way nothing downstream can detect: `center_meshes()` subtracts a
-#' centroid, and a translation cannot undo a reflection.
+#' wrong in a way nothing downstream can detect: tkRAS and world differ by a
+#' translation, and nothing in a mesh says which of the two it is in.
 #' @noRd
 mesh_tkras_to_world <- function(mesh, tkr_to_world) {
   if (is.null(mesh) || is.null(tkr_to_world)) {

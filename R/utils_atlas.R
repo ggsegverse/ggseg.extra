@@ -248,31 +248,6 @@ drop_labels_without_geometry <- function(components, sf_data) {
 }
 
 
-#' Report a freshly built atlas whose 2D geometry covers too little of `core`
-#'
-#' A post-condition on a build, not a property of an atlas. The pipelines prune
-#' labels that fail to tessellate one at a time (see
-#' [drop_labels_without_geometry()]), which keeps `core` and the geometry in
-#' step but says nothing about *how much* of the parcellation survived the
-#' projection. A build that lost a fifth of its regions between the view
-#' assembly, the view gathering and the polygon conversion is almost always
-#' badly tuned slabs, a wrong hemisphere or a projection the structures are too
-#' small for -- and the author is still at the keyboard, so this is the moment
-#' to say it.
-#'
-#' Warn rather than abort: the shortest of these pipelines reads a surface, and
-#' the longest runs for hours. Throwing the result away over a threshold would
-#' cost more than the mis-built atlas it saved. The warning is not gated on
-#' `verbose`, for the same reason the label drops are not: it reports data loss.
-#'
-#' A 3D-only build has no 2D geometry to measure and is left alone.
-#'
-#' @param atlas A finished `ggseg_atlas`, or `NULL` for a run that stopped
-#'   before assembling one.
-#' @param min_coverage Share of `core` labels that must carry geometry, between
-#'   0 and 1. `0` turns the check off.
-#' @return `atlas`, unchanged, invisibly.
-#' @noRd
 #' The vertex space a type's indices are expected to address
 #'
 #' The ecosystem resamples every atlas into one space per type, which is why
@@ -346,6 +321,31 @@ check_vertex_space <- function(atlas) {
 }
 
 
+#' Report a freshly built atlas whose 2D geometry covers too little of `core`
+#'
+#' A post-condition on a build, not a property of an atlas. The pipelines prune
+#' labels that fail to tessellate one at a time (see
+#' [drop_labels_without_geometry()]), which keeps `core` and the geometry in
+#' step but says nothing about *how much* of the parcellation survived the
+#' projection. A build that lost a fifth of its regions between the view
+#' assembly, the view gathering and the polygon conversion is almost always
+#' badly tuned slabs, a wrong hemisphere or a projection the structures are too
+#' small for -- and the author is still at the keyboard, so this is the moment
+#' to say it.
+#'
+#' Warn rather than abort: the shortest of these pipelines reads a surface, and
+#' the longest runs for hours. Throwing the result away over a threshold would
+#' cost more than the mis-built atlas it saved. The warning is not gated on
+#' `verbose`, for the same reason the label drops are not: it reports data loss.
+#'
+#' A 3D-only build has no 2D geometry to measure and is left alone.
+#'
+#' @param atlas A finished `ggseg_atlas`, or `NULL` for a run that stopped
+#'   before assembling one.
+#' @param min_coverage Share of `core` labels that must carry geometry, between
+#'   0 and 1. `0` turns the check off.
+#' @return `atlas`, unchanged, invisibly.
+#' @noRd
 check_atlas_coverage <- function(atlas, min_coverage = get_min_coverage()) {
   if (is.null(atlas) || min_coverage <= 0) {
     return(invisible(atlas))

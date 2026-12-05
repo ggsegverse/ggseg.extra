@@ -20,6 +20,7 @@ create_tract_from_tractography(
   cleanup = NULL,
   skip_existing = NULL,
   coord_space = c("infer", "voxel", "mm"),
+  anatomical_space = NULL,
   slabs = lifecycle::deprecated()
 )
 }
@@ -130,7 +131,16 @@ default), \code{"voxel"} for voxel indices, or \code{"mm"} for RAS world
 millimetres. Inference is a heuristic: it cannot always tell, and a
 wrong guess does not error -- it places the tract in the wrong space and
 produces a plausible-looking atlas. Declare the space when you know it.
-Whichever applies is reported at \code{verbose >= 1}.
+Whichever applies is reported at \code{verbose >= 1}.}
+
+\item{anatomical_space}{Which anatomical space \code{input_aseg} -- and so the
+streamlines -- are in. \code{coord_space} says whether the numbers are voxels
+or millimetres; this says what those millimetres mean. \code{"mni152"}
+converts the finished centerlines to MNI305, so the atlas can be drawn
+beside one built on \code{fsaverage}; \code{"mni305"} records that they are
+already there; \code{NULL}, the default, leaves the space unrecorded, and
+\code{\link[ggseg3d:add_atlas]{ggseg3d::add_atlas()}} then refuses to combine the atlas with another
+rather than risk misplacing it. See \code{ggseg.formats::atlas_space()}.
 
 Tractography files need no declaration: \code{.trk} and \code{.tck} files are
 always read into RAS world millimetres, and \code{"voxel"} is an error for

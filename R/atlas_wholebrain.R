@@ -2306,12 +2306,6 @@ wholebrain_cerebellar_to_suit <- function(filtered_vol, config, dirs) {
 }
 
 
-#' Fill NA or missing R/G/B/A columns with an auto-generated palette
-#'
-#' Keeps any real colours already present. Only rows where R, G, and B are
-#' all NA (or entirely missing) are replaced with values from an evenly
-#' spaced HCL palette so generic LUTs render as something other than black.
-#' @noRd
 #' Does a colour table carry no colour at all?
 #'
 #' True when every row is black, whether written as zeros or left `NA`. A
@@ -2335,6 +2329,12 @@ colortable_is_unpainted <- function(ct) {
 }
 
 
+#' Fill NA or missing R/G/B/A columns with an auto-generated palette
+#'
+#' Keeps any real colours already present. Only rows where R, G, and B are
+#' all NA (or entirely missing) are replaced with values from an evenly
+#' spaced HCL palette so generic LUTs render as something other than black.
+#' @noRd
 fill_missing_rgb <- function(ct, label = "structures") {
   for (col in c("R", "G", "B", "A")) {
     if (!col %in% names(ct)) ct[[col]] <- NA_integer_

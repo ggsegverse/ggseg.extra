@@ -54,8 +54,7 @@ describe("subcort_create_meshes", {
     local_mocked_bindings(
       tessellate_label = function(...) NULL,
       get_tkras_to_world = function(...) diag(4),
-      progressor = function(...) function(...) NULL,
-      center_meshes = function(x) x
+      progressor = function(...) function(...) NULL
     )
 
     colortable <- data.frame(
@@ -83,8 +82,7 @@ describe("subcort_create_meshes", {
       get_tkras_to_world = function(...) diag(4),
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
-      furrr_options = function(...) list(),
-      center_meshes = function(x) x
+      furrr_options = function(...) list()
     )
 
     colortable <- data.frame(
@@ -110,8 +108,7 @@ describe("subcort_create_meshes", {
       get_tkras_to_world = function(...) diag(4),
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
-      furrr_options = function(...) list(),
-      center_meshes = function(x) x
+      furrr_options = function(...) list()
     )
 
     colortable <- data.frame(
@@ -151,8 +148,7 @@ describe("subcort_create_meshes", {
       },
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
-      furrr_options = function(...) list(),
-      center_meshes = function(x) x
+      furrr_options = function(...) list()
     )
 
     colortable <- data.frame(
@@ -194,8 +190,7 @@ describe("subcort_create_meshes", {
       },
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
-      furrr_options = function(...) list(),
-      center_meshes = function(x) x
+      furrr_options = function(...) list()
     )
 
     colortable <- data.frame(
@@ -1094,7 +1089,6 @@ describe("subcort_create_meshes", {
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
       furrr_options = function(...) list(),
-      center_meshes = function(x) x,
       decimate_mesh = function(mesh, ...) {
         list(
           vertices = data.frame(x = 1:8, y = 1:8, z = 1:8),
@@ -1816,8 +1810,7 @@ describe("subcort_create_meshes() converts the volume before fanning out", {
       get_tkras_to_world = function(...) diag(4),
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
-      furrr_options = function(...) list(),
-      center_meshes = function(x) x
+      furrr_options = function(...) list()
     )
 
     colortable <- data.frame(

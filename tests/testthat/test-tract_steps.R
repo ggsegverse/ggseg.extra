@@ -195,8 +195,7 @@ describe("tract_create_meshes", {
         } else {
           NULL
         }
-      },
-      center_meshes = function(x) x
+      }
     )
 
     streamlines_data <- list(
@@ -227,8 +226,7 @@ describe("tract_create_meshes", {
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
       furrr_options = function(...) list(),
-      extract_centerline = function(streamlines, ...) NULL,
-      center_meshes = function(x) x
+      extract_centerline = function(streamlines, ...) NULL
     )
 
     streamlines_data <- list(t1 = list(matrix(1:9, ncol = 3)))
@@ -256,8 +254,7 @@ describe("tract_create_meshes", {
         matrix(1:6, ncol = 3, dimnames = list(NULL, c("x", "y", "z")))
       },
       resolve_tube_radius = function(...) rep(1, 2),
-      generate_tube_mesh = function(...) NULL,
-      center_meshes = function(x) x
+      generate_tube_mesh = function(...) NULL
     )
 
     streamlines_data <- list(t1 = list(matrix(1:9, ncol = 3)))
@@ -1360,5 +1357,46 @@ describe("tube_radius = density", {
       radii <- resolve_tube_radius(5, centerline(), centerline(), c(0.2, 1))
     )
     expect_identical(unique(radii), 5)
+  })
+})
+
+
+describe("tract geometry keeps its world coordinates", {
+  it("does not translate the meshes it was handed", {
+    # The pipeline used to subtract the collective centroid here, which put
+    # every tract atlas in a frame of its own and made it impossible to draw
+    # one beside a subcortical atlas or a reference surface. The offset was
+    # not even kept, so it could not be undone.
+    offset_mesh <- function(shift) {
+      list(
+        vertices = data.frame(
+          x = c(10, 11, 12) + shift,
+          y = c(20, 21, 22) + shift,
+          z = c(30, 31, 32) + shift
+        ),
+        faces = data.frame(i = 1, j = 2, k = 3)
+      )
+    }
+    local_mocked_bindings(
+      progressor = function(...) function(...) NULL,
+      safe_future_map2 = function(.x, .y, .f, ...) {
+        list(offset_mesh(0), offset_mesh(60))
+      }
+    )
+
+    result <- tract_create_meshes(
+      list(t1 = NULL, t2 = NULL),
+      c("t1", "t2"),
+      "mean",
+      50,
+      5,
+      8,
+      NULL
+    )
+
+    verts <- do.call(rbind, lapply(result, function(m) m$vertices))
+    expect_identical(mean(verts$x), 41)
+    expect_identical(mean(verts$y), 51)
+    expect_identical(mean(verts$z), 61)
   })
 })
