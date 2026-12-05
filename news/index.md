@@ -1,5 +1,15 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9170
+
+- A tract atlas keeps the source volume’s world coordinates. The
+  pipeline used to translate every tract onto their collective centroid
+  and discard the offset, which left each tract atlas in a frame of its
+  own.
+- Cache format version 4: cached tract intermediates hold centred
+  centerlines, which this pipeline no longer translates back, so they
+  must be rebuilt rather than reused.
+
 ## ggseg.extra 1.9.9.9169
 
 - The cortical snapshot pipeline reads its viewpoints from

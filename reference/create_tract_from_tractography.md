@@ -34,6 +34,7 @@ create_tract_from_tractography(
   cleanup = NULL,
   skip_existing = NULL,
   coord_space = c("infer", "voxel", "mm"),
+  anatomical_space = NULL,
   slabs = lifecycle::deprecated()
 )
 ```
@@ -187,6 +188,19 @@ create_tract_from_tractography(
   it places the tract in the wrong space and produces a
   plausible-looking atlas. Declare the space when you know it. Whichever
   applies is reported at `verbose >= 1`.
+
+- anatomical_space:
+
+  Which anatomical space `input_aseg` – and so the streamlines – are in.
+  `coord_space` says whether the numbers are voxels or millimetres; this
+  says what those millimetres mean. `"mni152"` converts the finished
+  centerlines to MNI305, so the atlas can be drawn beside one built on
+  `fsaverage`; `"mni305"` records that they are already there; `NULL`,
+  the default, leaves the space unrecorded, and
+  [`ggseg3d::add_atlas()`](https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html)
+  then refuses to combine the atlas with another rather than risk
+  misplacing it. See
+  [`ggseg.formats::atlas_space()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html).
 
   Tractography files need no declaration: `.trk` and `.tck` files are
   always read into RAS world millimetres, and `"voxel"` is an error for

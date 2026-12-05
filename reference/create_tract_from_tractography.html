@@ -27,7 +27,7 @@ the tube thicker where more streamlines pass through."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9169</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9170</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,6 +119,7 @@ the tube thicker where more streamlines pass through.</p>
 <span>  cleanup <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  skip_existing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  coord_space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"infer"</span>, <span class="st">"voxel"</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
+<span>  anatomical_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  slabs <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -254,7 +255,18 @@ default), <code>"voxel"</code> for voxel indices, or <code>"mm"</code> for RAS w
 millimetres. Inference is a heuristic: it cannot always tell, and a
 wrong guess does not error – it places the tract in the wrong space and
 produces a plausible-looking atlas. Declare the space when you know it.
-Whichever applies is reported at <code>verbose &gt;= 1</code>.</p>
+Whichever applies is reported at <code>verbose &gt;= 1</code>.</p></dd>
+
+
+<dt id="arg-anatomical-space">anatomical_space<a class="anchor" aria-label="anchor" href="#arg-anatomical-space"></a></dt>
+<dd><p>Which anatomical space <code>input_aseg</code> – and so the
+streamlines – are in. <code>coord_space</code> says whether the numbers are voxels
+or millimetres; this says what those millimetres mean. <code>"mni152"</code>
+converts the finished centerlines to MNI305, so the atlas can be drawn
+beside one built on <code>fsaverage</code>; <code>"mni305"</code> records that they are
+already there; <code>NULL</code>, the default, leaves the space unrecorded, and
+<code><a href="https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html" class="external-link">ggseg3d::add_atlas()</a></code> then refuses to combine the atlas with another
+rather than risk misplacing it. See <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html" class="external-link">ggseg.formats::atlas_space()</a></code>.</p>
 <p>Tractography files need no declaration: <code>.trk</code> and <code>.tck</code> files are
 always read into RAS world millimetres, and <code>"voxel"</code> is an error for
 them.</p></dd>
