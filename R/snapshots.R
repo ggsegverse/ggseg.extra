@@ -43,15 +43,21 @@ extract_slice_2d <- function(vol, view, pos, hemi = NULL) {
 }
 
 
-#' Create maximum intensity projection of volume
+#' Project a volume across a slab, by maximum or by share
 #'
-#' Projects a 3D volume onto a 2D plane by taking the maximum value along
-#' each ray. Optionally restricts to a subset of slices.
+#' Projects a 3D volume onto a 2D plane, by the maximum along each ray or
+#' by the share of the slab's slices a voxel fills. Optionally restricts to
+#' a subset of slices.
 #'
 #' @param vol 3D array in RAS orientation
 #' @param view "axial", "coronal", or "sagittal"
 #' @param start First slice index (NULL for full projection)
 #' @param end Last slice index (NULL for full projection)
+#' @param fraction Share of the slab's slices a voxel must fill to be drawn.
+#'   `0`, the default, takes the maximum along each ray, which is what a
+#'   structure wants: it is what it is wherever it appears. A context
+#'   silhouette wants a share, because a maximum fills every sulcus the slab
+#'   passes through.
 #' @param hemi Hemisphere for sagittal views: "left" or "right"
 #'
 #' @return 2D matrix ready for image() display
@@ -214,14 +220,18 @@ snapshot_cortex_slice <- function(
 ) {
   outfile <- projection_file(path.expand(output_dir), view_name, label)
 
-  if (skip_existing && reusable_cache_file(outfile)) {
+  # A cut plane is fully described by the filename and the cache format. A
+  # projection also depends on the slab and the share, neither of which the
+  # tract path records, so it is redrawn: three images per run.
+  projects <- !is.na(start) && !is.na(end)
+  if (skip_existing && !projects && reusable_cache_file(outfile)) {
     return(invisible(NULL))
   }
 
   # A range projects, a position cuts. Sagittal slabs arrive with a range
   # (see cortex_slice_for_slab()) so the context is built the same way as the
   # structures standing on it; everything else arrives without one.
-  slice <- if (!is.na(start) && !is.na(end)) {
+  slice <- if (projects) {
     volume_projection(
       vol,
       slice_view,
@@ -253,7 +263,25 @@ snapshot_cortex_slice <- function(
 #' midline fills in, above it the lateral slabs start breaking up.
 #' @noRd
 context_projection_fraction <- function() {
-  getOption("ggseg.extra.context_projection_fraction", 0.35)
+  fraction <- getOption("ggseg.extra.context_projection_fraction", 0.35)
+  # Both ends fail silently: 0 or less falls through to the plain maximum
+  # this exists to avoid, 1 or more draws nothing at all.
+  if (
+    !is.numeric(fraction) ||
+      length(fraction) != 1L ||
+      is.na(fraction) ||
+      fraction <= 0 ||
+      fraction >= 1
+  ) {
+    cli::cli_abort(c(
+      "{.code ggseg.extra.context_projection_fraction} must be one number
+       in (0, 1).",
+      "x" = "It is {.val {fraction}}.",
+      "i" = "It is the share of a slab's slices a context voxel must fill;
+             {.val {0.35}} is the default."
+    ))
+  }
+  fraction
 }
 
 

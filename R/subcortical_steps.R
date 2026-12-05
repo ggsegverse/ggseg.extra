@@ -184,7 +184,8 @@ subcort_create_snapshots <- function(
     manifest
   )
 
-  # Projecting a context shape through the slab fills it in.
+  # Context is drawn separately from the structures: a sagittal slab is
+  # projected as a share of its slices, everything else cut at one plane.
   signatures <- c(
     signatures,
     subcort_snapshot_context(
@@ -606,19 +607,30 @@ subcort_snapshot_context_slice <- function(
   outfile <- projection_file(dirs$snapshots, cs$name, label)
   pos <- switch(cs$view, axial = cs$z, coronal = cs$y, sagittal = cs$x)
   axis <- switch(cs$view, sagittal = 1L, coronal = 2L, axial = 3L)
-  on_slice <- slice_along_axis(vol, axis, pos) %in% ids
-  # The range belongs in the signature because it decides the picture: a
-  # sagittal context is projected across `start:end`, so a slab that widens
-  # while its densest plane stays put would otherwise keep the same
-  # fingerprint and serve the old, narrower silhouette.
+  # Hash what is drawn. A ranged row is projected across `start:end`, so
+  # fingerprinting the single plane at `pos` would miss every voxel change
+  # the picture depends on -- measured: a volume edited inside the slab but
+  # not on the plane reuses a silhouette of 121 pixels where a fresh draw
+  # gives 55. The range itself is in the signature too, so a slab that
+  # widens while its chosen plane stays put is caught as well.
+  projects <- !is.na(cs$start) && !is.na(cs$end)
+  drawn <- if (projects) {
+    slab_along_axis(vol, axis, cs$start, cs$end)
+  } else {
+    slice_along_axis(vol, axis, pos)
+  }
   signature <- snapshot_signature(
-    rlang::hash(which(on_slice)),
+    rlang::hash(which(drawn %in% ids)),
     dim(vol),
     cs$x,
     cs$y,
     cs$z,
-    cs$start %||% NA_integer_,
-    cs$end %||% NA_integer_,
+    cs$start,
+    cs$end,
+    # The share threshold decides which voxels survive a projection, so
+    # retuning it must not serve the picture drawn at the old value. A cut
+    # plane never reads it, and must not be redrawn when it moves.
+    if (projects) context_projection_fraction() else NA_real_,
     cs$view,
     cs$name,
     hemi
@@ -634,8 +646,8 @@ subcort_snapshot_context_slice <- function(
       x = cs$x,
       y = cs$y,
       z = cs$z,
-      start = cs$start %||% NA_integer_,
-      end = cs$end %||% NA_integer_,
+      start = cs$start,
+      end = cs$end,
       slice_view = cs$view,
       view_name = cs$name,
       hemi = hemi,

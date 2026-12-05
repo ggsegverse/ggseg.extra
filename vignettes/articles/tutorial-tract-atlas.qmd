@@ -154,12 +154,12 @@ here because the rest add little for these tracts; any of the nine would do.
 
 The sagittal context looks different from the other two, and deliberately so.
 Axial and coronal draw one plane, which is already a closed outline with its
-sulci intact. A single sagittal plane is not: a slab is about a fifth of a
+sulci intact. A single sagittal plane is not: a slab is about half a
 hemisphere thick, and one cut through it crosses the cortical ribbon at a
 glancing angle, coming back as disconnected patches. So the sagittal context
 is projected across the whole slab, the same way the tracts standing on it
 are --- but as a share rather than a maximum. A voxel is drawn where cortex
-fills more than a third of the slab's slices, which keeps the outline and the
+fills more than about a third (0.35) of the slab's slices, which keeps the outline and the
 gyral pattern; drawing it wherever cortex appears in any one slice fills every
 sulcus the slab passes through and returns a solid shape.
 
@@ -242,7 +242,7 @@ sum(vertices[grepl(context_pattern(), names(vertices))])
 #> [1] 8749
 ```
 
-Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn above ten thousand vertices, and on a tract atlas the context is usually the reason.
+Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn when an atlas passes its vertex budget --- 2000 vertices per region, so 52,000 for these 26 tracts --- and on a tract atlas the context is usually the reason it gets there.
 
 Tidying is a separate post-processing step in two parts --- `atlas_simplify()` drops vertices, `atlas_smooth()` rounds off what is left --- and both are applied twice, because the context and the tracts want different things. The silhouette is only useful while its sulci survive, so it needs gentle settings; the tubes can take firmer ones.
 

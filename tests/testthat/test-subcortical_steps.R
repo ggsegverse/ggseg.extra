@@ -266,6 +266,8 @@ describe("subcort_create_snapshots", {
           x = NA,
           y = NA,
           z = 5,
+          start = NA_integer_,
+          end = NA_integer_,
           view = "axial",
           name = "ax_1",
           stringsAsFactors = FALSE
@@ -341,6 +343,8 @@ describe("subcort_create_snapshots", {
           x = NA,
           y = 5,
           z = NA,
+          start = NA_integer_,
+          end = NA_integer_,
           view = "coronal",
           name = "custom_view",
           stringsAsFactors = FALSE
@@ -401,6 +405,8 @@ describe("subcort_create_snapshots", {
           x = NA,
           y = NA,
           z = 5,
+          start = NA_integer_,
+          end = NA_integer_,
           view = "axial",
           name = "ax_1",
           stringsAsFactors = FALSE
@@ -442,6 +448,8 @@ describe("subcort_snapshot_context", {
     x = c(NA, NA),
     y = c(NA, 3),
     z = c(3, NA),
+    start = c(NA_integer_, NA_integer_),
+    end = c(NA_integer_, NA_integer_),
     view = c("axial", "coronal"),
     name = c("ax_1", "cor_1"),
     stringsAsFactors = FALSE
@@ -1347,6 +1355,8 @@ describe("context snapshot staleness", {
       x = NA,
       y = NA,
       z = 2,
+      start = NA_integer_,
+      end = NA_integer_,
       view = "axial",
       name = "ax_1",
       stringsAsFactors = FALSE

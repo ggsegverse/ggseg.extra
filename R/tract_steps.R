@@ -395,7 +395,7 @@ default_tract_slabs <- function(vol) {
 #'
 #' In RAS+ orientation the first axis runs from left to right, so the left
 #' hemisphere is on its low side. The lateral slabs are centred most of the
-#' way out from the midline and all three are about a quarter of a hemisphere
+#' way out from the midline and all three are about half a hemisphere
 #' thick -- the proportions the previous fixed positions had on a conformed
 #' FreeSurfer brain.
 #' @param x_extent First and last labelled index along the first axis.

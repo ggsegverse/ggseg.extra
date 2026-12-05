@@ -2,7 +2,7 @@
 
 - A sagittal context silhouette is projected across its slab rather than cut
   at one plane, the way the structures drawn on it already were. One plane
-  through a slab a fifth of a hemisphere thick crosses the cortical ribbon at
+  through a slab half a hemisphere thick crosses the cortical ribbon at
   a glancing angle and returns disconnected patches, which pruning then
   removes, leaving a view with structures and no brain behind them.
 - That projection is a share, not a maximum: a voxel is drawn where cortex

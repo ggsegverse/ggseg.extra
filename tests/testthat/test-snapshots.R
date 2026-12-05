@@ -478,40 +478,106 @@ describe("a context projection is a share, not a maximum", {
 
 
 describe("a context snapshot's signature describes what is drawn", {
-  it("changes when the slab widens, even if the chosen plane does not", {
-    # The picture is a projection across start:end. A signature built only
-    # from the plane at cs$x would be identical for both of these, and the
-    # narrower silhouette would be served for the wider slab.
+  sig <- function(cs, vol) {
+    dirs <- list(snapshots = withr::local_tempdir())
+    subcort_snapshot_context_slice(
+      cs = cs,
+      vol = vol,
+      ids = 3L,
+      label = "cortex",
+      dirs = dirs,
+      skip_existing = FALSE,
+      manifest = character()
+    )$signature
+  }
+  cube <- function() {
     vol <- array(0L, dim = c(40L, 40L, 40L))
     vol[10:30, 10:30, 10:30] <- 3L
-    dirs <- list(snapshots = withr::local_tempdir())
+    vol
+  }
+  slab <- data.frame(
+    x = 20,
+    y = NA,
+    z = NA,
+    start = 12L,
+    end = 28L,
+    view = "sagittal",
+    name = "sagittal_left",
+    stringsAsFactors = FALSE
+  )
+  plane <- data.frame(
+    x = NA,
+    y = NA,
+    z = 20,
+    start = NA_integer_,
+    end = NA_integer_,
+    view = "axial",
+    name = "axial_1",
+    stringsAsFactors = FALSE
+  )
 
-    narrow <- data.frame(
-      x = 20,
-      y = NA,
-      z = NA,
-      start = 18L,
-      end = 22L,
-      view = "sagittal",
-      name = "sagittal_left",
-      stringsAsFactors = FALSE
-    )
-    wide <- narrow
-    wide$start <- 12L
-    wide$end <- 28L
+  it("changes when the slab widens, even if the chosen plane does not", {
+    narrow <- slab
+    narrow$start <- 18L
+    narrow$end <- 22L
 
-    sig <- function(cs) {
-      subcort_snapshot_context_slice(
-        cs = cs,
+    expect_false(identical(sig(narrow, cube()), sig(slab, cube())))
+  })
+
+  it("changes when a voxel in the slab off the chosen plane changes", {
+    # This is the fingerprint's whole job. The edit is invisible at cs$x, so
+    # a hash of that one plane serves the old silhouette for a new picture.
+    edited <- cube()
+    edited[15, 15, 15] <- 0L
+
+    expect_false(identical(sig(slab, cube()), sig(slab, edited)))
+  })
+
+  it("follows the share for a projection and ignores it for a cut plane", {
+    projected <- sig(slab, cube())
+    cut <- sig(plane, cube())
+    withr::local_options(ggseg.extra.context_projection_fraction = 0.05)
+
+    expect_false(identical(sig(slab, cube()), projected))
+    expect_identical(sig(plane, cube()), cut)
+  })
+})
+
+describe("the context share is an option", {
+  it("is read, not hard-coded", {
+    # NEWS advertises this as the knob for the behaviour, so it needs to be
+    # reachable. The fixture fills 2 of 21 slices (about 0.095), which the
+    # 0.35 default drops and 0.05 keeps.
+    dir <- withr::local_tempdir()
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[11:12, 10:30, 10:30] <- 1L
+    draw <- function() {
+      snapshot_cortex_slice(
         vol = vol,
-        ids = 3L,
-        label = "cortex",
-        dirs = dirs,
-        skip_existing = FALSE,
-        manifest = list()
-      )$signature
+        x = 20,
+        y = NA,
+        z = NA,
+        start = 10L,
+        end = 30L,
+        slice_view = "sagittal",
+        view_name = "sagittal_option",
+        hemi = "left",
+        output_dir = dir,
+        skip_existing = FALSE
+      )
     }
 
-    expect_false(identical(sig(narrow), sig(wide)))
+    expect_null(draw())
+    withr::local_options(ggseg.extra.context_projection_fraction = 0.05)
+    expect_false(is.null(draw()))
+  })
+
+  it("refuses a value that would silently draw nothing, or everything", {
+    withr::local_options(ggseg.extra.context_projection_fraction = 1)
+    expect_error(context_projection_fraction(), "must be one number")
+    withr::local_options(ggseg.extra.context_projection_fraction = -0.5)
+    expect_error(context_projection_fraction(), "must be one number")
+    withr::local_options(ggseg.extra.context_projection_fraction = "0.35")
+    expect_error(context_projection_fraction(), "must be one number")
   })
 })

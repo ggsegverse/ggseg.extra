@@ -222,8 +222,8 @@ cortex_slice_for_slab <- function(v, dims, cortex_x, vol, cortex_ids) {
 
   if (v$type == "sagittal") {
     # Projected across the slab rather than cut at one x, because the
-    # structures drawn on top of it are. A sagittal slab is thick -- about a
-    # fifth of a hemisphere -- and one plane through it crosses the cortical
+    # structures drawn on top of it are. A sagittal slab is thick -- about
+    # half a hemisphere -- and one plane through it crosses the cortical
     # ribbon at a glancing angle, so it comes back as disconnected patches
     # that pruning then removes as slivers. The axial and coronal views do
     # not have this problem: a single plane there is a closed outline, and
@@ -324,6 +324,25 @@ densest_cortex_slice <- function(vol, cortex_ids, dims, axis, from, to) {
   best <- idx[counts == max(counts)]
   mid <- (from + to) / 2
   best[which.min(abs(best - mid))]
+}
+
+
+#' Every voxel in a slab along one axis
+#'
+#' The ranged twin of [slice_along_axis()], for fingerprinting what a
+#' projected context actually reads: the picture spans `start:end`, so a hash
+#' of one plane inside it describes something else.
+#' @noRd
+slab_along_axis <- function(vol, axis, start, end) {
+  i <- start:end
+  if (axis == 1L) {
+    return(vol[i, , ])
+  }
+  if (axis == 2L) {
+    return(vol[, i, ])
+  }
+  # nolint next: commas_linter. air formats empty subscripts unspaced.
+  vol[,, i]
 }
 
 

@@ -279,6 +279,7 @@ describe("tract_create_snapshots", {
   it("creates snapshots for tracts and cortex slices", {
     .cap$snapshot_calls <- 0L
     .cap$cortex_calls <- 0L
+    .cap$cortex_ranges <- list()
 
     local_mocked_bindings(
       read_volume = function(f) {
@@ -302,13 +303,13 @@ describe("tract_create_snapshots", {
         vol = NULL
       ) {
         data.frame(
-          x = NA,
-          y = NA,
-          z = 5,
-          start = NA_integer_,
-          end = NA_integer_,
-          view = "axial",
-          name = "ax_1",
+          x = c(NA, 20),
+          y = c(NA, NA),
+          z = c(5, NA),
+          start = c(NA_integer_, 10L),
+          end = c(NA_integer_, 30L),
+          view = c("axial", "sagittal"),
+          name = c("ax_1", "sagittal_left"),
           stringsAsFactors = FALSE
         )
       },
@@ -325,8 +326,13 @@ describe("tract_create_snapshots", {
         .cap$snapshot_calls <- .cap$snapshot_calls + 1L
         invisible(NULL)
       },
-      snapshot_cortex_slice = function(...) {
+      snapshot_cortex_slice = function(
+        ...,
+        start = NA_integer_,
+        end = NA_integer_
+      ) {
         .cap$cortex_calls <- .cap$cortex_calls + 1L
+        .cap$cortex_ranges <- c(.cap$cortex_ranges, list(c(start, end)))
         invisible(NULL)
       }
     )
@@ -354,6 +360,15 @@ describe("tract_create_snapshots", {
     expect_true("cortex_slices" %in% names(result))
     expect_gt(.cap$snapshot_calls, 0)
     expect_gt(.cap$cortex_calls, 0)
+    # The forwarding is the feature: without the range reaching
+    # snapshot_cortex_slice(), every sagittal context silently reverts to a
+    # single cut plane and nothing else in the suite notices.
+    ranges <- .cap$cortex_ranges
+    expect_true(any(vapply(
+      ranges,
+      function(r) identical(as.integer(r), c(10L, 30L)),
+      logical(1)
+    )))
   })
 
   it("uses provided slabs instead of defaults", {
