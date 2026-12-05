@@ -266,13 +266,7 @@ context_projection_fraction <- function() {
   fraction <- getOption("ggseg.extra.context_projection_fraction", 0.35)
   # Both ends fail silently: 0 or less falls through to the plain maximum
   # this exists to avoid, 1 or more draws nothing at all.
-  if (
-    !is.numeric(fraction) ||
-      length(fraction) != 1L ||
-      is.na(fraction) ||
-      fraction <= 0 ||
-      fraction >= 1
-  ) {
+  if (!is_share(fraction) || fraction <= 0 || fraction >= 1) {
     cli::cli_abort(c(
       "{.code ggseg.extra.context_projection_fraction} must be one number
        in (0, 1).",
