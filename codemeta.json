@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/ggsegverse/ggseg.extra",
   "issueTracker": "https://github.com/ggsegverse/ggseg.extra/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.9.9.9169",
+  "version": "1.9.9.9170",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -312,7 +312,7 @@
       "@type": "SoftwareApplication",
       "identifier": "ggseg.formats",
       "name": "ggseg.formats",
-      "version": ">= 0.0.4.9041",
+      "version": ">= 0.0.4.9046",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
@@ -488,7 +488,7 @@
     },
     "SystemRequirements": "FreeSurfer (subcortical/wholebrain pipelines), \n    Connectome Workbench (optional, for CIFTI resampling),\n    V8 (>= 6.0.0, required by the 'rmapshaper' dependency), \n    GDAL (>= 2.0.1), \n    GEOS (>= 3.4.0), \n    PROJ (>= 4.8.0), \n    sqlite3"
   },
-  "fileSize": "4497.33KB",
+  "fileSize": "4511.539KB",
   "citation": [
     {
       "@type": "CreativeWork",
