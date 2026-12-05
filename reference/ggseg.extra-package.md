@@ -51,11 +51,18 @@ The cortical shape of the brain the parcellation came from is never
 shown, and cannot be. Registration decides only which vertices each
 region claims.
 
-Subcortical and white-matter tract atlases are different. Those carry a
-real mesh per structure, tessellated from the source volume or from
-streamlines, so the 3D geometry is their own. A cerebellar atlas built
-from a volume carries meshes for its deep nuclei for the same reason:
-those sit off the flatmap surface.
+Subcortical and white-matter tract atlases are different: their 3D
+geometry is their own. A subcortical atlas carries a real mesh per
+structure, tessellated from the source volume, and a cerebellar atlas
+built from a volume carries meshes for its deep nuclei for the same
+reason – those sit off the flatmap surface. A tract atlas carries a
+centerline per tract rather than a mesh; the tube you see is built
+around it at render time, so its radius is a plotting choice and not a
+property of the tract.
+
+Where those coordinates sit, and what they can and cannot be compared
+with, is set out in
+[`?ggseg.formats`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg.formats-package.html).
 
 ## Getting started
 
