@@ -140,7 +140,7 @@ converts the finished centerlines to MNI305, so the atlas can be drawn
 beside one built on \code{fsaverage}; \code{"mni305"} records that they are
 already there; \code{NULL}, the default, leaves the space unrecorded, and
 \code{\link[ggseg3d:add_atlas]{ggseg3d::add_atlas()}} then refuses to combine the atlas with another
-rather than risk misplacing it. See \code{\link[ggseg.formats:atlas_space]{ggseg.formats::atlas_space()}}.
+rather than risk misplacing it. See \code{ggseg.formats::atlas_space()}.
 
 Tractography files need no declaration: \code{.trk} and \code{.tck} files are
 always read into RAS world millimetres, and \code{"voxel"} is an error for
