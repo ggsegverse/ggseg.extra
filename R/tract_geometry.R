@@ -809,10 +809,15 @@ snapshot_cortex_views <- function(
       x = cortex_slices$x,
       y = cortex_slices$y,
       z = cortex_slices$z,
+      # Defaulted rather than taken as given: a frame without these columns
+      # makes pmap iterate over NULL, which draws no context and says
+      # nothing about why.
+      start = cortex_slices$start %||% rep(NA_integer_, nrow(cortex_slices)),
+      end = cortex_slices$end %||% rep(NA_integer_, nrow(cortex_slices)),
       slice_view = cortex_slices$view,
       view_name = cortex_slices$name
     ),
-    function(x, y, z, slice_view, view_name) {
+    function(x, y, z, start, end, slice_view, view_name) {
       hemi <- extract_hemi_from_view(slice_view, view_name)
 
       outfile <- snapshot_cortex_slice(
@@ -820,6 +825,8 @@ snapshot_cortex_views <- function(
         x = x,
         y = y,
         z = z,
+        start = start,
+        end = end,
         slice_view = slice_view,
         view_name = view_name,
         hemi = hemi,

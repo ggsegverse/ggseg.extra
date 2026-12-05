@@ -132,21 +132,26 @@ tracula_raw <- tracula_raw |>
 ```
 
 ::: {.callout-note}
-## Pick the views by name, and look at them first
+## Pick the views by name
 
 The build makes nine --- `axial_1` to `axial_3`, `coronal_1` to `coronal_3`,
 and `sagittal_midline`, `sagittal_left`, `sagittal_right`. Three are kept
-here because the rest add little for these tracts, and one choice is worth
-explaining: of the sagittals, only `sagittal_midline` gives a coherent
-silhouette for this atlas. A sagittal cut near the midline, or far out to one
-side, crosses the cortical ribbon at a glancing angle and comes back as
-disconnected patches rather than an outline. Pruning then removes those
-patches as slivers, and what is left is a view with tracts and no brain
-behind them.
+here because the rest add little for these tracts; any of the nine would do.
+
+The sagittal context looks different from the other two, and deliberately so.
+Axial and coronal draw one plane, which is already a closed outline with its
+sulci intact. A single sagittal plane is not: a slab is about a fifth of a
+hemisphere thick, and one cut through it crosses the cortical ribbon at a
+glancing angle, coming back as disconnected patches. So the sagittal context
+is projected across the whole slab, the same way the tracts standing on it
+are --- but as a share rather than a maximum. A voxel is drawn where cortex
+fills more than a third of the slab's slices, which keeps the outline and the
+gyral pattern; drawing it wherever cortex appears in any one slice fills every
+sulcus the slab passes through and returns a solid shape.
 
 `atlas_view_keep()` matches whole names. `match = "pattern"` would read each
-entry as a regular expression instead --- `"sagittal"` would then take all
-three --- which is convenient and, here, exactly what you do not want.
+entry as a regular expression instead, so `"sagittal"` would take all
+three.
 
 Keeping three views has a cost worth knowing: a tract that only ever appeared
 in a dropped view has no 2D geometry left, and the finished atlas reports the

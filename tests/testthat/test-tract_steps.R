@@ -305,6 +305,8 @@ describe("tract_create_snapshots", {
           x = NA,
           y = NA,
           z = 5,
+          start = NA_integer_,
+          end = NA_integer_,
           view = "axial",
           name = "ax_1",
           stringsAsFactors = FALSE

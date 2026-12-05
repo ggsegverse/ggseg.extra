@@ -221,10 +221,23 @@ cortex_slice_for_slab <- function(v, dims, cortex_x, vol, cortex_ids) {
   mid_pos <- round((v$start + v$end) / 2)
 
   if (v$type == "sagittal") {
+    # Projected across the slab rather than cut at one x, because the
+    # structures drawn on top of it are. A sagittal slab is thick -- about a
+    # fifth of a hemisphere -- and one plane through it crosses the cortical
+    # ribbon at a glancing angle, so it comes back as disconnected patches
+    # that pruning then removes as slivers. The axial and coronal views do
+    # not have this problem: a single plane there is a closed outline, and
+    # projecting would fill the sulci that make them readable.
+    #
+    # An explicit `cortex_x` still wins, and still means one plane: asking
+    # for a position is asking for that position.
+    explicit <- !is.null(cortex_x)
     return(data.frame(
       x = sagittal_cortex_x(v, dims, cortex_x, vol, cortex_ids, mid_pos),
       y = NA,
       z = NA,
+      start = if (explicit) NA_integer_ else as.integer(v$start),
+      end = if (explicit) NA_integer_ else as.integer(v$end),
       view = v$type,
       name = v$name,
       stringsAsFactors = FALSE
@@ -238,6 +251,8 @@ cortex_slice_for_slab <- function(v, dims, cortex_x, vol, cortex_ids) {
     x = NA,
     y = if (v$type == "coronal") pos else NA,
     z = if (v$type == "axial") pos else NA,
+    start = NA_integer_,
+    end = NA_integer_,
     view = v$type,
     name = v$name,
     stringsAsFactors = FALSE

@@ -358,3 +358,160 @@ describe("cortex_slice_label", {
     }
   })
 })
+
+
+describe("sagittal cortex context is projected, not cut", {
+  it("gives a sagittal slab a range and the others a position", {
+    slabs <- data.frame(
+      name = c("sagittal_left", "axial_1", "coronal_1"),
+      type = c("sagittal", "axial", "coronal"),
+      start = c(10L, 20L, 30L),
+      end = c(30L, 24L, 34L),
+      stringsAsFactors = FALSE
+    )
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[15:25, 15:25, 15:25] <- 3L
+
+    slices <- create_cortex_slices(slabs, dim(vol), vol = vol, ids = 3L)
+
+    sagittal <- slices[slices$view == "sagittal", ]
+    expect_identical(c(sagittal$start, sagittal$end), c(10L, 30L))
+    expect_true(all(is.na(slices$start[slices$view != "sagittal"])))
+  })
+
+  it("keeps one plane when the caller names an x", {
+    # Asking for a position is asking for that position, not a slab round it.
+    slabs <- data.frame(
+      name = "sagittal_left",
+      type = "sagittal",
+      start = 10L,
+      end = 30L,
+      stringsAsFactors = FALSE
+    )
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[15:25, 15:25, 15:25] <- 3L
+
+    slices <- create_cortex_slices(
+      slabs,
+      dim(vol),
+      cortex_x = 18,
+      vol = vol,
+      ids = 3L
+    )
+
+    expect_identical(slices$x, 18)
+    expect_true(is.na(slices$start))
+  })
+
+  it("projects across the slab rather than cutting one plane", {
+    # The structures drawn on this context are projected across the same
+    # slab, so a plane leaves them standing outside the silhouette.
+    dir <- withr::local_tempdir()
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    # Filled through half the slab but not at x = 20, so a cut there misses
+    # it entirely while the projection keeps it.
+    vol[10:19, 10:30, 10:30] <- 1L
+
+    projected <- snapshot_cortex_slice(
+      vol = vol,
+      x = 20,
+      y = NA,
+      z = NA,
+      start = 10L,
+      end = 30L,
+      slice_view = "sagittal",
+      view_name = "sagittal_left",
+      hemi = "left",
+      output_dir = dir,
+      skip_existing = FALSE
+    )
+    cut <- snapshot_cortex_slice(
+      vol = vol,
+      x = 20,
+      y = NA,
+      z = NA,
+      slice_view = "sagittal",
+      view_name = "sagittal_cut",
+      hemi = "left",
+      output_dir = dir,
+      skip_existing = FALSE
+    )
+
+    expect_false(is.null(projected))
+    # Nothing at x = 20, so the single-plane form writes no snapshot at all.
+    expect_null(cut)
+  })
+})
+
+describe("a context projection is a share, not a maximum", {
+  it("drops what fills too little of the slab, so sulci stay open", {
+    # A plain maximum draws anything present in any one slice, which fills
+    # every sulcus the slab passes through. Two of 21 slices here.
+    dir <- withr::local_tempdir()
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[11:12, 10:30, 10:30] <- 1L
+
+    expect_null(snapshot_cortex_slice(
+      vol = vol,
+      x = 20,
+      y = NA,
+      z = NA,
+      start = 10L,
+      end = 30L,
+      slice_view = "sagittal",
+      view_name = "sagittal_thin",
+      hemi = "left",
+      output_dir = dir,
+      skip_existing = FALSE
+    ))
+  })
+
+  it("leaves the structure projection a plain maximum", {
+    # A structure is what it is wherever it appears in the slab; the share
+    # threshold is for context silhouettes only.
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[11, 10:30, 10:30] <- 1L
+
+    expect_true(any(volume_projection(vol, "sagittal", 10L, 30L) > 0))
+  })
+})
+
+
+describe("a context snapshot's signature describes what is drawn", {
+  it("changes when the slab widens, even if the chosen plane does not", {
+    # The picture is a projection across start:end. A signature built only
+    # from the plane at cs$x would be identical for both of these, and the
+    # narrower silhouette would be served for the wider slab.
+    vol <- array(0L, dim = c(40L, 40L, 40L))
+    vol[10:30, 10:30, 10:30] <- 3L
+    dirs <- list(snapshots = withr::local_tempdir())
+
+    narrow <- data.frame(
+      x = 20,
+      y = NA,
+      z = NA,
+      start = 18L,
+      end = 22L,
+      view = "sagittal",
+      name = "sagittal_left",
+      stringsAsFactors = FALSE
+    )
+    wide <- narrow
+    wide$start <- 12L
+    wide$end <- 28L
+
+    sig <- function(cs) {
+      subcort_snapshot_context_slice(
+        cs = cs,
+        vol = vol,
+        ids = 3L,
+        label = "cortex",
+        dirs = dirs,
+        skip_existing = FALSE,
+        manifest = list()
+      )$signature
+    }
+
+    expect_false(identical(sig(narrow), sig(wide)))
+  })
+})

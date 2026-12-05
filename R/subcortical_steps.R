@@ -607,12 +607,18 @@ subcort_snapshot_context_slice <- function(
   pos <- switch(cs$view, axial = cs$z, coronal = cs$y, sagittal = cs$x)
   axis <- switch(cs$view, sagittal = 1L, coronal = 2L, axial = 3L)
   on_slice <- slice_along_axis(vol, axis, pos) %in% ids
+  # The range belongs in the signature because it decides the picture: a
+  # sagittal context is projected across `start:end`, so a slab that widens
+  # while its densest plane stays put would otherwise keep the same
+  # fingerprint and serve the old, narrower silhouette.
   signature <- snapshot_signature(
     rlang::hash(which(on_slice)),
     dim(vol),
     cs$x,
     cs$y,
     cs$z,
+    cs$start %||% NA_integer_,
+    cs$end %||% NA_integer_,
     cs$view,
     cs$name,
     hemi
@@ -628,6 +634,8 @@ subcort_snapshot_context_slice <- function(
       x = cs$x,
       y = cs$y,
       z = cs$z,
+      start = cs$start %||% NA_integer_,
+      end = cs$end %||% NA_integer_,
       slice_view = cs$view,
       view_name = cs$name,
       hemi = hemi,
