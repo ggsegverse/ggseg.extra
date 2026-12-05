@@ -128,22 +128,31 @@ Keep the projections that show your tracts best:
 #| label: select-views
 #| eval: !expr can_run
 tracula_raw <- tracula_raw |>
-  atlas_view_keep(c("axial_2", "coronal_3", "sagittal"), match = "pattern")
+  atlas_view_keep(c("axial_2", "coronal_3", "sagittal_midline"))
 ```
 
 ::: {.callout-note}
-## `"sagittal"` is a pattern here, not a view
+## Pick the views by name, and look at them first
 
-The build makes nine views --- `axial_1` to `axial_3`, `coronal_1` to
-`coronal_3`, and `sagittal_midline`, `sagittal_left`, `sagittal_right` ---
-so `"sagittal"` is not the name of any one of them.
-`match = "pattern"` reads each entry as a regular expression, which is what
-keeps all three sagittal views with one word.
+The build makes nine --- `axial_1` to `axial_3`, `coronal_1` to `coronal_3`,
+and `sagittal_midline`, `sagittal_left`, `sagittal_right`. Three are kept
+here because the rest add little for these tracts, and one choice is worth
+explaining: of the sagittals, only `sagittal_midline` gives a coherent
+silhouette for this atlas. A sagittal cut near the midline, or far out to one
+side, crosses the cortical ribbon at a glancing angle and comes back as
+disconnected patches rather than an outline. Pruning then removes those
+patches as slivers, and what is left is a view with tracts and no brain
+behind them.
 
-Without it, `atlas_view_keep()` matches whole names only, and a name that
-matches nothing is dropped with a warning naming it. Earlier view
-vocabularies did have a view called `sagittal`, so a tutorial written against
-one of those keeps fewer views than it says it does.
+`atlas_view_keep()` matches whole names. `match = "pattern"` would read each
+entry as a regular expression instead --- `"sagittal"` would then take all
+three --- which is convenient and, here, exactly what you do not want.
+
+Keeping three views has a cost worth knowing: a tract that only ever appeared
+in a dropped view has no 2D geometry left, and the finished atlas reports the
+shortfall as a coverage figure rather than silently shipping it. Five of the
+26 tracts go that way here. They keep their 3D geometry and their row in
+`core`; it is the projections that are gone.
 :::
 
 ```{r}
@@ -151,8 +160,8 @@ one of those keeps fewer views than it says it does.
 #| eval: !expr can_run
 #| fig-width: 10
 #| fig-height: 8
-#| fig-alt: "The tracts on the five retained projection views: one axial, one coronal and three sagittal."
-#| fig-cap: "Stage 2 --- down to the five views that show the tracts; the `sagittal` pattern keeps all three."
+#| fig-alt: "The tracts on the three retained projection views: one axial, one coronal and one sagittal."
+#| fig-cap: "Stage 2 --- down to the three views that show the tracts."
 plot(tracula_raw)
 ```
 

@@ -142,22 +142,31 @@ Keep the projections that show your tracts best:
 
 ``` r
 tracula_raw <- tracula_raw |>
-  atlas_view_keep(c("axial_2", "coronal_3", "sagittal"), match = "pattern")
+  atlas_view_keep(c("axial_2", "coronal_3", "sagittal_midline"))
 ```
 
 ::: {.callout-note}
-## `"sagittal"` is a pattern here, not a view
+## Pick the views by name, and look at them first
 
-The build makes nine views --- `axial_1` to `axial_3`, `coronal_1` to
-`coronal_3`, and `sagittal_midline`, `sagittal_left`, `sagittal_right` ---
-so `"sagittal"` is not the name of any one of them.
-`match = "pattern"` reads each entry as a regular expression, which is what
-keeps all three sagittal views with one word.
+The build makes nine --- `axial_1` to `axial_3`, `coronal_1` to `coronal_3`,
+and `sagittal_midline`, `sagittal_left`, `sagittal_right`. Three are kept
+here because the rest add little for these tracts, and one choice is worth
+explaining: of the sagittals, only `sagittal_midline` gives a coherent
+silhouette for this atlas. A sagittal cut near the midline, or far out to one
+side, crosses the cortical ribbon at a glancing angle and comes back as
+disconnected patches rather than an outline. Pruning then removes those
+patches as slivers, and what is left is a view with tracts and no brain
+behind them.
 
-Without it, `atlas_view_keep()` matches whole names only, and a name that
-matches nothing is dropped with a warning naming it. Earlier view
-vocabularies did have a view called `sagittal`, so a tutorial written against
-one of those keeps fewer views than it says it does.
+`atlas_view_keep()` matches whole names. `match = "pattern"` would read each
+entry as a regular expression instead --- `"sagittal"` would then take all
+three --- which is convenient and, here, exactly what you do not want.
+
+Keeping three views has a cost worth knowing: a tract that only ever appeared
+in a dropped view has no 2D geometry left, and the finished atlas reports the
+shortfall as a coverage figure rather than silently shipping it. Five of the
+26 tracts go that way here. They keep their 3D geometry and their row in
+`core`; it is the projections that are gone.
 :::
 
 
@@ -166,8 +175,8 @@ plot(tracula_raw)
 ```
 
 <div class="figure">
-<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the five retained projection views: one axial, one coronal and three sagittal." width="960" />
-<p class="caption">Stage 2 --- down to the five views that show the tracts; the `sagittal` pattern keeps all three.</p>
+<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the three retained projection views: one axial, one coronal and one sagittal." width="960" />
+<p class="caption">Stage 2 --- down to the three views that show the tracts.</p>
 </div>
 
 ### The cortex outline is already context
@@ -196,7 +205,7 @@ tracula_raw <- tracula_raw |>
   ) |>
   atlas_prune_small(min_area = 50)
 #> ℹ Removed 44 geometries below area 500
-#> ℹ Removed 6 geometries below area 50
+#> ℹ Removed 4 geometries below area 50
 ```
 
 
@@ -223,9 +232,9 @@ The tube outlines are still traced from mesh triangles, so every tract edge is a
 vertices <- count_vertices(tracula_raw)
 
 sum(vertices)
-#> [1] 16492
+#> [1] 13873
 sum(vertices[grepl(context_pattern(), names(vertices))])
-#> [1] 8255
+#> [1] 6931
 ```
 
 Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn above ten thousand vertices, and on a tract atlas the context is usually the reason.
@@ -241,7 +250,7 @@ tracula_raw <- tracula_raw |>
   atlas_simplify(keep = 0.3, exclude = context_pattern)
 
 sum(count_vertices(tracula_raw))
-#> [1] 9345
+#> [1] 8121
 ```
 
 Simplification is topology-aware, so neighbouring geometries lose the same vertices and no gaps open between them. Keep an eye on the tracts as you lower `keep`: a tube cross-section is a small ring to begin with, and there is a point below which it stops reading as a tube and starts reading as a polygon.
@@ -259,7 +268,7 @@ tracula_raw <- tracula_raw |>
   atlas_smooth(smoothness = 0.4, exclude = context_pattern)
 
 sum(count_vertices(tracula_raw))
-#> [1] 10843
+#> [1] 9411
 ```
 
 
@@ -340,6 +349,10 @@ tracula <- ggseg_atlas(
 #>   add it when rebuilding "tracula".
 #> ℹ See `atlas_display()`.
 #> This message is displayed once per session.
+#> Warning: polygons covers only 88% of core labels.
+#> ℹ Missing from polygons: "lh.ar.bbr.prep", "lh.or.bbr.prep",
+#>   "lh.slf2.bbr.prep", "rh.or.bbr.prep", and "rh.slf2.bbr.prep".
+#> ℹ This is informational; the atlas is still valid.
 
 tracula
 #> 
@@ -347,7 +360,7 @@ tracula
 #> Type: tract
 #> Regions: 26
 #> Hemispheres: midline, left, right
-#> Views: axial_2, coronal_3, sagittal_midline, sagittal_left, sagittal_right
+#> Views: axial_2, coronal_3, sagittal_midline
 #> Palette: ✖
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (centerlines)
