@@ -22,7 +22,7 @@
 #' @return Integer format version.
 #' @noRd
 cache_format_version <- function() {
-  4L
+  5L
 }
 
 cache_manifest_name <- "cache_manifest.rds"

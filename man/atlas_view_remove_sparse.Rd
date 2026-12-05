@@ -48,7 +48,7 @@ atlas_view_remove_sparse(aseg, min_regions = 5)
 }
 \seealso{
 \code{\link[ggseg.formats:atlas_view_remove]{ggseg.formats::atlas_view_remove()}} to drop views by name, and
-\code{\link[ggseg.formats:atlas_view_remove_small]{ggseg.formats::atlas_view_remove_small()}} to drop slivers within a view
+\code{\link[ggseg.formats:atlas_prune_small]{ggseg.formats::atlas_prune_small()}} to drop slivers within a view
 rather than the view itself.
 
 Other atlas geometry:
