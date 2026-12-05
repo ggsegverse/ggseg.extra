@@ -60,17 +60,26 @@ Both are rasterised onto a shared grid, so tracts drawn on their own template ag
 If the tracts come from a different template, register them first --- `coregister_volume()`, or `mri_robust_register` and `mri_vol2vol` --- so the labels are in the reference's space before the build sees them.
 :::
 
+::: {.callout-note}
+## Say which space the volume is in
+
+`anatomical_space` tells the build what `input_aseg` --- and so the streamlines --- are in.
+The TRACULA training data ships on the FSL/SPM MNI152 1 mm grid, so `"mni152"` is the honest answer, and the finished centerlines are converted to MNI305 on the way out.
+That is what lets the atlas be drawn beside one built on `fsaverage`: `ggseg3d::add_atlas()` compares the two atlases' spaces and skips the pair rather than misplacing one of them.
+
+Leave it out and the atlas simply does not record a space, which is the right answer when you do not know --- but `add_atlas()` will then decline to combine it.
+
+Do not confuse it with `coord_space`, directly below, which says whether the streamline numbers are voxel indices or millimetres rather than what those millimetres mean.
+:::
+
 
 ``` r
 tracula_raw <- create_tract_from_tractography(
   input_tracts = tract_files,
   input_aseg = aseg_file,
-  atlas_name = "tracula"
+  atlas_name = "tracula",
+  anatomical_space = "mni152"
 )
-#> Warning: Atlas has 58862 vertices (threshold: 10000)
-#> ℹ Large atlases may be slow to plot and increase package size
-#> ℹ Call `atlas_simplify(atlas, keep = 0.2)`, then `atlas_smooth(atlas)`, to tidy
-#>   it and reduce vertices
 
 tracula_raw
 #> 
@@ -78,24 +87,23 @@ tracula_raw
 #> Type: tract
 #> Regions: 26
 #> Hemispheres: midline, left, right
-#> Views: axial_1, axial_2, axial_3, axial_4, axial_5, coronal_1, coronal_2,
-#> coronal_3, coronal_4, coronal_5, coronal_6, sagittal_midline, sagittal_left,
-#> sagittal_right
+#> Views: axial_1, axial_2, axial_3, coronal_1, coronal_2, coronal_3,
+#> sagittal_midline, sagittal_left, sagittal_right
 #> Palette: ✖
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (centerlines)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>       hemi               region                label
-#> 1  midline       acomm.bbr.prep       acomm.bbr.prep
-#> 2  midline    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep
-#> 3  midline    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep
-#> 4  midline   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep
-#> 5  midline   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep
-#> 6  midline    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep
-#> 7  midline     cc.genu.bbr.prep     cc.genu.bbr.prep
-#> 8  midline  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep
-#> 9  midline cc.splenium.bbr.prep cc.splenium.bbr.prep
-#> 10    left          af.bbr.prep       lh.af.bbr.prep
+#>       hemi               region                label              display
+#> 1  midline       acomm.bbr.prep       acomm.bbr.prep       acomm.bbr.prep
+#> 2  midline    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep
+#> 3  midline    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep
+#> 4  midline   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep
+#> 5  midline   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep
+#> 6  midline    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep
+#> 7  midline     cc.genu.bbr.prep     cc.genu.bbr.prep     cc.genu.bbr.prep
+#> 8  midline  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep
+#> 9  midline cc.splenium.bbr.prep cc.splenium.bbr.prep cc.splenium.bbr.prep
+#> 10    left          af.bbr.prep       lh.af.bbr.prep          af.bbr.prep
 #> ... with 32 more rows
 ```
 
@@ -134,14 +142,23 @@ Keep the projections that show your tracts best:
 
 ``` r
 tracula_raw <- tracula_raw |>
-  atlas_view_keep(c(
-    "axial_2",
-    "axial_4",
-    "coronal_3",
-    "coronal_4",
-    "sagittal"
-  ))
+  atlas_view_keep(c("axial_2", "coronal_3", "sagittal"), match = "pattern")
 ```
+
+::: {.callout-note}
+## `"sagittal"` is a pattern here, not a view
+
+The build makes nine views --- `axial_1` to `axial_3`, `coronal_1` to
+`coronal_3`, and `sagittal_midline`, `sagittal_left`, `sagittal_right` ---
+so `"sagittal"` is not the name of any one of them.
+`match = "pattern"` reads each entry as a regular expression, which is what
+keeps all three sagittal views with one word.
+
+Without it, `atlas_view_keep()` matches whole names only, and a name that
+matches nothing is dropped with a warning naming it. Earlier view
+vocabularies did have a view called `sagittal`, so a tutorial written against
+one of those keeps fewer views than it says it does.
+:::
 
 
 ``` r
@@ -149,19 +166,20 @@ plot(tracula_raw)
 ```
 
 <div class="figure">
-<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the seven retained projection views, two axial, two coronal and three sagittal." width="960" />
-<p class="caption">Stage 2 --- down to the seven views that show the tracts; the `sagittal` pattern keeps all three.</p>
+<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the five retained projection views: one axial, one coronal and three sagittal." width="960" />
+<p class="caption">Stage 2 --- down to the five views that show the tracts; the `sagittal` pattern keeps all three.</p>
 </div>
 
-### Setting context regions
+### The cortex outline is already context
 
-Add cortex as a background outline:
+`input_aseg` gives each view a grey cortex silhouette, and the build marks it
+contextual on its own --- `atlas_context()` reports `cortex` on a finished
+tract atlas. There is no step to add here.
 
-
-``` r
-tracula_raw <- tracula_raw |>
-  atlas_region_contextual("cortex", match_on = "label")
-```
+Nor is there a region to convert: the outline lives in the geometry and never
+enters `core`, so `atlas_region_contextual("cortex")` has nothing to match and
+says so. Reach for that verb when a *parcel* of your own should be drawn as
+backdrop rather than as data.
 
 ### Removing small fragments
 
@@ -171,13 +189,14 @@ Remove fragments below a minimum area:
 
 ``` r
 tracula_raw <- tracula_raw |>
-  atlas_view_remove_small(
+  atlas_prune_small(
     min_area = 500,
-    views = c("axial", "coronal")
+    views = c("axial", "coronal"),
+    match = "pattern"
   ) |>
-  atlas_view_remove_small(min_area = 50)
-#> ℹ Removed 98 geometries below area 500
-#> ℹ Removed 12 geometries below area 50
+  atlas_prune_small(min_area = 50)
+#> ℹ Removed 44 geometries below area 500
+#> ℹ Removed 6 geometries below area 50
 ```
 
 
@@ -204,9 +223,9 @@ The tube outlines are still traced from mesh triangles, so every tract edge is a
 vertices <- count_vertices(tracula_raw)
 
 sum(vertices)
-#> [1] 26545
+#> [1] 16492
 sum(vertices[grepl(context_pattern(), names(vertices))])
-#> [1] 18673
+#> [1] 8255
 ```
 
 Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn above ten thousand vertices, and on a tract atlas the context is usually the reason.
@@ -222,7 +241,7 @@ tracula_raw <- tracula_raw |>
   atlas_simplify(keep = 0.3, exclude = context_pattern)
 
 sum(count_vertices(tracula_raw))
-#> [1] 14927
+#> [1] 9345
 ```
 
 Simplification is topology-aware, so neighbouring geometries lose the same vertices and no gaps open between them. Keep an eye on the tracts as you lower `keep`: a tube cross-section is a small ring to begin with, and there is a point below which it stops reading as a tube and starts reading as a polygon.
@@ -240,7 +259,7 @@ tracula_raw <- tracula_raw |>
   atlas_smooth(smoothness = 0.4, exclude = context_pattern)
 
 sum(count_vertices(tracula_raw))
-#> [1] 16191
+#> [1] 10843
 ```
 
 
@@ -316,6 +335,11 @@ tracula <- ggseg_atlas(
   core = core_with_meta,
   data = atlas_data(tracula_raw)
 )
+#> ℹ `core` has no display column.
+#> ℹ display holds the long-form display name and is part of the `core` schema;
+#>   add it when rebuilding "tracula".
+#> ℹ See `atlas_display()`.
+#> This message is displayed once per session.
 
 tracula
 #> 
@@ -323,8 +347,7 @@ tracula
 #> Type: tract
 #> Regions: 26
 #> Hemispheres: midline, left, right
-#> Views: axial_2, axial_4, coronal_3, coronal_4, sagittal_midline, sagittal_left,
-#> sagittal_right
+#> Views: axial_2, coronal_3, sagittal_midline, sagittal_left, sagittal_right
 #> Palette: ✖
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (centerlines)

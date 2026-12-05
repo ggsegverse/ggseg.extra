@@ -29,7 +29,7 @@
 #' @return The `ggseg_atlas`, in the representation it arrived in.
 #' @family atlas geometry
 #' @seealso [ggseg.formats::atlas_view_remove()] to drop views by name, and
-#'   [ggseg.formats::atlas_view_remove_small()] to drop slivers within a view
+#'   [ggseg.formats::atlas_prune_small()] to drop slivers within a view
 #'   rather than the view itself.
 #' @export
 #' @examples
