@@ -43,15 +43,21 @@ extract_slice_2d <- function(vol, view, pos, hemi = NULL) {
 }
 
 
-#' Create maximum intensity projection of volume
+#' Project a volume across a slab, by maximum or by share
 #'
-#' Projects a 3D volume onto a 2D plane by taking the maximum value along
-#' each ray. Optionally restricts to a subset of slices.
+#' Projects a 3D volume onto a 2D plane, by the maximum along each ray or
+#' by the share of the slab's slices a voxel fills. Optionally restricts to
+#' a subset of slices.
 #'
 #' @param vol 3D array in RAS orientation
 #' @param view "axial", "coronal", or "sagittal"
 #' @param start First slice index (NULL for full projection)
 #' @param end Last slice index (NULL for full projection)
+#' @param fraction Share of the slab's slices a voxel must fill to be drawn.
+#'   `0`, the default, takes the maximum along each ray, which is what a
+#'   structure wants: it is what it is wherever it appears. A context
+#'   silhouette wants a share, because a maximum fills every sulcus the slab
+#'   passes through.
 #' @param hemi Hemisphere for sagittal views: "left" or "right"
 #'
 #' @return 2D matrix ready for image() display
@@ -62,7 +68,8 @@ volume_projection <- function(
   view,
   start = NULL,
   end = NULL,
-  hemi = NULL
+  hemi = NULL,
+  fraction = 0
 ) {
   dims <- dim(vol)
 
@@ -94,12 +101,22 @@ volume_projection <- function(
   )
   # nolint end
 
-  proj <- switch(
+  # `fraction` turns a max projection into a share: a voxel survives when it
+  # is filled in more than that proportion of the slab's slices. Max (0) is
+  # right for structures, which are what they are wherever they appear, and
+  # too generous for a context silhouette, where it fills every sulcus the
+  # slab passes through and leaves a solid blob.
+  margins <- switch(
     view,
-    "axial" = apply(sub_vol, c(1, 2), max),
-    "coronal" = apply(sub_vol, c(1, 3), max),
-    "sagittal" = apply(sub_vol, c(2, 3), max)
+    "axial" = c(1, 2),
+    "coronal" = c(1, 3),
+    "sagittal" = c(2, 3)
   )
+  proj <- if (fraction > 0) {
+    (apply(sub_vol > 0, margins, mean) > fraction) * 1L
+  } else {
+    apply(sub_vol, margins, max)
+  }
 
   orient_slice_2d(proj, view, hemi = hemi)
 }
@@ -197,20 +214,68 @@ snapshot_cortex_slice <- function(
   hemi,
   output_dir,
   skip_existing = get_skip_existing(),
-  label = cortex_slice_label(hemi)
+  label = cortex_slice_label(hemi),
+  start = NA_integer_,
+  end = NA_integer_
 ) {
   outfile <- projection_file(path.expand(output_dir), view_name, label)
 
-  if (skip_existing && reusable_cache_file(outfile)) {
+  # A cut plane is fully described by the filename and the cache format. A
+  # projection also depends on the slab and the share, neither of which the
+  # tract path records, so it is redrawn: three images per run.
+  projects <- !is.na(start) && !is.na(end)
+  if (skip_existing && !projects && reusable_cache_file(outfile)) {
     return(invisible(NULL))
   }
 
-  pos <- switch(slice_view, "axial" = z, "coronal" = y, "sagittal" = x)
-  slice <- extract_slice_2d(vol, slice_view, pos, hemi = hemi)
+  # A range projects, a position cuts. Sagittal slabs arrive with a range
+  # (see cortex_slice_for_slab()) so the context is built the same way as the
+  # structures standing on it; everything else arrives without one.
+  slice <- if (projects) {
+    volume_projection(
+      vol,
+      slice_view,
+      start,
+      end,
+      hemi = hemi,
+      fraction = context_projection_fraction()
+    )
+  } else {
+    pos <- switch(slice_view, "axial" = z, "coronal" = y, "sagittal" = x)
+    extract_slice_2d(vol, slice_view, pos, hemi = hemi)
+  }
   if (is.null(slice) || !any(slice > 0)) {
     return(invisible(NULL))
   }
   save_projection(slice, outfile)
+}
+
+
+#' How much of a slab a context voxel must be filled in to be drawn
+#'
+#' A context silhouette is projected across its slab, and a plain maximum --
+#' drawn wherever cortex appears in any one slice -- fills every sulcus the
+#' slab passes through and comes back as a solid blob. Requiring better than
+#' a third keeps the outline and the gyral pattern, which is what makes a
+#' sagittal view read as a brain rather than a shape.
+#'
+#' Chosen by eye against the three TRACULA sagittal slabs: below this the
+#' midline fills in, above it the lateral slabs start breaking up.
+#' @noRd
+context_projection_fraction <- function() {
+  fraction <- getOption("ggseg.extra.context_projection_fraction", 0.35)
+  # Both ends fail silently: 0 or less falls through to the plain maximum
+  # this exists to avoid, 1 or more draws nothing at all.
+  if (!is_share(fraction) || fraction <= 0 || fraction >= 1) {
+    cli::cli_abort(c(
+      "{.code ggseg.extra.context_projection_fraction} must be one number
+       in (0, 1).",
+      "x" = "It is {.val {fraction}}.",
+      "i" = "It is the share of a slab's slices a context voxel must fill;
+             {.val {0.35}} is the default."
+    ))
+  }
+  fraction
 }
 
 

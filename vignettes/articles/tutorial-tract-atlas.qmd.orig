@@ -65,6 +65,18 @@ Both are rasterised onto a shared grid, so tracts drawn on their own template ag
 If the tracts come from a different template, register them first --- `coregister_volume()`, or `mri_robust_register` and `mri_vol2vol` --- so the labels are in the reference's space before the build sees them.
 :::
 
+::: {.callout-note}
+## Say which space the volume is in
+
+`anatomical_space` tells the build what `input_aseg` --- and so the streamlines --- are in.
+The TRACULA training data ships on the FSL/SPM MNI152 1 mm grid, so `"mni152"` is the honest answer, and the finished centerlines are converted to MNI305 on the way out.
+That is what lets the atlas be drawn beside one built on `fsaverage`: `ggseg3d::add_atlas()` compares the two atlases' spaces and skips the pair rather than misplacing one of them.
+
+Leave it out and the atlas simply does not record a space, which is the right answer when you do not know --- but `add_atlas()` will then decline to combine it.
+
+Do not confuse it with `coord_space`, directly below, which says whether the streamline numbers are voxel indices or millimetres rather than what those millimetres mean.
+:::
+
 ```{r}
 #| label: create-atlas
 #| eval: !expr can_run
@@ -72,7 +84,8 @@ If the tracts come from a different template, register them first --- `coregiste
 tracula_raw <- create_tract_from_tractography(
   input_tracts = tract_files,
   input_aseg = aseg_file,
-  atlas_name = "tracula"
+  atlas_name = "tracula",
+  anatomical_space = "mni152"
 )
 
 tracula_raw
@@ -115,35 +128,58 @@ Keep the projections that show your tracts best:
 #| label: select-views
 #| eval: !expr can_run
 tracula_raw <- tracula_raw |>
-  atlas_view_keep(c(
-    "axial_2",
-    "axial_4",
-    "coronal_3",
-    "coronal_4",
-    "sagittal"
-  ))
+  atlas_view_keep(c("axial_2", "coronal_3", "sagittal_midline"))
 ```
+
+::: {.callout-note}
+## Pick the views by name
+
+The build makes nine --- `axial_1` to `axial_3`, `coronal_1` to `coronal_3`,
+and `sagittal_midline`, `sagittal_left`, `sagittal_right`. Three are kept
+here because the rest add little for these tracts; any of the nine would do.
+
+The sagittal context looks different from the other two, and deliberately so.
+Axial and coronal draw one plane, which is already a closed outline with its
+sulci intact. A single sagittal plane is not: a slab is about half a
+hemisphere thick, and one cut through it crosses the cortical ribbon at a
+glancing angle, coming back as disconnected patches. So the sagittal context
+is projected across the whole slab, the same way the tracts standing on it
+are --- but as a share rather than a maximum. A voxel is drawn where cortex
+fills more than about a third (0.35) of the slab's slices, which keeps the outline and the
+gyral pattern; drawing it wherever cortex appears in any one slice fills every
+sulcus the slab passes through and returns a solid shape.
+
+`atlas_view_keep()` matches whole names. `match = "pattern"` would read each
+entry as a regular expression instead, so `"sagittal"` would take all
+three.
+
+Keeping three views has a cost worth knowing: a tract that only ever appeared
+in a dropped view has no 2D geometry left, and the finished atlas reports the
+shortfall as a coverage figure rather than silently shipping it. Five of the
+26 tracts go that way here. They keep their 3D geometry and their row in
+`core`; it is the projections that are gone.
+:::
 
 ```{r}
 #| label: plot-views
 #| eval: !expr can_run
 #| fig-width: 10
 #| fig-height: 8
-#| fig-alt: "The tracts on the seven retained projection views, two axial, two coronal and three sagittal."
-#| fig-cap: "Stage 2 --- down to the seven views that show the tracts; the `sagittal` pattern keeps all three."
+#| fig-alt: "The tracts on the three retained projection views: one axial, one coronal and one sagittal."
+#| fig-cap: "Stage 2 --- down to the three views that show the tracts."
 plot(tracula_raw)
 ```
 
-### Setting context regions
+### The cortex outline is already context
 
-Add cortex as a background outline:
+`input_aseg` gives each view a grey cortex silhouette, and the build marks it
+contextual on its own --- `atlas_context()` reports `cortex` on a finished
+tract atlas. There is no step to add here.
 
-```{r}
-#| label: context
-#| eval: !expr can_run
-tracula_raw <- tracula_raw |>
-  atlas_region_contextual("cortex", match_on = "label")
-```
+Nor is there a region to convert: the outline lives in the geometry and never
+enters `core`, so `atlas_region_contextual("cortex")` has nothing to match and
+says so. Reach for that verb when a *parcel* of your own should be drawn as
+backdrop rather than as data.
 
 ### Removing small fragments
 
@@ -154,11 +190,12 @@ Remove fragments below a minimum area:
 #| label: remove-small
 #| eval: !expr can_run
 tracula_raw <- tracula_raw |>
-  atlas_view_remove_small(
+  atlas_prune_small(
     min_area = 500,
-    views = c("axial", "coronal")
+    views = c("axial", "coronal"),
+    match = "pattern"
   ) |>
-  atlas_view_remove_small(min_area = 50)
+  atlas_prune_small(min_area = 50)
 ```
 
 ```{r}
@@ -189,7 +226,7 @@ sum(vertices)
 sum(vertices[grepl(context_pattern(), names(vertices))])
 ```
 
-Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn above ten thousand vertices, and on a tract atlas the context is usually the reason.
+Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the `create_*()` functions warn when an atlas passes its vertex budget --- 2000 vertices per region, so 52,000 for these 26 tracts --- and on a tract atlas the context is usually the reason it gets there.
 
 Tidying is a separate post-processing step in two parts --- `atlas_simplify()` drops vertices, `atlas_smooth()` rounds off what is left --- and both are applied twice, because the context and the tracts want different things. The silhouette is only useful while its sulci survive, so it needs gentle settings; the tubes can take firmer ones.
 
