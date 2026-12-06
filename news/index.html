@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9170</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9171</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,12 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9171" id="ggsegextra-1999171">ggseg.extra 1.9.9.9171<a class="anchor" aria-label="anchor" href="#ggsegextra-1999171"></a></h2>
+<ul><li>A sagittal context silhouette is projected across its slab rather than cut at one plane, the way the structures drawn on it already were. One plane through a slab half a hemisphere thick crosses the cortical ribbon at a glancing angle and returns disconnected patches, which pruning then removes, leaving a view with structures and no brain behind them.</li>
+<li>That projection is a share, not a maximum: a voxel is drawn where cortex fills more than <code>getOption("ggseg.extra.context_projection_fraction", 0.35)</code> of the slab’s slices. A maximum fills every sulcus the slab passes through. Axial and coronal still draw one plane, which is already a closed outline.</li>
+<li>Cache format version 5: sagittal context snapshots built before this are wrong rather than old.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9170" id="ggsegextra-1999170">ggseg.extra 1.9.9.9170<a class="anchor" aria-label="anchor" href="#ggsegextra-1999170"></a></h2>
 <ul><li>A tract atlas keeps the source volume’s world coordinates. The pipeline used to translate every tract onto their collective centroid and discard the offset, which left each tract atlas in a frame of its own.</li>

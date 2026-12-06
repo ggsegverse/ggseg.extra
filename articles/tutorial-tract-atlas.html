@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9170</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9171</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,16 +142,21 @@
 <p>If the tracts come from a different template, register them first — <code><a href="../reference/coregister_volume.html">coregister_volume()</a></code>, or <code>mri_robust_register</code> and <code>mri_vol2vol</code> — so the labels are in the reference’s space before the build sees them.</p>
 </blockquote>
 </div>
+<div>
+<blockquote>
+<p><strong>Say which space the volume is in</strong></p>
+<p><code>anatomical_space</code> tells the build what <code>input_aseg</code> — and so the streamlines — are in. The TRACULA training data ships on the FSL/SPM MNI152 1 mm grid, so <code>"mni152"</code> is the honest answer, and the finished centerlines are converted to MNI305 on the way out. That is what lets the atlas be drawn beside one built on <code>fsaverage</code>: <code><a href="https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html" class="external-link">ggseg3d::add_atlas()</a></code> compares the two atlases’ spaces and skips the pair rather than misplacing one of them.</p>
+<p>Leave it out and the atlas simply does not record a space, which is the right answer when you do not know — but <code><a href="https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html" class="external-link">add_atlas()</a></code> will then decline to combine it.</p>
+<p>Do not confuse it with <code>coord_space</code>, directly below, which says whether the streamline numbers are voxel indices or millimetres rather than what those millimetres mean.</p>
+</blockquote>
+</div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_tract_from_tractography.html">create_tract_from_tractography</a></span><span class="op">(</span></span>
 <span>  input_tracts <span class="op">=</span> <span class="va">tract_files</span>,</span>
 <span>  input_aseg <span class="op">=</span> <span class="va">aseg_file</span>,</span>
-<span>  atlas_name <span class="op">=</span> <span class="st">"tracula"</span></span>
+<span>  atlas_name <span class="op">=</span> <span class="st">"tracula"</span>,</span>
+<span>  anatomical_space <span class="op">=</span> <span class="st">"mni152"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Atlas has 58862 vertices (threshold: 10000)</span></span>
-<span><span class="co">#&gt; ℹ Large atlases may be slow to plot and increase package size</span></span>
-<span><span class="co">#&gt; ℹ Call `atlas_simplify(atlas, keep = 0.2)`, then `atlas_smooth(atlas)`, to tidy</span></span>
-<span><span class="co">#&gt;   it and reduce vertices</span></span>
 <span></span>
 <span><span class="va">tracula_raw</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -159,24 +164,23 @@
 <span><span class="co">#&gt; Type: tract</span></span>
 <span><span class="co">#&gt; Regions: 26</span></span>
 <span><span class="co">#&gt; Hemispheres: midline, left, right</span></span>
-<span><span class="co">#&gt; Views: axial_1, axial_2, axial_3, axial_4, axial_5, coronal_1, coronal_2,</span></span>
-<span><span class="co">#&gt; coronal_3, coronal_4, coronal_5, coronal_6, sagittal_midline, sagittal_left,</span></span>
-<span><span class="co">#&gt; sagittal_right</span></span>
+<span><span class="co">#&gt; Views: axial_1, axial_2, axial_3, coronal_1, coronal_2, coronal_3,</span></span>
+<span><span class="co">#&gt; sagittal_midline, sagittal_left, sagittal_right</span></span>
 <span><span class="co">#&gt; Palette: ✖</span></span>
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (centerlines)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;       hemi               region                label</span></span>
-<span><span class="co">#&gt; 1  midline       acomm.bbr.prep       acomm.bbr.prep</span></span>
-<span><span class="co">#&gt; 2  midline    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep</span></span>
-<span><span class="co">#&gt; 3  midline    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep</span></span>
-<span><span class="co">#&gt; 4  midline   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep</span></span>
-<span><span class="co">#&gt; 5  midline   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep</span></span>
-<span><span class="co">#&gt; 6  midline    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep</span></span>
-<span><span class="co">#&gt; 7  midline     cc.genu.bbr.prep     cc.genu.bbr.prep</span></span>
-<span><span class="co">#&gt; 8  midline  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep</span></span>
-<span><span class="co">#&gt; 9  midline cc.splenium.bbr.prep cc.splenium.bbr.prep</span></span>
-<span><span class="co">#&gt; 10    left          af.bbr.prep       lh.af.bbr.prep</span></span>
+<span><span class="co">#&gt;       hemi               region                label              display</span></span>
+<span><span class="co">#&gt; 1  midline       acomm.bbr.prep       acomm.bbr.prep       acomm.bbr.prep</span></span>
+<span><span class="co">#&gt; 2  midline    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep</span></span>
+<span><span class="co">#&gt; 3  midline    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep</span></span>
+<span><span class="co">#&gt; 4  midline   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep</span></span>
+<span><span class="co">#&gt; 5  midline   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep</span></span>
+<span><span class="co">#&gt; 6  midline    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep</span></span>
+<span><span class="co">#&gt; 7  midline     cc.genu.bbr.prep     cc.genu.bbr.prep     cc.genu.bbr.prep</span></span>
+<span><span class="co">#&gt; 8  midline  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep</span></span>
+<span><span class="co">#&gt; 9  midline cc.splenium.bbr.prep cc.splenium.bbr.prep cc.splenium.bbr.prep</span></span>
+<span><span class="co">#&gt; 10    left          af.bbr.prep       lh.af.bbr.prep          af.bbr.prep</span></span>
 <span><span class="co">#&gt; ... with 32 more rows</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span></code></pre></div>
@@ -208,39 +212,41 @@ Stage 1 — every tract on every view the pipeline made.
 <p>Keep the projections that show your tracts best:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="va">tracula_raw</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/view_manipulation.html" class="external-link">atlas_view_keep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"axial_2"</span>,</span>
-<span>    <span class="st">"axial_4"</span>,</span>
-<span>    <span class="st">"coronal_3"</span>,</span>
-<span>    <span class="st">"coronal_4"</span>,</span>
-<span>    <span class="st">"sagittal"</span></span>
-<span>  <span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/view_manipulation.html" class="external-link">atlas_view_keep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"axial_2"</span>, <span class="st">"coronal_3"</span>, <span class="st">"sagittal_midline"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div>
+<blockquote>
+<p><strong>Pick the views by name</strong></p>
+<p>The build makes nine — <code>axial_1</code> to <code>axial_3</code>, <code>coronal_1</code> to <code>coronal_3</code>, and <code>sagittal_midline</code>, <code>sagittal_left</code>, <code>sagittal_right</code>. Three are kept here because the rest add little for these tracts; any of the nine would do.</p>
+<p>The sagittal context looks different from the other two, and deliberately so. Axial and coronal draw one plane, which is already a closed outline with its sulci intact. A single sagittal plane is not: a slab is about half a hemisphere thick, and one cut through it crosses the cortical ribbon at a glancing angle, coming back as disconnected patches. So the sagittal context is projected across the whole slab, the same way the tracts standing on it are — but as a share rather than a maximum. A voxel is drawn where cortex fills more than about a third (0.35) of the slab’s slices, which keeps the outline and the gyral pattern; drawing it wherever cortex appears in any one slice fills every sulcus the slab passes through and returns a solid shape.</p>
+<p><code><a href="https://ggsegverse.github.io/ggseg.formats/reference/view_manipulation.html" class="external-link">atlas_view_keep()</a></code> matches whole names. <code>match = "pattern"</code> would read each entry as a regular expression instead, so <code>"sagittal"</code> would take all three.</p>
+<p>Keeping three views has a cost worth knowing: a tract that only ever appeared in a dropped view has no 2D geometry left, and the finished atlas reports the shortfall as a coverage figure rather than silently shipping it. Five of the 26 tracts go that way here. They keep their 3D geometry and their row in <code>core</code>; it is the projections that are gone.</p>
+</blockquote>
+</div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the seven retained projection views, two axial, two coronal and three sagittal." width="960"><p class="caption">
-Stage 2 — down to the seven views that show the tracts; the <code>sagittal</code> pattern keeps all three.
+<img src="figures/tutorial-tract-atlas-plot-views-1.png" alt="The tracts on the three retained projection views: one axial, one coronal and one sagittal." width="960"><p class="caption">
+Stage 2 — down to the three views that show the tracts.
 </p>
 </div>
-</section><section class="level3"><h3 id="setting-context-regions">Setting context regions<a class="anchor" aria-label="anchor" href="#setting-context-regions"></a>
+</section><section class="level3"><h3 id="the-cortex-outline-is-already-context">The cortex outline is already context<a class="anchor" aria-label="anchor" href="#the-cortex-outline-is-already-context"></a>
 </h3>
-<p>Add cortex as a background outline:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="va">tracula_raw</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual</a></span><span class="op">(</span><span class="st">"cortex"</span>, match_on <span class="op">=</span> <span class="st">"label"</span><span class="op">)</span></span></code></pre></div>
+<p><code>input_aseg</code> gives each view a grey cortex silhouette, and the build marks it contextual on its own — <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_context.html" class="external-link">atlas_context()</a></code> reports <code>cortex</code> on a finished tract atlas. There is no step to add here.</p>
+<p>Nor is there a region to convert: the outline lives in the geometry and never enters <code>core</code>, so <code>atlas_region_contextual("cortex")</code> has nothing to match and says so. Reach for that verb when a <em>parcel</em> of your own should be drawn as backdrop rather than as data.</p>
 </section><section class="level3"><h3 id="removing-small-fragments">Removing small fragments<a class="anchor" aria-label="anchor" href="#removing-small-fragments"></a>
 </h3>
 <p>After view selection, some tracts may appear as tiny slivers in certain views. Remove fragments below a minimum area:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="va">tracula_raw</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html" class="external-link">atlas_view_remove_small</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html" class="external-link">atlas_prune_small</a></span><span class="op">(</span></span>
 <span>    min_area <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>    views <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"axial"</span>, <span class="st">"coronal"</span><span class="op">)</span></span>
+<span>    views <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"axial"</span>, <span class="st">"coronal"</span><span class="op">)</span>,</span>
+<span>    match <span class="op">=</span> <span class="st">"pattern"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html" class="external-link">atlas_view_remove_small</a></span><span class="op">(</span>min_area <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ Removed 98 geometries below area 500</span></span>
-<span><span class="co">#&gt; ℹ Removed 12 geometries below area 50</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html" class="external-link">atlas_prune_small</a></span><span class="op">(</span>min_area <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ Removed 44 geometries below area 500</span></span>
+<span><span class="co">#&gt; ℹ Removed 4 geometries below area 50</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/tutorial-tract-atlas-plot-despeckled-1.png" alt="The same views with the small cross-sectional fragments removed, leaving the coherent tract bodies." width="960"><p class="caption">
@@ -252,26 +258,26 @@ Stage 3 — the specks are gone.
 </section><section class="level3"><h3 id="tidying-the-geometry">Tidying the geometry<a class="anchor" aria-label="anchor" href="#tidying-the-geometry"></a>
 </h3>
 <p>The tube outlines are still traced from mesh triangles, so every tract edge is a staircase. <code><a href="../reference/count_vertices.html">count_vertices()</a></code> gives the price, and says where it is being paid:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vertices</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 26545</span></span>
+<span><span class="co">#&gt; [1] 15691</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="fu"><a href="../reference/context_pattern.html">context_pattern</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 18673</span></span></code></pre></div>
-<p>Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the <code>create_*()</code> functions warn above ten thousand vertices, and on a tract atlas the context is usually the reason.</p>
+<span><span class="co">#&gt; [1] 8749</span></span></code></pre></div>
+<p>Most of the atlas is the cortex silhouette rather than the tracts, which is worth knowing before tuning anything: the <code>create_*()</code> functions warn when an atlas passes its vertex budget — 2000 vertices per region, so 52,000 for these 26 tracts — and on a tract atlas the context is usually the reason it gets there.</p>
 <p>Tidying is a separate post-processing step in two parts — <code><a href="../reference/atlas_simplify.html">atlas_simplify()</a></code> drops vertices, <code><a href="../reference/atlas_smooth.html">atlas_smooth()</a></code> rounds off what is left — and both are applied twice, because the context and the tracts want different things. The silhouette is only useful while its sulci survive, so it needs gentle settings; the tubes can take firmer ones.</p>
 <p>Simplify each separately:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="va">tracula_raw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.5</span>, labels <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.3</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 14927</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 8862</span></span></code></pre></div>
 <p>Simplification is topology-aware, so neighbouring geometries lose the same vertices and no gaps open between them. Keep an eye on the tracts as you lower <code>keep</code>: a tube cross-section is a small ring to begin with, and there is a point below which it stops reading as a tube and starts reading as a polygon.</p>
 <p>Then smooth each separately, and note the second argument:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_raw</span> <span class="op">&lt;-</span> <span class="va">tracula_raw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span></span>
 <span>    smoothness <span class="op">=</span> <span class="fl">0.35</span>,</span>
@@ -281,8 +287,8 @@ Stage 3 — the specks are gone.
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.4</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 16191</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; [1] 10112</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/tutorial-tract-atlas-plot-polished-1.png" alt="The same seven views with the tracts drawn as smooth tapering bands and a cortex silhouette that still shows its sulci." width="960"><p class="caption">
@@ -295,7 +301,7 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 </section></section><section class="level2"><h2 id="adding-metadata">Adding metadata<a class="anchor" aria-label="anchor" href="#adding-metadata"></a>
 </h2>
 <p>Join tract group information — which tracts are commissural, which are projection fibres, which are association:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"lh.cst.bbr.prep"</span>, <span class="st">"rh.cst.bbr.prep"</span>,</span>
@@ -336,7 +342,7 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">hemi</span>, <span class="va">region</span>, <span class="va">label</span>, <span class="va">group</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="rebuilding-and-saving">Rebuilding and saving<a class="anchor" aria-label="anchor" href="#rebuilding-and-saving"></a>
 </h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tracula</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas</a></span><span class="op">(</span></span>
 <span>  atlas <span class="op">=</span> <span class="st">"tracula"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"tract"</span>,</span>
@@ -344,6 +350,15 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 <span>  core <span class="op">=</span> <span class="va">core_with_meta</span>,</span>
 <span>  data <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_data.html" class="external-link">atlas_data</a></span><span class="op">(</span><span class="va">tracula_raw</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ `core` has no display column.</span></span>
+<span><span class="co">#&gt; ℹ display holds the long-form display name and is part of the `core` schema;</span></span>
+<span><span class="co">#&gt;   add it when rebuilding "tracula".</span></span>
+<span><span class="co">#&gt; ℹ See `atlas_display()`.</span></span>
+<span><span class="co">#&gt; This message is displayed once per session.</span></span>
+<span><span class="co">#&gt; Warning: polygons covers only 88% of core labels.</span></span>
+<span><span class="co">#&gt; ℹ Missing from polygons: "lh.ar.bbr.prep", "lh.or.bbr.prep",</span></span>
+<span><span class="co">#&gt;   "lh.slf2.bbr.prep", "rh.or.bbr.prep", and "rh.slf2.bbr.prep".</span></span>
+<span><span class="co">#&gt; ℹ This is informational; the atlas is still valid.</span></span>
 <span></span>
 <span><span class="va">tracula</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -351,8 +366,7 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 <span><span class="co">#&gt; Type: tract</span></span>
 <span><span class="co">#&gt; Regions: 26</span></span>
 <span><span class="co">#&gt; Hemispheres: midline, left, right</span></span>
-<span><span class="co">#&gt; Views: axial_2, axial_4, coronal_3, coronal_4, sagittal_midline, sagittal_left,</span></span>
-<span><span class="co">#&gt; sagittal_right</span></span>
+<span><span class="co">#&gt; Views: axial_2, coronal_3, sagittal_midline</span></span>
 <span><span class="co">#&gt; Palette: ✖</span></span>
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (centerlines)</span></span>
@@ -369,7 +383,7 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 <span><span class="co">#&gt; 9  midline          callosal splenium cc.splenium.bbr.prep commissural</span></span>
 <span><span class="co">#&gt; 10    left                af.bbr.prep       lh.af.bbr.prep        &lt;NA&gt;</span></span>
 <span><span class="co">#&gt; ... with 32 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_labels.html" class="external-link">atlas_labels</a></span><span class="op">(</span><span class="va">tracula</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "acomm.bbr.prep"       "cc.bodyc.bbr.prep"    "cc.bodyp.bbr.prep"   </span></span>
 <span><span class="co">#&gt;  [4] "cc.bodypf.bbr.prep"   "cc.bodypm.bbr.prep"   "cc.bodyt.bbr.prep"   </span></span>
@@ -391,7 +405,7 @@ Stage 4 — simplified and smoothed. The tube edges are clean and the silhouette
 <span><span class="co">#&gt; association commissural  projection        &lt;NA&gt; </span></span>
 <span><span class="co">#&gt;           4           9           4          25</span></span></code></pre></div>
 <p>The table above covers the tracts this training set names unambiguously; the rest keep their raw labels and an <code>NA</code> group. Note the join key is the label exactly as the pipeline wrote it, <code>.bbr.prep</code> and all — strip the extension first and nothing matches, silently.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggseg</span><span class="fu">::</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg/reference/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">tracula</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_d</a></span><span class="op">(</span>na.value <span class="op">=</span> <span class="st">"grey80"</span><span class="op">)</span> <span class="op">+</span></span>

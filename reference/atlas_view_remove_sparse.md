@@ -50,7 +50,7 @@ zero, applied to the volume before anything is traced.
 
 [`ggseg.formats::atlas_view_remove()`](https://ggsegverse.github.io/ggseg.formats/reference/view_manipulation.html)
 to drop views by name, and
-[`ggseg.formats::atlas_view_remove_small()`](https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html)
+[`ggseg.formats::atlas_prune_small()`](https://ggsegverse.github.io/ggseg.formats/reference/drawing_manipulation.html)
 to drop slivers within a view rather than the view itself.
 
 Other atlas geometry:

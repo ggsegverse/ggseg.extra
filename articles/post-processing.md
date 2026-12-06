@@ -200,7 +200,7 @@ views you see as necessary and provide the best general coverage.
 ``` r
 
 atlas <- atlas |>
-  atlas_view_keep("axial_3|axial_5|coronal_2|sagittal")
+  atlas_view_keep("axial_3|axial_5|coronal_2|sagittal", match = "pattern")
 ```
 
 ### Removing views
@@ -229,11 +229,11 @@ clutter without information. Remove them by minimum area:
 ``` r
 
 atlas <- atlas |>
-  atlas_view_remove_small(
+  atlas_prune_small(
     min_area = 500,
     views = c("axial", "coronal")
   ) |>
-  atlas_view_remove_small(min_area = 50)
+  atlas_prune_small(min_area = 50)
 ```
 
 The first call targets specific view types with a higher threshold. The
@@ -439,8 +439,8 @@ atlas <- atlas_raw |>
   atlas_region_remove("-Ventricle", match_on = "label") |>
   atlas_region_remove("CSF", match_on = "label") |>
   atlas_region_contextual("Cortex", match_on = "label") |>
-  atlas_view_keep("axial_3|axial_5|coronal_3|sagittal") |>
-  atlas_view_remove_small(min_area = 100) |>
+  atlas_view_keep("axial_3|axial_5|coronal_3|sagittal", match = "pattern") |>
+  atlas_prune_small(min_area = 100) |>
   atlas_view_gather() |>
   atlas_dilate(0.6, exclude = context_pattern) |>
   atlas_polish(
