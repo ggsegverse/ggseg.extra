@@ -2,18 +2,27 @@
 
 ## ggseg.extra 1.9.9.9171
 
+- A view whose camera sits exactly on an axis is no longer turned ninety
+  degrees from the others. `compute_view_basis()` falls back to a
+  substitute up vector when the camera is parallel to it, which happens
+  only looking straight down, and the substitute put anterior-posterior
+  up the screen while every other view ran it across. The superior panel
+  of a rebuilt cortical atlas read as a different view entirely.
+
 - A sagittal context silhouette is projected across its slab rather than
   cut at one plane, the way the structures drawn on it already were. One
   plane through a slab half a hemisphere thick crosses the cortical
   ribbon at a glancing angle and returns disconnected patches, which
   pruning then removes, leaving a view with structures and no brain
   behind them.
+
 - That projection is a share, not a maximum: a voxel is drawn where
   cortex fills more than
   `getOption("ggseg.extra.context_projection_fraction", 0.35)` of the
   slab’s slices. A maximum fills every sulcus the slab passes through.
   Axial and coronal still draw one plane, which is already a closed
   outline.
+
 - Cache format version 5: sagittal context snapshots built before this
   are wrong rather than old.
 
