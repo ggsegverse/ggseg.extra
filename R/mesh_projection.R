@@ -14,7 +14,14 @@ compute_view_basis <- function(camera_pos) {
   right_len <- sqrt(sum(right^2))
 
   if (right_len < 1e-10) {
-    up <- c(0, 1, 0)
+    # Looking straight down the superior-inferior axis, `up` is parallel to
+    # `forward` and the cross product vanishes. The substitute decides the
+    # in-plane rotation, and the obvious `c(0, 1, 0)` puts anterior-posterior
+    # up the screen -- the one view in the set whose brain is turned ninety
+    # degrees from the rest, which reads as a different view entirely.
+    # `c(1, 0, 0)` keeps anterior-posterior across the screen, as every
+    # off-axis camera already produces.
+    up <- c(1, 0, 0)
     right <- cross_product(forward, up)
     right_len <- sqrt(sum(right^2))
   }
