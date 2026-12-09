@@ -143,6 +143,25 @@ describe("world_to_mni305()", {
 })
 
 describe("applying the transform", {
+  it("moves mesh vertices and leaves the rest of the mesh alone", {
+    transform <- world_to_mni305(
+      mni152_1mm_grid(),
+      write_register(real_register_lines)
+    )
+    mesh <- list(
+      vertices = data.frame(x = c(0, 10), y = c(0, 10), z = c(0, 10)),
+      faces = data.frame(i = 1, j = 2, k = 3)
+    )
+
+    moved <- mesh_to_mni305(mesh, transform)
+
+    expect_identical(moved$faces, mesh$faces)
+    expect_false(identical(moved$vertices, mesh$vertices))
+    # Near-identity, so nothing should travel far.
+    shift <- as.matrix(moved$vertices) - as.matrix(mesh$vertices)
+    expect_lt(max(sqrt(rowSums(shift^2))), mni152_max_shift_mm())
+  })
+
   it("moves a coordinate matrix and keeps its shape", {
     transform <- world_to_mni305(
       mni152_1mm_grid(),
@@ -162,6 +181,7 @@ describe("applying the transform", {
   })
 
   it("is a no-op without a transform", {
+    expect_null(mesh_to_mni305(NULL, diag(4)))
     expect_identical(
       coords_to_mni305(matrix(1:3, ncol = 3), NULL),
       matrix(1:3, ncol = 3)

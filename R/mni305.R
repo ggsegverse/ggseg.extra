@@ -116,6 +116,22 @@ world_to_mni305 <- function(grid, register_path = mni152_register_path()) {
 }
 
 
+#' Move a mesh's vertices into MNI305
+#' @noRd
+mesh_to_mni305 <- function(mesh, transform) {
+  if (is.null(mesh) || is.null(transform)) {
+    return(mesh)
+  }
+  moved <- cbind(as.matrix(mesh$vertices[, 1:3]), 1) %*% t(transform)
+  mesh$vertices[, 1:3] <- data.frame(
+    x = moved[, 1],
+    y = moved[, 2],
+    z = moved[, 3]
+  )
+  mesh
+}
+
+
 #' Move a matrix of coordinates into MNI305
 #' @noRd
 coords_to_mni305 <- function(coords, transform) {

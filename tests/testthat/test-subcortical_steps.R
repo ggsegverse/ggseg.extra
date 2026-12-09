@@ -1842,3 +1842,100 @@ describe("subcort_create_meshes() converts the volume before fanning out", {
     expect_identical(seen$volumes, rep("converted.nii.gz", 3L))
   })
 })
+
+
+describe("subcort_meshes_in_space", {
+  mesh_at <- function(x) {
+    list(
+      vertices = data.frame(x = x + c(0, 1, 0), y = c(0, 0, 1), z = c(0, 0, 0)),
+      faces = data.frame(i = 1, j = 2, k = 3)
+    )
+  }
+
+  it("is a no-op without a transform", {
+    meshes_df <- data.frame(label = "a", stringsAsFactors = FALSE)
+    meshes_df$mesh <- list(mesh_at(-20))
+
+    expect_identical(subcort_meshes_in_space(meshes_df, NULL), meshes_df)
+  })
+
+  it("passes a frame carrying no meshes at all", {
+    # A subcortical build stopped before step 2 has none.
+    meshes_df <- data.frame(label = "a", stringsAsFactors = FALSE)
+
+    expect_identical(subcort_meshes_in_space(meshes_df, diag(4)), meshes_df)
+  })
+
+  it("moves every mesh and keeps a missing one missing", {
+    transform <- diag(4)
+    transform[1:3, 4] <- c(1, 2, 3)
+    meshes_df <- data.frame(
+      label = c("a", "b"),
+      stringsAsFactors = FALSE
+    )
+    meshes_df$mesh <- list(mesh_at(-20), NULL)
+
+    result <- subcort_meshes_in_space(meshes_df, transform)
+
+    expect_identical(
+      result$mesh[[1]]$vertices$x,
+      mesh_at(-20)$vertices$x + 1
+    )
+    expect_identical(result$mesh[[1]]$faces, mesh_at(-20)$faces)
+    expect_null(result$mesh[[2]])
+  })
+})
+
+
+describe("the anatomical space a subcortical build lands in", {
+  # Driven through the real assembly function: what `space` has to survive is
+  # the trip into `ggseg_atlas()`.
+  mesh_at <- function(x) {
+    list(
+      vertices = data.frame(x = x + c(0, 1, 0), y = c(0, 0, 1), z = c(0, 0, 0)),
+      faces = data.frame(i = 1, j = 2, k = 3)
+    )
+  }
+  components <- function() {
+    d <- data.frame(
+      label = c("Left-Caudate", "Right-Caudate"),
+      hemi = c("left", "right"),
+      region = c("caudate", "caudate"),
+      colour = c("#FF0000", "#00FF00"),
+      stringsAsFactors = FALSE
+    )
+    d$mesh <- list(mesh_at(-20), mesh_at(20))
+    build_atlas_components(d)
+  }
+  vertex_x <- function(atlas) {
+    ggseg.formats::atlas_meshes(atlas)$mesh[[1]]$vertices$x
+  }
+
+  it("records nothing when the build declares no space", {
+    atlas <- subcort_assemble_3d("test", components())
+
+    expect_null(ggseg.formats::atlas_space(atlas))
+  })
+
+  it("records mni305 without moving the vertices", {
+    space <- resolve_anatomical_space("mni305")
+
+    atlas <- subcort_assemble_3d("test", components(), "subcortical", space)
+
+    expect_identical(ggseg.formats::atlas_space(atlas), "mni305")
+    expect_identical(vertex_x(atlas), mesh_at(-20)$vertices$x)
+  })
+
+  it("records mni305 and moves the vertices when converting", {
+    # The shape `resolve_anatomical_space("mni152")` returns, with a
+    # stand-in transform: the real registration is checked in test-mni305.R.
+    transform <- diag(4)
+    transform[1:3, 4] <- c(1, 2, 3)
+    space <- list(transform = transform, space = "mni305")
+
+    atlas <- subcort_assemble_3d("test", components(), "subcortical", space)
+
+    expect_identical(ggseg.formats::atlas_space(atlas), "mni305")
+    expect_identical(vertex_x(atlas), mesh_at(-20)$vertices$x + 1)
+  })
+})

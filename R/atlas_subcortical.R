@@ -83,6 +83,13 @@
 #'   }
 #'   Use `steps = 1:3` for a 3D-only atlas. Geometry is shaped after the
 #'   build, not during it: see [atlas_polish()].
+#' @param anatomical_space Which anatomical space `input_volume` -- and so
+#'   the meshes built from it -- is in. `"mni152"` converts the finished
+#'   meshes to MNI305, so the atlas can be drawn beside one built on
+#'   `fsaverage`; `"mni305"` records that they are already there; `NULL`, the
+#'   default, leaves the space unrecorded, and [ggseg3d::add_atlas()] then
+#'   refuses to combine the atlas with another rather than risk misplacing
+#'   it. See `ggseg.formats::atlas_space()`.
 #' @param type Type of the finished atlas: `"subcortical"` (the default) or
 #'   `"white_matter"`. The two are built identically and store the same
 #'   things; the type is what lets a plot name the anatomy correctly, and a
@@ -144,6 +151,7 @@ create_subcortical_from_volume <- function(
   cleanup = NULL,
   skip_existing = NULL,
   steps = NULL,
+  anatomical_space = NULL,
   type = "subcortical",
   slabs = lifecycle::deprecated()
 ) {
@@ -166,6 +174,7 @@ create_subcortical_from_volume <- function(
     decimate = decimate,
     steps = steps,
     min_coverage = min_coverage,
+    anatomical_space = anatomical_space,
     type = type
   )
 
@@ -292,6 +301,7 @@ subcort_setup_pipeline <- function(
   decimate,
   steps,
   min_coverage = NULL,
+  anatomical_space = NULL,
   type = "subcortical"
 ) {
   config <- validate_subcort_config(
@@ -316,6 +326,7 @@ subcort_setup_pipeline <- function(
   subcort_log_header(config)
 
   config$type <- type
+  config$anatomical_space <- anatomical_space
   list(config = config, dirs = dirs)
 }
 
@@ -340,6 +351,13 @@ subcort_run_pipeline <- function(
   config <- setup$config
   dirs <- setup$dirs
 
+  # Resolved before the build so a bad declaration fails in seconds, not
+  # after the meshes.
+  space <- resolve_anatomical_space(
+    config$anatomical_space,
+    config$input_volume
+  )
+
   labels <- subcort_resolve_labels(config, dirs)
   meshes_list <- subcort_resolve_meshes(config, dirs, labels$colortable)
   components <- subcort_resolve_components(
@@ -350,7 +368,12 @@ subcort_run_pipeline <- function(
   )
 
   if (max(config$steps) == 3L) {
-    atlas <- subcort_assemble_3d(config$atlas_name, components, config$type)
+    atlas <- subcort_assemble_3d(
+      config$atlas_name,
+      components,
+      config$type,
+      space
+    )
     return(subcort_finalize(atlas, config, dirs, start_time))
   }
 
@@ -375,7 +398,7 @@ subcort_run_pipeline <- function(
   subcort_extract_contours(config, dirs, vertex_size_limits)
 
   if (subcort_total_steps() %in% config$steps) {
-    atlas <- subcort_build_2d_atlas(config, components, dirs, snaps)
+    atlas <- subcort_build_2d_atlas(config, components, dirs, snaps, space)
     return(subcort_finalize(atlas, config, dirs, start_time))
   }
 
@@ -413,7 +436,13 @@ subcort_extract_contours <- function(config, dirs, vertex_size_limits) {
 
 
 #' @noRd
-subcort_build_2d_atlas <- function(config, components, dirs, snaps) {
+subcort_build_2d_atlas <- function(
+  config,
+  components,
+  dirs,
+  snaps,
+  space = list()
+) {
   subcort_assemble_full(
     config$atlas_name,
     components,
@@ -421,7 +450,8 @@ subcort_build_2d_atlas <- function(config, components, dirs, snaps) {
     snaps$slabs,
     snaps$cortex_slices,
     snaps$context$label,
-    config$type
+    config$type,
+    space
   )
 }
 
@@ -860,7 +890,8 @@ subcort_data_for <- function(type, ...) {
 subcort_assemble_3d <- function(
   atlas_name,
   components,
-  type = "subcortical"
+  type = "subcortical",
+  space = list()
 ) {
   check_mesh_hemispheres(
     components$meshes_df,
@@ -871,8 +902,27 @@ subcort_assemble_3d <- function(
     type = type,
     palette = components$palette,
     core = core_with_display(components$core),
-    data = subcort_data_for(type, meshes = components$meshes_df)
+    data = subcort_data_for(
+      type,
+      meshes = subcort_meshes_in_space(components$meshes_df, space$transform)
+    ),
+    space = space$space
   )
+}
+
+
+#' Move a frame of structure meshes into MNI305
+#'
+#' Applied at assembly, not to the cached meshes: the 2D views are rasterised
+#' against the source volume, so the geometry must still be in that volume's
+#' space while the snapshots are drawn.
+#' @noRd
+subcort_meshes_in_space <- function(meshes_df, transform) {
+  if (is.null(transform) || is.null(meshes_df$mesh)) {
+    return(meshes_df)
+  }
+  meshes_df$mesh <- lapply(meshes_df$mesh, mesh_to_mni305, transform)
+  meshes_df
 }
 
 
@@ -884,7 +934,8 @@ subcort_assemble_full <- function(
   slabs,
   cortex_slices,
   context_labels = character(),
-  type = "subcortical"
+  type = "subcortical",
+  space = list()
 ) {
   contours_file <- as.character(fs::path(dirs$base, "contours.rda"))
   if (!file.exists(contours_file)) {
@@ -915,8 +966,9 @@ subcort_assemble_full <- function(
     data = subcort_data_for(
       type,
       geom = sf_data,
-      meshes = components$meshes_df
-    )
+      meshes = subcort_meshes_in_space(components$meshes_df, space$transform)
+    ),
+    space = space$space
   )
 
   atlas <- ggseg.formats::atlas_view_gather(atlas)
