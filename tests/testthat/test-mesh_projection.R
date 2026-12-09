@@ -21,6 +21,19 @@ describe("compute_view_basis", {
     expect_equal(sqrt(sum(basis$up^2)), 1, tolerance = 1e-8)
     expect_equal(sum(basis$right * basis$up), 0, tolerance = 1e-8)
   })
+
+  it("keeps anterior-posterior across the screen looking straight down", {
+    # Orthonormality alone passes for either in-plane rotation, which is how
+    # a ninety-degree turn reached a shipped figure: every off-axis camera
+    # puts anterior-posterior along screen-x, and the degenerate branch put
+    # it up the screen instead, so that one panel read as a different view.
+    down <- compute_view_basis(c(0, 0, 10))
+    side <- compute_view_basis(c(-350, 0, 0))
+
+    ap_axis <- function(b) which.max(abs(b$right))
+    expect_identical(ap_axis(down), ap_axis(side))
+    expect_identical(ap_axis(down), 2L)
+  })
 })
 
 
