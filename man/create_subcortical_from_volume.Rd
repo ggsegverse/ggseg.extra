@@ -18,6 +18,7 @@ create_subcortical_from_volume(
   cleanup = NULL,
   skip_existing = NULL,
   steps = NULL,
+  anatomical_space = NULL,
   type = "subcortical",
   slabs = lifecycle::deprecated()
 )
@@ -151,6 +152,14 @@ steps out of \code{steps}.}
 }
 Use \code{steps = 1:3} for a 3D-only atlas. Geometry is shaped after the
 build, not during it: see \code{\link[=atlas_polish]{atlas_polish()}}.}
+
+\item{anatomical_space}{Which anatomical space \code{input_volume} -- and so
+the meshes built from it -- is in. \code{"mni152"} converts the finished
+meshes to MNI305, so the atlas can be drawn beside one built on
+\code{fsaverage}; \code{"mni305"} records that they are already there; \code{NULL}, the
+default, leaves the space unrecorded, and \code{\link[ggseg3d:add_atlas]{ggseg3d::add_atlas()}} then
+refuses to combine the atlas with another rather than risk misplacing
+it. See \code{ggseg.formats::atlas_space()}.}
 
 \item{type}{Type of the finished atlas: \code{"subcortical"} (the default) or
 \code{"white_matter"}. The two are built identically and store the same
