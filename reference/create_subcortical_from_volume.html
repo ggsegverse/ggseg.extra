@@ -21,7 +21,7 @@ Requires FreeSurfer for mesh generation."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9172</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,6 +108,7 @@ snapshots at specified coordinates and extracting contours.</p>
 <span>  cleanup <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  skip_existing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  steps <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  anatomical_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"subcortical"</span>,</span>
 <span>  slabs <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -257,6 +258,16 @@ steps out of <code>steps</code>.</p></dd>
 <li><p>6: Build the final atlas with 2D geometry</p></li>
 </ul><p>Use <code>steps = 1:3</code> for a 3D-only atlas. Geometry is shaped after the
 build, not during it: see <code><a href="atlas_polish.html">atlas_polish()</a></code>.</p></dd>
+
+
+<dt id="arg-anatomical-space">anatomical_space<a class="anchor" aria-label="anchor" href="#arg-anatomical-space"></a></dt>
+<dd><p>Which anatomical space <code>input_volume</code> – and so
+the meshes built from it – is in. <code>"mni152"</code> converts the finished
+meshes to MNI305, so the atlas can be drawn beside one built on
+<code>fsaverage</code>; <code>"mni305"</code> records that they are already there; <code>NULL</code>, the
+default, leaves the space unrecorded, and <code><a href="https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html" class="external-link">ggseg3d::add_atlas()</a></code> then
+refuses to combine the atlas with another rather than risk misplacing
+it. See <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html" class="external-link">ggseg.formats::atlas_space()</a></code>.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>

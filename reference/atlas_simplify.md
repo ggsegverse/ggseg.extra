@@ -84,11 +84,11 @@ Other atlas geometry:
 ``` r
 dk <- ggseg.formats::dk()
 sum(count_vertices(dk))
-#> [1] 5391
+#> [1] 6766
 
 simplified <- atlas_simplify(dk, keep = 0.2)
 sum(count_vertices(simplified))
-#> [1] 2346
+#> [1] 2795
 
 if (FALSE) { # \dontrun{
 # Simplify the backdrop only, sparing the structures.

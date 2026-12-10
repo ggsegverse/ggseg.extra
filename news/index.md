@@ -1,5 +1,17 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9173
+
+- [`create_subcortical_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_subcortical_from_volume.md)
+  takes `anatomical_space`, so a subcortical atlas records the
+  coordinate space it lands in and
+  [`ggseg3d::add_atlas()`](https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html)
+  can check it against another atlas. `"mni152"` earns the conversion to
+  MNI305 and `"mni305"` is recorded without touching coordinates, as in
+  the tract pipeline; the default `NULL` leaves it unrecorded, so
+  existing callers are unaffected. The transform is applied at assembly,
+  downstream of the cached meshes, so a rebuild cannot double-apply it.
+
 ## ggseg.extra 1.9.9.9171
 
 - A view whose camera sits exactly on an axis is no longer turned ninety

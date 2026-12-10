@@ -55,12 +55,12 @@ dk <- ggseg.formats::dk()
 
 # The total is what the large-atlas warning reports.
 sum(count_vertices(dk))
-#> [1] 5391
+#> [1] 6766
 
 # Which regions are the expensive ones?
 head(sort(count_vertices(dk), decreasing = TRUE))
-#> lh_superiortemporal rh_superiortemporal      rh_postcentral       rh_precentral 
-#>                 178                 158                 154                 154 
-#>       lh_precentral      lh_postcentral 
-#>                 150                 148 
+#> rh_superiortemporal lh_superiortemporal       rh_precentral      rh_postcentral 
+#>                 246                 210                 198                 196 
+#>       lh_precentral   rh_middletemporal 
+#>                 191                 189 
 ```

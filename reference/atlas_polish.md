@@ -118,11 +118,11 @@ Other atlas geometry:
 ``` r
 dk <- ggseg.formats::dk()
 sum(count_vertices(dk))
-#> [1] 5391
+#> [1] 6766
 
 polished <- atlas_polish(dk, keep = 0.2)
 sum(count_vertices(polished))
-#> [1] 3096
+#> [1] 3668
 
 if (FALSE) { # \dontrun{
 # The usual shape of a build: the context silhouette and the structures

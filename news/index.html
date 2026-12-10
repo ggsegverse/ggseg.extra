@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9172</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,11 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9173" id="ggsegextra-1999173">ggseg.extra 1.9.9.9173<a class="anchor" aria-label="anchor" href="#ggsegextra-1999173"></a></h2>
+<ul><li>
+<code><a href="../reference/create_subcortical_from_volume.html">create_subcortical_from_volume()</a></code> takes <code>anatomical_space</code>, so a subcortical atlas records the coordinate space it lands in and <code><a href="https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html" class="external-link">ggseg3d::add_atlas()</a></code> can check it against another atlas. <code>"mni152"</code> earns the conversion to MNI305 and <code>"mni305"</code> is recorded without touching coordinates, as in the tract pipeline; the default <code>NULL</code> leaves it unrecorded, so existing callers are unaffected. The transform is applied at assembly, downstream of the cached meshes, so a rebuild cannot double-apply it.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9171" id="ggsegextra-1999171">ggseg.extra 1.9.9.9171<a class="anchor" aria-label="anchor" href="#ggsegextra-1999171"></a></h2>
 <ul><li><p>A view whose camera sits exactly on an axis is no longer turned ninety degrees from the others. <code>compute_view_basis()</code> falls back to a substitute up vector when the camera is parallel to it, which happens only looking straight down, and the substitute put anterior-posterior up the screen while every other view ran it across. The superior panel of a rebuilt cortical atlas read as a different view entirely.</p></li>

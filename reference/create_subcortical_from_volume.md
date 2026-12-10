@@ -28,6 +28,7 @@ create_subcortical_from_volume(
   cleanup = NULL,
   skip_existing = NULL,
   steps = NULL,
+  anatomical_space = NULL,
   type = "subcortical",
   slabs = lifecycle::deprecated()
 )
@@ -211,6 +212,18 @@ create_subcortical_from_volume(
   Use `steps = 1:3` for a 3D-only atlas. Geometry is shaped after the
   build, not during it: see
   [`atlas_polish()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_polish.md).
+
+- anatomical_space:
+
+  Which anatomical space `input_volume` – and so the meshes built from
+  it – is in. `"mni152"` converts the finished meshes to MNI305, so the
+  atlas can be drawn beside one built on `fsaverage`; `"mni305"` records
+  that they are already there; `NULL`, the default, leaves the space
+  unrecorded, and
+  [`ggseg3d::add_atlas()`](https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html)
+  then refuses to combine the atlas with another rather than risk
+  misplacing it. See
+  [`ggseg.formats::atlas_space()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html).
 
 - type:
 
