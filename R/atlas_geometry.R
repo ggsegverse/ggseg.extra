@@ -19,13 +19,14 @@
 #' @param close_gaps Whether to close the hairline gaps rounding opens along
 #'   shared boundaries. Set `FALSE` for geometry that is not a coverage, such
 #'   as separate tract tubes.
-#' @param labels Which labels to smooth: a regular expression, or a function
+#' @param pattern Which labels to smooth: a regular expression, or a function
 #'   that takes the atlas and returns one. Pass `context_pattern`, without
 #'   calling it, to select the atlas's context.
 #' @param span Smoothing window in the atlas's own units, for
 #'   `method = "arc"`. Required for that method, ignored by the others.
 #' @param exclude Optional regex. Matching labels are left alone. Only one of
-#'   `labels` or `exclude` may be given.
+#'   `pattern` or `exclude` may be given.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
 #'
 #' @details
 #' # Choosing a method
@@ -102,7 +103,7 @@
 #'   dk,
 #'   smoothness = 0.4,
 #'   method = "chaikin",
-#'   labels = context_pattern
+#'   pattern = context_pattern
 #' )
 #' }
 atlas_smooth <- function(
@@ -111,15 +112,24 @@ atlas_smooth <- function(
   method = c("chaikin", "close", "ksmooth", "spline", "arc"),
   vertex_budget = c("preserve", "free"),
   close_gaps = TRUE,
-  labels = NULL,
+  pattern = NULL,
   exclude = NULL,
-  span = NULL
+  span = NULL,
+  labels = lifecycle::deprecated()
 ) {
+  pattern <- resolve_renamed_arg(
+    pattern,
+    labels,
+    "atlas_smooth",
+    "labels",
+    "pattern",
+    "1.9.9.9174"
+  )
   method <- match.arg(method)
   vertex_budget <- match.arg(vertex_budget)
   span <- check_smoothing_strength(method, smoothness, span)
   atlas <- ggseg.formats::as_ggseg_atlas(atlas)
-  labels <- resolve_label_selector(labels, atlas)
+  pattern <- resolve_label_selector(pattern, atlas)
   exclude <- resolve_label_selector(exclude, atlas)
   geom <- ggseg.formats::atlas_geom(atlas)
   if (is.null(geom)) {
@@ -127,9 +137,9 @@ atlas_smooth <- function(
     return(atlas)
   }
 
-  if (!is.null(labels) && !is.null(exclude)) {
+  if (!is.null(pattern) && !is.null(exclude)) {
     cli::cli_abort(
-      "Specify only one of {.arg labels} or {.arg exclude}, not both."
+      "Specify only one of {.arg pattern} or {.arg exclude}, not both."
     )
   }
 
@@ -141,10 +151,10 @@ atlas_smooth <- function(
   sf_data <- ggseg.formats::atlas_geom(ggseg.formats::as_sf_atlas(atlas))
 
   before <- sf_data
-  selected <- dilate_mask(before$label, labels, exclude)
+  selected <- dilate_mask(before$label, pattern, exclude)
   sf_data <- geometry_op_subset(
     sf_data,
-    labels,
+    pattern,
     exclude,
     function(d) {
       smooth_sf_light(d, smoothness = smoothness, method = method, span = span)
@@ -159,13 +169,13 @@ atlas_smooth <- function(
       close_gaps = close_gaps,
       vertex_budget = vertex_budget,
       method = method,
-      labels = labels,
+      pattern = pattern,
       exclude = exclude
     )
   }
 
   out <- rehydrate_smoothed_atlas(atlas, sf_data, was_polygon)
-  restore_unselected(out, atlas, labels, exclude)
+  restore_unselected(out, atlas, pattern, exclude)
 }
 
 
@@ -213,10 +223,11 @@ atlas_smooth <- function(
 #' @param method Smoothing method, passed to [atlas_smooth()]. The default
 #'   `"chaikin"` keeps holes open; `"close"` rounds solid shapes more cleanly
 #'   but fills them.
-#' @param labels Which labels to polish: a regular expression, or a function
+#' @param pattern Which labels to polish: a regular expression, or a function
 #'   that takes the atlas and returns one. Pass `context_pattern`, without
 #'   calling it, to select the atlas's context.
 #' @param exclude Optional regex. Matching labels are left alone.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
 #' @param close_gaps Whether to hand back the slivers the operations open
 #'   between neighbouring regions. See [atlas_smooth()].
 #'
@@ -241,7 +252,7 @@ atlas_smooth <- function(
 #'     keep = 0.4,
 #'     smoothness = 0.4,
 #'     method = "chaikin",
-#'     labels = context_pattern
+#'     pattern = context_pattern
 #'   ) |>
 #'   atlas_polish(keep = 0.1, smoothness = 0.4, exclude = context_pattern)
 #' }
@@ -251,23 +262,32 @@ atlas_polish <- function(
   smoothness = 0.4,
   method = c("chaikin", "close", "ksmooth", "spline"),
   close_gaps = TRUE,
-  labels = NULL,
-  exclude = NULL
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
 ) {
+  pattern <- resolve_renamed_arg(
+    pattern,
+    labels,
+    "atlas_polish",
+    "labels",
+    "pattern",
+    "1.9.9.9174"
+  )
   method <- match.arg(method)
   atlas <- ggseg.formats::as_ggseg_atlas(atlas)
 
   atlas <- atlas_simplify(
     atlas,
     keep = keep,
-    labels = labels,
+    pattern = pattern,
     exclude = exclude,
     close_gaps = close_gaps
   )
   atlas_smooth(
     atlas,
     smoothness = smoothness,
-    labels = labels,
+    pattern = pattern,
     exclude = exclude,
     method = method,
     vertex_budget = "preserve",
@@ -291,15 +311,16 @@ atlas_polish <- function(
 #'
 #' Dilate the structures, not the anatomical context. Grown by even a little,
 #' a grey brain silhouette closes its sulci and flattens into a blob, so pass
-#' `exclude` (or `labels`) to keep it out.
+#' `exclude` (or `pattern`) to keep it out.
 #'
 #' @param atlas A `ggseg_atlas` object with 2D geometry.
 #' @param amount Buffer distance in geometry units. Positive grows a region,
 #'   negative shrinks it, `0` returns the atlas unchanged.
-#' @param labels,exclude Which labels to dilate, or which to leave alone:
+#' @param pattern,exclude Which labels to dilate, or which to leave alone:
 #'   a regular expression, or a function that takes the atlas and returns
 #'   one. Pass `context_pattern`, without calling it, to select the atlas's
 #'   context. Give at most one.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
 #'
 #' @return The `ggseg_atlas`, in the representation it arrived in.
 #' @family atlas geometry
@@ -311,11 +332,25 @@ atlas_polish <- function(
 #'
 #' # Grow the structures and leave the grey brain alone
 #' atlas_dilate(dk, 0.5, exclude = context_pattern)
-atlas_dilate <- function(atlas, amount, labels = NULL, exclude = NULL) {
+atlas_dilate <- function(
+  atlas,
+  amount,
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
+) {
+  pattern <- resolve_renamed_arg(
+    pattern,
+    labels,
+    "atlas_dilate",
+    "labels",
+    "pattern",
+    "1.9.9.9174"
+  )
   atlas <- ggseg.formats::as_ggseg_atlas(atlas)
-  labels <- resolve_label_selector(labels, atlas)
+  pattern <- resolve_label_selector(pattern, atlas)
   exclude <- resolve_label_selector(exclude, atlas)
-  check_dilate_args(amount, labels, exclude)
+  check_dilate_args(amount, pattern, exclude)
 
   if (is.null(ggseg.formats::atlas_geom(atlas))) {
     cli::cli_warn("Atlas has no 2D geometry, nothing to dilate")
@@ -328,7 +363,7 @@ atlas_dilate <- function(atlas, amount, labels = NULL, exclude = NULL) {
   was_polygon <- ggseg.formats::is_atlas_polygon(atlas)
   sf_data <- ggseg.formats::atlas_geom(ggseg.formats::as_sf_atlas(atlas))
 
-  mask <- dilate_mask(sf_data$label, labels, exclude)
+  mask <- dilate_mask(sf_data$label, pattern, exclude)
   if (!any(mask)) {
     cli::cli_warn("No labels matched, nothing to dilate")
     return(atlas)
@@ -343,7 +378,7 @@ atlas_dilate <- function(atlas, amount, labels = NULL, exclude = NULL) {
   original <- atlas
   atlas <- rehydrate_smoothed_atlas(atlas, sf_data, was_polygon)
   atlas <- drop_eroded_regions(atlas, unique(sf_data$label), emptied)
-  restore_unselected(atlas, original, labels, exclude)
+  restore_unselected(atlas, original, pattern, exclude)
 }
 
 
@@ -400,8 +435,8 @@ count_vertices <- function(atlas) {
 #' @details
 #' This is about size, not shape. The silhouette an atlas draws behind its
 #' structures usually carries the bulk of the vertices, so it is the part
-#' worth simplifying; tiny deep structures have few to spare. Use `labels` or
-#' `exclude` to say which.
+#' worth simplifying; tiny deep structures have few to spare. Use `pattern`
+#' or `exclude` to say which.
 #'
 #' @param atlas A `ggseg_atlas` object with 2D geometry.
 #' @param keep Proportion of vertices to retain, between 0 and 1. Lower is
@@ -410,10 +445,11 @@ count_vertices <- function(atlas) {
 #'   its shape, so an atlas of many small rings lands above what was asked -
 #'   `keep = 0.05` on a tract atlas came back at 0.18. [atlas_polish()] has
 #'   measured figures.
-#' @param labels,exclude Which labels to simplify, or which to leave alone:
+#' @param pattern,exclude Which labels to simplify, or which to leave alone:
 #'   a regular expression, or a function that takes the atlas and returns
 #'   one. Pass `context_pattern`, without calling it, to select the atlas's
 #'   context. Give at most one.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
 #' @param close_gaps Whether to hand back any sliver the simplification
 #'   opens between neighbouring regions. Simplification is topology-aware,
 #'   so on geometry straight out of a pipeline, whose neighbours share their
@@ -439,19 +475,28 @@ count_vertices <- function(atlas) {
 #'
 #' \dontrun{
 #' # Simplify the backdrop only, sparing the structures.
-#' atlas_simplify(dk, keep = 0.5, labels = context_pattern)
+#' atlas_simplify(dk, keep = 0.5, pattern = context_pattern)
 #' }
 atlas_simplify <- function(
   atlas,
   keep = 0.05,
   close_gaps = TRUE,
-  labels = NULL,
-  exclude = NULL
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
 ) {
+  pattern <- resolve_renamed_arg(
+    pattern,
+    labels,
+    "atlas_simplify",
+    "labels",
+    "pattern",
+    "1.9.9.9174"
+  )
   atlas <- ggseg.formats::as_ggseg_atlas(atlas)
-  labels <- resolve_label_selector(labels, atlas)
+  pattern <- resolve_label_selector(pattern, atlas)
   exclude <- resolve_label_selector(exclude, atlas)
-  check_simplify_args(keep, labels, exclude)
+  check_simplify_args(keep, pattern, exclude)
 
   if (is.null(ggseg.formats::atlas_geom(atlas))) {
     cli::cli_warn("Atlas has no 2D geometry, nothing to simplify")
@@ -462,10 +507,10 @@ atlas_simplify <- function(
   sf_data <- ggseg.formats::atlas_geom(ggseg.formats::as_sf_atlas(atlas))
 
   before <- sf_data
-  selected <- dilate_mask(before$label, labels, exclude)
+  selected <- dilate_mask(before$label, pattern, exclude)
   sf_data <- geometry_op_subset(
     sf_data,
-    labels,
+    pattern,
     exclude,
     function(d) simplify_sf_topology(d, keep = keep),
     what = "simplify"
@@ -475,7 +520,7 @@ atlas_simplify <- function(
   }
 
   out <- rehydrate_smoothed_atlas(atlas, sf_data, was_polygon)
-  restore_unselected(out, atlas, labels, exclude)
+  restore_unselected(out, atlas, pattern, exclude)
 }
 
 
@@ -498,12 +543,12 @@ atlas_simplify <- function(
 trim_rounded_corners <- function(
   sf_data,
   before,
-  labels,
+  pattern,
   exclude,
   close_gaps,
   passes = 4L
 ) {
-  rows <- dilate_mask(before$label, labels, exclude)
+  rows <- dilate_mask(before$label, pattern, exclude)
   target <- sum(vertices_per_row(before[rows, , drop = FALSE]))
   if (target == 0) {
     return(sf_data)
@@ -517,7 +562,7 @@ trim_rounded_corners <- function(
     previous <- sf_data
     sf_data <- geometry_op_subset(
       sf_data,
-      labels,
+      pattern,
       exclude,
       function(d) simplify_sf_topology(d, keep = target / grown),
       what = "simplify"
@@ -539,7 +584,7 @@ trim_rounded_corners <- function(
 }
 
 
-#' Turn a `labels` or `exclude` argument into a pattern
+#' Turn a `pattern` or `exclude` argument into a regex
 #'
 #' Either may be a function, which is asked of the atlas being worked on.
 #' Passing [context_pattern] itself, rather than calling it, selects that
@@ -553,7 +598,7 @@ resolve_label_selector <- function(selector, atlas) {
   pattern <- selector(atlas)
   if (!rlang::is_string(pattern)) {
     cli::cli_abort(c(
-      "A function given as {.arg labels} or {.arg exclude} must return one
+      "A function given as {.arg pattern} or {.arg exclude} must return one
       pattern.",
       "x" = "It returned {.obj_type_friendly {pattern}}."
     ))
@@ -564,16 +609,16 @@ resolve_label_selector <- function(selector, atlas) {
 
 #' Validate what atlas_simplify() was handed
 #' @noRd
-check_simplify_args <- function(keep, labels, exclude) {
+check_simplify_args <- function(keep, pattern, exclude) {
   if (!is.numeric(keep) || length(keep) != 1L || is.na(keep)) {
     cli::cli_abort("{.arg keep} must be a single number between 0 and 1.")
   }
   if (keep <= 0 || keep > 1) {
     cli::cli_abort("{.arg keep} must be between 0 and 1, not {keep}.")
   }
-  if (!is.null(labels) && !is.null(exclude)) {
+  if (!is.null(pattern) && !is.null(exclude)) {
     cli::cli_abort(
-      "Specify only one of {.arg labels} or {.arg exclude}, not both."
+      "Specify only one of {.arg pattern} or {.arg exclude}, not both."
     )
   }
   invisible(NULL)
@@ -582,12 +627,12 @@ check_simplify_args <- function(keep, labels, exclude) {
 
 #' Which rows a dilation applies to
 #'
-#' Mirrors [atlas_smooth()]'s selection: `labels` opts in, `exclude` opts out,
+#' Mirrors [atlas_smooth()]'s selection: `pattern` opts in, `exclude` opts out,
 #' neither means everything. Unlabelled rows are never selected.
 #' @noRd
-dilate_mask <- function(sf_labels, labels, exclude) {
-  mask <- if (!is.null(labels)) {
-    grepl(labels, sf_labels, ignore.case = TRUE)
+dilate_mask <- function(sf_labels, pattern, exclude) {
+  mask <- if (!is.null(pattern)) {
+    grepl(pattern, sf_labels, ignore.case = TRUE)
   } else if (!is.null(exclude)) {
     !grepl(exclude, sf_labels, ignore.case = TRUE)
   } else {
@@ -775,17 +820,17 @@ filter_valid_geometries <- function(sf_obj) {
 #' Shared by [atlas_smooth()] and [atlas_simplify()], which rebuild whole
 #' rows and so have to put them back in order. [atlas_dilate()] assigns into
 #' the geometry column instead and keeps row order for free; the three still
-#' share `dilate_mask()`, so `labels` and `exclude` select the same way.
+#' share `dilate_mask()`, so `pattern` and `exclude` select the same way.
 #'
 #' Row order is draw order, so an operation that reshuffled it would change
 #' which region is painted over which.
 #' @noRd
-geometry_op_subset <- function(sf_data, labels, exclude, op, what) {
-  if (is.null(labels) && is.null(exclude)) {
+geometry_op_subset <- function(sf_data, pattern, exclude, op, what) {
+  if (is.null(pattern) && is.null(exclude)) {
     return(sf::st_make_valid(op(sf_data)))
   }
 
-  mask <- dilate_mask(sf_data$label, labels, exclude)
+  mask <- dilate_mask(sf_data$label, pattern, exclude)
   if (!any(mask)) {
     cli::cli_warn("No labels matched, nothing to {what}")
     return(sf_data)
@@ -806,7 +851,7 @@ geometry_op_subset <- function(sf_data, labels, exclude, op, what) {
 
 #' Put back the geometry of every row the caller did not select
 #'
-#' `labels` and `exclude` choose what an operation applies to, and a row
+#' `pattern` and `exclude` choose what an operation applies to, and a row
 #' outside that choice must come back exactly as it arrived. Keeping it out of
 #' the operation itself is not enough: these verbs round-trip the atlas
 #' through sf, and steps that run afterwards -- closing gaps, trimming
@@ -817,8 +862,8 @@ geometry_op_subset <- function(sf_data, labels, exclude, op, what) {
 #' view it appears in. A row the operation removed is not resurrected; an
 #' operation that drops unselected rows is a bug of its own.
 #' @noRd
-restore_unselected <- function(result, original, labels, exclude) {
-  if (is.null(labels) && is.null(exclude)) {
+restore_unselected <- function(result, original, pattern, exclude) {
+  if (is.null(pattern) && is.null(exclude)) {
     return(result)
   }
 
@@ -828,7 +873,7 @@ restore_unselected <- function(result, original, labels, exclude) {
     return(result)
   }
 
-  unselected <- !dilate_mask(before$label, labels, exclude)
+  unselected <- !dilate_mask(before$label, pattern, exclude)
   if (!any(unselected)) {
     return(result)
   }
@@ -1216,13 +1261,13 @@ make_multipolygon <- function(contourfile) {
 
 #' Validate what atlas_dilate() was handed
 #' @noRd
-check_dilate_args <- function(amount, labels, exclude) {
+check_dilate_args <- function(amount, pattern, exclude) {
   if (!is.numeric(amount) || length(amount) != 1L || is.na(amount)) {
     cli::cli_abort("{.arg amount} must be a single number.")
   }
-  if (!is.null(labels) && !is.null(exclude)) {
+  if (!is.null(pattern) && !is.null(exclude)) {
     cli::cli_abort(
-      "Specify only one of {.arg labels} or {.arg exclude}, not both."
+      "Specify only one of {.arg pattern} or {.arg exclude}, not both."
     )
   }
   invisible(NULL)
@@ -1479,7 +1524,7 @@ settle_smoothed_geometry <- function(
   close_gaps,
   vertex_budget,
   method,
-  labels,
+  pattern,
   exclude
 ) {
   if (isTRUE(close_gaps)) {
@@ -1489,7 +1534,7 @@ settle_smoothed_geometry <- function(
     sf_data <- trim_rounded_corners(
       sf_data,
       before,
-      labels,
+      pattern,
       exclude,
       close_gaps
     )

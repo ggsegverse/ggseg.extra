@@ -11,7 +11,7 @@ create_wholebrain_from_volume(
   input_lut = NULL,
   atlas_name = NULL,
   output_dir = NULL,
-  labels = list(),
+  force_type = list(),
   projection_opts = list(),
   cortical_opts = list(),
   subcortical_opts = list(),
@@ -20,7 +20,8 @@ create_wholebrain_from_volume(
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
-  skip_existing = NULL
+  skip_existing = NULL,
+  labels = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -56,8 +57,8 @@ filename. It also names the folder of intermediate files inside
 \code{\link[=tempdir]{tempdir()}}, from \code{options("ggseg.extra.output_dir")} or
 \code{GGSEG_EXTRA_OUTPUT_DIR}.}
 
-\item{labels}{Named list routing labels to a sub-pipeline, overriding the
-lookup table's \code{type} column and the vertex-count heuristic. Entries:
+\item{force_type}{Named list routing labels to a sub-pipeline, overriding
+the lookup table's \code{type} column and the vertex-count heuristic. Entries:
 \itemize{
 \item \code{cortical}: label names to force as cortical.
 \item \code{subcortical}: label names to force as subcortical.
@@ -79,7 +80,7 @@ deep through the cortical ribbon to sample, passed on to
 depth \code{projfrac} instead.
 \item \code{min_vertices} (\code{50}): how much surface a label needs before
 the vertex-count heuristic calls it cortical. Only reached for
-labels that \code{labels} and a \code{type} column leave unclassified; see
+labels that \code{force_type} and a \code{type} column leave unclassified; see
 \strong{Label classification}.
 }
 Unknown entries error.}
@@ -164,6 +165,8 @@ reuse cannot tell that the volume or lookup table has changed. Reuse is
 therefore asked for rather than assumed, and is reported when it happens.
 To continue an interrupted build, either pass \code{TRUE} or leave the finished
 steps out of \code{steps}.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{force_type}.}
 }
 \value{
 For a full run, a named list with elements \code{cortical},
@@ -190,11 +193,11 @@ The pipeline must know which labels are cortical (rendered on the surface)
 and which are subcortical (rendered as 3D meshes / 2D slices). Three
 mechanisms are available, applied in priority order:
 \enumerate{
-\item \strong{The \code{labels} argument} (highest priority): \code{labels = list(cortical = ..., subcortical = ..., cerebellar = ...)} overrides everything for the
-labels it names.
+\item \strong{The \code{force_type} argument} (highest priority): \code{force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)} overrides
+everything for the labels it names.
 \item \strong{LUT \code{type} column}: If the colour lookup table has a \code{type} column
 with values \code{"cortical"}, \code{"subcortical"} or \code{"cerebellar"}, that
-classification is used for any labels \code{labels} does not name. This is
+classification is used for any labels \code{force_type} does not name. This is
 the recommended approach for reproducible atlas creation. Any other
 value is an error, raised before the projection starts; \code{NA} leaves a
 label to the next step.
@@ -264,7 +267,7 @@ to need manual correction. Recommended workflow:
 \item Run \code{steps = 1:2} first to project the volume and classify labels.
 \item Inspect \code{result$cortical_labels} and \code{result$subcortical_labels}.
 If the automatic split is wrong, either add a \code{type} column to the
-LUT or name the labels in \code{labels}.
+LUT or name the labels in \code{force_type}.
 \item Run the full pipeline once you are satisfied with the split.
 \item Visually inspect the resulting atlas with \code{plot()} for a quick
 overview, or \code{ggplot() + geom_brain()} and \code{ggseg3d()} for a figure.
@@ -431,12 +434,12 @@ result$cortical_labels
 result$subcortical_labels
 
 # --- Overriding classification and projection ---
-# `labels` forces a label down a particular pipeline; `projection_opts`
+# `force_type` forces a label down a particular pipeline; `projection_opts`
 # holds everything about getting the volume onto the surface.
 result <- create_wholebrain_from_volume(
   input_volume = "atlas.nii.gz",
   input_lut = "atlas_LUT.txt",
-  labels = list(
+  force_type = list(
     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
   ),
   projection_opts = list(registration = "mni152", subject = "fsaverage6"),

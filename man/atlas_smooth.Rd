@@ -10,9 +10,10 @@ atlas_smooth(
   method = c("chaikin", "close", "ksmooth", "spline", "arc"),
   vertex_budget = c("preserve", "free"),
   close_gaps = TRUE,
-  labels = NULL,
+  pattern = NULL,
   exclude = NULL,
-  span = NULL
+  span = NULL,
+  labels = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -34,15 +35,17 @@ grow. See details.}
 shared boundaries. Set \code{FALSE} for geometry that is not a coverage, such
 as separate tract tubes.}
 
-\item{labels}{Which labels to smooth: a regular expression, or a function
+\item{pattern}{Which labels to smooth: a regular expression, or a function
 that takes the atlas and returns one. Pass \code{context_pattern}, without
 calling it, to select the atlas's context.}
 
 \item{exclude}{Optional regex. Matching labels are left alone. Only one of
-\code{labels} or \code{exclude} may be given.}
+\code{pattern} or \code{exclude} may be given.}
 
 \item{span}{Smoothing window in the atlas's own units, for
 \code{method = "arc"}. Required for that method, ignored by the others.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{pattern}.}
 }
 \value{
 The \code{ggseg_atlas}, with its geometry rounded off.
@@ -118,7 +121,7 @@ atlas_smooth(
   dk,
   smoothness = 0.4,
   method = "chaikin",
-  labels = context_pattern
+  pattern = context_pattern
 )
 }
 \dontshow{\}) # examplesIf}

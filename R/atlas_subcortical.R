@@ -98,7 +98,7 @@
 #'   `"wm"` is accepted, deprecated, as the pre-0.1.0 spelling.
 #' @details
 #' `views` may also be given as a named list of [subcortical_views()]
-#' arguments (e.g. `views = list(labels = 801:810, coronal = 3, axial = 2)`),
+#' arguments (e.g. `views = list(idx = 801:810, coronal = 3, axial = 2)`),
 #' which is expanded with `volume` defaulting to `input_volume` so the slice
 #' indices are computed in the builder's own frame.
 #'

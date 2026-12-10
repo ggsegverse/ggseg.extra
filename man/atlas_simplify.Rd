@@ -8,8 +8,9 @@ atlas_simplify(
   atlas,
   keep = 0.05,
   close_gaps = TRUE,
-  labels = NULL,
-  exclude = NULL
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -32,10 +33,12 @@ the rings no longer agree and the shared edge comes apart. With \code{TRUE},
 the default, area that no longer belongs to any region but borders two
 of them is given back to one of them.}
 
-\item{labels, exclude}{Which labels to simplify, or which to leave alone:
+\item{pattern, exclude}{Which labels to simplify, or which to leave alone:
 a regular expression, or a function that takes the atlas and returns
 one. Pass \code{context_pattern}, without calling it, to select the atlas's
 context. Give at most one.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{pattern}.}
 }
 \value{
 The \code{ggseg_atlas}, in the representation it arrived in.
@@ -47,8 +50,8 @@ atlas costs less to store and to draw.
 \details{
 This is about size, not shape. The silhouette an atlas draws behind its
 structures usually carries the bulk of the vertices, so it is the part
-worth simplifying; tiny deep structures have few to spare. Use \code{labels} or
-\code{exclude} to say which.
+worth simplifying; tiny deep structures have few to spare. Use \code{pattern}
+or \code{exclude} to say which.
 }
 \examples{
 dk <- ggseg.formats::dk()
@@ -59,7 +62,7 @@ sum(count_vertices(simplified))
 
 \dontrun{
 # Simplify the backdrop only, sparing the structures.
-atlas_simplify(dk, keep = 0.5, labels = context_pattern)
+atlas_simplify(dk, keep = 0.5, pattern = context_pattern)
 }
 }
 \seealso{

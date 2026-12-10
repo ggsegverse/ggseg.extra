@@ -1,7 +1,7 @@
 # the views/slabs rename / subcortical_slabs() warns and returns what subcortical_views() does
 
     Code
-      old <- subcortical_slabs(vol, labels = 17, coronal = 3, axial = 2)
+      old <- subcortical_slabs(vol, idx = 17, coronal = 3, axial = 2)
     Condition
       Warning:
       `subcortical_slabs()` was deprecated in ggseg.extra 1.9.9.9142.

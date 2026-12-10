@@ -1014,7 +1014,7 @@ describe("atlas_smooth", {
   it("errors when both labels and exclude are specified", {
     atlas <- two_region_atlas()
     expect_error(
-      atlas_smooth(atlas, labels = "region_a", exclude = "region_b"),
+      atlas_smooth(atlas, pattern = "region_a", exclude = "region_b"),
       "only one of"
     )
   })
@@ -1040,7 +1040,7 @@ describe("atlas_smooth", {
     atlas <- two_region_atlas()
     before <- ggseg.formats::atlas_geom(atlas)
 
-    result <- atlas_simplify(atlas, keep = 0.3, labels = "region_a")
+    result <- atlas_simplify(atlas, keep = 0.3, pattern = "region_a")
     geom <- ggseg.formats::atlas_geom(result)
 
     n_before_a <- nrow(sf::st_coordinates(
@@ -1099,7 +1099,7 @@ describe("atlas_smooth", {
     atlas <- two_region_atlas()
 
     expect_warning(
-      result <- atlas_smooth(atlas, labels = "no_such_region"),
+      result <- atlas_smooth(atlas, pattern = "no_such_region"),
       "No labels matched"
     )
     expect_identical(
@@ -1189,7 +1189,7 @@ describe("atlas_simplify", {
   it("rejects labels and exclude together", {
     atlas <- two_region_atlas()
     expect_error(
-      atlas_simplify(atlas, keep = 0.3, labels = "a", exclude = "b"),
+      atlas_simplify(atlas, keep = 0.3, pattern = "a", exclude = "b"),
       "only one of"
     )
   })
@@ -1198,7 +1198,7 @@ describe("atlas_simplify", {
     atlas <- two_region_atlas()
 
     expect_warning(
-      result <- atlas_simplify(atlas, keep = 0.3, labels = "no_such_region"),
+      result <- atlas_simplify(atlas, keep = 0.3, pattern = "no_such_region"),
       "No labels matched"
     )
     expect_identical(
@@ -1513,7 +1513,7 @@ describe("atlas_smooth vertex budget", {
     trimmed <- trim_rounded_corners(
       untrimmed,
       simplified,
-      labels = NULL,
+      pattern = NULL,
       exclude = NULL,
       close_gaps = TRUE
     )
@@ -1556,7 +1556,7 @@ describe("atlas_smooth vertex budget", {
       ggseg.formats::as_sf_atlas(atlas)
     )
 
-    smoothed <- atlas_smooth(atlas, smoothness = 0.4, labels = "^r1$")
+    smoothed <- atlas_smooth(atlas, smoothness = 0.4, pattern = "^r1$")
     geom <- ggseg.formats::atlas_geom(ggseg.formats::as_sf_atlas(smoothed))
 
     others <- geom$label != "r1"
@@ -1736,8 +1736,8 @@ describe("label selection by function", {
   dk <- ggseg.formats::dk()
 
   it("asks a function given as labels or exclude about the atlas", {
-    by_function <- atlas_simplify(dk, keep = 0.5, labels = context_pattern)
-    by_pattern <- atlas_simplify(dk, keep = 0.5, labels = context_pattern(dk))
+    by_function <- atlas_simplify(dk, keep = 0.5, pattern = context_pattern)
+    by_pattern <- atlas_simplify(dk, keep = 0.5, pattern = context_pattern(dk))
 
     expect_identical(by_function, by_pattern)
   })
@@ -1745,7 +1745,7 @@ describe("label selection by function", {
   it("selects the context an earlier step in the same pipe created", {
     polished <- dk |>
       ggseg.formats::atlas_region_contextual("bankssts", match_on = "label") |>
-      atlas_dilate(1, labels = context_pattern)
+      atlas_dilate(1, pattern = context_pattern)
     untouched <- dk |>
       ggseg.formats::atlas_region_contextual("bankssts", match_on = "label")
 
@@ -1763,7 +1763,7 @@ describe("label selection by function", {
 
   it("rejects a function that does not return one pattern", {
     expect_error(
-      atlas_smooth(dk, labels = function(atlas) c("a", "b")),
+      atlas_smooth(dk, pattern = function(atlas) c("a", "b")),
       "must return one pattern"
     )
   })
@@ -1797,7 +1797,7 @@ describe("labels and exclude leave everything else untouched", {
   it("atlas_smooth() does not touch anything labels did not select", {
     a <- aseg()
     target <- ggseg.formats::atlas_geom(a)$label[[2]]
-    b <- atlas_smooth(a, smoothness = 1, labels = paste0("^", target, "$"))
+    b <- atlas_smooth(a, smoothness = 1, pattern = paste0("^", target, "$"))
     expect_true(all_identical(a, b, others(a, target)))
   })
 
@@ -1805,7 +1805,7 @@ describe("labels and exclude leave everything else untouched", {
     # Guards the obvious failure mode of the fix: restoring everything.
     a <- aseg()
     target <- ggseg.formats::atlas_geom(a)$label[[2]]
-    b <- atlas_smooth(a, smoothness = 1, labels = paste0("^", target, "$"))
+    b <- atlas_smooth(a, smoothness = 1, pattern = paste0("^", target, "$"))
     expect_false(identical(geom_of(a, target), geom_of(b, target)))
   })
 
@@ -1826,7 +1826,7 @@ describe("labels and exclude leave everything else untouched", {
     # values but not the storage left the row equal and not identical.
     a <- tracula()
     target <- ggseg.formats::atlas_geom(a)$label[[1]]
-    b <- atlas_smooth(a, smoothness = 1, labels = paste0("^", target, "$"))
+    b <- atlas_smooth(a, smoothness = 1, pattern = paste0("^", target, "$"))
     expect_true(all_identical(a, b, others(a, target)))
     # Without this the assertion above is satisfied by doing nothing at all.
     expect_false(identical(geom_of(a, target), geom_of(b, target)))
@@ -1873,7 +1873,7 @@ describe("labels and exclude leave everything else untouched", {
 
   it("atlas_polish() honours labels, not only exclude", {
     a <- aseg()
-    b <- atlas_polish(a, keep = 0.3, smoothness = 0.4, labels = "^cortex$")
+    b <- atlas_polish(a, keep = 0.3, smoothness = 0.4, pattern = "^cortex$")
     expect_false(identical(geom_of(a, "cortex"), geom_of(b, "cortex")))
     expect_true(all_identical(a, b, others(a, "cortex")))
   })
@@ -1920,5 +1920,70 @@ describe("claim_pieces()", {
     geom <- sf::st_sfc(square(0, 0), square(1, 0))
     sliver <- sf::st_sfc(square(0.9, 0.2, 0.2))
     expect_identical(claim_pieces(sliver, geom, c(FALSE, FALSE)), 1L)
+  })
+})
+
+
+describe("the labels/pattern rename", {
+  # `class =` is load-bearing: expect_no_warning() misses lifecycle.
+  expect_renamed <- function(old_call, new_call) {
+    expect_warning(
+      old <- old_call(),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_no_warning(
+      new <- new_call(),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(old, new)
+  }
+
+  it("atlas_simplify() takes the old `labels` spelling", {
+    atlas <- two_region_atlas()
+    expect_renamed(
+      function() atlas_simplify(atlas, keep = 0.3, labels = "region_a"),
+      function() atlas_simplify(atlas, keep = 0.3, pattern = "region_a")
+    )
+  })
+
+  it("atlas_smooth() takes the old `labels` spelling", {
+    skip_if_not_installed("smoothr")
+    atlas <- two_region_atlas()
+    expect_renamed(
+      function() atlas_smooth(atlas, smoothness = 0.6, labels = "region_a"),
+      function() atlas_smooth(atlas, smoothness = 0.6, pattern = "region_a")
+    )
+  })
+
+  it("atlas_polish() takes the old `labels` spelling", {
+    skip_if_not_installed("smoothr")
+    atlas <- two_region_atlas()
+    expect_renamed(
+      function() atlas_polish(atlas, keep = 0.3, labels = "region_a"),
+      function() atlas_polish(atlas, keep = 0.3, pattern = "region_a")
+    )
+  })
+
+  it("atlas_dilate() takes the old `labels` spelling", {
+    atlas <- two_region_atlas()
+    expect_renamed(
+      function() atlas_dilate(atlas, 0.1, labels = "region_a"),
+      function() atlas_dilate(atlas, 0.1, pattern = "region_a")
+    )
+  })
+
+  it("refuses both spellings at once", {
+    atlas <- two_region_atlas()
+    for (verb in list(
+      function(...) atlas_simplify(atlas, keep = 0.3, ...),
+      function(...) atlas_smooth(atlas, ...),
+      function(...) atlas_polish(atlas, keep = 0.3, ...),
+      function(...) atlas_dilate(atlas, 0.1, ...)
+    )) {
+      expect_error(
+        verb(pattern = "region_a", labels = "region_a"),
+        "not both"
+      )
+    }
   })
 })

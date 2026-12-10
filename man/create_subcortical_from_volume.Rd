@@ -188,7 +188,7 @@ Requires FreeSurfer for mesh generation.
 }
 \details{
 \code{views} may also be given as a named list of \code{\link[=subcortical_views]{subcortical_views()}}
-arguments (e.g. \code{views = list(labels = 801:810, coronal = 3, axial = 2)}),
+arguments (e.g. \code{views = list(idx = 801:810, coronal = 3, axial = 2)}),
 which is expanded with \code{volume} defaulting to \code{input_volume} so the slice
 indices are computed in the builder's own frame.
 }

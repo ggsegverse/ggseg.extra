@@ -142,7 +142,7 @@ label_to_region <- function(
 #'     keep = 0.4,
 #'     smoothness = 0.4,
 #'     method = "chaikin",
-#'     labels = context_pattern
+#'     pattern = context_pattern
 #'   ) |>
 #'   atlas_polish(keep = 0.1, smoothness = 0.4, exclude = context_pattern)
 #' }

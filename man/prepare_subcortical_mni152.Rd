@@ -6,22 +6,24 @@
 \usage{
 prepare_subcortical_mni152(
   input_volume,
-  replace_labels = aseg_subcortical_labels(),
+  replace_idx = aseg_subcortical_idx(),
   target_subject = "fsaverage5",
   registration = "mni152",
   subjects_dir = freesurfer::fs_subj_dir(),
   verbose = get_verbose(),
-  labels = NULL,
+  idx = NULL,
   lut = NULL,
-  output_file = NULL
+  output_file = NULL,
+  labels = lifecycle::deprecated(),
+  replace_labels = lifecycle::deprecated()
 )
 }
 \arguments{
 \item{input_volume}{Path or \code{RNifti} image of the parcellation in FSL-MNI152
-space. Only voxels whose value is in \code{labels} are embedded.}
+space. Only voxels whose value is in \code{idx} are embedded.}
 
-\item{replace_labels}{Integer \code{aseg} ids the parcels subdivide, blanked
-before the parcels are stamped in. Defaults to \code{\link[=aseg_subcortical_labels]{aseg_subcortical_labels()}}.}
+\item{replace_idx}{Integer \code{aseg} ids the parcels subdivide, blanked
+before the parcels are stamped in. Defaults to \code{\link[=aseg_subcortical_idx]{aseg_subcortical_idx()}}.}
 
 \item{target_subject}{FreeSurfer subject whose \code{aseg} supplies the grey-brain
 context. Defaults to \code{"fsaverage5"}.}
@@ -37,7 +39,7 @@ spelling you want.}
 
 \item{verbose}{Verbosity, passed to the FreeSurfer command runner.}
 
-\item{labels}{Integer ids of the parcels to embed. Defaults to every non-zero
+\item{idx}{Integer ids of the parcels to embed. Defaults to every non-zero
 id in \code{input_volume}. Ids must not collide with the surviving \code{aseg}
 context ids; remap them upstream (e.g. add a fixed offset) if they do.
 A collision is an error.}
@@ -48,6 +50,11 @@ palette are generated.}
 
 \item{output_file}{Optional path for the merged volume; defaults to a
 tempfile.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{idx}.}
+
+\item{replace_labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to
+\code{replace_idx}.}
 }
 \value{
 Invisibly, \code{list(volume, lut)}: the merged volume path and a matching
@@ -116,7 +123,7 @@ because its ribbon alone is most of what a slab through it catches.
 \dontrun{
 merged <- prepare_subcortical_mni152(
   input_volume = "BN_Atlas_subcortical_1mm.nii.gz",
-  labels = 211:246
+  idx = 211:246
 )
 # The parcels are the atlas's regions; the aseg around them is context
 atlas <- create_subcortical_from_volume(input_volume = merged)

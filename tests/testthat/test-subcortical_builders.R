@@ -5,7 +5,7 @@ describe("subcortical_slabs", {
   it("produces the requested slab counts and types", {
     v <- subcortical_views(
       vol,
-      labels = 17,
+      idx = 17,
       coronal = 3,
       axial = 2,
       sagittal = 1
@@ -20,7 +20,7 @@ describe("subcortical_slabs", {
   it("slabs span the label bounding box on the right axis", {
     v <- subcortical_views(
       vol,
-      labels = 17,
+      idx = 17,
       coronal = 3,
       axial = 2,
       sagittal = 1
@@ -34,20 +34,20 @@ describe("subcortical_slabs", {
   })
 
   it("pads the bounding box", {
-    v <- subcortical_views(vol, labels = 17, sagittal = 1, pad = 2)
+    v <- subcortical_views(vol, idx = 17, sagittal = 1, pad = 2)
     expect_identical(v$start, 6) # min 8, padded by 2
     expect_identical(v$end, 14) # max 12, padded by 2
   })
 
   it("errors when no labels are present", {
     expect_error(
-      subcortical_views(vol, labels = 999, coronal = 1),
+      subcortical_views(vol, idx = 999, coronal = 1),
       "None of"
     )
   })
 
   it("errors when no orientation is requested", {
-    expect_error(subcortical_views(vol, labels = 17), "at least one slab")
+    expect_error(subcortical_views(vol, idx = 17), "at least one slab")
   })
 
   it("reads a path volume in the builder's reorient frame (round-trip)", {
@@ -60,10 +60,10 @@ describe("subcortical_slabs", {
     RNifti::orientation(img) <- "LAS"
     RNifti::writeNifti(img, f)
 
-    from_path <- subcortical_views(f, labels = 17, coronal = 2, axial = 2)
+    from_path <- subcortical_views(f, idx = 17, coronal = 2, axial = 2)
     from_frame <- subcortical_views(
       read_volume(f, reorient = TRUE),
-      labels = 17,
+      idx = 17,
       coronal = 2,
       axial = 2
     )
@@ -177,7 +177,7 @@ describe("create_subcortical_from_volume slab specs", {
     vol <- array(0L, dim = c(20, 20, 20))
     vol[8:12, 6:14, 9:11] <- 17L
     out <- resolve_subcort_slabs_spec(
-      list(labels = 17, coronal = 3, axial = 2),
+      list(idx = 17, coronal = 3, axial = 2),
       vol
     )
     expect_s3_class(out, "data.frame")
@@ -211,11 +211,11 @@ describe("the views/slabs rename", {
     vol[8:12, 6:14, 9:11] <- 17L
 
     expect_snapshot(
-      old <- subcortical_slabs(vol, labels = 17, coronal = 3, axial = 2)
+      old <- subcortical_slabs(vol, idx = 17, coronal = 3, axial = 2)
     )
     expect_identical(
       old,
-      subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+      subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
     )
   })
 
@@ -245,5 +245,73 @@ describe("the views/slabs rename", {
 
   it("passes NULL through, so the creators still build their defaults", {
     expect_null(resolve_renamed_views(NULL, lifecycle::deprecated(), "f"))
+  })
+})
+
+
+describe("the labels/idx rename", {
+  vol <- array(0L, dim = c(20, 20, 20))
+  vol[8:12, 6:14, 9:11] <- 17L
+
+  it("subcortical_views() takes the old `labels` spelling", {
+    # `class =` is load-bearing: expect_no_warning() misses lifecycle.
+    expect_warning(
+      old <- subcortical_views(vol, labels = 17, coronal = 3, axial = 2),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_no_warning(
+      new <- subcortical_views(vol, idx = 17, coronal = 3, axial = 2),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(old, new)
+  })
+
+  it("refuses both spellings at once", {
+    expect_error(
+      subcortical_views(vol, idx = 17, labels = 17, coronal = 3),
+      "not both"
+    )
+  })
+
+  it("still requires a label id", {
+    expect_error(subcortical_views(vol, coronal = 3), "must name at least one")
+  })
+})
+
+describe("resolve_renamed_arg()", {
+  # Every rename shim routes through this helper, and the end-to-end tests for
+  # prepare_subcortical_mni152() cannot reach past check_fs() to see what was
+  # forwarded. Covering the helper directly covers the value for all of them.
+  shim <- function(idx = NULL, labels = lifecycle::deprecated()) {
+    resolve_renamed_arg(idx, labels, "shim", "labels", "idx", "1.9.9.9174")
+  }
+
+  it("returns the new spelling untouched", {
+    expect_identical(shim(idx = c(10L, 11L)), c(10L, 11L))
+  })
+
+  it("returns NULL when neither spelling is supplied", {
+    expect_null(shim())
+  })
+
+  it("forwards the deprecated spelling's value, not just a warning", {
+    withr::local_options(lifecycle_verbosity = "quiet")
+    expect_identical(shim(labels = c(10L, 11L)), c(10L, 11L))
+  })
+
+  it("warns when the deprecated spelling is used", {
+    withr::local_options(lifecycle_verbosity = "warning")
+    expect_warning(
+      shim(labels = 10L),
+      class = "lifecycle_warning_deprecated"
+    )
+  })
+
+  it("aborts on both spellings without warning first", {
+    withr::local_options(lifecycle_verbosity = "warning")
+    expect_no_warning(
+      expect_error(shim(idx = 10L, labels = 11L), "not both"),
+      class = "lifecycle_warning_deprecated"
+    )
   })
 })

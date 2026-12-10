@@ -31,7 +31,7 @@ describe("atlas_dilate", {
 
   it("warns and drops core and palette when erosion empties a region", {
     expect_warning(
-      out <- atlas_dilate(mk_atlas(), -0.6, labels = "Thalamus"),
+      out <- atlas_dilate(mk_atlas(), -0.6, pattern = "Thalamus"),
       "Eroded 1 region away entirely"
     )
 
@@ -43,7 +43,7 @@ describe("atlas_dilate", {
 
   it("returns an atlas that can still be rebuilt after erosion", {
     suppressWarnings(
-      out <- atlas_dilate(mk_atlas(), -0.6, labels = "Thalamus")
+      out <- atlas_dilate(mk_atlas(), -0.6, pattern = "Thalamus")
     )
 
     expect_no_error(
@@ -75,12 +75,12 @@ describe("atlas_dilate", {
   })
 
   it("only touches the labels it is pointed at", {
-    out <- atlas_dilate(mk_atlas(), 0.5, labels = "Thalamus")
+    out <- atlas_dilate(mk_atlas(), 0.5, pattern = "Thalamus")
     expect_identical(area_of(out, "cortex"), area_of(mk_atlas(), "cortex"))
   })
 
   it("shrinks on a negative amount", {
-    out <- atlas_dilate(mk_atlas(), -0.1, labels = "Thalamus")
+    out <- atlas_dilate(mk_atlas(), -0.1, pattern = "Thalamus")
     expect_lt(
       area_of(out, "Left-Thalamus"),
       area_of(mk_atlas(), "Left-Thalamus")
@@ -100,7 +100,7 @@ describe("atlas_dilate", {
 
   it("rejects both selectors at once", {
     expect_snapshot(
-      atlas_dilate(mk_atlas(), 0.5, labels = "a", exclude = "b"),
+      atlas_dilate(mk_atlas(), 0.5, pattern = "a", exclude = "b"),
       error = TRUE
     )
   })

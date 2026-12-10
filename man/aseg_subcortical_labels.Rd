@@ -10,17 +10,9 @@ aseg_subcortical_labels()
 An integer vector of 14 \code{aseg} label ids.
 }
 \description{
-The FreeSurfer \code{aseg} ids for the bilateral subcortical structures that a
-finer subcortical parcellation replaces: thalamus, caudate, putamen,
-pallidum, hippocampus, amygdala and nucleus accumbens (left and right). Use
-as (or extend) the \code{replace_labels} argument of
-\code{\link[=prepare_subcortical_mni152]{prepare_subcortical_mni152()}} — for example add \code{16L} (brain-stem) when a
-parcel covers it.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+Renamed to \code{\link[=aseg_subcortical_idx]{aseg_subcortical_idx()}}: it returns integer \code{aseg} ids, and
+\code{labels} means an atlas's region labels everywhere else.
 }
-\examples{
-aseg_subcortical_labels()
-c(aseg_subcortical_labels(), 16L) # add brain-stem
-}
-\seealso{
-\code{\link[=prepare_subcortical_mni152]{prepare_subcortical_mni152()}}
-}
+\keyword{internal}

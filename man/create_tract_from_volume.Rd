@@ -13,7 +13,7 @@ create_tract_from_volume(
   verbose = get_verbose(),
   ...,
   input_aseg = NULL,
-  exclude = NULL,
+  exclude_idx = NULL,
   atlas_name = NULL,
   output_dir = NULL,
   min_coverage = NULL
@@ -47,9 +47,10 @@ Falls back to \code{options("ggseg.extra.verbose")}, then
 draw the grey-brain cortex outline in the 2D views. Required for the 2D
 projection (see \code{steps}).}
 
-\item{exclude}{Integer label ids to drop (for example aggregate whole-brain
-fibre masks). Labels with fewer than \code{min_voxels} voxels, or for which a
-centerline cannot be fit, are dropped automatically with a message.}
+\item{exclude_idx}{Integer label ids to drop (for example aggregate
+whole-brain fibre masks). Labels with fewer than \code{min_voxels} voxels, or
+for which a centerline cannot be fit, are dropped automatically with a
+message.}
 
 \item{atlas_name}{Name for the atlas. If NULL, derived from the input
 filename. It also names the folder of intermediate files inside
@@ -88,7 +89,7 @@ atlas <- create_tract_from_volume(
   input_volume = "AtlasTrack_labels.nii.gz",
   input_lut = "AtlasTrack_LUT.txt",
   input_aseg = "fsaverage/mri/aseg.mgz",
-  exclude = c(2000, 2001, 2002, 2003, 2004),
+  exclude_idx = c(2000, 2001, 2002, 2003, 2004),
   tube_opts = list(tube_radius = 3)
 )
 }

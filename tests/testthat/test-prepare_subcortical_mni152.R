@@ -59,9 +59,9 @@ describe("prepare_subcortical_mni152 registration", {
 })
 
 
-describe("aseg_subcortical_labels", {
+describe("aseg_subcortical_idx", {
   it("returns the 14 lumped subcortical aseg ids as integers", {
-    ids <- aseg_subcortical_labels()
+    ids <- aseg_subcortical_idx()
     expect_type(ids, "integer")
     expect_length(ids, 14)
     # thalamus, hippocampus, accumbens (left/right)
@@ -98,7 +98,7 @@ describe("embed_labels_in_aseg", {
   it("preserves the input dimensions", {
     aseg <- array(sample(0:60, 24, replace = TRUE), dim = c(2, 3, 4))
     parcels <- array(0L, dim = c(2, 3, 4))
-    out <- embed_labels_in_aseg(aseg, parcels, aseg_subcortical_labels())
+    out <- embed_labels_in_aseg(aseg, parcels, aseg_subcortical_idx())
     expect_identical(dim(out), c(2L, 3L, 4L))
   })
 })
@@ -160,7 +160,7 @@ describe("prepare_subcortical_mni152", {
 
     merged <- prepare_subcortical_mni152(
       input_volume = in_path,
-      labels = c(211L, 212L),
+      idx = c(211L, 212L),
       verbose = FALSE
     )
 
@@ -262,7 +262,7 @@ describe("prepare_subcortical_mni152 registration call", {
 
     merged <- prepare_subcortical_mni152(
       input_volume = in_path,
-      labels = c(211L, 212L),
+      idx = c(211L, 212L),
       registration = "header",
       subjects_dir = subjects_dir,
       verbose = FALSE
@@ -305,7 +305,7 @@ describe("prepare_subcortical_mni152 registration call", {
 
     prepare_subcortical_mni152(
       input_volume = in_path,
-      labels = c(211L, 212L),
+      idx = c(211L, 212L),
       registration = "mni152",
       subjects_dir = subjects_dir,
       verbose = FALSE
@@ -333,7 +333,7 @@ describe("prepare_subcortical_mni152 registration call", {
     expect_no_condition(
       merged <- prepare_subcortical_mni152(
         input_volume = in_path,
-        labels = c(211L, 212L),
+        idx = c(211L, 212L),
         registration = "mni152",
         subjects_dir = subjects_dir,
         verbose = FALSE
@@ -367,6 +367,45 @@ describe("check_fs_output", {
     expect_error(
       check_fs_output(empty, "mri_vol2vol", "parcels.nii.gz"),
       "mri_vol2vol.*produced no output"
+    )
+  })
+})
+
+
+describe("the labels/idx rename", {
+  it("aseg_subcortical_labels() warns and returns the new function's ids", {
+    # `class =` is load-bearing: expect_no_warning() misses lifecycle.
+    expect_warning(
+      old <- aseg_subcortical_labels(),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(old, aseg_subcortical_idx())
+  })
+
+  it("prepare_subcortical_mni152() warns on the old `labels` spelling", {
+    expect_warning(
+      try(
+        prepare_subcortical_mni152("missing.nii.gz", labels = 211L),
+        silent = TRUE
+      ),
+      class = "lifecycle_warning_deprecated"
+    )
+  })
+
+  it("prepare_subcortical_mni152() warns on `replace_labels`", {
+    expect_warning(
+      try(
+        prepare_subcortical_mni152("missing.nii.gz", replace_labels = 10L),
+        silent = TRUE
+      ),
+      class = "lifecycle_warning_deprecated"
+    )
+  })
+
+  it("prepare_subcortical_mni152() refuses both spellings at once", {
+    expect_error(
+      prepare_subcortical_mni152("missing.nii.gz", idx = 211L, labels = 211L),
+      "not both"
     )
   })
 })

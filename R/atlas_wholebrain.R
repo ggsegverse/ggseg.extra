@@ -18,12 +18,12 @@
 #' and which are subcortical (rendered as 3D meshes / 2D slices). Three
 #' mechanisms are available, applied in priority order:
 #'
-#' 1. **The `labels` argument** (highest priority): `labels = list(cortical =
-#'    ..., subcortical = ..., cerebellar = ...)` overrides everything for the
-#'    labels it names.
+#' 1. **The `force_type` argument** (highest priority): `force_type =
+#'    list(cortical = ..., subcortical = ..., cerebellar = ...)` overrides
+#'    everything for the labels it names.
 #' 2. **LUT `type` column**: If the colour lookup table has a `type` column
 #'    with values `"cortical"`, `"subcortical"` or `"cerebellar"`, that
-#'    classification is used for any labels `labels` does not name. This is
+#'    classification is used for any labels `force_type` does not name. This is
 #'    the recommended approach for reproducible atlas creation. Any other
 #'    value is an error, raised before the projection starts; `NA` leaves a
 #'    label to the next step.
@@ -88,7 +88,7 @@
 #' 1. Run `steps = 1:2` first to project the volume and classify labels.
 #' 2. Inspect `result$cortical_labels` and `result$subcortical_labels`.
 #'    If the automatic split is wrong, either add a `type` column to the
-#'    LUT or name the labels in `labels`.
+#'    LUT or name the labels in `force_type`.
 #' 3. Run the full pipeline once you are satisfied with the split.
 #' 4. Visually inspect the resulting atlas with `plot()` for a quick
 #'    overview, or `ggplot() + geom_brain()` and `ggseg3d()` for a figure.
@@ -152,8 +152,8 @@
 #' @param ... Not used. Present so a mistyped or misplaced argument is
 #'   reported against this function, naming the list that should hold it,
 #'   rather than silently ignored; anything passed here is an error.
-#' @param labels Named list routing labels to a sub-pipeline, overriding the
-#'   lookup table's `type` column and the vertex-count heuristic. Entries:
+#' @param force_type Named list routing labels to a sub-pipeline, overriding
+#'   the lookup table's `type` column and the vertex-count heuristic. Entries:
 #'   \itemize{
 #'     \item `cortical`: label names to force as cortical.
 #'     \item `subcortical`: label names to force as subcortical.
@@ -162,6 +162,7 @@
 #'       [suit_flatmap_path()] and [suit_3d_path()].
 #'   }
 #'   Unnamed or unknown entries error.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `force_type`.
 #' @param projection_opts Named list of volume-to-surface projection
 #'   settings, with these entries and defaults:
 #'   \itemize{
@@ -174,7 +175,7 @@
 #'       depth `projfrac` instead.
 #'     \item `min_vertices` (`50`): how much surface a label needs before
 #'       the vertex-count heuristic calls it cortical. Only reached for
-#'       labels that `labels` and a `type` column leave unclassified; see
+#'       labels that `force_type` and a `type` column leave unclassified; see
 #'       **Label classification**.
 #'   }
 #'   Unknown entries error.
@@ -358,12 +359,12 @@
 #' result$subcortical_labels
 #'
 #' # --- Overriding classification and projection ---
-#' # `labels` forces a label down a particular pipeline; `projection_opts`
+#' # `force_type` forces a label down a particular pipeline; `projection_opts`
 #' # holds everything about getting the volume onto the surface.
 #' result <- create_wholebrain_from_volume(
 #'   input_volume = "atlas.nii.gz",
 #'   input_lut = "atlas_LUT.txt",
-#'   labels = list(
+#'   force_type = list(
 #'     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
 #'   ),
 #'   projection_opts = list(registration = "mni152", subject = "fsaverage6"),
@@ -377,7 +378,7 @@ create_wholebrain_from_volume <- function(
   input_lut = NULL,
   atlas_name = NULL,
   output_dir = NULL,
-  labels = list(),
+  force_type = list(),
   projection_opts = list(),
   cortical_opts = list(),
   subcortical_opts = list(),
@@ -386,11 +387,25 @@ create_wholebrain_from_volume <- function(
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
-  skip_existing = NULL
+  skip_existing = NULL,
+  labels = lifecycle::deprecated()
 ) {
   redirect_sub_pipeline_args(...names())
   rlang::check_dots_empty()
-  labels <- resolve_opts(labels, "labels", WHOLEBRAIN_LABEL_DEFAULTS)
+  force_type <- resolve_renamed_arg(
+    if (length(force_type)) force_type else NULL,
+    labels,
+    "create_wholebrain_from_volume",
+    "labels",
+    "force_type",
+    "1.9.9.9174"
+  ) %||%
+    list()
+  force_type <- resolve_opts(
+    force_type,
+    "force_type",
+    WHOLEBRAIN_LABEL_DEFAULTS
+  )
   projection <- resolve_opts(
     projection_opts,
     "projection_opts",
@@ -427,7 +442,7 @@ create_wholebrain_from_volume <- function(
     context = context,
     min_coverage = min_coverage
   )
-  wholebrain_run_pipeline(setup, opts, labels, start_time)
+  wholebrain_run_pipeline(setup, opts, force_type, start_time)
 }
 
 
@@ -455,7 +470,7 @@ WHOLEBRAIN_CONTEXT_DEFAULTS <- list(
 #' @noRd
 WHOLEBRAIN_SILHOUETTES <- c("atlas", "aseg")
 
-#' Entries the grouped `labels` argument accepts
+#' Entries the grouped `force_type` argument accepts
 #' @noRd
 WHOLEBRAIN_LABEL_DEFAULTS <- list(
   cortical = NULL,
@@ -573,7 +588,7 @@ wholebrain_setup <- function(
 
 #' Run the wholebrain pipeline steps and return the atlases (or the split)
 #' @noRd
-wholebrain_run_pipeline <- function(setup, opts, labels, start_time) {
+wholebrain_run_pipeline <- function(setup, opts, force_type, start_time) {
   config <- setup$config
   dirs <- setup$dirs
 
@@ -583,9 +598,9 @@ wholebrain_run_pipeline <- function(setup, opts, labels, start_time) {
     config,
     dirs,
     projection,
-    cortical_labels = labels$cortical,
-    subcortical_labels = labels$subcortical,
-    cerebellar_labels = labels$cerebellar
+    cortical_labels = force_type$cortical,
+    subcortical_labels = force_type$subcortical,
+    cerebellar_labels = force_type$cerebellar
   )
 
   if (max(config$steps) <= 2L) {
@@ -696,7 +711,7 @@ wholebrain_log_split_inspect <- function(start_time) {
   cli::cli_alert_info(
     "Inspect {.code split$cortical_labels}, {.code split$subcortical_labels},
     and {.code split$cerebellar_labels}. Override with
-    {.code labels = list(cortical = , subcortical = , cerebellar = )} if
+    {.code force_type = list(cortical = , subcortical = , cerebellar = )} if
     needed, then re-run with all steps.",
     wrap = TRUE
   )
@@ -1690,7 +1705,7 @@ warn_vertex_count_fallback <- function(n) {
       small cortical parcel and a deep structure look the same to it.",
       "i" = "Declare the labels instead: {.fn lut_classify_anatomy} fills in
       a {.field type} column from FreeSurfer's {.field aparc+aseg}, or pass
-      {.code labels = list(cortical = , subcortical = , cerebellar = )}."
+      {.code force_type = list(cortical = , subcortical = , cerebellar = )}."
     ),
     wrap = TRUE
   )

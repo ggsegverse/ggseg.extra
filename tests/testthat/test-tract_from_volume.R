@@ -145,6 +145,39 @@ describe("create_tract_from_volume", {
     expect_identical(ggseg.formats::atlas_type(atlas), "tract")
     expect_identical(length(atlas_labels(atlas)), 2L)
   })
+
+  it("drops the ids `exclude_idx` names", {
+    arr <- array(0L, dim = c(40L, 40L, 40L))
+    for (k in 5:35) {
+      arr[k, k, 20] <- 1L
+      arr[k, 20, k] <- 2L
+    }
+    vol <- RNifti::asNifti(arr)
+    RNifti::pixdim(vol) <- c(1, 1, 1)
+    vpath <- withr::local_tempfile(fileext = ".nii.gz")
+    RNifti::writeNifti(vol, vpath)
+
+    lut <- data.frame(
+      idx = c(1L, 2L),
+      label = c("tract_a", "tract_b"),
+      R = c(255L, 0L),
+      G = c(0L, 255L),
+      B = c(0L, 0L)
+    )
+
+    atlas <- create_tract_from_volume(
+      input_volume = vpath,
+      input_lut = lut,
+      exclude_idx = 2L,
+      min_voxels = 10L,
+      atlas_name = "toy",
+      output_dir = withr::local_tempdir(),
+      steps = 1L,
+      verbose = FALSE
+    )
+
+    expect_identical(atlas_labels(atlas), "tract_a")
+  })
 })
 
 

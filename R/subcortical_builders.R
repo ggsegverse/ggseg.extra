@@ -16,8 +16,9 @@
 #'
 #' @param volume Path to a label volume, or an integer array already in the
 #'   builder's frame.
-#' @param labels Integer label ids whose combined bounding box frames the
+#' @param idx Integer label ids whose combined bounding box frames the
 #'   slabs.
+#' @param labels `r lifecycle::badge("deprecated")` Renamed to `idx`.
 #' @param coronal,axial,sagittal Number of slabs to produce for each
 #'   orientation (`0` = none).
 #' @param pad Voxels by which to expand the bounding box before slabbing.
@@ -29,16 +30,28 @@
 #' @examples
 #' vol <- array(0L, dim = c(20, 20, 20))
 #' vol[8:12, 6:14, 9:11] <- 17L
-#' subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+#' subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 subcortical_views <- function(
   volume,
-  labels,
+  idx,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 ) {
+  idx <- resolve_renamed_arg(
+    if (missing(idx)) NULL else idx,
+    labels,
+    "subcortical_views",
+    "labels",
+    "idx",
+    "1.9.9.9174"
+  )
+  if (is.null(idx)) {
+    cli::cli_abort("{.arg idx} must name at least one label id.")
+  }
   vol <- if (is.character(volume)) {
     read_volume(volume, reorient = reorient)
   } else {
@@ -47,14 +60,14 @@ subcortical_views <- function(
   dims <- dim(vol)
 
   # array() restores the dim that %in% drops — the bbox must stay 3D.
-  mask <- array(as.vector(vol) %in% labels, dim = dims)
-  idx <- which(mask, arr.ind = TRUE)
-  if (nrow(idx) == 0) {
-    cli::cli_abort("None of {.arg labels} are present in {.arg volume}.")
+  mask <- array(as.vector(vol) %in% idx, dim = dims)
+  hits <- which(mask, arr.ind = TRUE)
+  if (nrow(hits) == 0) {
+    cli::cli_abort("None of {.arg idx} are present in {.arg volume}.")
   }
 
   axis_range <- function(d) {
-    r <- range(idx[, d])
+    r <- range(hits[, d])
     c(max(1L, r[1] - pad), min(dims[d], r[2] + pad))
   }
 
@@ -103,25 +116,34 @@ subcortical_views <- function(
 #' # Deprecated. Use subcortical_views():
 #' vol <- array(0L, dim = c(20, 20, 20))
 #' vol[8:12, 6:14, 9:11] <- 17L
-#' subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+#' subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 #' @export
 subcortical_slabs <- function(
   volume,
-  labels,
+  idx,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 ) {
   lifecycle::deprecate_warn(
     "1.9.9.9142",
     "subcortical_slabs()",
     "subcortical_views()"
   )
+  idx <- resolve_renamed_arg(
+    if (missing(idx)) NULL else idx,
+    labels,
+    "subcortical_slabs",
+    "labels",
+    "idx",
+    "1.9.9.9174"
+  )
   subcortical_views(
     volume = volume,
-    labels = labels,
+    idx = idx,
     coronal = coronal,
     axial = axial,
     sagittal = sagittal,

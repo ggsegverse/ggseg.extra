@@ -1,3 +1,17 @@
+# ggseg.extra 1.9.9.9174
+
+- `labels` now means atlas labels and nothing else. The regex selector of
+  `atlas_smooth()`, `atlas_polish()`, `atlas_dilate()` and `atlas_simplify()`
+  is `pattern`; the integer ids of `subcortical_views()` and
+  `prepare_subcortical_mni152()` are `idx`, and its `replace_labels` is
+  `replace_idx`; the routing list of `create_wholebrain_from_volume()` is
+  `force_type`; `create_tract_from_volume()` takes `exclude_idx`. The old
+  spellings still work with a deprecation warning, except
+  `create_tract_from_volume(exclude)`, which had no callers.
+
+- `aseg_subcortical_labels()` is `aseg_subcortical_idx()`: it returns integer
+  `aseg` ids. The old name is deprecated.
+
 # ggseg.extra 1.9.9.9173
 
 - `create_subcortical_from_volume()` takes `anatomical_space`, so a subcortical
