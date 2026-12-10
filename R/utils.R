@@ -393,17 +393,15 @@ recomputes_stale_cache <- function(files, step_num, step_name, step_requested) {
 }
 
 
-#' Send a step off to run, recording what it is being built from
+#' Send a step off to run, holding what it is being built from
 #'
-#' Written before the step rather than after it because the format stamp is
-#' what marks the output complete: a step that dies halfway leaves its files
-#' unstamped, and [recomputes_stale_cache()] catches them on the next run
-#' whatever the signature says.
+#' The signature is held in memory rather than written now: a step that is
+#' interrupted has written nothing, and provenance on disk for work that did
+#' not happen is what let an interrupted rebuild be reused. It reaches the
+#' manifest from [stamp_cache_files()], once the output exists.
 #' @noRd
 dispatch_step <- function(files, signature, stale = FALSE) {
-  if (!is.null(signature) && all(dir.exists(dirname(files)))) {
-    record_step_signature(files, signature)
-  }
+  hold_step_signature(files, signature)
   # `stale` says WHY the step runs, not whether it must.
   list(run = TRUE, data = NULL, stale = stale)
 }

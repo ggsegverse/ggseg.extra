@@ -159,7 +159,65 @@ stamp_cache_files <- function(files) {
     manifest[basename(files[dirs == dir])] <- cache_format_version()
     write_cache_manifest(dir, manifest)
   }
+  commit_pending_signatures(files)
   invisible(files)
+}
+
+# What each step is being built from, until its output exists to attach it to.
+pending_signatures <- new.env(parent = emptyenv())
+
+# The register is keyed on paths, and the two sides spell them differently:
+# callers build `files` with `fs::path()`, which collapses a doubled
+# separator, while a plain `file.path()` keeps it. Normalising both sides
+# means a held signature is still found when its output is written.
+signature_key <- function(files) {
+  as.character(fs::path_norm(files))
+}
+
+#' Hold a step's signature until the step has written its output
+#'
+#' Provenance recorded before the work it describes is a claim about files
+#' that do not exist yet. Written to disk at that point it survives an
+#' interrupted rebuild, where the previous run's files are still present and
+#' still format-current, and the next run reads a signature saying they match
+#' inputs they were never built from.
+#'
+#' Held in memory instead, it dies with the process, so an interruption
+#' leaves the previous run's signature on disk -- which no longer matches,
+#' so the step is recomputed. The register is per-process, which is the point.
+#' @noRd
+hold_step_signature <- function(files, signature) {
+  files <- unlist(files, use.names = FALSE)
+  if (length(files) == 0L || is.null(signature)) {
+    return(invisible(signature))
+  }
+  for (key in signature_key(files)) {
+    assign(key, signature, envir = pending_signatures)
+  }
+  invisible(signature)
+}
+
+#' Write the held signatures for files that have just been written
+#' @noRd
+commit_pending_signatures <- function(files) {
+  held <- intersect(
+    signature_key(files),
+    ls(pending_signatures, all.names = TRUE)
+  )
+  if (length(held) == 0L) {
+    return(invisible(character()))
+  }
+  for (signature in unique(mget(held, envir = pending_signatures))) {
+    matching <- held[vapply(
+      mget(held, envir = pending_signatures),
+      identical,
+      logical(1),
+      y = signature
+    )]
+    record_step_signature(matching, signature)
+  }
+  rm(list = held, envir = pending_signatures)
+  invisible(held)
 }
 
 #' Save pipeline intermediates into a step directory and stamp them
