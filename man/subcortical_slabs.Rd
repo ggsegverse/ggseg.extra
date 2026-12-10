@@ -6,7 +6,7 @@
 \usage{
 subcortical_slabs(
   volume,
-  idx,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,

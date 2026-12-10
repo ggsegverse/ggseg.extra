@@ -27,6 +27,8 @@ aseg_subcortical_idx <- function() {
 #'
 #' @return An integer vector of 14 `aseg` label ids.
 #' @keywords internal
+#' @examples
+#' aseg_subcortical_idx()
 #' @export
 aseg_subcortical_labels <- function() {
   lifecycle::deprecate_warn(
@@ -66,7 +68,7 @@ aseg_subcortical_labels <- function() {
 #'   palette are generated.
 #' @param replace_idx Integer `aseg` ids the parcels subdivide, blanked
 #'   before the parcels are stamped in. Defaults to [aseg_subcortical_idx()].
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `idx`.
+#' @template deprecated_labels_idx
 #' @param replace_labels `r lifecycle::badge("deprecated")` Renamed to
 #'   `replace_idx`.
 #' @param target_subject FreeSurfer subject whose `aseg` supplies the grey-brain

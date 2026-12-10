@@ -18,7 +18,7 @@
 #'   builder's frame.
 #' @param idx Integer label ids whose combined bounding box frames the
 #'   slabs.
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `idx`.
+#' @template deprecated_labels_idx
 #' @param coronal,axial,sagittal Number of slabs to produce for each
 #'   orientation (`0` = none).
 #' @param pad Voxels by which to expand the bounding box before slabbing.
@@ -33,7 +33,7 @@
 #' subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 subcortical_views <- function(
   volume,
-  idx,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
@@ -42,7 +42,7 @@ subcortical_views <- function(
   labels = lifecycle::deprecated()
 ) {
   idx <- resolve_renamed_arg(
-    if (missing(idx)) NULL else idx,
+    idx,
     labels,
     "subcortical_views",
     "labels",
@@ -120,7 +120,7 @@ subcortical_views <- function(
 #' @export
 subcortical_slabs <- function(
   volume,
-  idx,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
@@ -134,7 +134,7 @@ subcortical_slabs <- function(
     "subcortical_views()"
   )
   idx <- resolve_renamed_arg(
-    if (missing(idx)) NULL else idx,
+    idx,
     labels,
     "subcortical_slabs",
     "labels",

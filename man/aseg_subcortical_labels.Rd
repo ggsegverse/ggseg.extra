@@ -15,4 +15,7 @@ An integer vector of 14 \code{aseg} label ids.
 Renamed to \code{\link[=aseg_subcortical_idx]{aseg_subcortical_idx()}}: it returns integer \code{aseg} ids, and
 \code{labels} means an atlas's region labels everywhere else.
 }
+\examples{
+aseg_subcortical_idx()
+}
 \keyword{internal}
