@@ -10,12 +10,13 @@ argument of
 ``` r
 subcortical_views(
   volume,
-  labels,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 )
 ```
 
@@ -26,7 +27,7 @@ subcortical_views(
   Path to a label volume, or an integer array already in the builder's
   frame.
 
-- labels:
+- idx:
 
   Integer label ids whose combined bounding box frames the slabs.
 
@@ -43,6 +44,10 @@ subcortical_views(
   Passed to the internal volume reader; must match the value
   [`create_subcortical_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_subcortical_from_volume.md)
   uses (default `TRUE`).
+
+- labels:
+
+  **\[deprecated\]** Renamed to `idx`.
 
 ## Value
 
@@ -68,7 +73,7 @@ rather than indexing the volume by hand.
 ``` r
 vol <- array(0L, dim = c(20, 20, 20))
 vol[8:12, 6:14, 9:11] <- 17L
-subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 #>        name    type start end
 #> 1 coronal_1 coronal     6   8
 #> 2 coronal_2 coronal     9  10

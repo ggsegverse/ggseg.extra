@@ -153,7 +153,7 @@ Align an atlas volume to a FreeSurfer subject for anatomical context
 - [`prepare_subcortical_mni152()`](https://ggsegverse.github.io/ggseg.extra/reference/prepare_subcortical_mni152.md)
   : Embed MNI152 subcortical parcels in a FreeSurfer aseg for grey-brain
   context
-- [`aseg_subcortical_labels()`](https://ggsegverse.github.io/ggseg.extra/reference/aseg_subcortical_labels.md)
+- [`aseg_subcortical_idx()`](https://ggsegverse.github.io/ggseg.extra/reference/aseg_subcortical_idx.md)
   : Lumped aseg subcortical structures a parcellation typically
   subdivides
 

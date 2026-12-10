@@ -22,14 +22,16 @@ instead when the registration must be computed from an arbitrary volume
 ``` r
 prepare_subcortical_mni152(
   input_volume,
-  replace_labels = aseg_subcortical_labels(),
+  replace_idx = aseg_subcortical_idx(),
   target_subject = "fsaverage5",
   registration = "mni152",
   subjects_dir = freesurfer::fs_subj_dir(),
   verbose = get_verbose(),
-  labels = NULL,
+  idx = NULL,
   lut = NULL,
-  output_file = NULL
+  output_file = NULL,
+  labels = lifecycle::deprecated(),
+  replace_labels = lifecycle::deprecated()
 )
 ```
 
@@ -38,13 +40,13 @@ prepare_subcortical_mni152(
 - input_volume:
 
   Path or `RNifti` image of the parcellation in FSL-MNI152 space. Only
-  voxels whose value is in `labels` are embedded.
+  voxels whose value is in `idx` are embedded.
 
-- replace_labels:
+- replace_idx:
 
   Integer `aseg` ids the parcels subdivide, blanked before the parcels
   are stamped in. Defaults to
-  [`aseg_subcortical_labels()`](https://ggsegverse.github.io/ggseg.extra/reference/aseg_subcortical_labels.md).
+  [`aseg_subcortical_idx()`](https://ggsegverse.github.io/ggseg.extra/reference/aseg_subcortical_idx.md).
 
 - target_subject:
 
@@ -70,7 +72,7 @@ prepare_subcortical_mni152(
 
   Verbosity, passed to the FreeSurfer command runner.
 
-- labels:
+- idx:
 
   Integer ids of the parcels to embed. Defaults to every non-zero id in
   `input_volume`. Ids must not collide with the surviving `aseg` context
@@ -86,6 +88,14 @@ prepare_subcortical_mni152(
 - output_file:
 
   Optional path for the merged volume; defaults to a tempfile.
+
+- labels:
+
+  **\[deprecated\]** Renamed to `idx`.
+
+- replace_labels:
+
+  **\[deprecated\]** Renamed to `replace_idx`.
 
 ## Value
 
@@ -151,7 +161,7 @@ which consumes the result.
 if (FALSE) { # \dontrun{
 merged <- prepare_subcortical_mni152(
   input_volume = "BN_Atlas_subcortical_1mm.nii.gz",
-  labels = 211:246
+  idx = 211:246
 )
 # The parcels are the atlas's regions; the aseg around them is context
 atlas <- create_subcortical_from_volume(input_volume = merged)

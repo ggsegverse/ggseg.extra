@@ -21,8 +21,9 @@ atlas_polish(
   smoothness = 0.4,
   method = c("chaikin", "close", "ksmooth", "spline"),
   close_gaps = TRUE,
-  labels = NULL,
-  exclude = NULL
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
 )
 ```
 
@@ -54,7 +55,7 @@ atlas_polish(
   neighbouring regions. See
   [`atlas_smooth()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_smooth.md).
 
-- labels:
+- pattern:
 
   Which labels to polish: a regular expression, or a function that takes
   the atlas and returns one. Pass `context_pattern`, without calling it,
@@ -63,6 +64,10 @@ atlas_polish(
 - exclude:
 
   Optional regex. Matching labels are left alone.
+
+- labels:
+
+  **\[deprecated\]** Renamed to `pattern`.
 
 ## Value
 
@@ -132,7 +137,7 @@ dk |>
     keep = 0.4,
     smoothness = 0.4,
     method = "chaikin",
-    labels = context_pattern
+    pattern = context_pattern
   ) |>
   atlas_polish(keep = 0.1, smoothness = 0.4, exclude = context_pattern)
 } # }

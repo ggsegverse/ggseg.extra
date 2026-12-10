@@ -248,10 +248,9 @@ palette, and optionally sf geometry for 2D slice plots.
 
 `views` may also be given as a named list of
 [`subcortical_views()`](https://ggsegverse.github.io/ggseg.extra/reference/subcortical_views.md)
-arguments (e.g.
-`views = list(labels = 801:810, coronal = 3, axial = 2)`), which is
-expanded with `volume` defaulting to `input_volume` so the slice indices
-are computed in the builder's own frame.
+arguments (e.g. `views = list(idx = 801:810, coronal = 3, axial = 2)`),
+which is expanded with `volume` defaulting to `input_volume` so the
+slice indices are computed in the builder's own frame.
 
 ## See also
 

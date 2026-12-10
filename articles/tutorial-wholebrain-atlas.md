@@ -256,7 +256,7 @@ options:
     reproducibility), by hand or with
     [`lut_classify_anatomy()`](https://ggsegverse.github.io/ggseg.extra/reference/lut_classify_anatomy.md)
 2.  Name the labels explicitly with
-    `labels = list(cortical = ..., subcortical = ...)`
+    `force_type = list(cortical = ..., subcortical = ...)`
 3.  Adjust the heuristic fallback with
     `projection_opts = list(min_vertices = ...)`
 
@@ -333,8 +333,8 @@ Schaefer+Melbourne combined parcellations are common examples.
 The pipeline handles this as a fifth step. Classification works the same
 way as the cortical/subcortical split: you can mark labels as cerebellar
 via the `type` column in your LUT (set to `"cerebellar"`), pass them
-explicitly with `labels = list(cerebellar = ...)`, or let the heuristic
-sort them out.
+explicitly with `force_type = list(cerebellar = ...)`, or let the
+heuristic sort them out.
 
 ``` r
 
@@ -380,7 +380,7 @@ result$cerebellar_labels
 
 Check all three before running the full pipeline. If the automatic
 classification puts a cerebellar lobule into the subcortical bucket (or
-vice versa), override with `labels = list(cerebellar = ...)`.
+vice versa), override with `force_type = list(cerebellar = ...)`.
 
 For the full details on the cerebellar pipeline itself — SUIT surfaces,
 flatmap projection, MNI-to-SUIT transforms — see the [cerebellar
@@ -485,8 +485,8 @@ costs two more lines and is the difference between a brain and a potato:
 ``` r
 
 ho_sub <- ho$subcortical |>
-  atlas_simplify(keep = 0.5, labels = "^cortex") |>
-  atlas_smooth(smoothness = 0.35, labels = "^cortex", method = "chaikin") |>
+  atlas_simplify(keep = 0.5, pattern = "^cortex") |>
+  atlas_smooth(smoothness = 0.35, pattern = "^cortex", method = "chaikin") |>
   atlas_simplify(keep = 0.25, exclude = "^cortex") |>
   atlas_smooth(smoothness = 0.4, exclude = "^cortex")
 ```

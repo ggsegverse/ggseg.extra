@@ -33,7 +33,7 @@ mri_coreg)."><meta property="og:image" content="https://ggsegverse.github.io/ggs
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,14 +114,16 @@ computed from an arbitrary volume (it targets <code>cvs_avg35_inMNI152</code> vi
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">prepare_subcortical_mni152</span><span class="op">(</span></span>
 <span>  <span class="va">input_volume</span>,</span>
-<span>  replace_labels <span class="op">=</span> <span class="fu"><a href="aseg_subcortical_labels.html">aseg_subcortical_labels</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  replace_idx <span class="op">=</span> <span class="fu"><a href="aseg_subcortical_idx.html">aseg_subcortical_idx</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  target_subject <span class="op">=</span> <span class="st">"fsaverage5"</span>,</span>
 <span>  registration <span class="op">=</span> <span class="st">"mni152"</span>,</span>
 <span>  subjects_dir <span class="op">=</span> <span class="fu">freesurfer</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/freesurfer/man/fs_dir.html" class="external-link">fs_subj_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="fu"><a href="get_verbose.html">get_verbose</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  idx <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lut <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  output_file <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  output_file <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  replace_labels <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -131,12 +133,12 @@ computed from an arbitrary volume (it targets <code>cvs_avg35_inMNI152</code> vi
 
 <dl><dt id="arg-input-volume">input_volume<a class="anchor" aria-label="anchor" href="#arg-input-volume"></a></dt>
 <dd><p>Path or <code>RNifti</code> image of the parcellation in FSL-MNI152
-space. Only voxels whose value is in <code>labels</code> are embedded.</p></dd>
+space. Only voxels whose value is in <code>idx</code> are embedded.</p></dd>
 
 
-<dt id="arg-replace-labels">replace_labels<a class="anchor" aria-label="anchor" href="#arg-replace-labels"></a></dt>
+<dt id="arg-replace-idx">replace_idx<a class="anchor" aria-label="anchor" href="#arg-replace-idx"></a></dt>
 <dd><p>Integer <code>aseg</code> ids the parcels subdivide, blanked
-before the parcels are stamped in. Defaults to <code><a href="aseg_subcortical_labels.html">aseg_subcortical_labels()</a></code>.</p></dd>
+before the parcels are stamped in. Defaults to <code><a href="aseg_subcortical_idx.html">aseg_subcortical_idx()</a></code>.</p></dd>
 
 
 <dt id="arg-target-subject">target_subject<a class="anchor" aria-label="anchor" href="#arg-target-subject"></a></dt>
@@ -161,7 +163,7 @@ spelling you want.</p></dd>
 <dd><p>Verbosity, passed to the FreeSurfer command runner.</p></dd>
 
 
-<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dt id="arg-idx">idx<a class="anchor" aria-label="anchor" href="#arg-idx"></a></dt>
 <dd><p>Integer ids of the parcels to embed. Defaults to every non-zero
 id in <code>input_volume</code>. Ids must not collide with the surviving <code>aseg</code>
 context ids; remap them upstream (e.g. add a fixed offset) if they do.
@@ -177,6 +179,15 @@ palette are generated.</p></dd>
 <dt id="arg-output-file">output_file<a class="anchor" aria-label="anchor" href="#arg-output-file"></a></dt>
 <dd><p>Optional path for the merged volume; defaults to a
 tempfile.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Renamed to <code>idx</code>.</p></dd>
+
+
+<dt id="arg-replace-labels">replace_labels<a class="anchor" aria-label="anchor" href="#arg-replace-labels"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Renamed to
+<code>replace_idx</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -237,7 +248,7 @@ because its ribbon alone is most of what a slab through it catches.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu">prepare_subcortical_mni152</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  input_volume <span class="op">=</span> <span class="st">"BN_Atlas_subcortical_1mm.nii.gz"</span>,</span></span>
-<span class="r-in"><span>  labels <span class="op">=</span> <span class="fl">211</span><span class="op">:</span><span class="fl">246</span></span></span>
+<span class="r-in"><span>  idx <span class="op">=</span> <span class="fl">211</span><span class="op">:</span><span class="fl">246</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># The parcels are the atlas's regions; the aseg around them is context</span></span></span>
 <span class="r-in"><span><span class="va">atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="create_subcortical_from_volume.html">create_subcortical_from_volume</a></span><span class="op">(</span>input_volume <span class="op">=</span> <span class="va">merged</span><span class="op">)</span></span></span>

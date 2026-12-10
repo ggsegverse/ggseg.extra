@@ -288,7 +288,7 @@ brackets, selects whatever this atlas draws as context:
 ``` r
 
 aseg_raw <- aseg_raw |>
-  atlas_simplify(keep = 0.5, labels = context_pattern) |>
+  atlas_simplify(keep = 0.5, pattern = context_pattern) |>
   atlas_simplify(keep = 0.25, exclude = context_pattern)
 
 sum(count_vertices(aseg_raw))
@@ -321,7 +321,7 @@ Then smooth each separately, and note the second argument:
 aseg_raw <- aseg_raw |>
   atlas_smooth(
     smoothness = 0.35,
-    labels = context_pattern,
+    pattern = context_pattern,
     method = "chaikin"
   ) |>
   atlas_smooth(smoothness = 0.4, exclude = context_pattern)

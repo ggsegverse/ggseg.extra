@@ -21,7 +21,7 @@ distributed as NIfTI label volumes (e.g. AtlasTrack)."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@ distributed as NIfTI label volumes (e.g. AtlasTrack).</p>
 <span>  verbose <span class="op">=</span> <span class="fu"><a href="get_verbose.html">get_verbose</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  input_aseg <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_idx <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_coverage <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -157,10 +157,11 @@ draw the grey-brain cortex outline in the 2D views. Required for the 2D
 projection (see <code>steps</code>).</p></dd>
 
 
-<dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
-<dd><p>Integer label ids to drop (for example aggregate whole-brain
-fibre masks). Labels with fewer than <code>min_voxels</code> voxels, or for which a
-centerline cannot be fit, are dropped automatically with a message.</p></dd>
+<dt id="arg-exclude-idx">exclude_idx<a class="anchor" aria-label="anchor" href="#arg-exclude-idx"></a></dt>
+<dd><p>Integer label ids to drop (for example aggregate
+whole-brain fibre masks). Labels with fewer than <code>min_voxels</code> voxels, or
+for which a centerline cannot be fit, are dropped automatically with a
+message.</p></dd>
 
 
 <dt id="arg-atlas-name">atlas_name<a class="anchor" aria-label="anchor" href="#arg-atlas-name"></a></dt>
@@ -217,7 +218,7 @@ counterpart.</p>
 <span class="r-in"><span>  input_volume <span class="op">=</span> <span class="st">"AtlasTrack_labels.nii.gz"</span>,</span></span>
 <span class="r-in"><span>  input_lut <span class="op">=</span> <span class="st">"AtlasTrack_LUT.txt"</span>,</span></span>
 <span class="r-in"><span>  input_aseg <span class="op">=</span> <span class="st">"fsaverage/mri/aseg.mgz"</span>,</span></span>
-<span class="r-in"><span>  exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">2001</span>, <span class="fl">2002</span>, <span class="fl">2003</span>, <span class="fl">2004</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  exclude_idx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">2001</span>, <span class="fl">2002</span>, <span class="fl">2003</span>, <span class="fl">2004</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  tube_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>tube_radius <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

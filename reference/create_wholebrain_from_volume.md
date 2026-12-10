@@ -20,7 +20,7 @@ create_wholebrain_from_volume(
   input_lut = NULL,
   atlas_name = NULL,
   output_dir = NULL,
-  labels = list(),
+  force_type = list(),
   projection_opts = list(),
   cortical_opts = list(),
   subcortical_opts = list(),
@@ -29,7 +29,8 @@ create_wholebrain_from_volume(
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
-  skip_existing = NULL
+  skip_existing = NULL,
+  labels = lifecycle::deprecated()
 )
 ```
 
@@ -76,7 +77,7 @@ create_wholebrain_from_volume(
   [`tempdir()`](https://rdrr.io/r/base/tempfile.html), from
   `options("ggseg.extra.output_dir")` or `GGSEG_EXTRA_OUTPUT_DIR`.
 
-- labels:
+- force_type:
 
   Named list routing labels to a sub-pipeline, overriding the lookup
   table's `type` column and the vertex-count heuristic. Entries:
@@ -109,8 +110,8 @@ create_wholebrain_from_volume(
 
   - `min_vertices` (`50`): how much surface a label needs before the
     vertex-count heuristic calls it cortical. Only reached for labels
-    that `labels` and a `type` column leave unclassified; see **Label
-    classification**.
+    that `force_type` and a `type` column leave unclassified; see
+    **Label classification**.
 
   Unknown entries error.
 
@@ -216,6 +217,10 @@ create_wholebrain_from_volume(
   reported when it happens. To continue an interrupted build, either
   pass `TRUE` or leave the finished steps out of `steps`.
 
+- labels:
+
+  **\[deprecated\]** Renamed to `force_type`.
+
 ## Value
 
 For a full run, a named list with elements `cortical`, `subcortical` and
@@ -230,16 +235,16 @@ The pipeline must know which labels are cortical (rendered on the
 surface) and which are subcortical (rendered as 3D meshes / 2D slices).
 Three mechanisms are available, applied in priority order:
 
-1.  **The `labels` argument** (highest priority):
-    `labels = list(cortical = ..., subcortical = ..., cerebellar = ...)`
+1.  **The `force_type` argument** (highest priority):
+    `force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)`
     overrides everything for the labels it names.
 
 2.  **LUT `type` column**: If the colour lookup table has a `type`
     column with values `"cortical"`, `"subcortical"` or `"cerebellar"`,
-    that classification is used for any labels `labels` does not name.
-    This is the recommended approach for reproducible atlas creation.
-    Any other value is an error, raised before the projection starts;
-    `NA` leaves a label to the next step.
+    that classification is used for any labels `force_type` does not
+    name. This is the recommended approach for reproducible atlas
+    creation. Any other value is an error, raised before the projection
+    starts; `NA` leaves a label to the next step.
 
 3.  **Vertex-count heuristic** (fallback): Labels with at least
     `projection_opts$min_vertices` vertices on the surface projection
@@ -305,7 +310,7 @@ to need manual correction. Recommended workflow:
 
 2.  Inspect `result$cortical_labels` and `result$subcortical_labels`. If
     the automatic split is wrong, either add a `type` column to the LUT
-    or name the labels in `labels`.
+    or name the labels in `force_type`.
 
 3.  Run the full pipeline once you are satisfied with the split.
 
@@ -499,12 +504,12 @@ result$cortical_labels
 result$subcortical_labels
 
 # --- Overriding classification and projection ---
-# `labels` forces a label down a particular pipeline; `projection_opts`
+# `force_type` forces a label down a particular pipeline; `projection_opts`
 # holds everything about getting the volume onto the surface.
 result <- create_wholebrain_from_volume(
   input_volume = "atlas.nii.gz",
   input_lut = "atlas_LUT.txt",
-  labels = list(
+  force_type = list(
     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
   ),
   projection_opts = list(registration = "mni152", subject = "fsaverage6"),

@@ -9,7 +9,13 @@ it.
 ## Usage
 
 ``` r
-atlas_dilate(atlas, amount, labels = NULL, exclude = NULL)
+atlas_dilate(
+  atlas,
+  amount,
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
+)
 ```
 
 ## Arguments
@@ -23,12 +29,16 @@ atlas_dilate(atlas, amount, labels = NULL, exclude = NULL)
   Buffer distance in geometry units. Positive grows a region, negative
   shrinks it, `0` returns the atlas unchanged.
 
-- labels, exclude:
+- pattern, exclude:
 
   Which labels to dilate, or which to leave alone: a regular expression,
   or a function that takes the atlas and returns one. Pass
   `context_pattern`, without calling it, to select the atlas's context.
   Give at most one.
+
+- labels:
+
+  **\[deprecated\]** Renamed to `pattern`.
 
 ## Value
 
@@ -42,7 +52,7 @@ not transfer to another built on a different grid.
 
 Dilate the structures, not the anatomical context. Grown by even a
 little, a grey brain silhouette closes its sulci and flattens into a
-blob, so pass `exclude` (or `labels`) to keep it out.
+blob, so pass `exclude` (or `pattern`) to keep it out.
 
 ## See also
 

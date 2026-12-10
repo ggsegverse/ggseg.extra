@@ -330,7 +330,7 @@ the silhouette:
 
 ``` r
 
-atlas <- atlas_simplify(atlas, keep = 0.3, labels = context_pattern)
+atlas <- atlas_simplify(atlas, keep = 0.3, pattern = context_pattern)
 ```
 
 ### Rounding off the staircase
@@ -347,7 +347,7 @@ keeping:
 atlas <- atlas_smooth(atlas, smoothness = 0.4)
 
 atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "chaikin",
-                      labels = context_pattern)
+                      pattern = context_pattern)
 ```
 
 `smoothness` runs 0–1 on a scale shared by every method, so switching
@@ -379,7 +379,7 @@ atlas <- atlas |>
     keep = 0.5,
     smoothness = 0.35,
     method = "chaikin",
-    labels = context_pattern
+    pattern = context_pattern
   ) |>
   atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
 ```
@@ -447,7 +447,7 @@ atlas <- atlas_raw |>
     keep = 0.5,
     smoothness = 0.35,
     method = "chaikin",
-    labels = context_pattern
+    pattern = context_pattern
   ) |>
   atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
 ```

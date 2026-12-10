@@ -22,7 +22,7 @@ create_tract_from_volume(
   verbose = get_verbose(),
   ...,
   input_aseg = NULL,
-  exclude = NULL,
+  exclude_idx = NULL,
   atlas_name = NULL,
   output_dir = NULL,
   min_coverage = NULL
@@ -74,7 +74,7 @@ create_tract_from_volume(
   grey-brain cortex outline in the 2D views. Required for the 2D
   projection (see `steps`).
 
-- exclude:
+- exclude_idx:
 
   Integer label ids to drop (for example aggregate whole-brain fibre
   masks). Labels with fewer than `min_voxels` voxels, or for which a
@@ -135,7 +135,7 @@ atlas <- create_tract_from_volume(
   input_volume = "AtlasTrack_labels.nii.gz",
   input_lut = "AtlasTrack_LUT.txt",
   input_aseg = "fsaverage/mri/aseg.mgz",
-  exclude = c(2000, 2001, 2002, 2003, 2004),
+  exclude_idx = c(2000, 2001, 2002, 2003, 2004),
   tube_opts = list(tube_radius = 3)
 )
 } # }

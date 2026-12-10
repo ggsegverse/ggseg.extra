@@ -13,9 +13,10 @@ atlas_smooth(
   method = c("chaikin", "close", "ksmooth", "spline", "arc"),
   vertex_budget = c("preserve", "free"),
   close_gaps = TRUE,
-  labels = NULL,
+  pattern = NULL,
   exclude = NULL,
-  span = NULL
+  span = NULL,
+  labels = lifecycle::deprecated()
 )
 ```
 
@@ -49,7 +50,7 @@ atlas_smooth(
   boundaries. Set `FALSE` for geometry that is not a coverage, such as
   separate tract tubes.
 
-- labels:
+- pattern:
 
   Which labels to smooth: a regular expression, or a function that takes
   the atlas and returns one. Pass `context_pattern`, without calling it,
@@ -57,13 +58,17 @@ atlas_smooth(
 
 - exclude:
 
-  Optional regex. Matching labels are left alone. Only one of `labels`
+  Optional regex. Matching labels are left alone. Only one of `pattern`
   or `exclude` may be given.
 
 - span:
 
   Smoothing window in the atlas's own units, for `method = "arc"`.
   Required for that method, ignored by the others.
+
+- labels:
+
+  **\[deprecated\]** Renamed to `pattern`.
 
 ## Value
 
@@ -189,7 +194,7 @@ atlas_smooth(
   dk,
   smoothness = 0.4,
   method = "chaikin",
-  labels = context_pattern
+  pattern = context_pattern
 )
 } # }
 ```

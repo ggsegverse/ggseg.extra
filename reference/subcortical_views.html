@@ -13,7 +13,7 @@ argument of create_subcortical_from_volume()."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,12 +84,13 @@ argument of <code><a href="create_subcortical_from_volume.html">create_subcortic
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">subcortical_views</span><span class="op">(</span></span>
 <span>  <span class="va">volume</span>,</span>
-<span>  <span class="va">labels</span>,</span>
+<span>  idx <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  coronal <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  axial <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  sagittal <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  pad <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  reorient <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  reorient <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,7 +103,7 @@ argument of <code><a href="create_subcortical_from_volume.html">create_subcortic
 builder's frame.</p></dd>
 
 
-<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dt id="arg-idx">idx<a class="anchor" aria-label="anchor" href="#arg-idx"></a></dt>
 <dd><p>Integer label ids whose combined bounding box frames the
 slabs.</p></dd>
 
@@ -119,6 +120,10 @@ orientation (<code>0</code> = none).</p></dd>
 <dt id="arg-reorient">reorient<a class="anchor" aria-label="anchor" href="#arg-reorient"></a></dt>
 <dd><p>Passed to the internal volume reader; must match the value
 <code><a href="create_subcortical_from_volume.html">create_subcortical_from_volume()</a></code> uses (default <code>TRUE</code>).</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Renamed to <code>idx</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -144,7 +149,7 @@ volume by hand.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">vol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0L</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">vol</span><span class="op">[</span><span class="fl">8</span><span class="op">:</span><span class="fl">12</span>, <span class="fl">6</span><span class="op">:</span><span class="fl">14</span>, <span class="fl">9</span><span class="op">:</span><span class="fl">11</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">17L</span></span></span>
-<span class="r-in"><span><span class="fu">subcortical_views</span><span class="op">(</span><span class="va">vol</span>, labels <span class="op">=</span> <span class="fl">17</span>, coronal <span class="op">=</span> <span class="fl">3</span>, axial <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">subcortical_views</span><span class="op">(</span><span class="va">vol</span>, idx <span class="op">=</span> <span class="fl">17</span>, coronal <span class="op">=</span> <span class="fl">3</span>, axial <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        name    type start end</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 coronal_1 coronal     6   8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 coronal_2 coronal     9  10</span>

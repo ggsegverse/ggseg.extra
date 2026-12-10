@@ -21,7 +21,7 @@ Requires FreeSurfer."><meta property="og:image" content="https://ggsegverse.gith
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@ the mesh-based subcortical pipeline.</p>
 <span>  input_lut <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  force_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  projection_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  cortical_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  subcortical_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -110,7 +110,8 @@ the mesh-based subcortical pipeline.</p>
 <span>  steps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cleanup <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  skip_existing <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  skip_existing <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -162,9 +163,9 @@ filename. It also names the folder of intermediate files inside
 <code>GGSEG_EXTRA_OUTPUT_DIR</code>.</p></dd>
 
 
-<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>Named list routing labels to a sub-pipeline, overriding the
-lookup table's <code>type</code> column and the vertex-count heuristic. Entries:</p><ul><li><p><code>cortical</code>: label names to force as cortical.</p></li>
+<dt id="arg-force-type">force_type<a class="anchor" aria-label="anchor" href="#arg-force-type"></a></dt>
+<dd><p>Named list routing labels to a sub-pipeline, overriding
+the lookup table's <code>type</code> column and the vertex-count heuristic. Entries:</p><ul><li><p><code>cortical</code>: label names to force as cortical.</p></li>
 <li><p><code>subcortical</code>: label names to force as subcortical.</p></li>
 <li><p><code>cerebellar</code>: label names to send through the cerebellar SUIT
 flatmap pipeline, using the bundled surfaces from
@@ -183,7 +184,7 @@ deep through the cortical ribbon to sample, passed on to
 depth <code>projfrac</code> instead.</p></li>
 <li><p><code>min_vertices</code> (<code>50</code>): how much surface a label needs before
 the vertex-count heuristic calls it cortical. Only reached for
-labels that <code>labels</code> and a <code>type</code> column leave unclassified; see
+labels that <code>force_type</code> and a <code>type</code> column leave unclassified; see
 <strong>Label classification</strong>.</p></li>
 </ul><p>Unknown entries error.</p></dd>
 
@@ -275,6 +276,10 @@ therefore asked for rather than assumed, and is reported when it happens.
 To continue an interrupted build, either pass <code>TRUE</code> or leave the finished
 steps out of <code>steps</code>.</p></dd>
 
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Renamed to <code>force_type</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -291,11 +296,11 @@ instead returns, invisibly, the label split to inspect:
 
 <p>The pipeline must know which labels are cortical (rendered on the surface)
 and which are subcortical (rendered as 3D meshes / 2D slices). Three
-mechanisms are available, applied in priority order:</p><ol><li><p><strong>The <code>labels</code> argument</strong> (highest priority): <code>labels = list(cortical = ..., subcortical = ..., cerebellar = ...)</code> overrides everything for the
-labels it names.</p></li>
+mechanisms are available, applied in priority order:</p><ol><li><p><strong>The <code>force_type</code> argument</strong> (highest priority): <code>force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)</code> overrides
+everything for the labels it names.</p></li>
 <li><p><strong>LUT <code>type</code> column</strong>: If the colour lookup table has a <code>type</code> column
 with values <code>"cortical"</code>, <code>"subcortical"</code> or <code>"cerebellar"</code>, that
-classification is used for any labels <code>labels</code> does not name. This is
+classification is used for any labels <code>force_type</code> does not name. This is
 the recommended approach for reproducible atlas creation. Any other
 value is an error, raised before the projection starts; <code>NA</code> leaves a
 label to the next step.</p></li>
@@ -358,7 +363,7 @@ midline split is used and the pipeline warns.</p>
 to need manual correction. Recommended workflow:</p><ol><li><p>Run <code>steps = 1:2</code> first to project the volume and classify labels.</p></li>
 <li><p>Inspect <code>result$cortical_labels</code> and <code>result$subcortical_labels</code>.
 If the automatic split is wrong, either add a <code>type</code> column to the
-LUT or name the labels in <code>labels</code>.</p></li>
+LUT or name the labels in <code>force_type</code>.</p></li>
 <li><p>Run the full pipeline once you are satisfied with the split.</p></li>
 <li><p>Visually inspect the resulting atlas with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for a quick
 overview, or <code>ggplot() + geom_brain()</code> and <code>ggseg3d()</code> for a figure.</p></li>
@@ -531,12 +536,12 @@ most builds want next.</p>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">subcortical_labels</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- Overriding classification and projection ---</span></span></span>
-<span class="r-in"><span><span class="co"># `labels` forces a label down a particular pipeline; `projection_opts`</span></span></span>
+<span class="r-in"><span><span class="co"># `force_type` forces a label down a particular pipeline; `projection_opts`</span></span></span>
 <span class="r-in"><span><span class="co"># holds everything about getting the volume onto the surface.</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">create_wholebrain_from_volume</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  input_volume <span class="op">=</span> <span class="st">"atlas.nii.gz"</span>,</span></span>
 <span class="r-in"><span>  input_lut <span class="op">=</span> <span class="st">"atlas_LUT.txt"</span>,</span></span>
-<span class="r-in"><span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  force_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    cerebellar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Left-Cerebellum-Cortex"</span>, <span class="st">"Right-Cerebellum-Cortex"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  projection_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>registration <span class="op">=</span> <span class="st">"mni152"</span>, subject <span class="op">=</span> <span class="st">"fsaverage6"</span><span class="op">)</span>,</span></span>

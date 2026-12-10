@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,11 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9174" id="ggsegextra-1999174">ggseg.extra 1.9.9.9174<a class="anchor" aria-label="anchor" href="#ggsegextra-1999174"></a></h2>
+<ul><li><p><code>labels</code> now means atlas labels and nothing else. The regex selector of <code><a href="../reference/atlas_smooth.html">atlas_smooth()</a></code>, <code><a href="../reference/atlas_polish.html">atlas_polish()</a></code>, <code><a href="../reference/atlas_dilate.html">atlas_dilate()</a></code> and <code><a href="../reference/atlas_simplify.html">atlas_simplify()</a></code> is <code>pattern</code>; the integer ids of <code><a href="../reference/subcortical_views.html">subcortical_views()</a></code> and <code><a href="../reference/prepare_subcortical_mni152.html">prepare_subcortical_mni152()</a></code> are <code>idx</code>, and its <code>replace_labels</code> is <code>replace_idx</code>; the routing list of <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> is <code>force_type</code>; <code><a href="../reference/create_tract_from_volume.html">create_tract_from_volume()</a></code> takes <code>exclude_idx</code>. The old spellings still work with a deprecation warning, except <code>create_tract_from_volume(exclude)</code>, which had no callers.</p></li>
+<li><p><code><a href="../reference/aseg_subcortical_labels.html">aseg_subcortical_labels()</a></code> is <code><a href="../reference/aseg_subcortical_idx.html">aseg_subcortical_idx()</a></code>: it returns integer <code>aseg</code> ids. The old name is deprecated.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9173" id="ggsegextra-1999173">ggseg.extra 1.9.9.9173<a class="anchor" aria-label="anchor" href="#ggsegextra-1999173"></a></h2>
 <ul><li>
