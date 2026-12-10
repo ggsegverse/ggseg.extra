@@ -141,21 +141,36 @@ subcortical_slabs <- function(
 #' projected through, and the on-disk cache key is unchanged.
 #' @noRd
 resolve_renamed_views <- function(views, slabs, fn) {
-  if (!lifecycle::is_present(slabs)) {
-    return(views)
+  resolve_renamed_arg(views, slabs, fn, "slabs", "views", "1.9.9.9142")
+}
+
+
+#' Take a renamed argument's value from whichever spelling was supplied
+#'
+#' Aborts BEFORE warning when both are given: warning first leaves the user
+#' with a deprecation notice they cannot act on, followed by an error about
+#' the thing they were just told to do.
+#'
+#' @param new,old The new argument, and the deprecated one.
+#' @param fn,from,to The function and the two spellings, for the message.
+#' @param when The version the rename happened in.
+#' @noRd
+resolve_renamed_arg <- function(new, old, fn, from, to, when) {
+  if (!lifecycle::is_present(old)) {
+    return(new)
   }
-  lifecycle::deprecate_warn(
-    "1.9.9.9142",
-    paste0(fn, "(slabs)"),
-    paste0(fn, "(views)")
-  )
-  if (!is.null(views)) {
+  if (!is.null(new)) {
     cli::cli_abort(c(
-      "Pass either {.arg views} or the deprecated {.arg slabs}, not both.",
-      "i" = "{.arg slabs} was renamed to {.arg views}."
+      "Pass either {.arg {to}} or the deprecated {.arg {from}}, not both.",
+      "i" = "{.arg {from}} was renamed to {.arg {to}}."
     ))
   }
-  slabs
+  lifecycle::deprecate_warn(
+    when,
+    paste0(fn, "(", from, ")"),
+    paste0(fn, "(", to, ")")
+  )
+  old
 }
 
 #' Evenly spaced, contiguous slabs covering `lo` to `hi` along one axis
