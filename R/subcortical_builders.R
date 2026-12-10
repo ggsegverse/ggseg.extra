@@ -141,7 +141,15 @@ subcortical_slabs <- function(
 #' projected through, and the on-disk cache key is unchanged.
 #' @noRd
 resolve_renamed_views <- function(views, slabs, fn) {
-  resolve_renamed_arg(views, slabs, fn, "slabs", "views", "1.9.9.9142")
+  resolve_renamed_arg(
+    views,
+    slabs,
+    fn,
+    "slabs",
+    "views",
+    "1.9.9.9142",
+    call = rlang::caller_env()
+  )
 }
 
 
@@ -154,16 +162,29 @@ resolve_renamed_views <- function(views, slabs, fn) {
 #' @param new,old The new argument, and the deprecated one.
 #' @param fn,from,to The function and the two spellings, for the message.
 #' @param when The version the rename happened in.
+#' @param call The frame to blame, so the error names the function the user
+#'   called rather than this helper.
 #' @noRd
-resolve_renamed_arg <- function(new, old, fn, from, to, when) {
+resolve_renamed_arg <- function(
+  new,
+  old,
+  fn,
+  from,
+  to,
+  when,
+  call = rlang::caller_env()
+) {
   if (!lifecycle::is_present(old)) {
     return(new)
   }
   if (!is.null(new)) {
-    cli::cli_abort(c(
-      "Pass either {.arg {to}} or the deprecated {.arg {from}}, not both.",
-      "i" = "{.arg {from}} was renamed to {.arg {to}}."
-    ))
+    cli::cli_abort(
+      c(
+        "Pass either {.arg {to}} or the deprecated {.arg {from}}, not both.",
+        "i" = "{.arg {from}} was renamed to {.arg {to}}."
+      ),
+      call = call
+    )
   }
   lifecycle::deprecate_warn(
     when,

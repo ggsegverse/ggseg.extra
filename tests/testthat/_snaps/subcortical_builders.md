@@ -21,10 +21,7 @@
     Code
       resolve_renamed_views("V", "S", "f")
     Condition
-      Warning:
-      The `slabs` argument of `f()` is deprecated as of ggseg.extra 1.9.9.9142.
-      i Please use the `views` argument instead.
-      Error in `resolve_renamed_views()`:
+      Error:
       ! Pass either `views` or the deprecated `slabs`, not both.
       i `slabs` was renamed to `views`.
 
