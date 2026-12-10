@@ -19,9 +19,10 @@
 #' @param input_aseg Path to a segmentation volume in the same space, used to
 #'   draw the grey-brain cortex outline in the 2D views. Required for the 2D
 #'   projection (see `steps`).
-#' @param exclude Integer label ids to drop (for example aggregate whole-brain
-#'   fibre masks). Labels with fewer than `min_voxels` voxels, or for which a
-#'   centerline cannot be fit, are dropped automatically with a message.
+#' @param exclude_idx Integer label ids to drop (for example aggregate
+#'   whole-brain fibre masks). Labels with fewer than `min_voxels` voxels, or
+#'   for which a centerline cannot be fit, are dropped automatically with a
+#'   message.
 #' @param n_points Number of points along each tract centerline. Also sets
 #'   the number of points the tube is built from, unless `tube_opts` names
 #'   `n_points` explicitly.
@@ -48,7 +49,7 @@
 #'   input_volume = "AtlasTrack_labels.nii.gz",
 #'   input_lut = "AtlasTrack_LUT.txt",
 #'   input_aseg = "fsaverage/mri/aseg.mgz",
-#'   exclude = c(2000, 2001, 2002, 2003, 2004),
+#'   exclude_idx = c(2000, 2001, 2002, 2003, 2004),
 #'   tube_opts = list(tube_radius = 3)
 #' )
 #' }
@@ -61,7 +62,7 @@ create_tract_from_volume <- function(
   verbose = get_verbose(), # nolint: object_usage_linter
   ...,
   input_aseg = NULL,
-  exclude = NULL,
+  exclude_idx = NULL,
   atlas_name = NULL,
   output_dir = NULL,
   min_coverage = NULL
@@ -86,7 +87,7 @@ create_tract_from_volume <- function(
   } else {
     read_lut_arg(input_lut)
   }
-  keep <- !(as.integer(lut$idx) %in% as.integer(exclude))
+  keep <- !(as.integer(lut$idx) %in% as.integer(exclude_idx))
   lut <- lut[keep, , drop = FALSE]
 
   # One pass for every label at once, not a sweep per label.

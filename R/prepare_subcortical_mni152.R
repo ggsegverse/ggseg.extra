@@ -3,7 +3,7 @@
 #' The FreeSurfer `aseg` ids for the bilateral subcortical structures that a
 #' finer subcortical parcellation replaces: thalamus, caudate, putamen,
 #' pallidum, hippocampus, amygdala and nucleus accumbens (left and right). Use
-#' as (or extend) the `replace_labels` argument of
+#' as (or extend) the `replace_idx` argument of
 #' [prepare_subcortical_mni152()] — for example add `16L` (brain-stem) when a
 #' parcel covers it.
 #'
@@ -11,10 +11,32 @@
 #' @seealso [prepare_subcortical_mni152()]
 #' @export
 #' @examples
-#' aseg_subcortical_labels()
-#' c(aseg_subcortical_labels(), 16L) # add brain-stem
-aseg_subcortical_labels <- function() {
+#' aseg_subcortical_idx()
+#' c(aseg_subcortical_idx(), 16L) # add brain-stem
+aseg_subcortical_idx <- function() {
   c(10L, 49L, 11L, 50L, 12L, 51L, 13L, 52L, 17L, 53L, 18L, 54L, 26L, 58L)
+}
+
+#' Lumped aseg subcortical structures a parcellation typically subdivides
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' Renamed to [aseg_subcortical_idx()]: it returns integer `aseg` ids, and
+#' `labels` means an atlas's region labels everywhere else.
+#'
+#' @return An integer vector of 14 `aseg` label ids.
+#' @keywords internal
+#' @examples
+#' aseg_subcortical_idx()
+#' @export
+aseg_subcortical_labels <- function() {
+  lifecycle::deprecate_warn(
+    "1.9.9.9174",
+    "aseg_subcortical_labels()",
+    "aseg_subcortical_idx()"
+  )
+  aseg_subcortical_idx()
 }
 
 #' Embed MNI152 subcortical parcels in a FreeSurfer aseg for grey-brain context
@@ -36,16 +58,19 @@ aseg_subcortical_labels <- function() {
 #' `mri_coreg`).
 #'
 #' @param input_volume Path or `RNifti` image of the parcellation in FSL-MNI152
-#'   space. Only voxels whose value is in `labels` are embedded.
-#' @param labels Integer ids of the parcels to embed. Defaults to every non-zero
+#'   space. Only voxels whose value is in `idx` are embedded.
+#' @param idx Integer ids of the parcels to embed. Defaults to every non-zero
 #'   id in `input_volume`. Ids must not collide with the surviving `aseg`
 #'   context ids; remap them upstream (e.g. add a fixed offset) if they do.
 #'   A collision is an error.
 #' @param lut Optional colour table (`data.frame` with `idx, label, R, G, B, A`)
 #'   naming the parcels. When `NULL`, generic `region_XXXX` names and an HCL
 #'   palette are generated.
-#' @param replace_labels Integer `aseg` ids the parcels subdivide, blanked
-#'   before the parcels are stamped in. Defaults to [aseg_subcortical_labels()].
+#' @param replace_idx Integer `aseg` ids the parcels subdivide, blanked
+#'   before the parcels are stamped in. Defaults to [aseg_subcortical_idx()].
+#' @template deprecated_labels_idx
+#' @param replace_labels `r lifecycle::badge("deprecated")` Renamed to
+#'   `replace_idx`.
 #' @param target_subject FreeSurfer subject whose `aseg` supplies the grey-brain
 #'   context. Defaults to `"fsaverage5"`.
 #' @param registration How the parcels reach the target's grid: `"mni152"`
@@ -112,22 +137,40 @@ aseg_subcortical_labels <- function() {
 #' \dontrun{
 #' merged <- prepare_subcortical_mni152(
 #'   input_volume = "BN_Atlas_subcortical_1mm.nii.gz",
-#'   labels = 211:246
+#'   idx = 211:246
 #' )
 #' # The parcels are the atlas's regions; the aseg around them is context
 #' atlas <- create_subcortical_from_volume(input_volume = merged)
 #' }
 prepare_subcortical_mni152 <- function(
   input_volume,
-  replace_labels = aseg_subcortical_labels(),
+  replace_idx = aseg_subcortical_idx(),
   target_subject = "fsaverage5",
   registration = "mni152",
   subjects_dir = freesurfer::fs_subj_dir(),
   verbose = get_verbose(), # nolint: object_usage_linter
-  labels = NULL,
+  idx = NULL,
   lut = NULL,
-  output_file = NULL
+  output_file = NULL,
+  labels = lifecycle::deprecated(),
+  replace_labels = lifecycle::deprecated()
 ) {
+  idx <- resolve_renamed_arg(
+    idx,
+    labels,
+    "prepare_subcortical_mni152",
+    "labels",
+    "idx",
+    "1.9.9.9174"
+  )
+  if (lifecycle::is_present(replace_labels)) {
+    lifecycle::deprecate_warn(
+      "1.9.9.9174",
+      "prepare_subcortical_mni152(replace_labels)",
+      "prepare_subcortical_mni152(replace_idx)"
+    )
+    replace_idx <- replace_labels
+  }
   check_fs(abort = TRUE)
   rlang::check_installed("RNifti", reason = "to read NIfTI volumes")
 
@@ -148,10 +191,10 @@ prepare_subcortical_mni152 <- function(
 
   vol <- RNifti::readNifti(in_path)
   arr <- as.array(vol)
-  if (is.null(labels)) {
-    labels <- setdiff(unique(as.integer(arr)), 0L)
+  if (is.null(idx)) {
+    idx <- setdiff(unique(as.integer(arr)), 0L)
   }
-  labels <- sort(as.integer(labels))
+  idx <- sort(as.integer(idx))
 
   fs_verbose <- isTRUE(verbose) || (is.numeric(verbose) && verbose >= 2L)
 
@@ -161,12 +204,12 @@ prepare_subcortical_mni152 <- function(
   check_fs_output(aseg_nii, "mri_convert", aseg_mgz)
   aseg_img <- RNifti::readNifti(aseg_nii)
   aseg <- as.array(aseg_img)
-  validate_labels_clear_of_aseg(labels, aseg, replace_labels)
+  validate_labels_clear_of_aseg(idx, aseg, replace_idx)
 
   parcels_mni <- tempfile(fileext = ".nii.gz")
   on.exit(unlink(parcels_mni), add = TRUE)
   keep <- array(0L, dim = dim(arr))
-  sel <- arr %in% labels
+  sel <- arr %in% idx
   keep[sel] <- as.integer(arr[sel])
   RNifti::writeNifti(RNifti::asNifti(keep, reference = vol), parcels_mni)
 
@@ -191,7 +234,7 @@ prepare_subcortical_mni152 <- function(
   merged <- embed_labels_in_aseg(
     aseg,
     as.array(RNifti::readNifti(registered)),
-    replace_labels
+    replace_idx
   )
 
   if (is.null(output_file)) {
@@ -206,11 +249,11 @@ prepare_subcortical_mni152 <- function(
     datatype = "int32"
   )
 
-  combined <- build_anatomical_lut(merged, labels, id_offset = 0L, lut = lut)
+  combined <- build_anatomical_lut(merged, idx, id_offset = 0L, lut = lut)
 
   if (isTRUE(verbose) || (is.numeric(verbose) && verbose > 0)) {
     cli::cli_alert_success(
-      "Embedded {length(labels)} parcel{?s} in {.val {target_subject}} aseg."
+      "Embedded {length(idx)} parcel{?s} in {.val {target_subject}} aseg."
     )
   }
   invisible(list(volume = output_file, lut = combined))
@@ -225,13 +268,13 @@ prepare_subcortical_mni152 <- function(
 #'
 #' @param aseg Integer array of aseg labels.
 #' @param parcels Integer array of parcel labels on the same grid.
-#' @param replace_labels Integer aseg ids to blank before stamping.
+#' @param replace_idx Integer aseg ids to blank before stamping.
 #' @return An integer array of the merged volume.
 #' @noRd
-embed_labels_in_aseg <- function(aseg, parcels, replace_labels) {
+embed_labels_in_aseg <- function(aseg, parcels, replace_idx) {
   out <- as.integer(round(aseg))
   dim(out) <- dim(aseg)
-  out[out %in% as.integer(replace_labels)] <- 0L
+  out[out %in% as.integer(replace_idx)] <- 0L
   p <- as.integer(round(parcels))
   hit <- p > 0L
   out[hit] <- p[hit]
@@ -243,18 +286,18 @@ embed_labels_in_aseg <- function(aseg, parcels, replace_labels) {
 #' The parcels are stamped into the aseg unshifted, so a parcel id is already
 #' the id it will carry in the merged volume.
 #'
-#' @param labels Integer parcel ids to embed.
+#' @param idx Integer parcel ids to embed.
 #' @param aseg Integer array of aseg labels.
-#' @param replace_labels Integer aseg ids blanked before stamping.
+#' @param replace_idx Integer aseg ids blanked before stamping.
 #' @noRd
-validate_labels_clear_of_aseg <- function(labels, aseg, replace_labels) {
+validate_labels_clear_of_aseg <- function(idx, aseg, replace_idx) {
   validate_ids_clear_of_context(
-    parcel_ids = labels,
-    shifted_ids = labels,
+    parcel_ids = idx,
+    shifted_ids = idx,
     context_array = aseg,
-    blanked_ids = replace_labels,
+    blanked_ids = replace_idx,
     remedy = "Shift the parcel ids (in the volume and {.arg lut}) clear of \\
-              the aseg ids, or add them to {.arg replace_labels}."
+              the aseg ids, or add them to {.arg replace_idx}."
   )
 }
 

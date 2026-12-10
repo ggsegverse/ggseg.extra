@@ -10,8 +10,9 @@ atlas_polish(
   smoothness = 0.4,
   method = c("chaikin", "close", "ksmooth", "spline"),
   close_gaps = TRUE,
-  labels = NULL,
-  exclude = NULL
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -29,11 +30,13 @@ but fills them.}
 \item{close_gaps}{Whether to hand back the slivers the operations open
 between neighbouring regions. See \code{\link[=atlas_smooth]{atlas_smooth()}}.}
 
-\item{labels}{Which labels to polish: a regular expression, or a function
+\item{pattern}{Which labels to polish: a regular expression, or a function
 that takes the atlas and returns one. Pass \code{context_pattern}, without
 calling it, to select the atlas's context.}
 
 \item{exclude}{Optional regex. Matching labels are left alone.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{pattern}.}
 }
 \value{
 The \code{ggseg_atlas}, simplified and rounded.
@@ -89,7 +92,7 @@ dk |>
     keep = 0.4,
     smoothness = 0.4,
     method = "chaikin",
-    labels = context_pattern
+    pattern = context_pattern
   ) |>
   atlas_polish(keep = 0.1, smoothness = 0.4, exclude = context_pattern)
 }

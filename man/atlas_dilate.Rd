@@ -4,7 +4,13 @@
 \alias{atlas_dilate}
 \title{Grow or shrink an atlas's regions}
 \usage{
-atlas_dilate(atlas, amount, labels = NULL, exclude = NULL)
+atlas_dilate(
+  atlas,
+  amount,
+  pattern = NULL,
+  exclude = NULL,
+  labels = lifecycle::deprecated()
+)
 }
 \arguments{
 \item{atlas}{A \code{ggseg_atlas} object with 2D geometry.}
@@ -12,10 +18,12 @@ atlas_dilate(atlas, amount, labels = NULL, exclude = NULL)
 \item{amount}{Buffer distance in geometry units. Positive grows a region,
 negative shrinks it, \code{0} returns the atlas unchanged.}
 
-\item{labels, exclude}{Which labels to dilate, or which to leave alone:
+\item{pattern, exclude}{Which labels to dilate, or which to leave alone:
 a regular expression, or a function that takes the atlas and returns
 one. Pass \code{context_pattern}, without calling it, to select the atlas's
 context. Give at most one.}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{pattern}.}
 }
 \value{
 The \code{ggseg_atlas}, in the representation it arrived in.
@@ -33,7 +41,7 @@ not transfer to another built on a different grid.
 
 Dilate the structures, not the anatomical context. Grown by even a little,
 a grey brain silhouette closes its sulci and flattens into a blob, so pass
-\code{exclude} (or \code{labels}) to keep it out.
+\code{exclude} (or \code{pattern}) to keep it out.
 }
 \examples{
 dk <- ggseg.formats::dk()

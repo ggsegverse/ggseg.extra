@@ -111,12 +111,22 @@ describe("atlas_smooth(method = \"arc\")", {
   it("moves vertices without adding any", {
     # This is what separates it from the corner-rounding methods, and why
     # vertex_budget does not apply to it.
-    out <- atlas_smooth(atlas, method = "arc", span = 1, labels = nuclei_labels)
+    out <- atlas_smooth(
+      atlas,
+      method = "arc",
+      span = 1,
+      pattern = nuclei_labels
+    )
     expect_identical(nrow(nuclei_outline(out)), nrow(nuclei_outline(atlas)))
   })
 
   it("actually takes the bumps off, which the other methods did not", {
-    out <- atlas_smooth(atlas, method = "arc", span = 1, labels = nuclei_labels)
+    out <- atlas_smooth(
+      atlas,
+      method = "arc",
+      span = 1,
+      pattern = nuclei_labels
+    )
     expect_lt(roughness(nuclei_outline(out)), roughness(nuclei_outline(atlas)))
   })
 
@@ -125,13 +135,13 @@ describe("atlas_smooth(method = \"arc\")", {
       atlas,
       method = "arc",
       span = 0.5,
-      labels = nuclei_labels
+      pattern = nuclei_labels
     )
     wide <- atlas_smooth(
       atlas,
       method = "arc",
       span = 2,
-      labels = nuclei_labels
+      pattern = nuclei_labels
     )
     expect_lt(
       roughness(nuclei_outline(wide)),
@@ -141,7 +151,12 @@ describe("atlas_smooth(method = \"arc\")", {
 
   it("leaves unselected geometry byte-identical", {
     # A selector is a guarantee, not a hint.
-    out <- atlas_smooth(atlas, method = "arc", span = 2, labels = nuclei_labels)
+    out <- atlas_smooth(
+      atlas,
+      method = "arc",
+      span = 2,
+      pattern = nuclei_labels
+    )
     flat_before <- ggseg.formats:::polygons_unnest(
       ggseg.formats::atlas_polygons(atlas)
     )
@@ -159,14 +174,14 @@ describe("atlas_smooth(method = \"arc\")", {
       atlas,
       method = "arc",
       span = 1,
-      labels = nuclei_labels,
+      pattern = nuclei_labels,
       vertex_budget = "preserve"
     )
     free <- atlas_smooth(
       atlas,
       method = "arc",
       span = 1,
-      labels = nuclei_labels,
+      pattern = nuclei_labels,
       vertex_budget = "free"
     )
     expect_identical(nuclei_outline(preserve), nuclei_outline(free))
@@ -175,7 +190,12 @@ describe("atlas_smooth(method = \"arc\")", {
   it("keeps a boundary two structures share", {
     # Smoothing rings independently opens a gap exactly where neighbours
     # touch, which is the most visible thing smoothing can do to an atlas.
-    out <- atlas_smooth(atlas, method = "arc", span = 2, labels = nuclei_labels)
+    out <- atlas_smooth(
+      atlas,
+      method = "arc",
+      span = 2,
+      pattern = nuclei_labels
+    )
     before <- nuclei_outline(atlas)
     after <- nuclei_outline(out)
 
@@ -190,7 +210,12 @@ describe("atlas_smooth(method = \"arc\")", {
   })
 
   it("produces a valid atlas", {
-    out <- atlas_smooth(atlas, method = "arc", span = 1, labels = nuclei_labels)
+    out <- atlas_smooth(
+      atlas,
+      method = "arc",
+      span = 1,
+      pattern = nuclei_labels
+    )
     expect_no_error(ggseg.formats::assert_ggseg_atlas(out))
   })
 })

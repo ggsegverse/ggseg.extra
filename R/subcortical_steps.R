@@ -162,7 +162,7 @@ subcort_create_snapshots <- function(
   dims <- dim(vol)
 
   if (is.null(slabs)) {
-    slabs <- default_subcortical_slabs(vol, labels = colortable$idx)
+    slabs <- default_subcortical_slabs(vol, idx = colortable$idx)
   }
 
   context <- subcort_context_table(vol, colortable, context)
@@ -675,24 +675,24 @@ subcort_snapshot_context_slice <- function(
 #' the hand-written slab calls in the ggsegHO build scripts already do.
 #'
 #' @param vol Label volume in the builder's frame (3D integer array).
-#' @param labels Integer label ids to frame the slabs on. Defaults to every
+#' @param idx Integer label ids to frame the slabs on. Defaults to every
 #'   non-zero label in `vol`.
 #'
 #' @return data.frame with columns: name, type, start, end
 #' @keywords internal
 #' @noRd
-default_subcortical_slabs <- function(vol, labels = NULL) {
-  labels <- subcort_slab_labels(vol, labels)
+default_subcortical_slabs <- function(vol, idx = NULL) {
+  idx <- subcort_slab_idx(vol, idx)
 
   slabs <- subcortical_views(
     vol,
-    labels = labels,
+    idx = idx,
     coronal = 3,
     axial = 3
   )
-  slabs <- rbind(slabs, sagittal_hemi_slab(vol, labels))
+  slabs <- rbind(slabs, sagittal_hemi_slab(vol, idx))
 
-  drop_empty_slabs(slabs, vol, labels)
+  drop_empty_slabs(slabs, vol, idx)
 }
 
 
@@ -702,14 +702,14 @@ default_subcortical_slabs <- function(vol, labels = NULL) {
 #' lookup table's ids, so the band frames the atlas's regions and not the
 #' context around them.
 #' @noRd
-subcort_slab_labels <- function(vol, labels = NULL) {
+subcort_slab_idx <- function(vol, idx = NULL) {
   present <- setdiff(unique(as.vector(vol)), 0L)
-  labels <- intersect(labels %||% present, present)
+  idx <- intersect(idx %||% present, present)
 
-  if (length(labels) == 0) {
+  if (length(idx) == 0) {
     cli::cli_abort("No subcortical labels found in the volume.")
   }
-  labels
+  idx
 }
 
 
@@ -726,12 +726,12 @@ subcort_slab_labels <- function(vol, labels = NULL) {
 #' midline, and naming that slab `sagittal_left` draws right structures in a
 #' panel the rest of the ecosystem reads as left.
 #' @noRd
-sagittal_hemi_slab <- function(vol, labels) {
-  idx <- which(
-    array(as.vector(vol) %in% labels, dim = dim(vol)),
+sagittal_hemi_slab <- function(vol, idx) {
+  hits <- which(
+    array(as.vector(vol) %in% idx, dim = dim(vol)),
     arr.ind = TRUE
   )
-  x <- range(idx[, 1])
+  x <- range(hits[, 1])
   end <- max(round(mean(x)), x[1])
   # shortcut: the hemisphere is inferred from voxel positions, so a volume
   # whose field of view is off centre can be named for the wrong side. Both
@@ -756,8 +756,8 @@ sagittal_hemi_slab <- function(vol, labels) {
 #' Tiling a bounding box can still leave a panel blank when the structures
 #' are sparse along an axis; an empty panel is worse than one fewer panel.
 #' @noRd
-drop_empty_slabs <- function(slabs, vol, labels) {
-  mask <- array(as.vector(vol) %in% labels, dim = dim(vol))
+drop_empty_slabs <- function(slabs, vol, idx) {
+  mask <- array(as.vector(vol) %in% idx, dim = dim(vol))
   filled <- list(
     sagittal = apply(mask, 1L, any),
     coronal = apply(mask, 2L, any),

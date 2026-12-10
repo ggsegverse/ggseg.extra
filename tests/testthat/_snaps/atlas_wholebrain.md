@@ -6,7 +6,7 @@
       Warning:
       Classified 2 labels by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 1 subcortical, 0 cerebellar labels
       > Subcortical: small (10v)
@@ -39,7 +39,7 @@
       Warning:
       Classified 2 labels by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 1 subcortical, 0 cerebellar labels
       > Subcortical: tiny (5v)
@@ -72,7 +72,7 @@
       Warning:
       Classified 2 labels by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 2 cortical, 0 subcortical, 0 cerebellar labels
     Output
@@ -130,7 +130,7 @@
       Warning:
       Classified 1 label by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 0 subcortical, 0 cerebellar labels
       i Classifying cortical/subcortical/cerebellar labels
@@ -173,14 +173,14 @@
       Warning:
       Classified 1 label by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 0 subcortical, 0 cerebellar labels
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       
       i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `labels = list(cortical = ,
+      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
       subcortical = , cerebellar = )` if needed, then re-run with all steps.
 
 # wholebrain_resolve_projection cached path / returns cached data and logs when verbose
@@ -248,13 +248,13 @@
       Warning:
       Classified 1 label by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 0 subcortical, 0 cerebellar labels
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `labels = list(cortical = ,
+      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
       subcortical = , cerebellar = )` if needed, then re-run with all steps.
 
 # create_wholebrain_from_volume verbose LUT path / prints LUT path when verbose and input_lut is not NULL
@@ -285,14 +285,14 @@
       Warning:
       Classified 1 label by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 0 subcortical, 0 cerebellar labels
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       
       i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `labels = list(cortical = ,
+      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
       subcortical = , cerebellar = )` if needed, then re-run with all steps.
 
 # wholebrain_project_to_surface / prints verbose fill_surface_labels message
@@ -324,7 +324,7 @@
       Warning:
       Classified 1 label by surface vertex count, not by anatomy.
       ! The vertex count measures how much surface a label covers, so a small cortical parcel and a deep structure look the same to it.
-      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `labels = list(cortical = , subcortical = , cerebellar = )`.
+      i Declare the labels instead: `lut_classify_anatomy()` fills in a type column from FreeSurfer's aparc+aseg, or pass `force_type = list(cortical = , subcortical = , cerebellar = )`.
     Message
       i 1 cortical, 0 subcortical, 1 cerebellar labels
       > Cerebellar: lobule_I (80v)

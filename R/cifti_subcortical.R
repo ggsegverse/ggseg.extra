@@ -35,7 +35,7 @@
 #' subcortex <- read_cifti_subcortical("atlas.dlabel.nii")
 #' merged <- prepare_subcortical_mni152(
 #'   input_volume = subcortex$volume,
-#'   labels = subcortex$lut$idx,
+#'   idx = subcortex$lut$idx,
 #'   lut = subcortex$lut
 #' )
 #' atlas <- create_subcortical_from_volume(input_volume = merged)

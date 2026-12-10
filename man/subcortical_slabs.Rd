@@ -6,19 +6,20 @@
 \usage{
 subcortical_slabs(
   volume,
-  labels,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 )
 }
 \arguments{
 \item{volume}{Path to a label volume, or an integer array already in the
 builder's frame.}
 
-\item{labels}{Integer label ids whose combined bounding box frames the
+\item{idx}{Integer label ids whose combined bounding box frames the
 slabs.}
 
 \item{coronal, axial, sagittal}{Number of slabs to produce for each
@@ -28,6 +29,8 @@ orientation (\code{0} = none).}
 
 \item{reorient}{Passed to the internal volume reader; must match the value
 \code{\link[=create_subcortical_from_volume]{create_subcortical_from_volume()}} uses (default \code{TRUE}).}
+
+\item{labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{idx}.}
 }
 \value{
 A data.frame with columns \code{name}, \code{type}, \code{start}, \code{end}.
@@ -44,6 +47,6 @@ views, and \code{view} is the word the rest of the ecosystem uses for them ---
 # Deprecated. Use subcortical_views():
 vol <- array(0L, dim = c(20, 20, 20))
 vol[8:12, 6:14, 9:11] <- 17L
-subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 }
 \keyword{internal}

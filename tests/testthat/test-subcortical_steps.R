@@ -246,7 +246,7 @@ describe("subcort_create_snapshots", {
         vol[5, 5, 5] <- 3L
         vol
       },
-      default_subcortical_slabs = function(vol, labels = NULL) {
+      default_subcortical_slabs = function(vol, idx = NULL) {
         data.frame(
           name = "ax_1",
           type = "axial",
@@ -385,7 +385,7 @@ describe("subcort_create_snapshots", {
         vol <- array(0L, dim = c(10, 10, 10))
         vol
       },
-      default_subcortical_slabs = function(vol, labels = NULL) {
+      default_subcortical_slabs = function(vol, idx = NULL) {
         data.frame(
           name = "ax_1",
           type = "axial",
@@ -529,14 +529,14 @@ describe("default_subcortical_slabs", {
     regions <- setdiff(unique(c(vol)), 0L)
     vol[2:38, 2:38, 2:38][vol[2:38, 2:38, 2:38] == 0L] <- 3L
 
-    result <- default_subcortical_slabs(vol, labels = regions)
+    result <- default_subcortical_slabs(vol, idx = regions)
     axial <- result[result$type == "axial", ]
 
     expect_identical(c(min(axial$start), max(axial$end)), c(8, 24))
   })
 
   it("restricts the band to the labels it is given", {
-    result <- default_subcortical_slabs(sub_vol(), labels = 18L)
+    result <- default_subcortical_slabs(sub_vol(), idx = 18L)
     axial <- result[result$type == "axial", ]
 
     expect_identical(c(min(axial$start), max(axial$end)), c(12, 20))
@@ -547,7 +547,7 @@ describe("default_subcortical_slabs", {
     vol[2:8, 2:8, 2:8] <- 3L
 
     expect_error(
-      default_subcortical_slabs(vol, labels = 17L),
+      default_subcortical_slabs(vol, idx = 17L),
       "No subcortical labels"
     )
   })

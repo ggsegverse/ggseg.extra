@@ -209,7 +209,7 @@ Check that every cortical region you expect is in `cortical_labels` and every su
 If the automatic classification got something wrong — a small cortical region classified as subcortical because it has few surface vertices, or a large subcortical structure bleeding onto the surface — you have three options:
 
 1. Add or fix the `type` column in your LUT (recommended for reproducibility), by hand or with `lut_classify_anatomy()`
-2. Name the labels explicitly with `labels = list(cortical = ..., subcortical = ...)`
+2. Name the labels explicitly with `force_type = list(cortical = ..., subcortical = ...)`
 3. Adjust the heuristic fallback with `projection_opts = list(min_vertices = ...)`
 
 Once the split looks right, run the full pipeline.
@@ -254,7 +254,7 @@ Any element is `NULL` if no labels of that type were found (or if the correspond
 Some whole-brain parcellations include cerebellar regions alongside cortical and subcortical structures — the Buckner atlas and Schaefer+Melbourne combined parcellations are common examples.
 
 The pipeline handles this as a fifth step.
-Classification works the same way as the cortical/subcortical split: you can mark labels as cerebellar via the `type` column in your LUT (set to `"cerebellar"`), pass them explicitly with `labels = list(cerebellar = ...)`, or let the heuristic sort them out.
+Classification works the same way as the cortical/subcortical split: you can mark labels as cerebellar via the `type` column in your LUT (set to `"cerebellar"`), pass them explicitly with `force_type = list(cerebellar = ...)`, or let the heuristic sort them out.
 
 
 ``` r
@@ -295,7 +295,7 @@ result$cerebellar_labels
 ```
 
 Check all three before running the full pipeline.
-If the automatic classification puts a cerebellar lobule into the subcortical bucket (or vice versa), override with `labels = list(cerebellar = ...)`.
+If the automatic classification puts a cerebellar lobule into the subcortical bucket (or vice versa), override with `force_type = list(cerebellar = ...)`.
 
 For the full details on the cerebellar pipeline itself — SUIT surfaces, flatmap projection, MNI-to-SUIT transforms — see the [cerebellar tutorial](tutorial-cerebellar-atlas.html).
 
@@ -358,8 +358,8 @@ Addressing them separately costs two more lines and is the difference between a 
 
 ``` r
 ho_sub <- ho$subcortical |>
-  atlas_simplify(keep = 0.5, labels = "^cortex") |>
-  atlas_smooth(smoothness = 0.35, labels = "^cortex", method = "chaikin") |>
+  atlas_simplify(keep = 0.5, pattern = "^cortex") |>
+  atlas_smooth(smoothness = 0.35, pattern = "^cortex", method = "chaikin") |>
   atlas_simplify(keep = 0.25, exclude = "^cortex") |>
   atlas_smooth(smoothness = 0.4, exclude = "^cortex")
 ```

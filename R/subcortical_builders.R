@@ -16,8 +16,9 @@
 #'
 #' @param volume Path to a label volume, or an integer array already in the
 #'   builder's frame.
-#' @param labels Integer label ids whose combined bounding box frames the
+#' @param idx Integer label ids whose combined bounding box frames the
 #'   slabs.
+#' @template deprecated_labels_idx
 #' @param coronal,axial,sagittal Number of slabs to produce for each
 #'   orientation (`0` = none).
 #' @param pad Voxels by which to expand the bounding box before slabbing.
@@ -29,16 +30,28 @@
 #' @examples
 #' vol <- array(0L, dim = c(20, 20, 20))
 #' vol[8:12, 6:14, 9:11] <- 17L
-#' subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+#' subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 subcortical_views <- function(
   volume,
-  labels,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 ) {
+  idx <- resolve_renamed_arg(
+    idx,
+    labels,
+    "subcortical_views",
+    "labels",
+    "idx",
+    "1.9.9.9174"
+  )
+  if (is.null(idx)) {
+    cli::cli_abort("{.arg idx} must name at least one label id.")
+  }
   vol <- if (is.character(volume)) {
     read_volume(volume, reorient = reorient)
   } else {
@@ -47,14 +60,14 @@ subcortical_views <- function(
   dims <- dim(vol)
 
   # array() restores the dim that %in% drops — the bbox must stay 3D.
-  mask <- array(as.vector(vol) %in% labels, dim = dims)
-  idx <- which(mask, arr.ind = TRUE)
-  if (nrow(idx) == 0) {
-    cli::cli_abort("None of {.arg labels} are present in {.arg volume}.")
+  mask <- array(as.vector(vol) %in% idx, dim = dims)
+  hits <- which(mask, arr.ind = TRUE)
+  if (nrow(hits) == 0) {
+    cli::cli_abort("None of {.arg idx} are present in {.arg volume}.")
   }
 
   axis_range <- function(d) {
-    r <- range(idx[, d])
+    r <- range(hits[, d])
     c(max(1L, r[1] - pad), min(dims[d], r[2] + pad))
   }
 
@@ -103,25 +116,34 @@ subcortical_views <- function(
 #' # Deprecated. Use subcortical_views():
 #' vol <- array(0L, dim = c(20, 20, 20))
 #' vol[8:12, 6:14, 9:11] <- 17L
-#' subcortical_views(vol, labels = 17, coronal = 3, axial = 2)
+#' subcortical_views(vol, idx = 17, coronal = 3, axial = 2)
 #' @export
 subcortical_slabs <- function(
   volume,
-  labels,
+  idx = NULL,
   coronal = 0,
   axial = 0,
   sagittal = 0,
   pad = 0,
-  reorient = TRUE
+  reorient = TRUE,
+  labels = lifecycle::deprecated()
 ) {
   lifecycle::deprecate_warn(
     "1.9.9.9142",
     "subcortical_slabs()",
     "subcortical_views()"
   )
+  idx <- resolve_renamed_arg(
+    idx,
+    labels,
+    "subcortical_slabs",
+    "labels",
+    "idx",
+    "1.9.9.9174"
+  )
   subcortical_views(
     volume = volume,
-    labels = labels,
+    idx = idx,
     coronal = coronal,
     axial = axial,
     sagittal = sagittal,
@@ -141,21 +163,57 @@ subcortical_slabs <- function(
 #' projected through, and the on-disk cache key is unchanged.
 #' @noRd
 resolve_renamed_views <- function(views, slabs, fn) {
-  if (!lifecycle::is_present(slabs)) {
-    return(views)
+  resolve_renamed_arg(
+    views,
+    slabs,
+    fn,
+    "slabs",
+    "views",
+    "1.9.9.9142",
+    call = rlang::caller_env()
+  )
+}
+
+
+#' Take a renamed argument's value from whichever spelling was supplied
+#'
+#' Aborts BEFORE warning when both are given: warning first leaves the user
+#' with a deprecation notice they cannot act on, followed by an error about
+#' the thing they were just told to do.
+#'
+#' @param new,old The new argument, and the deprecated one.
+#' @param fn,from,to The function and the two spellings, for the message.
+#' @param when The version the rename happened in.
+#' @param call The frame to blame, so the error names the function the user
+#'   called rather than this helper.
+#' @noRd
+resolve_renamed_arg <- function(
+  new,
+  old,
+  fn,
+  from,
+  to,
+  when,
+  call = rlang::caller_env()
+) {
+  if (!lifecycle::is_present(old)) {
+    return(new)
+  }
+  if (!is.null(new)) {
+    cli::cli_abort(
+      c(
+        "Pass either {.arg {to}} or the deprecated {.arg {from}}, not both.",
+        "i" = "{.arg {from}} was renamed to {.arg {to}}."
+      ),
+      call = call
+    )
   }
   lifecycle::deprecate_warn(
-    "1.9.9.9142",
-    paste0(fn, "(slabs)"),
-    paste0(fn, "(views)")
+    when,
+    paste0(fn, "(", from, ")"),
+    paste0(fn, "(", to, ")")
   )
-  if (!is.null(views)) {
-    cli::cli_abort(c(
-      "Pass either {.arg views} or the deprecated {.arg slabs}, not both.",
-      "i" = "{.arg slabs} was renamed to {.arg views}."
-    ))
-  }
-  slabs
+  old
 }
 
 #' Evenly spaced, contiguous slabs covering `lo` to `hi` along one axis

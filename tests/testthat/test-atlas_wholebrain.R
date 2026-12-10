@@ -3633,8 +3633,8 @@ describe("create_wholebrain_from_volume argument groups", {
     seen <- NULL
     local_mocked_bindings(
       wholebrain_setup = function(...) list(config = list(...), dirs = NULL),
-      wholebrain_run_pipeline = function(setup, opts, labels, start_time) {
-        list(config = setup$config, opts = opts, labels = labels)
+      wholebrain_run_pipeline = function(setup, opts, force_type, start_time) {
+        list(config = setup$config, opts = opts, force_type = force_type)
       }
     )
     do.call(
@@ -3662,14 +3662,36 @@ describe("create_wholebrain_from_volume argument groups", {
     expect_identical(seen$config$min_vertices, 50L)
   })
 
-  it("routes the labels list to the pipeline", {
+  it("routes the force_type list to the pipeline", {
     seen <- capture_setup(list(
-      labels = list(cortical = c("a", "b"), subcortical = "c")
+      force_type = list(cortical = c("a", "b"), subcortical = "c")
     ))
 
-    expect_identical(seen$labels$cortical, c("a", "b"))
-    expect_identical(seen$labels$subcortical, "c")
-    expect_null(seen$labels$cerebellar)
+    expect_identical(seen$force_type$cortical, c("a", "b"))
+    expect_identical(seen$force_type$subcortical, "c")
+    expect_null(seen$force_type$cerebellar)
+  })
+
+  it("takes the old `labels` spelling, with a warning", {
+    spec <- list(cortical = c("a", "b"), subcortical = "c")
+    # `class =` is load-bearing: expect_no_warning() misses lifecycle.
+    expect_warning(
+      old <- capture_setup(list(labels = spec)),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_no_warning(
+      new <- capture_setup(list(force_type = spec)),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(old$force_type, new$force_type)
+    expect_identical(old$force_type$cortical, c("a", "b"))
+  })
+
+  it("refuses both spellings at once", {
+    expect_error(
+      capture_setup(list(force_type = list(cortical = "a"), labels = list())),
+      "not both"
+    )
   })
 
   it("rejects the retired flat arguments the lists replaced", {
