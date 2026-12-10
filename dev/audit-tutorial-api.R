@@ -172,7 +172,41 @@ check_formals <- function(fn, label, x, issues) {
       )
     )
   }
+
+  # An argument that was renamed rather than removed keeps working through its
+  # shim, so the checks above pass and the tutorial goes on recommending the
+  # old spelling -- the same failure this script exists to stop, one step
+  # later. A soft-deprecated argument is one that moved.
+  stale <- intersect(supplied, deprecated_formals(fn))
+  if (length(stale) > 0) {
+    issues <- c(
+      issues,
+      sprintf(
+        "%s() takes %s only as a deprecated alias",
+        label,
+        paste(stale, collapse = ", ")
+      )
+    )
+  }
   issues
+}
+
+# `lifecycle::deprecated()` as a default is how a renamed argument is marked,
+# and it is visible in `formals()` without calling anything.
+deprecated_formals <- function(fn) {
+  defaults <- formals(fn)
+  if (!length(defaults)) {
+    return(character())
+  }
+  is_deprecated <- vapply(
+    defaults,
+    function(default) {
+      is.call(default) &&
+        grepl("deprecated", paste(deparse(default), collapse = ""))
+    },
+    logical(1)
+  )
+  names(defaults)[is_deprecated]
 }
 
 walk_calls <- function(x, namespaces, issues) {
