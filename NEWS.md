@@ -1,3 +1,13 @@
+# ggseg.extra 1.9.9.9179
+
+- `atlas_smooth()`'s default has been `chaikin` since 1.9.9.9142, and five
+  documents still called `close` the default and built their advice on it.
+  Corrected, and the subcortical tutorial now measures the difference rather
+  than asserting it.
+- The subcortical and wholebrain tutorials asked for solid rounding in prose
+  while calling `atlas_smooth()` with no `method`, so since that release they
+  had been getting `chaikin`. Both now name `"close"`.
+
 # ggseg.extra 1.9.9.9178
 
 - Spelling failures fail `R CMD check`. `tests/spelling.R` ran with

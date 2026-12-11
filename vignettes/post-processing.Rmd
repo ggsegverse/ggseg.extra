@@ -314,11 +314,12 @@ atlas <- atlas_simplify(atlas, keep = 0.3, pattern = context_pattern)
 
 ### Rounding off the staircase
 
-`atlas_smooth()` rounds voxel-edge stair-steps. Its default `method =
-"close"` is a morphological closing, which rounds solid shapes well but
-**fills holes narrower than the smoothing distance** --- on a thin cortical
-ribbon that erases the sulci. Use `"chaikin"` when the geometry has holes
-worth keeping:
+`atlas_smooth()` rounds voxel-edge stair-steps. Its default
+`method = "chaikin"` cuts corners, which preserves holes -- on a thin
+cortical ribbon, the sulci. `method = "close"` is a morphological closing
+instead: it rounds solid shapes more smoothly but **fills holes narrower than
+the smoothing distance**, so reach for it on compact structures and not on a
+ribbon:
 
 ```{r}
 #| label: smooth
@@ -374,7 +375,7 @@ applies to:
     adjacent sulci merge.
 -   The structures keep a quarter of their vertices. A solid nucleus has no
     interior rings at risk, so it takes the firmer simplification.
--   The structures are smoothed with the default `"close"`, a touch harder
+-   The structures are smoothed with `method = "close"`, a touch harder
     than the context, so they read as smooth shapes rather than as traced
     voxels.
 

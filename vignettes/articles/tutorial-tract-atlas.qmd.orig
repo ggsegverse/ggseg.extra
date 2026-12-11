@@ -270,9 +270,9 @@ sum(count_vertices(tracula_raw))
 plot(tracula_raw)
 ```
 
-`method = "chaikin"` is not optional for the context. The default `close` dilates and then erodes, which fills any hole narrower than the smoothing distance --- on a cortex silhouette those holes are the sulci, so the default destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
+`method = "chaikin"` is the default, and for the context it is the one to keep. `method = "close"` dilates and then erodes, which fills any hole narrower than the smoothing distance --- on a cortex silhouette those holes are the sulci, so asking for it destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
 
-Notice that the count went back up. Smoothing is not a reduction step: chaikin subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
+Notice that the count went back up. Smoothing is not a reduction step: chaikin, the default, subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
 
 This atlas stays heavy even so --- forty-two tracts across seven views, each with its own silhouette, is a lot of geometry. If the total matters more than the coverage, the levers are the same ones used above: fewer views, or fewer tracts.
 
