@@ -436,7 +436,8 @@ create_cerebellar_from_volume <- function(
       read_cerebellar_volume(volume, suit_3d_path(), input_lut)
     },
     input_files = c(volume, suit_3d_path()),
-    volume = volume
+    volume = volume,
+    input_lut = input_lut
   )
 }
 
@@ -719,7 +720,8 @@ run_cerebellar_creation <- function(
   config,
   read_fn,
   input_files,
-  volume = NULL
+  volume = NULL,
+  input_lut = NULL
 ) {
   start_time <- Sys.time()
   dirs <- setup_atlas_dirs(
@@ -738,7 +740,8 @@ run_cerebellar_creation <- function(
     config,
     dirs,
     read_fn = read_fn,
-    input_files = input_files
+    input_files = input_files,
+    input_lut = input_lut
   )
 
   cerebellar_project_and_build(
@@ -754,7 +757,13 @@ run_cerebellar_creation <- function(
 
 
 #' @noRd
-cerebellar_read_data <- function(config, dirs, read_fn, input_files = NULL) {
+cerebellar_read_data <- function(
+  config,
+  dirs,
+  read_fn,
+  input_files = NULL,
+  input_lut = NULL
+) {
   files <- as.character(fs::path(dirs$base, "components.rds"))
   deep_file <- as.character(fs::path(dirs$base, "deep_data.rds"))
   cached <- load_or_run_step(
@@ -763,7 +772,11 @@ cerebellar_read_data <- function(config, dirs, read_fn, input_files = NULL) {
     files,
     config$skip_existing,
     "Read parcellation",
-    signature = step_signature(input_files)
+    # input_lut is hashed too: it renames regions and recolours the palette
+    # without touching any input file, so omitting it shipped the old labels.
+    # cache_input() takes a path by name/size/mtime and a data.frame by value,
+    # which is both forms this argument accepts.
+    signature = step_signature(input_files, input_lut)
   )
 
   if (!cached$run) {
@@ -831,27 +844,32 @@ split_cerebellar_surface_deep <- function(atlas_data, config) {
 #' Merge deep-nuclei core/palette into surface components and cache them
 #' @noRd
 merge_deep_into_components <- function(components, deep_data, dir) {
-  if (!is.null(deep_data) && nrow(deep_data) > 0) {
-    deep_columns <- intersect(
-      c("hemi", "region", "label", "display"),
-      names(deep_data)
-    )
-    deep_core <- dplyr::distinct(deep_data[deep_columns])
-    deep_core <- core_with_display(
-      deep_core,
-      source = source_name(deep_core$label)
-    )
-    components$core <- rbind(components$core, deep_core)
-
-    deep_colours <- stats::setNames(deep_data$colour, deep_data$label)
-    deep_colours <- deep_colours[!duplicated(names(deep_colours))]
-    # Uncoloured nuclei stay NA rather than take invented colours.
-    if (!is.null(components$palette)) {
-      components$palette <- c(components$palette, deep_colours)
-    }
-
-    save_cache_rds(dir, deep_data.rds = deep_data)
+  if (is.null(deep_data) || nrow(deep_data) == 0) {
+    # Written by this step but not tracked by load_or_run_step(), so a rerun
+    # that finds no nuclei has to remove the previous run's copy itself.
+    unlink(as.character(fs::path(dir, "deep_data.rds")))
+    return(components)
   }
+
+  deep_columns <- intersect(
+    c("hemi", "region", "label", "display"),
+    names(deep_data)
+  )
+  deep_core <- dplyr::distinct(deep_data[deep_columns])
+  deep_core <- core_with_display(
+    deep_core,
+    source = source_name(deep_core$label)
+  )
+  components$core <- rbind(components$core, deep_core)
+
+  deep_colours <- stats::setNames(deep_data$colour, deep_data$label)
+  deep_colours <- deep_colours[!duplicated(names(deep_colours))]
+  # Uncoloured nuclei stay NA rather than take invented colours.
+  if (!is.null(components$palette)) {
+    components$palette <- c(components$palette, deep_colours)
+  }
+
+  save_cache_rds(dir, deep_data.rds = deep_data)
 
   components
 }

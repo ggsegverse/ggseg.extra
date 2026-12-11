@@ -485,3 +485,109 @@ describe("the pipeline signatures hash the options that were resolved", {
     )
   })
 })
+
+describe("an interrupted rebuild", {
+  # The signature is held in memory until the output exists, so an
+  # interruption leaves the previous run's signature on disk. It no longer
+  # matches, so the step is recomputed instead of reused.
+  it("leaves the previous output intact rather than destroying it", {
+    # Guards the rejected alternative: clearing the format stamp before each
+    # step also fixed the bug, but cost the cache of any step that aborted
+    # for an unrelated reason, such as a mistyped argument.
+    dir <- withr::local_tempdir()
+    files <- file.path(dir, "step1_data.rds")
+    saveRDS(list(from = "the old volume"), files)
+    stamp_cache_files(files)
+
+    dispatch_step(files, signature = step_signature("the new volume"))
+
+    expect_length(stale_cache_files(files), 0L)
+    expect_identical(readRDS(files), list(from = "the old volume"))
+  })
+
+  it("is recomputed rather than reused on the next run", {
+    dir <- withr::local_tempdir()
+    files <- file.path(dir, "step1_data.rds")
+    saveRDS(list(from = "the old volume"), files)
+    stamp_cache_files(files)
+    record_step_signature(files, step_signature("the old volume"))
+
+    signature <- step_signature("the new volume")
+    dispatch_step(files, signature = signature)
+
+    decision <- suppressMessages(load_or_run_step(
+      1L,
+      steps = 1L,
+      files = files,
+      skip_existing = TRUE,
+      step_name = "Step 1",
+      signature = signature
+    ))
+    expect_true(decision$run)
+    expect_true(decision$stale)
+    expect_null(decision$data)
+  })
+
+  it("commits the signature once the output is written", {
+    dir <- withr::local_tempdir()
+    files <- file.path(dir, "step1_data.rds")
+    signature <- step_signature("the new volume")
+
+    dispatch_step(files, signature = signature)
+    expect_length(read_step_manifest(dir), 0L)
+
+    save_cache_rds(dir, step1_data.rds = list(from = "the new volume"))
+
+    expect_identical(
+      read_step_manifest(dir)["step1_data.rds"],
+      c(step1_data.rds = signature)
+    )
+  })
+
+  it("commits only the files that were written", {
+    dir <- withr::local_tempdir()
+    one <- file.path(dir, "step1_data.rds")
+    two <- file.path(dir, "step2_data.rds")
+    dispatch_step(c(one, two), signature = step_signature("both"))
+
+    save_cache_rds(dir, step1_data.rds = list(x = 1))
+
+    manifest <- read_step_manifest(dir)
+    expect_true("step1_data.rds" %in% names(manifest))
+    expect_false("step2_data.rds" %in% names(manifest))
+  })
+})
+
+describe("step signatures cover every input that changes the output", {
+  # Asserting that step_signature() distinguishes two different arguments is
+  # tautological -- it would hold with the call sites left unfixed. This goes
+  # through the real step function and reads back what was committed.
+  it("cerebellar signs its lookup table", {
+    # Renaming a region or recolouring the palette touches no input file, so
+    # omitting the LUT shipped the previous run's labels and colours.
+    signature_for <- function(lut) {
+      dir <- withr::local_tempdir()
+      expect_error(
+        suppressMessages(cerebellar_read_data(
+          config = list(steps = 1L, skip_existing = FALSE, verbose = FALSE),
+          dirs = list(base = dir),
+          read_fn = function() stop("reached the step body"),
+          input_files = "vol.nii",
+          input_lut = lut
+        )),
+        "reached the step body"
+      )
+      # The step aborted before writing, so the signature is still held.
+      # Writing the file commits it, which is what a completed step does.
+      file <- as.character(fs::path(dir, "components.rds"))
+      saveRDS(list(), file)
+      stamp_cache_files(file)
+      read_step_manifest(dir)["components.rds"]
+    }
+
+    first <- signature_for(data.frame(idx = 1:2, label = c("a", "b")))
+    second <- signature_for(data.frame(idx = 1:2, label = c("a", "renamed")))
+
+    expect_false(identical(first, second))
+  })
+})
