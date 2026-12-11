@@ -194,10 +194,10 @@ atlas_full <- atlas_full |>
 
 ## Post-processing
 
-The medial wall arrives as contextual geometry already: the pipeline keeps
-its outline but leaves it out of the palette, so it is drawn as a backdrop
-rather than coloured and counted as a parcel. You can see that in the palette
-above --- there is an entry per bin and none for `unknown`.
+Binning does not carry the medial wall through. The parcellation that comes
+off the surface has an `"unknown"` region, and the pipeline says so while it
+works --- but the binned atlas is built from the bins alone, so the medial
+wall is in neither `core` nor the geometry:
 
 ```{r}
 #| label: postprocessing
@@ -205,13 +205,15 @@ above --- there is an entry per bin and none for `unknown`.
 atlas_clean <- atlas_full
 
 "unknown" %in% atlas_regions(atlas_clean)
-any(grepl("unknown", names(atlas_palette(atlas_clean))))
+any(grepl("unknown", atlas_labels(atlas_clean)))
 ```
 
-So `atlas_region_contextual()` has nothing to do here, and says so if you
-call it. Reach for it on a parcellation that does colour its medial wall ---
-one read from an annotation file, say, where every label in the file becomes
-a parcel.
+So there is nothing here for `atlas_region_contextual()` to convert, and it
+will tell you as much if you call it. The verb earns its place on a
+parcellation that keeps its medial wall as a parcel --- one read straight
+from an annotation file, where every label in the file becomes a region ---
+and turns it into a backdrop: geometry kept, `core` row dropped, so it is
+drawn but neither coloured nor counted.
 
 ## Rendering the final atlas
 

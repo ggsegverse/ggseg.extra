@@ -188,10 +188,14 @@ network name joins to `region` and matches both hemispheres at once:
 ```{r}
 #| label: metadata
 #| eval: !expr can_run
+# Key the table on the region as the pipeline leaves it. It sanitises the
+# annotation's "7Networks_1" to "7networks 1", so a table spelled the way the
+# annotation spells it matches nothing and `coalesce()` quietly keeps the
+# unsanitised names.
 yeo7_metadata <- data.frame(
-  region = c(
-    "7Networks_1", "7Networks_2", "7Networks_3", "7Networks_4",
-    "7Networks_5", "7Networks_6", "7Networks_7"
+  network = c(
+    "7networks 1", "7networks 2", "7networks 3", "7networks 4",
+    "7networks 5", "7networks 6", "7networks 7"
   ),
   region_pretty = c(
     "visual", "somatomotor", "dorsal attention",
@@ -200,9 +204,12 @@ yeo7_metadata <- data.frame(
 )
 
 core_with_meta <- atlas_core(yeo7_smooth) |>
-  left_join(yeo7_metadata, by = "region") |>
-  mutate(region = coalesce(region_pretty, region)) |>
-  select(hemi, region, label)
+  left_join(yeo7_metadata, by = c(region = "network")) |>
+  mutate(
+    display = coalesce(region_pretty, region),
+    region = display
+  ) |>
+  select(hemi, region, label, display)
 ```
 
 ## Rebuilding the atlas

@@ -324,7 +324,7 @@ ribbon:
 ```{r}
 #| label: smooth
 #| eval: false
-atlas <- atlas_smooth(atlas, smoothness = 0.4)
+atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "close")
 
 atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "chaikin",
                       pattern = context_pattern)
@@ -346,7 +346,7 @@ both with the same settings and the ribbon loses its sulci and flattens into a
 blob, which is the one thing the context was there to avoid.
 
 Polish them separately --- the context gently and with `"chaikin"`, the
-structures more firmly and with the default `"close"`. That is two
+structures more firmly and with `method = "close"`. That is two
 `atlas_polish()` calls, one selecting the context and one excluding it:
 
 ```{r}
@@ -359,7 +359,12 @@ atlas <- atlas |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each of those four numbers is answering a question about the geometry it
@@ -424,7 +429,12 @@ atlas <- atlas_raw |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each step is a pure transformation --- pipe them together, inspect the result, adjust as needed.

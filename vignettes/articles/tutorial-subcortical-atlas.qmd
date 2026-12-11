@@ -311,10 +311,15 @@ geometry, is a ring:
 
 
 ``` r
-count_rings <- function(atlas) {
+# Count only the context: the structures are smoothed by a separate call, so
+# including them would add the same constant to every column and flatten the
+# comparison. `group` restarts per view, so the view belongs in the key.
+count_context_rings <- function(atlas) {
+  polys <- atlas_polygons(atlas)
+  keep <- grepl(context_pattern(atlas), polys$label)
   sum(vapply(
-    atlas_polygons(atlas)$geometry,
-    function(p) nrow(unique(as.data.frame(p)[c("group", "subgroup")])),
+    polys$geometry[keep],
+    function(p) nrow(unique(as.data.frame(p)[c("view", "group", "subgroup")])),
     integer(1)
   ))
 }
@@ -329,16 +334,17 @@ both <- lapply(c(chaikin = "chaikin", close = "close"), function(m) {
 })
 
 c(
-  before = count_rings(aseg_simple),
-  vapply(both, count_rings, integer(1))
+  before = count_context_rings(aseg_simple),
+  vapply(both, count_context_rings, integer(1))
 )
 #>  before chaikin   close 
-#>     226     190      86
+#>     224     189      47
 ```
 
-Chaikin keeps most of the rings. `close` keeps well under half, and the ones
-it loses are the narrow ones --- the sulci. The exact counts depend on the
-atlas, which is why they are printed rather than quoted here.
+Chaikin keeps most of the silhouette's rings; `close` keeps markedly fewer.
+A ring is a closed contour, so a lost ring is a notch that has closed up --
+which on this silhouette means a sulcus. The counts depend on the atlas and
+the smoothness, so they are printed rather than quoted.
 
 
 ``` r
@@ -346,8 +352,8 @@ plot(both$chaikin)
 ```
 
 <div class="figure">
-<img src="figures/tutorial-subcortical-atlas-plot-smooth-chaikin-1.png" alt="The cortex silhouette smoothed with chaikin, its sulcal notches still cut into the outline." width="672" />
-<p class="caption">Chaikin --- the default. The outline is rounded and the folds are still there.</p>
+<img src="figures/tutorial-subcortical-atlas-plot-smooth-chaikin-1.png" alt="All four views after smoothing the silhouette with chaikin; its sulcal notches still cut into the outline." width="672" />
+<p class="caption">Chaikin --- the default. The whole atlas is shown; look at the silhouette behind the structures, whose folds survive the rounding.</p>
 </div>
 
 
@@ -356,8 +362,8 @@ plot(both$close)
 ```
 
 <div class="figure">
-<img src="figures/tutorial-subcortical-atlas-plot-smooth-close-1.png" alt="The same silhouette smoothed with close, its sulcal notches filled in so the outline reads as a solid blob." width="672" />
-<p class="caption">`close` --- a smoother line, and that is the problem. The folds went with the staircase.</p>
+<img src="figures/tutorial-subcortical-atlas-plot-smooth-close-1.png" alt="The same four views smoothed with close; the silhouette is thicker and its narrower notches have merged." width="672" />
+<p class="caption">`close` --- a thicker, plainer silhouette. The broad folds remain; the narrow ones have closed up, which is what the ring count measures.</p>
 </div>
 
 Notice that the count went back up. Smoothing is not a reduction step: chaikin, the default, subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.

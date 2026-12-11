@@ -209,7 +209,7 @@ plot(atlas)
 <p class="caption">Stage 2 --- simplified and smoothed.</p>
 </div>
 
-Roughly three quarters of the vertices are gone and the lobules read more clearly for it --- the flatmap is a schematic, so nothing is lost by drawing it as one.
+Most of the vertices are gone --- compare the two totals above --- and the lobules read more clearly for it. The flatmap is a schematic, so nothing is lost by drawing it as one.
 
 For 3D meshes, `decimate` controls quadric edge decimation (0–1, default 0.5).
 A value of 0.5 reduces the mesh to roughly half its original vertex count.
@@ -228,11 +228,11 @@ sort(unique(atlas_regions(atlas)))
 #>  [7] "vi"        "viib"      "viiia"     "viiib"     "x"
 ```
 
-`region_28` is the giveaway --- a midline strip the parcellation numbers but does not name. Drop it:
+`region 28` is the giveaway --- a midline strip the parcellation numbers but does not name. The pipeline sanitises `region`, so match it as it appears above, not as the source spells it. Drop it:
 
 
 ``` r
-atlas <- atlas_region_remove(atlas, "region_28", match_on = "region")
+atlas <- atlas_region_remove(atlas, "region 28", match_on = "region")
 ```
 
 Cerebellar atlases store hemisphere values `"left"`, `"right"` and `"midline"` — the vocabulary is closed, and `"vermis"` is not in it. The pipeline detects the hemisphere from region name prefixes like "Left I-IV", "Right Crus I" or "Vermis VI", and a vermis prefix is normalised to `"midline"`, which is what the vermis anatomically is.

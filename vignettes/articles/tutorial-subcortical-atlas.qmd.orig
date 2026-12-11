@@ -285,10 +285,15 @@ geometry, is a ring:
 ```{r}
 #| label: smooth-compare
 #| eval: !expr can_run
-count_rings <- function(atlas) {
+# Count only the context: the structures are smoothed by a separate call, so
+# including them would add the same constant to every column and flatten the
+# comparison. `group` restarts per view, so the view belongs in the key.
+count_context_rings <- function(atlas) {
+  polys <- atlas_polygons(atlas)
+  keep <- grepl(context_pattern(atlas), polys$label)
   sum(vapply(
-    atlas_polygons(atlas)$geometry,
-    function(p) nrow(unique(as.data.frame(p)[c("group", "subgroup")])),
+    polys$geometry[keep],
+    function(p) nrow(unique(as.data.frame(p)[c("view", "group", "subgroup")])),
     integer(1)
   ))
 }
@@ -303,22 +308,23 @@ both <- lapply(c(chaikin = "chaikin", close = "close"), function(m) {
 })
 
 c(
-  before = count_rings(aseg_simple),
-  vapply(both, count_rings, integer(1))
+  before = count_context_rings(aseg_simple),
+  vapply(both, count_context_rings, integer(1))
 )
 ```
 
-Chaikin keeps most of the rings. `close` keeps well under half, and the ones
-it loses are the narrow ones --- the sulci. The exact counts depend on the
-atlas, which is why they are printed rather than quoted here.
+Chaikin keeps most of the silhouette's rings; `close` keeps markedly fewer.
+A ring is a closed contour, so a lost ring is a notch that has closed up --
+which on this silhouette means a sulcus. The counts depend on the atlas and
+the smoothness, so they are printed rather than quoted.
 
 ```{r}
 #| label: plot-smooth-chaikin
 #| eval: !expr can_run
 #| fig-width: 7
 #| fig-height: 5
-#| fig-alt: "The cortex silhouette smoothed with chaikin, its sulcal notches still cut into the outline."
-#| fig-cap: "Chaikin --- the default. The outline is rounded and the folds are still there."
+#| fig-alt: "All four views after smoothing the silhouette with chaikin; its sulcal notches still cut into the outline."
+#| fig-cap: "Chaikin --- the default. The whole atlas is shown; look at the silhouette behind the structures, whose folds survive the rounding."
 plot(both$chaikin)
 ```
 
@@ -327,8 +333,8 @@ plot(both$chaikin)
 #| eval: !expr can_run
 #| fig-width: 7
 #| fig-height: 5
-#| fig-alt: "The same silhouette smoothed with close, its sulcal notches filled in so the outline reads as a solid blob."
-#| fig-cap: "`close` --- a smoother line, and that is the problem. The folds went with the staircase."
+#| fig-alt: "The same four views smoothed with close; the silhouette is thicker and its narrower notches have merged."
+#| fig-cap: "`close` --- a thicker, plainer silhouette. The broad folds remain; the narrow ones have closed up, which is what the ring count measures."
 plot(both$close)
 ```
 

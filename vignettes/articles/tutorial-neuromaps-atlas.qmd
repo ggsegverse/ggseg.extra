@@ -296,7 +296,7 @@ atlas_full <- create_cortical_from_neuromaps(
 #> ── Creating brain atlas "abagen_genepc1" from neuromaps ────────────────────────
 #> ℹ Input files: '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-L_feature.func.gii' and '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-R_feature.func.gii'
 #> ℹ Reading neuromaps annotation
-#> ✔ Reading neuromaps annotation [168ms]
+#> ✔ Reading neuromaps annotation [95ms]
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
@@ -307,11 +307,11 @@ atlas_full <- create_cortical_from_neuromaps(
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "medial"
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "superior"
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "inferior"
-#> ℹ Projecting mesh to 2D polygons✔ Projecting mesh to 2D polygons [15s]
+#> ℹ Projecting mesh to 2D polygons✔ Projecting mesh to 2D polygons [7.5s]
 #> 
 #> ✔ Temporary files removed
 #> ✔ Brain atlas created with 14 regions
-#> ℹ Pipeline completed [15.4s]
+#> ℹ Pipeline completed [7.7s]
 #> Warning: Atlas has 44142 vertices, against a budget of 14000 for 14 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
@@ -323,10 +323,10 @@ atlas_full <- atlas_full |>
 
 ## Post-processing
 
-The medial wall arrives as contextual geometry already: the pipeline keeps
-its outline but leaves it out of the palette, so it is drawn as a backdrop
-rather than coloured and counted as a parcel. You can see that in the palette
-above --- there is an entry per bin and none for `unknown`.
+Binning does not carry the medial wall through. The parcellation that comes
+off the surface has an `"unknown"` region, and the pipeline says so while it
+works --- but the binned atlas is built from the bins alone, so the medial
+wall is in neither `core` nor the geometry:
 
 
 ``` r
@@ -334,14 +334,16 @@ atlas_clean <- atlas_full
 
 "unknown" %in% atlas_regions(atlas_clean)
 #> [1] FALSE
-any(grepl("unknown", names(atlas_palette(atlas_clean))))
+any(grepl("unknown", atlas_labels(atlas_clean)))
 #> [1] FALSE
 ```
 
-So `atlas_region_contextual()` has nothing to do here, and says so if you
-call it. Reach for it on a parcellation that does colour its medial wall ---
-one read from an annotation file, say, where every label in the file becomes
-a parcel.
+So there is nothing here for `atlas_region_contextual()` to convert, and it
+will tell you as much if you call it. The verb earns its place on a
+parcellation that keeps its medial wall as a parcel --- one read straight
+from an annotation file, where every label in the file becomes a region ---
+and turns it into a backdrop: geometry kept, `core` row dropped, so it is
+drawn but neither coloured nor counted.
 
 ## Rendering the final atlas
 
