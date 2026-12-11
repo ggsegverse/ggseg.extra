@@ -277,17 +277,15 @@ plot(aseg_raw)
 
 `method = "chaikin"` is the default, and for the context it is the one to keep. `method = "close"` dilates and then erodes, which fills any hole narrower than the smoothing distance --- and on a cortex silhouette those holes are the sulci, so asking for it destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
 
-Rather than take that on trust, smooth the same silhouette both ways and count
-the closed contours that survive. Vertices are the wrong measure here --- both
-methods resample, so both land in the same range. What a sulcus is, to the
-geometry, is a ring:
+Rather than take that on trust, smooth the same silhouette both ways and
+count the closed contours that survive. A sulcus, to the geometry, is a ring;
+vertices will not show it, because both methods resample:
 
 ```{r}
 #| label: smooth-compare
 #| eval: !expr can_run
-# Count only the context: the structures are smoothed by a separate call, so
-# including them would add the same constant to every column and flatten the
-# comparison. `group` restarts per view, so the view belongs in the key.
+# Only the context, whose rings are what is at stake. `group` restarts per
+# view, so the view belongs in the key.
 count_context_rings <- function(atlas) {
   polys <- atlas_polygons(atlas)
   keep <- grepl(context_pattern(atlas), polys$label)
@@ -313,10 +311,9 @@ c(
 )
 ```
 
-Chaikin keeps most of the silhouette's rings; `close` keeps markedly fewer.
-A ring is a closed contour, so a lost ring is a notch that has closed up --
-which on this silhouette means a sulcus. The counts depend on the atlas and
-the smoothness, so they are printed rather than quoted.
+Chaikin keeps most of the silhouette's rings; `close` keeps markedly fewer,
+and a lost ring is a notch that has closed up. The two figures below show the
+same thing at publication size.
 
 ```{r}
 #| label: plot-smooth-chaikin

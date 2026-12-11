@@ -72,7 +72,7 @@ yeo7_raw <- create_cortical_from_annotation(
 #> ── Creating brain atlas "yeo7" ─────────────────────────────────────────────────
 #> ℹ Input files: '$FREESURFER_HOME/subjects/fsaverage5/label/lh.Yeo2011_7Networks_N1000.annot' and '$FREESURFER_HOME/subjects/fsaverage5/label/rh.Yeo2011_7Networks_N1000.annot'
 #> ℹ Reading annotation files
-#> ✔ Reading annotation files [109ms]
+#> ✔ Reading annotation files [861ms]
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
@@ -83,10 +83,10 @@ yeo7_raw <- create_cortical_from_annotation(
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "medial"
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "superior"
 #> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "inferior"
-#> ℹ Projecting mesh to 2D polygons✔ Projecting mesh to 2D polygons [5.9s]
+#> ℹ Projecting mesh to 2D polygons✔ Projecting mesh to 2D polygons [16.8s]
 #> 
 #> ✔ Brain atlas created with 14 regions
-#> ℹ Pipeline completed [6.1s]
+#> ℹ Pipeline completed [17.9s]
 #> Warning: Atlas has 21454 vertices, against a budget of 14000 for 14 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
@@ -225,10 +225,8 @@ network name joins to `region` and matches both hemispheres at once:
 
 
 ``` r
-# Key the table on the region as the pipeline leaves it. It sanitises the
-# annotation's "7Networks_1" to "7networks 1", so a table spelled the way the
-# annotation spells it matches nothing and `coalesce()` quietly keeps the
-# unsanitised names.
+# The pipeline sanitises `region`: the annotation's "7Networks_1" becomes
+# "7networks 1". Key the table on that.
 yeo7_metadata <- data.frame(
   network = c(
     "7networks 1", "7networks 2", "7networks 3", "7networks 4",
@@ -242,10 +240,10 @@ yeo7_metadata <- data.frame(
 
 core_with_meta <- atlas_core(yeo7_smooth) |>
   left_join(yeo7_metadata, by = c(region = "network")) |>
-  mutate(
-    display = coalesce(region_pretty, region),
-    region = display
-  ) |>
+  # Rename `region` only. `display` already holds the annotation's own name,
+  # and overwriting it with the new region would make it a copy of `region`,
+  # losing what it is for.
+  mutate(region = coalesce(region_pretty, region)) |>
   select(hemi, region, label, display)
 ```
 
@@ -274,17 +272,17 @@ yeo7
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi            region          label           display
-#> 1   left            visual lh_7Networks_1            visual
-#> 2   left       somatomotor lh_7Networks_2       somatomotor
-#> 3   left  dorsal attention lh_7Networks_3  dorsal attention
-#> 4   left ventral attention lh_7Networks_4 ventral attention
-#> 5   left            limbic lh_7Networks_5            limbic
-#> 6   left    frontoparietal lh_7Networks_6    frontoparietal
-#> 7   left           default lh_7Networks_7           default
-#> 8  right            visual rh_7Networks_1            visual
-#> 9  right       somatomotor rh_7Networks_2       somatomotor
-#> 10 right  dorsal attention rh_7Networks_3  dorsal attention
+#>     hemi            region          label     display
+#> 1   left            visual lh_7Networks_1 7Networks_1
+#> 2   left       somatomotor lh_7Networks_2 7Networks_2
+#> 3   left  dorsal attention lh_7Networks_3 7Networks_3
+#> 4   left ventral attention lh_7Networks_4 7Networks_4
+#> 5   left            limbic lh_7Networks_5 7Networks_5
+#> 6   left    frontoparietal lh_7Networks_6 7Networks_6
+#> 7   left           default lh_7Networks_7 7Networks_7
+#> 8  right            visual rh_7Networks_1 7Networks_1
+#> 9  right       somatomotor rh_7Networks_2 7Networks_2
+#> 10 right  dorsal attention rh_7Networks_3 7Networks_3
 #> ... with 4 more rows
 ```
 
