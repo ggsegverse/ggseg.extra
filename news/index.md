@@ -1,5 +1,14 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9176
+
+- Two tests passed `hemisphere` to
+  [`ggseg3d::ggseg3d()`](https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html)
+  for a tract and a subcortical atlas, where it is a formal of the
+  cortical method only. ggseg3d 2.1.2.9029 made an argument the atlas
+  type does not take an error instead of dropping it silently, so both
+  now fail.
+
 ## ggseg.extra 1.9.9.9174
 
 - `labels` now means atlas labels and nothing else. The regex selector
