@@ -88,6 +88,27 @@ jobs:
       - name: Audit every vignette against the package API
         run: Rscript dev/audit-tutorial-api.R
 
+      # A recipe that selects nothing is the failure mode these tutorials
+      # keep hitting: a pattern spelled the way the source spells it rather
+      # than the way the pipeline leaves it. The packages say so when it
+      # happens, and the committed output keeps the message, so this reads
+      # all nine -- including the four the build job below cannot rebuild.
+      #
+      # The build job greps the output it just produced for Error and
+      # Quitting. Neither fires for a selector that matched nothing, which
+      # is why a dead `atlas_region_remove()` and an all-NA metadata join
+      # both shipped.
+      - name: No committed tutorial output records a selector matching nothing
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='No (regions|labels|views|vertices) matched'
+          if grep -nEr "$pattern" vignettes/articles/*.qmd vignettes/*.Rmd; then
+            echo "::error::a tutorial's committed output records a selector that matched nothing; the recipe above it does not do what it says"
+            exit 1
+          fi
+          echo "no dead selectors in committed tutorial output"
+
   build:
     runs-on: ubuntu-latest
     container:
