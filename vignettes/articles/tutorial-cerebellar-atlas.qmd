@@ -235,9 +235,9 @@ sort(unique(atlas_regions(atlas)))
 atlas <- atlas_region_remove(atlas, "region_28", match_on = "region")
 ```
 
-Cerebellar atlases use hemisphere values `"left"`, `"right"`, and `"vermis"` — the pipeline detects these from region name prefixes like "Left I-IV", "Right Crus I", or "Vermis VI".
+Cerebellar atlases store hemisphere values `"left"`, `"right"` and `"midline"` — the vocabulary is closed, and `"vermis"` is not in it. The pipeline detects the hemisphere from region name prefixes like "Left I-IV", "Right Crus I" or "Vermis VI", and a vermis prefix is normalised to `"midline"`, which is what the vermis anatomically is.
 A label whose name says none of these is filed under `"midline"`.
-When the names can't be relied on, pass `input_lut` as a data.frame with a `hemi` column: a value there (`"left"`, `"right"`, `"vermis"` or `"midline"`) is used instead of the name, a row left `NA` is still read from its name, and anything else is an error.
+When the names can't be relied on, pass `input_lut` as a data.frame with a `hemi` column: a value there is used instead of the name, a row left `NA` is still read from its name, and anything else is an error. `"vermis"` is accepted there as an input alias and stored as `"midline"`.
 The `region` column has the hemisphere prefix stripped and the remainder sanitised, so you get `I_IV` and `CrusI` rather than "Left I-IV" and "Right Crus I".
 
 ## Visualization

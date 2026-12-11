@@ -366,7 +366,7 @@ These four numbers --- two thresholds and two smoothing strengths --- are the on
 
 ## Adding metadata
 
-The raw labels are technical identifiers like "Left-Thalamus-Proper."
+The raw labels are technical identifiers like "Left-Thalamus."
 Join human-readable names and structural groupings:
 
 
@@ -386,7 +386,7 @@ normalize_region <- function(x) {
 
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus-Proper", "Caudate", "Putamen", "Pallidum",
+    "Thalamus", "Caudate", "Putamen", "Pallidum",
     "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
     "Brain-Stem"
   ),
@@ -445,7 +445,7 @@ aseg
 #> ✔ ggseg3d (meshes)
 #> ────────────────────────────────────────────────────────────────────────────────
 #>    hemi            region               label     structure
-#> 1  left          thalamus       Left-Thalamus          <NA>
+#> 1  left          thalamus       Left-Thalamus  diencephalon
 #> 2  left           caudate        Left-Caudate basal ganglia
 #> 3  left           putamen        Left-Putamen basal ganglia
 #> 4  left          pallidum       Left-Pallidum basal ganglia
@@ -474,7 +474,7 @@ sort(atlas_labels(aseg))
 table(atlas_core(aseg)$structure)
 #> 
 #> basal ganglia     brainstem  diencephalon        limbic 
-#>             8             1             2             4
+#>             8             1             4             4
 ```
 
 

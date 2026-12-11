@@ -194,15 +194,24 @@ atlas_full <- atlas_full |>
 
 ## Post-processing
 
-The "unknown" region (medial wall) renders as a filled region by default.
-Convert it to a background outline with `atlas_region_contextual()`:
+The medial wall arrives as contextual geometry already: the pipeline keeps
+its outline but leaves it out of the palette, so it is drawn as a backdrop
+rather than coloured and counted as a parcel. You can see that in the palette
+above --- there is an entry per bin and none for `unknown`.
 
 ```{r}
 #| label: postprocessing
 #| eval: !expr can_run
-atlas_clean <- atlas_full |>
-  atlas_region_contextual("unknown", match_on = "label")
+atlas_clean <- atlas_full
+
+"unknown" %in% atlas_regions(atlas_clean)
+any(grepl("unknown", names(atlas_palette(atlas_clean))))
 ```
+
+So `atlas_region_contextual()` has nothing to do here, and says so if you
+call it. Reach for it on a parcellation that does colour its medial wall ---
+one read from an annotation file, say, where every label in the file becomes
+a parcel.
 
 ## Rendering the final atlas
 

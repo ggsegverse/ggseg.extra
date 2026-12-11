@@ -338,7 +338,7 @@ These four numbers --- two thresholds and two smoothing strengths --- are the on
 
 ## Adding metadata
 
-The raw labels are technical identifiers like "Left-Thalamus-Proper."
+The raw labels are technical identifiers like "Left-Thalamus."
 Join human-readable names and structural groupings:
 
 ```{r}
@@ -359,7 +359,7 @@ normalize_region <- function(x) {
 
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus-Proper", "Caudate", "Putamen", "Pallidum",
+    "Thalamus", "Caudate", "Putamen", "Pallidum",
     "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
     "Brain-Stem"
   ),

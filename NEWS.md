@@ -7,6 +7,16 @@
 - The subcortical and wholebrain tutorials asked for solid rounding in prose
   while calling `atlas_smooth()` with no `method`, so since that release they
   had been getting `chaikin`. Both now name `"close"`.
+- All eight pre-compiled tutorials are re-knitted, so their output is what the
+  current code produces.
+- The subcortical tutorial's metadata join matched `"Thalamus-Proper"`,
+  FreeSurfer's pre-7.0 name, against a region now called `thalamus`, and the
+  tutorial showed its own `structure = NA`.
+- The neuromaps tutorial no longer calls `atlas_region_contextual()` on a
+  medial wall the pipeline already made contextual, which matched nothing and
+  captured the warning as output. It demonstrates the actual state instead.
+- The cerebellar tutorial no longer calls `"vermis"` a stored `hemi` value.
+  The vocabulary is left/right/midline/NA; vermis is an input alias.
 
 # ggseg.extra 1.9.9.9178
 
