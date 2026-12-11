@@ -74,23 +74,23 @@ atlas
 #> ── suit_lobules ggseg atlas ────────────────────────────────────────────────────
 #> Type: cerebellar
 #> Regions: 11
-#> Hemispheres: left, right, vermis, midline
+#> Hemispheres: left, right, midline
 #> Views: flatmap
 #> Palette: ✔
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>      hemi region       label
-#> 1    left   I_IV   left_I_IV
-#> 2   right   I_IV  right_I_IV
-#> 3    left      V      left_V
-#> 4   right      V     right_V
-#> 5    left     VI     left_VI
-#> 6  vermis     VI   vermis_VI
-#> 7   right     VI    right_VI
-#> 8    left  CrusI  left_CrusI
-#> 9   right  CrusI right_CrusI
-#> 10   left CrusII left_CrusII
+#>       hemi region       label display
+#> 1     left   i iv   left_I_IV    I_IV
+#> 2    right   i iv  right_I_IV    I_IV
+#> 3     left      v      left_V       V
+#> 4    right      v     right_V       V
+#> 5     left     vi     left_VI      VI
+#> 6  midline     vi  midline_VI      VI
+#> 7    right     vi    right_VI      VI
+#> 8     left  crusi  left_CrusI   CrusI
+#> 9    right  crusi right_CrusI   CrusI
+#> 10    left crusii left_CrusII  CrusII
 #> ... with 17 more rows
 ```
 
@@ -189,14 +189,14 @@ Tidying them is a separate post-processing step in two parts — `atlas_simplify
 
 ``` r
 sum(count_vertices(atlas))
-#> [1] 9463
+#> [1] 10406
 
 atlas <- atlas |>
   atlas_simplify(keep = 0.2, exclude = context_pattern) |>
   atlas_smooth(exclude = context_pattern)
 
 sum(count_vertices(atlas))
-#> [1] 2627
+#> [1] 3868
 ```
 
 
@@ -224,8 +224,8 @@ The same post-processing tools from the other tutorials work here. What needs re
 
 ``` r
 sort(unique(atlas_regions(atlas)))
-#>  [1] "CrusI"     "CrusII"    "I_IV"      "IX"        "region_28" "V"        
-#>  [7] "VI"        "VIIb"      "VIIIa"     "VIIIb"     "X"
+#>  [1] "crusi"     "crusii"    "i iv"      "ix"        "region 28" "v"        
+#>  [7] "vi"        "viib"      "viiia"     "viiib"     "x"
 ```
 
 `region_28` is the giveaway --- a midline strip the parcellation numbers but does not name. Drop it:
