@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9178
+
+- Spelling failures fail `R CMD check`. `tests/spelling.R` ran with
+  `error = FALSE` and this package has no `spelling.Rout.save`, so a
+  misspelling was printed and the test passed.
+
 # ggseg.extra 1.9.9.9177
 
 - An interrupted rebuild no longer ships the previous run's atlas. A step's
