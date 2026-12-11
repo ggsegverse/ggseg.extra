@@ -120,7 +120,7 @@ describe("create_tract_from_tractography", {
     )
 
     expect_no_error({
-      p <- ggseg3d::ggseg3d(atlas = atlas, hemisphere = "subcort")
+      p <- ggseg3d::ggseg3d(atlas = atlas)
     })
   })
 })
