@@ -1,5 +1,18 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9177
+
+- An interrupted rebuild no longer ships the previous run’s atlas. A
+  step’s signature was written before the step ran, so output
+  half-written over a previous successful run looked complete and
+  current to the next run. The signature is now recorded when the output
+  is written.
+- [`create_cerebellar_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cerebellar_from_volume.md)
+  signs `input_lut`, so editing a region name or a colour rebuilds
+  instead of shipping the previous labels.
+- A cerebellar rebuild that finds no deep nuclei removes the previous
+  run’s `deep_data.rds` instead of leaving it to be merged back in.
+
 ## ggseg.extra 1.9.9.9176
 
 - Two tests passed `hemisphere` to

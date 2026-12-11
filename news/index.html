@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9176</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9177</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,13 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9177" id="ggsegextra-1999177">ggseg.extra 1.9.9.9177<a class="anchor" aria-label="anchor" href="#ggsegextra-1999177"></a></h2>
+<ul><li>An interrupted rebuild no longer ships the previous run’s atlas. A step’s signature was written before the step ran, so output half-written over a previous successful run looked complete and current to the next run. The signature is now recorded when the output is written.</li>
+<li>
+<code><a href="../reference/create_cerebellar_from_volume.html">create_cerebellar_from_volume()</a></code> signs <code>input_lut</code>, so editing a region name or a colour rebuilds instead of shipping the previous labels.</li>
+<li>A cerebellar rebuild that finds no deep nuclei removes the previous run’s <code>deep_data.rds</code> instead of leaving it to be merged back in.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9176" id="ggsegextra-1999176">ggseg.extra 1.9.9.9176<a class="anchor" aria-label="anchor" href="#ggsegextra-1999176"></a></h2>
 <ul><li>Two tests passed <code>hemisphere</code> to <code><a href="https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html" class="external-link">ggseg3d::ggseg3d()</a></code> for a tract and a subcortical atlas, where it is a formal of the cortical method only. ggseg3d 2.1.2.9029 made an argument the atlas type does not take an error instead of dropping it silently, so both now fail.</li>
