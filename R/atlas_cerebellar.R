@@ -845,35 +845,31 @@ split_cerebellar_surface_deep <- function(atlas_data, config) {
 #' @noRd
 merge_deep_into_components <- function(components, deep_data, dir) {
   if (is.null(deep_data) || nrow(deep_data) == 0) {
-    # deep_data.rds is written by this step but is not one of the files
-    # load_or_run_step() tracks, because it only exists when the parcellation
-    # has deep nuclei. So a rerun that finds none has to remove the previous
-    # run's copy: left behind it stays stamped and current, and the next
-    # cache-reusing run merges nuclei the lookup table no longer declares
-    # into a core rebuilt without them.
+    # Written by this step but not tracked by load_or_run_step(), so a rerun
+    # that finds no nuclei has to remove the previous run's copy itself.
     unlink(as.character(fs::path(dir, "deep_data.rds")))
+    return(components)
   }
-  if (!is.null(deep_data) && nrow(deep_data) > 0) {
-    deep_columns <- intersect(
-      c("hemi", "region", "label", "display"),
-      names(deep_data)
-    )
-    deep_core <- dplyr::distinct(deep_data[deep_columns])
-    deep_core <- core_with_display(
-      deep_core,
-      source = source_name(deep_core$label)
-    )
-    components$core <- rbind(components$core, deep_core)
 
-    deep_colours <- stats::setNames(deep_data$colour, deep_data$label)
-    deep_colours <- deep_colours[!duplicated(names(deep_colours))]
-    # Uncoloured nuclei stay NA rather than take invented colours.
-    if (!is.null(components$palette)) {
-      components$palette <- c(components$palette, deep_colours)
-    }
+  deep_columns <- intersect(
+    c("hemi", "region", "label", "display"),
+    names(deep_data)
+  )
+  deep_core <- dplyr::distinct(deep_data[deep_columns])
+  deep_core <- core_with_display(
+    deep_core,
+    source = source_name(deep_core$label)
+  )
+  components$core <- rbind(components$core, deep_core)
 
-    save_cache_rds(dir, deep_data.rds = deep_data)
+  deep_colours <- stats::setNames(deep_data$colour, deep_data$label)
+  deep_colours <- deep_colours[!duplicated(names(deep_colours))]
+  # Uncoloured nuclei stay NA rather than take invented colours.
+  if (!is.null(components$palette)) {
+    components$palette <- c(components$palette, deep_colours)
   }
+
+  save_cache_rds(dir, deep_data.rds = deep_data)
 
   components
 }

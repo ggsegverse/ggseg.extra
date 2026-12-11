@@ -166,10 +166,8 @@ stamp_cache_files <- function(files) {
 # What each step is being built from, until its output exists to attach it to.
 pending_signatures <- new.env(parent = emptyenv())
 
-# The register is keyed on paths, and the two sides spell them differently:
-# callers build `files` with `fs::path()`, which collapses a doubled
-# separator, while a plain `file.path()` keeps it. Normalising both sides
-# means a held signature is still found when its output is written.
+# `fs::path()` collapses a doubled separator and `file.path()` keeps it, and
+# macOS tempdir() produces one, so the two spellings of the same path differ.
 signature_key <- function(files) {
   as.character(fs::path_norm(files))
 }
@@ -204,17 +202,8 @@ commit_pending_signatures <- function(files) {
     signature_key(files),
     ls(pending_signatures, all.names = TRUE)
   )
-  if (length(held) == 0L) {
-    return(invisible(character()))
-  }
-  for (signature in unique(mget(held, envir = pending_signatures))) {
-    matching <- held[vapply(
-      mget(held, envir = pending_signatures),
-      identical,
-      logical(1),
-      y = signature
-    )]
-    record_step_signature(matching, signature)
+  for (key in held) {
+    record_step_signature(key, get(key, envir = pending_signatures))
   }
   rm(list = held, envir = pending_signatures)
   invisible(held)

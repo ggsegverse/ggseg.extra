@@ -8,9 +8,6 @@
   name or a colour rebuilds instead of shipping the previous labels.
 - A cerebellar rebuild that finds no deep nuclei removes the previous run's
   `deep_data.rds` instead of leaving it to be merged back in.
-- Note for anyone mid-build: every step signature includes the package
-  version, so upgrading invalidates existing step caches. Continue a partial
-  build by including the step in `steps`.
 
 # ggseg.extra 1.9.9.9176
 

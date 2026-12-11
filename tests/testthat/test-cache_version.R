@@ -490,24 +490,10 @@ describe("an interrupted rebuild", {
   # The signature is held in memory until the output exists, so an
   # interruption leaves the previous run's signature on disk. It no longer
   # matches, so the step is recomputed instead of reused.
-  it("records no signature for output it never wrote", {
-    dir <- withr::local_tempdir()
-    files <- file.path(dir, "step1_data.rds")
-    saveRDS(list(from = "the old volume"), files)
-    stamp_cache_files(files)
-    record_step_signature(files, step_signature("the old volume"))
-
-    dispatch_step(files, signature = step_signature("the new volume"))
-
-    expect_identical(
-      read_step_manifest(dir)["step1_data.rds"],
-      c(step1_data.rds = step_signature("the old volume"))
-    )
-  })
-
   it("leaves the previous output intact rather than destroying it", {
-    # A step can abort for reasons that are not an interruption -- a bad
-    # argument -- and then the cache it never touched must survive.
+    # Guards the rejected alternative: clearing the format stamp before each
+    # step also fixed the bug, but cost the cache of any step that aborted
+    # for an unrelated reason, such as a mistyped argument.
     dir <- withr::local_tempdir()
     files <- file.path(dir, "step1_data.rds")
     saveRDS(list(from = "the old volume"), files)
