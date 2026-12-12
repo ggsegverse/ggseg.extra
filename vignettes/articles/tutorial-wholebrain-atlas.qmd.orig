@@ -7,6 +7,15 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+```{r}
+#| label: setup
+#| include: false
+can_run <- set_tutorial_options()
+ho_volume <- tutorial_ho_volume()
+can_build <- can_run && !is.null(ho_volume)
+output_dir <- file.path(tempdir(), "ho_tutorial")
+```
+
 Most volumetric brain parcellations don't care about the cortical/subcortical boundary.
 They label everything in one file — gyri, nuclei, white matter tracts, ventricles — using a single set of integer IDs.
 The Harvard-Oxford atlas is a classic example: 48 cortical regions and 17 subcortical structures packed into one NIfTI volume.
@@ -22,11 +31,30 @@ It covers the parts that trip people up: label ID conflicts, the cortical/subcor
 ## What you need
 
 - FreeSurfer installed with the `fsaverage5` subject
-- The Harvard-Oxford combined atlas volume (available from [NeuroVault collection 262](https://neurovault.org/collections/262/))
+- The Harvard-Oxford *combined* atlas volume
+
+The combined volume is the one to be careful about. An FSL install ships
+Harvard-Oxford as two files, cortical and subcortical, and this tutorial is
+about the single-file case. The combined image lives in [NeuroVault collection
+262](https://neurovault.org/collections/262/) and is 560 KB:
+
+```{r}
+#| label: download
+#| eval: false
+url <- paste0(
+  "https://neurovault.org/media/images/262/",
+  "HarvardOxford-cort_and_sub-maxprob-thr25-1mm.nii.gz.nii.gz"
+)
+ho_volume <- file.path(tempdir(), "ho_combined.nii.gz")
+download.file(url, ho_volume, mode = "wb")
+```
+
+The doubled `.nii.gz` is not a typo: the upload kept its filename and
+NeuroVault appended its own extension.
 
 ```{r}
 #| label: what-you-need
-#| eval: false
+#| eval: !expr can_build
 library(ggseg.extra)
 library(RNifti)
 library(dplyr)
@@ -45,8 +73,8 @@ Adding 200 to every subcortical ID puts them safely out of the way:
 
 ```{r}
 #| label: the-label-id-problem
-#| eval: false
-vol <- readNifti("data-raw/HarvardOxford-cort_and_sub-maxprob-thr25-1mm.nii.gz")
+#| eval: !expr can_build
+vol <- readNifti(ho_volume)
 arr <- as.array(vol)
 
 subcort_orig_ids <- c(3:11, 14:21)
@@ -60,7 +88,8 @@ for (idx in 101:148) {
   remapped[arr == idx] <- idx
 }
 
-remapped_path <- "data-raw/ho_combined_remapped.nii.gz"
+dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+remapped_path <- file.path(output_dir, "ho_combined_remapped.nii.gz")
 writeNifti(asNifti(remapped, reference = vol), remapped_path)
 ```
 
@@ -76,7 +105,7 @@ There are three ways to tell it (see the function documentation for the full pri
 
 ```{r}
 #| label: building-a-lookup-table
-#| eval: false
+#| eval: !expr can_build
 subcortical_labels <- c(
   "Left Lateral Ventricle", "Left Thalamus", "Left Caudate",
   "Left Putamen", "Left Pallidum", "Brain-Stem",
@@ -157,7 +186,7 @@ When you don't — a fine-grained parcellation with hundreds of numbered parcels
 ```{r}
 #| label: building-a-lookup-table-2
 #| eval: false
-lut <- lut_classify_anatomy("data-raw/ho_combined_remapped.nii.gz", lut)
+lut <- lut_classify_anatomy(remapped_path, lut)
 table(lut$type)
 ```
 
@@ -183,7 +212,7 @@ That is a safety net, not the recommended route: it paints a table nobody review
 #| label: when-the-release-ships
 #| eval: false
 lut <- lut_generate_colors(lut, by = "type")
-write_lut(lut, "data-raw/my_atlas_LUT.txt")
+write_lut(lut, "my_atlas_LUT.txt")
 ```
 
 Colours are assigned per structure rather than per region, so a structure's two hemispheres share one — the way FreeSurfer's own tables do.
@@ -198,12 +227,12 @@ Instead, run steps 1–2 first to project the volume onto the surface and classi
 
 ```{r}
 #| label: the-twopass-verification-workflow
-#| eval: false
+#| eval: !expr can_build
 result <- create_wholebrain_from_volume(
   input_volume = remapped_path,
   input_lut = lut,
   atlas_name = "ho",
-  output_dir = "data-raw",
+  output_dir = output_dir,
   steps = 1:2
 )
 
@@ -222,8 +251,14 @@ Once the split looks right, run the full pipeline.
 
 ## Running the full pipeline
 
+It is worth watching while it works, so set up progress reporting and
+parallelism first. This belongs in an interactive session rather than in a
+script that knits a document: `handlers(global = TRUE)` installs a global
+calling handler, which errors when something else is already handling
+conditions — knitr, for one.
+
 ```{r}
-#| label: running-the-full-pipeline
+#| label: progress-setup
 #| eval: false
 library(progressr)
 library(future)
@@ -231,17 +266,22 @@ library(future)
 plan(multicore, workers = 4)
 handlers("cli")
 handlers(global = TRUE)
+```
 
+[System setup](../articles/system-setup.html) goes into which `plan()` is
+worth using for which pipeline.
+
+```{r}
+#| label: running-the-full-pipeline
+#| eval: !expr can_build
 ho <- create_wholebrain_from_volume(
   input_volume = remapped_path,
   input_lut = lut,
   atlas_name = "ho",
-  output_dir = "data-raw",
+  output_dir = output_dir,
   skip_existing = FALSE,
   cleanup = FALSE
 )
-
-plan(sequential)
 ```
 
 The pipeline does up to five things in sequence:
@@ -256,6 +296,23 @@ The pipeline does up to five things in sequence:
 The result is a named list with `$cortical`, `$subcortical`, and `$cerebellar` — up to three separate `ggseg_atlas` objects.
 Any element is `NULL` if no labels of that type were found (or if the corresponding step was skipped).
 
+### The message about `unknown` rows
+
+Projection assigns every vertex the best label it can find, and a combined volume does not reach all of them.
+Harvard-Oxford stops at the cortical ribbon, so the medial wall gets no label, and the pipeline keeps it as geometry named `unknown` on each hemisphere — a hole in the medial view would be worse.
+
+Building that hemisphere's data trips the check `ggseg_atlas()` runs on any atlas with a backdrop in `$core`, so the message above is about an atlas mid-pipeline, not the one you are handed:
+
+```{r}
+#| label: unknown-already-context
+#| eval: !expr can_build
+grep("unknown", atlas_regions(ho$cortical), value = TRUE)
+grep("unknown", unique(atlas_sf(ho$cortical)$label), value = TRUE)
+```
+
+No region, but the geometry is there: the pipeline has already done what the message asks for.
+Nothing for you to do.
+
 ## Cerebellar labels in the mix
 
 Some whole-brain parcellations include cerebellar regions alongside cortical and subcortical structures — the Buckner atlas and Schaefer+Melbourne combined parcellations are common examples.
@@ -266,13 +323,24 @@ Classification works the same way as the cortical/subcortical split: you can mar
 ```{r}
 #| label: cerebellar-labels-in-the
 #| eval: false
+# Harvard-Oxford has no cerebellar structures, so these ten stand in for a
+# parcellation that does.
+cerebellar_labels <- c(
+  "Left I-IV", "Right I-IV", "Left V", "Right V", "Left VI",
+  "Vermis VI", "Right VI", "Left Crus I", "Vermis Crus I", "Right Crus I"
+)
+
+n_all <- length(subcortical_labels) +
+  length(cortical_labels) +
+  length(cerebellar_labels)
+
 lut <- data.frame(
   idx = c(subcort_remapped_ids, 101:148, 301:310),
   label = c(subcortical_labels, cortical_labels, cerebellar_labels),
-  R = sample(50:220, n, replace = TRUE),
-  G = sample(50:220, n, replace = TRUE),
-  B = sample(50:220, n, replace = TRUE),
-  A = rep(255L, n),
+  R = sample(50:220, n_all, replace = TRUE),
+  G = sample(50:220, n_all, replace = TRUE),
+  B = sample(50:220, n_all, replace = TRUE),
+  A = rep(255L, n_all),
   type = c(
     rep("subcortical", length(subcortical_labels)),
     rep("cortical", length(cortical_labels)),
@@ -294,7 +362,7 @@ result <- create_wholebrain_from_volume(
   input_volume = remapped_path,
   input_lut = lut,
   atlas_name = "ho",
-  output_dir = "data-raw",
+  output_dir = output_dir,
   steps = 1:2
 )
 
@@ -346,12 +414,22 @@ Simplify the contours for faster plotting using topology-preserving simplificati
 
 ```{r}
 #| label: postprocessing
-#| eval: false
+#| eval: !expr can_build
 ho_cort <- ho$cortical |>
   atlas_simplify(keep = 0.05)
 
 ho_sub <- ho$subcortical |>
   atlas_simplify(keep = 0.05)
+```
+
+```{r}
+#| label: plot-cortical
+#| eval: !expr can_build
+#| fig-width: 10
+#| fig-height: 6
+#| fig-alt: "Harvard-Oxford cortical parcellation on the fsaverage5 surface, 48 coloured regions across lateral, medial, inferior and superior views."
+#| fig-cap: "The cortical half, projected from the volume onto the surface."
+plot(ho_cort)
 ```
 
 Lower `keep` values produce simpler polygons with fewer vertices — important for keeping atlas file sizes manageable.
@@ -367,12 +445,22 @@ Addressing them separately costs two more lines and is the difference between a 
 
 ```{r}
 #| label: postprocessing-backdrop
-#| eval: false
+#| eval: !expr can_build
 ho_sub <- ho$subcortical |>
   atlas_simplify(keep = 0.5, pattern = "^cortex") |>
   atlas_smooth(smoothness = 0.35, pattern = "^cortex", method = "chaikin") |>
   atlas_simplify(keep = 0.25, exclude = "^cortex") |>
   atlas_smooth(smoothness = 0.4, exclude = "^cortex", method = "close")
+```
+
+```{r}
+#| label: plot-subcortical
+#| eval: !expr can_build
+#| fig-width: 10
+#| fig-height: 6
+#| fig-alt: "Harvard-Oxford subcortical structures across axial, coronal and sagittal views, drawn in front of a faint cortex silhouette."
+#| fig-cap: "The subcortical half, with the silhouette polished apart from the structures."
+plot(ho_sub)
 ```
 
 `chaikin` rounds by moving vertices rather than dilating, so it takes the voxel staircase off the outline and leaves every sulcus open.
@@ -382,24 +470,23 @@ You can also remove unwanted regions from the subcortical atlas (ventricles, whi
 
 ```{r}
 #| label: postprocessing-2
-#| eval: false
+#| eval: !expr can_build
 ho_sub <- ho_sub |>
   atlas_region_remove("Ventricle", match_on = "label")
 ```
 
 ## Structuring atlas metadata
 
-Before saving, clean up region names and add grouping columns.
-The [post-processing vignette](post-processing.html) covers this in detail — the key idea is that `label` stays machine-readable (matching the source parcellation) while `region` becomes human-readable for plot legends.
+The [post-processing vignette](post-processing.html) covers this in detail — the key idea is that `label` stays machine-readable, matching the source parcellation, while `region` is what a plot legend shows.
 
-The Harvard-Oxford atlas is a good example of both:
+The pipeline has already done the first half of that job.
+It derives `region` from your table's labels: in lower case, hemisphere taken off, underscores turned into spaces.
+`Left_Thalamus` and `Right_Thalamus` both arrive as region `thalamus`, and the label keeps the side.
 
 ```{r}
 #| label: structuring-atlas-metadata
-#| eval: false
-ho_cort <- ho_cort |>
-  atlas_region_rename("Left |Right ", "") |>
-  atlas_region_rename("-", " ")
+#| eval: !expr can_build
+head(atlas_regions(ho_cort), 4)
 
 subcort_metadata <- data.frame(
   region = c("thalamus", "caudate", "putamen", "pallidum",
@@ -415,6 +502,9 @@ ho_sub <- ho_sub |>
 ```
 
 `atlas_core_add()` (from ggseg.formats) does a left join into `$core` and rebuilds the atlas in one step — no need to manually reconstruct with `ggseg_atlas()`.
+It joins on `region`, so those lowercase names are the keys to write in your own table.
+
+What is left to do by hand is the half the pipeline cannot guess: grouping columns like `structure` above, and any renaming the parcellation deserves that its own labels do not spell out.
 
 ## Saving
 
