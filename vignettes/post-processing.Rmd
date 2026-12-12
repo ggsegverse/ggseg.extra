@@ -391,19 +391,25 @@ context, firmly and `"close"` for the core.
 
 ## Rebuilding the atlas
 
-After modifying components directly (e.g., editing `atlas_core()` by hand), reconstruct the atlas with `ggseg_atlas()` to ensure consistency:
+Put a modified `core` back with `set_atlas_core()`, which returns the same
+atlas with the new table in it:
 
 ```{r}
 #| label: rebuild
 #| eval: false
-atlas <- ggseg_atlas(
-  atlas = atlas_name(atlas),
-  type = atlas_type(atlas),
-  palette = atlas_palette(atlas),
-  core = modified_core,
-  data = atlas_data(atlas)
-)
+atlas <- set_atlas_core(atlas, modified_core)
 ```
+
+Reaching for `ggseg_atlas()` instead works, but it builds a *new* atlas from
+the arguments you pass, and it takes more than the four above: an atlas also
+carries `space` and `provenance`. Leave them out and they are gone --- and
+`space` is what lets `ggseg3d::add_atlas()` refuse to draw two atlases that
+do not agree about where they are.
+
+Better still, most edits do not need the table taken out at all.
+[`atlas_core_add()`][ggseg.formats::atlas_core_add] joins metadata onto it,
+and the `atlas_region_*()` verbs rename, drop and reclassify regions, each
+returning the atlas intact.
 
 The constructor validates that core, palette, and geometry data are consistent.
 

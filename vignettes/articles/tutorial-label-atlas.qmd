@@ -182,19 +182,19 @@ Clean up region names:
 
 
 ``` r
-core_clean <- atlas_core(ba_atlas) |>
-  # The pipeline has already turned "lh.BA1_exvivo.label" into region
-  # "ba1 exvivo"; what is left to drop is the suffix, with the space the
-  # sanitiser put there.
-  mutate(region = gsub(" exvivo$", "", region))
-
-ba_atlas <- ggseg_atlas(
-  atlas = atlas_name(ba_atlas),
-  type = atlas_type(ba_atlas),
-  palette = atlas_palette(ba_atlas),
-  core = core_clean,
-  data = atlas_data(ba_atlas)
+# The pipeline has already turned "lh.BA1_exvivo.label" into region
+# "ba1 exvivo"; what is left to drop is the suffix, with the space the
+# sanitiser put there. `atlas_region_rename()` edits `region` and hands the
+# atlas back, so nothing else about it has to be rebuilt.
+ba_atlas <- atlas_region_rename(
+  ba_atlas,
+  " exvivo$",
+  "",
+  match_on = "region"
 )
+
+sort(unique(atlas_regions(ba_atlas)))
+#> [1] "ba1"  "ba2"  "ba3a" "ba3b" "ba44" "ba45" "ba4a" "ba4p" "ba6"
 ```
 
 
