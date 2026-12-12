@@ -188,10 +188,12 @@ network name joins to `region` and matches both hemispheres at once:
 ```{r}
 #| label: metadata
 #| eval: !expr can_run
+# The pipeline sanitises `region`: the annotation's "7Networks_1" becomes
+# "7networks 1". Key the table on that.
 yeo7_metadata <- data.frame(
-  region = c(
-    "7Networks_1", "7Networks_2", "7Networks_3", "7Networks_4",
-    "7Networks_5", "7Networks_6", "7Networks_7"
+  network = c(
+    "7networks 1", "7networks 2", "7networks 3", "7networks 4",
+    "7networks 5", "7networks 6", "7networks 7"
   ),
   region_pretty = c(
     "visual", "somatomotor", "dorsal attention",
@@ -200,9 +202,12 @@ yeo7_metadata <- data.frame(
 )
 
 core_with_meta <- atlas_core(yeo7_smooth) |>
-  left_join(yeo7_metadata, by = "region") |>
+  left_join(yeo7_metadata, by = c(region = "network")) |>
+  # Rename `region` only. `display` already holds the annotation's own name,
+  # and overwriting it with the new region would make it a copy of `region`,
+  # losing what it is for.
   mutate(region = coalesce(region_pretty, region)) |>
-  select(hemi, region, label)
+  select(hemi, region, label, display)
 ```
 
 ## Rebuilding the atlas

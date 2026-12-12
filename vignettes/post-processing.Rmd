@@ -314,16 +314,17 @@ atlas <- atlas_simplify(atlas, keep = 0.3, pattern = context_pattern)
 
 ### Rounding off the staircase
 
-`atlas_smooth()` rounds voxel-edge stair-steps. Its default `method =
-"close"` is a morphological closing, which rounds solid shapes well but
-**fills holes narrower than the smoothing distance** --- on a thin cortical
-ribbon that erases the sulci. Use `"chaikin"` when the geometry has holes
-worth keeping:
+`atlas_smooth()` rounds voxel-edge stair-steps. Its default
+`method = "chaikin"` cuts corners, which preserves holes -- on a thin
+cortical ribbon, the sulci. `method = "close"` is a morphological closing
+instead: it rounds solid shapes more smoothly but **fills holes narrower than
+the smoothing distance**, so reach for it on compact structures and not on a
+ribbon:
 
 ```{r}
 #| label: smooth
 #| eval: false
-atlas <- atlas_smooth(atlas, smoothness = 0.4)
+atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "close")
 
 atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "chaikin",
                       pattern = context_pattern)
@@ -345,7 +346,7 @@ both with the same settings and the ribbon loses its sulci and flattens into a
 blob, which is the one thing the context was there to avoid.
 
 Polish them separately --- the context gently and with `"chaikin"`, the
-structures more firmly and with the default `"close"`. That is two
+structures more firmly and with `method = "close"`. That is two
 `atlas_polish()` calls, one selecting the context and one excluding it:
 
 ```{r}
@@ -358,7 +359,12 @@ atlas <- atlas |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each of those four numbers is answering a question about the geometry it
@@ -374,7 +380,7 @@ applies to:
     adjacent sulci merge.
 -   The structures keep a quarter of their vertices. A solid nucleus has no
     interior rings at risk, so it takes the firmer simplification.
--   The structures are smoothed with the default `"close"`, a touch harder
+-   The structures are smoothed with `method = "close"`, a touch harder
     than the context, so they read as smooth shapes rather than as traced
     voxels.
 
@@ -423,7 +429,12 @@ atlas <- atlas_raw |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each step is a pure transformation --- pipe them together, inspect the result, adjust as needed.

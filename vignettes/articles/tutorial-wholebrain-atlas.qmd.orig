@@ -360,7 +360,7 @@ The right value depends on your atlas: parcellations with many small regions nee
 ### Polish the backdrop apart from the parcels
 
 The subcortical atlas is two kinds of geometry in one object, and one setting cannot serve both.
-The structures are small and compact and carry no detail worth keeping, so they simplify hard and want `atlas_smooth()`'s default `close`, which is what rounds a marching-squares parcel into a recognisable nucleus.
+The structures are small and compact and carry no detail worth keeping, so they simplify hard and want `atlas_smooth(method = "close")`, which is what rounds a marching-squares parcel into a recognisable nucleus. It is not the default; `chaikin` is.
 The `cortex` silhouette is the opposite: what makes it read as a brain is its sulcal and gyral shape, which is fine-scale detail, and its holes.
 Simplified as hard as a parcel the gyral crowns straighten into facets, and `method = "close"` fills anything narrower than the smoothing distance — which a sulcus is — so the hollow ribbon comes back a solid mass.
 Addressing them separately costs two more lines and is the difference between a brain and a potato:
@@ -372,7 +372,7 @@ ho_sub <- ho$subcortical |>
   atlas_simplify(keep = 0.5, pattern = "^cortex") |>
   atlas_smooth(smoothness = 0.35, pattern = "^cortex", method = "chaikin") |>
   atlas_simplify(keep = 0.25, exclude = "^cortex") |>
-  atlas_smooth(smoothness = 0.4, exclude = "^cortex")
+  atlas_smooth(smoothness = 0.4, exclude = "^cortex", method = "close")
 ```
 
 `chaikin` rounds by moving vertices rather than dilating, so it takes the voxel staircase off the outline and leaves every sulcus open.

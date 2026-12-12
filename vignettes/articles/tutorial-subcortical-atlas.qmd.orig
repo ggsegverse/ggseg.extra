@@ -243,18 +243,24 @@ plot(aseg_raw)
 
 `keep = 0.5` on the context is deliberately mild. It drops roughly a quarter of the contour rings, which is a real loss, but the alternative is a silhouette whose sulci close up as soon as it is smoothed. Simplification is topology-aware, so neighbouring structures lose the same vertices and no gaps open between them.
 
-Then smooth each separately, and note the second argument:
+Then smooth each separately, naming the method both times:
 
 ```{r}
 #| label: smooth
 #| eval: !expr can_run
+aseg_simple <- aseg_raw
+
 aseg_raw <- aseg_raw |>
   atlas_smooth(
     smoothness = 0.35,
     pattern = context_pattern,
     method = "chaikin"
   ) |>
-  atlas_smooth(smoothness = 0.4, exclude = context_pattern)
+  atlas_smooth(
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 
 sum(count_vertices(aseg_raw))
 ```
@@ -269,15 +275,73 @@ sum(count_vertices(aseg_raw))
 plot(aseg_raw)
 ```
 
-`method = "chaikin"` is not optional for the context. The default `close` dilates and then erodes, which fills any hole narrower than the smoothing distance --- and on a cortex silhouette those holes are the sulci, so the default destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
+`method = "chaikin"` is the default, and for the context it is the one to keep. `method = "close"` dilates and then erodes, which fills any hole narrower than the smoothing distance --- and on a cortex silhouette those holes are the sulci, so asking for it destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
 
-Notice that the count went back up. Smoothing is not a reduction step: chaikin subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
+Rather than take that on trust, smooth the same silhouette both ways and
+count the closed contours that survive. A sulcus, to the geometry, is a ring;
+vertices will not show it, because both methods resample:
+
+```{r}
+#| label: smooth-compare
+#| eval: !expr can_run
+# Only the context, whose rings are what is at stake. `group` restarts per
+# view, so the view belongs in the key.
+count_context_rings <- function(atlas) {
+  polys <- atlas_polygons(atlas)
+  keep <- grepl(context_pattern(atlas), polys$label)
+  sum(vapply(
+    polys$geometry[keep],
+    function(p) nrow(unique(as.data.frame(p)[c("view", "group", "subgroup")])),
+    integer(1)
+  ))
+}
+
+both <- lapply(c(chaikin = "chaikin", close = "close"), function(m) {
+  atlas_smooth(
+    aseg_simple,
+    smoothness = 0.35,
+    pattern = context_pattern,
+    method = m
+  )
+})
+
+c(
+  before = count_context_rings(aseg_simple),
+  vapply(both, count_context_rings, integer(1))
+)
+```
+
+Chaikin keeps most of the silhouette's rings; `close` keeps markedly fewer,
+and a lost ring is a notch that has closed up. The two figures below show the
+same thing at publication size.
+
+```{r}
+#| label: plot-smooth-chaikin
+#| eval: !expr can_run
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: "All four views after smoothing the silhouette with chaikin; its sulcal notches still cut into the outline."
+#| fig-cap: "Chaikin --- the default. The whole atlas is shown; look at the silhouette behind the structures, whose folds survive the rounding."
+plot(both$chaikin)
+```
+
+```{r}
+#| label: plot-smooth-close
+#| eval: !expr can_run
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: "The same four views smoothed with close; the silhouette is thicker and its narrower notches have merged."
+#| fig-cap: "`close` --- a thicker, plainer silhouette. The broad folds remain; the narrow ones have closed up, which is what the ring count measures."
+plot(both$close)
+```
+
+Notice that the count went back up. Smoothing is not a reduction step: chaikin, the default, subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
 
 These four numbers --- two thresholds and two smoothing strengths --- are the ones worth experimenting with, and none of them requires re-running the pipeline.
 
 ## Adding metadata
 
-The raw labels are technical identifiers like "Left-Thalamus-Proper."
+The raw labels are technical identifiers like "Left-Thalamus."
 Join human-readable names and structural groupings:
 
 ```{r}
@@ -298,7 +362,7 @@ normalize_region <- function(x) {
 
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus-Proper", "Caudate", "Putamen", "Pallidum",
+    "Thalamus", "Caudate", "Putamen", "Pallidum",
     "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
     "Brain-Stem"
   ),

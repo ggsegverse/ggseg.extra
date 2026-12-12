@@ -116,12 +116,13 @@ atlas_smooth(dk, smoothness = 0.4)
 # Leave the brain outline alone.
 atlas_smooth(dk, smoothness = 0.4, exclude = context_pattern)
 
-# Round a cortical ribbon without closing its sulci.
+# Compact structures take a firmer rounding than the default `chaikin`,
+# which cuts corners and keeps any holes.
 atlas_smooth(
   dk,
   smoothness = 0.4,
-  method = "chaikin",
-  pattern = context_pattern
+  method = "close",
+  exclude = context_pattern
 )
 }
 \dontshow{\}) # examplesIf}

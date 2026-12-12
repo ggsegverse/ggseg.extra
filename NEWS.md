@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9179
+
+- `atlas_smooth()`'s default has been `chaikin` since 1.9.9.9142. Its example
+  and the vignettes still called `close` the default and built advice on it;
+  corrected, and the pre-compiled tutorials are re-knitted so their output is
+  what the current code produces.
+
 # ggseg.extra 1.9.9.9178
 
 - Spelling failures fail `R CMD check`. `tests/spelling.R` ran with

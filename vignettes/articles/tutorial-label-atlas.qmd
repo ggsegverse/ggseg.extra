@@ -66,6 +66,10 @@ ba_atlas <- create_cortical_from_labels(
   label_files = ba_labels,
   atlas_name = "brodmann"
 )
+#> Warning: Dropping 1 label with no geometry.
+#> ✖ Dropped: "lh_BA3a_exvivo"
+#> ℹ A label kept in core without a shape counts towards the region total and
+#>   cannot be drawn.
 
 ba_atlas
 #> 
@@ -78,18 +82,18 @@ ba_atlas
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi      region          label
-#> 1   left  BA1_exvivo  lh_BA1_exvivo
-#> 2   left  BA2_exvivo  lh_BA2_exvivo
-#> 3   left BA3a_exvivo lh_BA3a_exvivo
-#> 4   left BA3b_exvivo lh_BA3b_exvivo
-#> 5   left BA44_exvivo lh_BA44_exvivo
-#> 6   left BA45_exvivo lh_BA45_exvivo
-#> 7   left BA4a_exvivo lh_BA4a_exvivo
-#> 8   left BA4p_exvivo lh_BA4p_exvivo
-#> 9   left  BA6_exvivo  lh_BA6_exvivo
-#> 10 right  BA1_exvivo  rh_BA1_exvivo
-#> ... with 8 more rows
+#>     hemi      region          label     display
+#> 1   left  ba1 exvivo  lh_BA1_exvivo  BA1_exvivo
+#> 2   left  ba2 exvivo  lh_BA2_exvivo  BA2_exvivo
+#> 3   left ba3b exvivo lh_BA3b_exvivo BA3b_exvivo
+#> 4   left ba44 exvivo lh_BA44_exvivo BA44_exvivo
+#> 5   left ba45 exvivo lh_BA45_exvivo BA45_exvivo
+#> 6   left ba4a exvivo lh_BA4a_exvivo BA4a_exvivo
+#> 7   left ba4p exvivo lh_BA4p_exvivo BA4p_exvivo
+#> 8   left  ba6 exvivo  lh_BA6_exvivo  BA6_exvivo
+#> 9  right  ba1 exvivo  rh_BA1_exvivo  BA1_exvivo
+#> 10 right  ba2 exvivo  rh_BA2_exvivo  BA2_exvivo
+#> ... with 7 more rows
 ```
 
 The function detects hemisphere from filename prefixes (`lh.` or `rh.`) and derives region names from the rest of the filename.
@@ -114,6 +118,8 @@ atlas <- create_cortical_from_labels(
 ```
 
 Left and right hemisphere versions of the same region should share the same region name --- the hemisphere column distinguishes them.
+
+This set does not quite manage it: `lh.BA3a_exvivo` projects to no polygons at this resolution, so the pipeline drops it and says so, leaving eight regions on the left against nine on the right. A label kept in `core` without geometry would count towards the region total and still not draw, which is why dropping it is the safer default.
 
 ## The 2D geometry
 
@@ -155,7 +161,7 @@ ba_atlas <- ba_atlas |>
   atlas_smooth(exclude = context_pattern)
 
 sum(count_vertices(ba_atlas))
-#> [1] 2690
+#> [1] 3731
 ```
 
 
@@ -168,7 +174,7 @@ plot(ba_atlas)
 <p class="caption">Stage 2 --- simplified and smoothed.</p>
 </div>
 
-Around two thirds of the vertices are gone and the areas read more cleanly, which is the trade this step exists to make.
+The totals above show what the two steps cost, and the areas read more cleanly for it --- which is the trade this step exists to make.
 
 ## Post-processing
 
@@ -177,10 +183,10 @@ Clean up region names:
 
 ``` r
 core_clean <- atlas_core(ba_atlas) |>
-  mutate(
-    region = gsub("\\.", " ", region),
-    region = gsub("_exvivo", "", region)
-  )
+  # The pipeline has already turned "lh.BA1_exvivo.label" into region
+  # "ba1 exvivo"; what is left to drop is the suffix, with the space the
+  # sanitiser put there.
+  mutate(region = gsub(" exvivo$", "", region))
 
 ba_atlas <- ggseg_atlas(
   atlas = atlas_name(ba_atlas),
