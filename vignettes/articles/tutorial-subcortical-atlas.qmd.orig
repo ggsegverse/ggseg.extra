@@ -341,34 +341,22 @@ These four numbers --- two thresholds and two smoothing strengths --- are the on
 
 ## Adding metadata
 
-The raw labels are technical identifiers like "Left-Thalamus."
-Join human-readable names and structural groupings:
+The raw labels are technical identifiers like "Left-Thalamus", and the
+pipeline derives `region` from them. `atlas_core_add()` joins a study's own
+grouping onto `core` and hands back the atlas, so there is no need to take
+it apart and reassemble it --- which is also how an atlas loses the space
+and provenance it was built with.
 
 ```{r}
 #| label: metadata
 #| eval: !expr can_run
-normalize_region <- function(x) {
-  ifelse(
-    is.na(x),
-    NA_character_,
-    x |>
-      tolower() |>
-      gsub("-", " ", x = _) |>
-      gsub("_", " ", x = _) |>
-      gsub("left |right ", "", x = _) |>
-      trimws()
-  )
-}
-
+# Key the table on the atlas's own spelling of `region`. The pipeline has
+# already lowercased and de-punctuated what the LUT called "Left-Thalamus",
+# so there is nothing left to normalise.
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus", "Caudate", "Putamen", "Pallidum",
-    "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
-    "Brain-Stem"
-  ),
-  label_pretty = c(
     "thalamus", "caudate", "putamen", "pallidum",
-    "hippocampus", "amygdala", "nucleus accumbens", "ventral DC",
+    "hippocampus", "amygdala", "accumbens area", "ventraldc",
     "brain stem"
   ),
   structure = c(
@@ -378,16 +366,10 @@ aseg_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(aseg_raw) |>
-  mutate(region_key = normalize_region(region)) |>
-  left_join(
-    aseg_metadata |>
-      mutate(region_key = normalize_region(region)) |>
-      select(region_key, label_pretty, structure),
-    by = "region_key"
-  ) |>
-  mutate(region = coalesce(label_pretty, region)) |>
-  select(hemi, region, label, structure)
+aseg <- aseg_raw |>
+  atlas_core_add(aseg_metadata, by = "region") |>
+  atlas_region_rename("^accumbens area$", "nucleus accumbens", match_on = "region") |>
+  atlas_region_rename("^ventraldc$", "ventral DC", match_on = "region")
 ```
 
 ## Rebuilding and saving
@@ -397,14 +379,6 @@ Construct the final atlas from modified components:
 ```{r}
 #| label: rebuild
 #| eval: !expr can_run
-aseg <- ggseg_atlas(
-  atlas = atlas_name(aseg_raw),
-  type = atlas_type(aseg_raw),
-  palette = atlas_palette(aseg_raw),
-  core = core_with_meta,
-  data = atlas_data(aseg_raw)
-)
-
 aseg
 ```
 
@@ -426,3 +400,17 @@ table(atlas_core(aseg)$structure)
 
 plot(aseg)
 ```
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.

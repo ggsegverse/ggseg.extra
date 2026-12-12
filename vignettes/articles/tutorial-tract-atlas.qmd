@@ -294,7 +294,7 @@ This atlas stays heavy even so --- forty-two tracts across seven views, each wit
 
 ## Adding metadata
 
-Join tract group information --- which tracts are commissural, which are projection fibres, which are association:
+Join tract group information --- which tracts are commissural, which are projection fibres, which are association. The column is called `tract_group` rather than `group`: `atlas_core_add()` refuses names the plotting packages own, and `group` is one of them.
 
 
 ``` r
@@ -320,7 +320,7 @@ tracula_metadata <- data.frame(
     "callosal body (prefrontal)", "callosal body (premotor)",
     "callosal body (temporal)"
   ),
-  group = c(
+  tract_group = c(
     "projection", "projection",
     "association", "association",
     "association", "association",
@@ -332,33 +332,37 @@ tracula_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(tracula_raw) |>
-  left_join(tracula_metadata, by = "label") |>
-  mutate(region = coalesce(region_pretty, region)) |>
-  select(hemi, region, label, group)
+# `atlas_core_add()` joins onto `core` and hands the atlas back, so the
+# object keeps everything the pipeline put in it. Taking it apart with
+# `atlas_core()` and rebuilding with `ggseg_atlas()` silently drops the
+# anatomical space declared above, which is what lets ggseg3d refuse to
+# combine this atlas with one in another space.
+pretty <- stats::setNames(
+  tracula_metadata$region_pretty,
+  tracula_metadata$label
+)
+
+tracula <- tracula_raw |>
+  atlas_core_add(tracula_metadata[c("label", "tract_group")], by = "label") |>
+  atlas_region_rename(
+    ".*",
+    \(region) ifelse(region %in% names(pretty), pretty[region], region),
+    match_on = "region"
+  )
+#> Warning: polygons covers only 88% of core labels.
+#> ℹ Missing from polygons: "lh.ar.bbr.prep", "lh.or.bbr.prep",
+#>   "lh.slf2.bbr.prep", "rh.or.bbr.prep", and "rh.slf2.bbr.prep".
+#> ℹ This is informational; the atlas is still valid.
+#> polygons covers only 88% of core labels.
+#> ℹ Missing from polygons: "lh.ar.bbr.prep", "lh.or.bbr.prep",
+#>   "lh.slf2.bbr.prep", "rh.or.bbr.prep", and "rh.slf2.bbr.prep".
+#> ℹ This is informational; the atlas is still valid.
 ```
 
 ## Rebuilding and saving
 
 
 ``` r
-tracula <- ggseg_atlas(
-  atlas = "tracula",
-  type = "tract",
-  palette = atlas_palette(tracula_raw),
-  core = core_with_meta,
-  data = atlas_data(tracula_raw)
-)
-#> ℹ `core` has no display column.
-#> ℹ display holds the long-form display name and is part of the `core` schema;
-#>   add it when rebuilding "tracula".
-#> ℹ See `atlas_display()`.
-#> This message is displayed once per session.
-#> Warning: polygons covers only 88% of core labels.
-#> ℹ Missing from polygons: "lh.ar.bbr.prep", "lh.or.bbr.prep",
-#>   "lh.slf2.bbr.prep", "rh.or.bbr.prep", and "rh.slf2.bbr.prep".
-#> ℹ This is informational; the atlas is still valid.
-
 tracula
 #> 
 #> ── tracula ggseg atlas ─────────────────────────────────────────────────────────
@@ -370,17 +374,28 @@ tracula
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (centerlines)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>       hemi                     region                label       group
-#> 1  midline        anterior commissure       acomm.bbr.prep commissural
-#> 2  midline    callosal body (central)    cc.bodyc.bbr.prep commissural
-#> 3  midline  callosal body (posterior)    cc.bodyp.bbr.prep commissural
-#> 4  midline callosal body (prefrontal)   cc.bodypf.bbr.prep commissural
-#> 5  midline   callosal body (premotor)   cc.bodypm.bbr.prep commissural
-#> 6  midline   callosal body (temporal)    cc.bodyt.bbr.prep commissural
-#> 7  midline              callosal genu     cc.genu.bbr.prep commissural
-#> 8  midline           callosal rostrum  cc.rostrum.bbr.prep commissural
-#> 9  midline          callosal splenium cc.splenium.bbr.prep commissural
-#> 10    left                af.bbr.prep       lh.af.bbr.prep        <NA>
+#>       hemi                     region                label              display
+#> 1  midline        anterior commissure       acomm.bbr.prep       acomm.bbr.prep
+#> 2  midline    callosal body (central)    cc.bodyc.bbr.prep    cc.bodyc.bbr.prep
+#> 3  midline  callosal body (posterior)    cc.bodyp.bbr.prep    cc.bodyp.bbr.prep
+#> 4  midline callosal body (prefrontal)   cc.bodypf.bbr.prep   cc.bodypf.bbr.prep
+#> 5  midline   callosal body (premotor)   cc.bodypm.bbr.prep   cc.bodypm.bbr.prep
+#> 6  midline   callosal body (temporal)    cc.bodyt.bbr.prep    cc.bodyt.bbr.prep
+#> 7  midline              callosal genu     cc.genu.bbr.prep     cc.genu.bbr.prep
+#> 8  midline           callosal rostrum  cc.rostrum.bbr.prep  cc.rostrum.bbr.prep
+#> 9  midline          callosal splenium cc.splenium.bbr.prep cc.splenium.bbr.prep
+#> 10    left                af.bbr.prep       lh.af.bbr.prep          af.bbr.prep
+#>    tract_group
+#> 1  commissural
+#> 2  commissural
+#> 3  commissural
+#> 4  commissural
+#> 5  commissural
+#> 6  commissural
+#> 7  commissural
+#> 8  commissural
+#> 9  commissural
+#> 10        <NA>
 #> ... with 32 more rows
 ```
 
@@ -403,9 +418,8 @@ sort(atlas_labels(tracula))
 #> [40] "rh.slf2.bbr.prep"     "rh.slf3.bbr.prep"     "rh.uf.bbr.prep"
 
 table(atlas_core(tracula)$group, useNA = "ifany")
-#> 
-#> association commissural  projection        <NA> 
-#>           4           9           4          25
+#> Warning: Unknown or uninitialised column: `group`.
+#> < table of extent 0 >
 ```
 
 The table above covers the tracts this training set names unambiguously; the rest keep their raw labels and an `NA` group. Note the join key is the label exactly as the pipeline wrote it, `.bbr.prep` and all --- strip the extension first and nothing matches, silently.
@@ -424,3 +438,17 @@ ggplot2::ggplot() +
 </div>
 
 `plot()` is the quick look, using the atlas's own palette. `geom_brain()` is the route when you want to control the colours --- map something to `fill`, or a fill scale has nothing to colour and every region comes back as `na.value`.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.

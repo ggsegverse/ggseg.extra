@@ -369,33 +369,21 @@ These four numbers --- two thresholds and two smoothing strengths --- are the on
 
 ## Adding metadata
 
-The raw labels are technical identifiers like "Left-Thalamus."
-Join human-readable names and structural groupings:
+The raw labels are technical identifiers like "Left-Thalamus", and the
+pipeline derives `region` from them. `atlas_core_add()` joins a study's own
+grouping onto `core` and hands back the atlas, so there is no need to take
+it apart and reassemble it --- which is also how an atlas loses the space
+and provenance it was built with.
 
 
 ``` r
-normalize_region <- function(x) {
-  ifelse(
-    is.na(x),
-    NA_character_,
-    x |>
-      tolower() |>
-      gsub("-", " ", x = _) |>
-      gsub("_", " ", x = _) |>
-      gsub("left |right ", "", x = _) |>
-      trimws()
-  )
-}
-
+# Key the table on the atlas's own spelling of `region`. The pipeline has
+# already lowercased and de-punctuated what the LUT called "Left-Thalamus",
+# so there is nothing left to normalise.
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus", "Caudate", "Putamen", "Pallidum",
-    "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
-    "Brain-Stem"
-  ),
-  label_pretty = c(
     "thalamus", "caudate", "putamen", "pallidum",
-    "hippocampus", "amygdala", "nucleus accumbens", "ventral DC",
+    "hippocampus", "amygdala", "accumbens area", "ventraldc",
     "brain stem"
   ),
   structure = c(
@@ -405,16 +393,10 @@ aseg_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(aseg_raw) |>
-  mutate(region_key = normalize_region(region)) |>
-  left_join(
-    aseg_metadata |>
-      mutate(region_key = normalize_region(region)) |>
-      select(region_key, label_pretty, structure),
-    by = "region_key"
-  ) |>
-  mutate(region = coalesce(label_pretty, region)) |>
-  select(hemi, region, label, structure)
+aseg <- aseg_raw |>
+  atlas_core_add(aseg_metadata, by = "region") |>
+  atlas_region_rename("^accumbens area$", "nucleus accumbens", match_on = "region") |>
+  atlas_region_rename("^ventraldc$", "ventral DC", match_on = "region")
 ```
 
 ## Rebuilding and saving
@@ -423,19 +405,6 @@ Construct the final atlas from modified components:
 
 
 ``` r
-aseg <- ggseg_atlas(
-  atlas = atlas_name(aseg_raw),
-  type = atlas_type(aseg_raw),
-  palette = atlas_palette(aseg_raw),
-  core = core_with_meta,
-  data = atlas_data(aseg_raw)
-)
-#> ℹ `core` has no display column.
-#> ℹ display holds the long-form display name and is part of the `core` schema;
-#>   add it when rebuilding "aseg".
-#> ℹ See `atlas_display()`.
-#> This message is displayed once per session.
-
 aseg
 #> 
 #> ── aseg ggseg atlas ────────────────────────────────────────────────────────────
@@ -447,17 +416,17 @@ aseg
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (meshes)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>    hemi            region               label     structure
-#> 1  left          thalamus       Left-Thalamus  diencephalon
-#> 2  left           caudate        Left-Caudate basal ganglia
-#> 3  left           putamen        Left-Putamen basal ganglia
-#> 4  left          pallidum       Left-Pallidum basal ganglia
-#> 5  <NA>        brain stem          Brain-Stem     brainstem
-#> 6  left       hippocampus    Left-Hippocampus        limbic
-#> 7  left          amygdala       Left-Amygdala        limbic
-#> 8  left nucleus accumbens Left-Accumbens-area basal ganglia
-#> 9  left        ventral DC      Left-VentralDC  diencephalon
-#> 10 left            vessel         Left-vessel          <NA>
+#>    hemi            region               label        display     structure
+#> 1  left          thalamus       Left-Thalamus       Thalamus  diencephalon
+#> 2  left           caudate        Left-Caudate        Caudate basal ganglia
+#> 3  left           putamen        Left-Putamen        Putamen basal ganglia
+#> 4  left          pallidum       Left-Pallidum       Pallidum basal ganglia
+#> 5  <NA>        brain stem          Brain-Stem     Brain-Stem     brainstem
+#> 6  left       hippocampus    Left-Hippocampus    Hippocampus        limbic
+#> 7  left          amygdala       Left-Amygdala       Amygdala        limbic
+#> 8  left nucleus accumbens Left-Accumbens-area Accumbens-area basal ganglia
+#> 9  left        ventral DC      Left-VentralDC      VentralDC  diencephalon
+#> 10 left            vessel         Left-vessel         vessel          <NA>
 #> ... with 17 more rows
 ```
 
@@ -489,3 +458,17 @@ plot(aseg)
 <img src="figures/tutorial-subcortical-atlas-plot-1.png" alt="The same four views as the previous figure, unchanged; the structures now carry readable names in the atlas core rather than FreeSurfer identifiers." width="960" />
 <p class="caption">Stage 7 --- the finished atlas. Same geometry as stage 6; what changed is the names behind it.</p>
 </div>
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.

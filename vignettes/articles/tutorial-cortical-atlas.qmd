@@ -76,14 +76,22 @@ yeo7_raw <- create_cortical_from_annotation(
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "rh" "medial"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "rh" "superior"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "rh" "inferior"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "lateral"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "medial"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "superior"
-#> ℹ Projecting mesh to 2D polygonsℹ Projecting "lh" "inferior"
-#> ℹ Projecting mesh to 2D polygons✔ Projecting mesh to 2D polygons [16.8s]
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "rh" "medial"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "rh" "superior"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "rh" "inferior"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "lh" "lateral"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "lh" "medial"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "lh" "superior"
+#> ℹ Projecting mesh to 2D polygons
+ℹ Projecting "lh" "inferior"
+#> ℹ Projecting mesh to 2D polygons
+✔ Projecting mesh to 2D polygons [16.8s]
 #> 
 #> ✔ Brain atlas created with 14 regions
 #> ℹ Pipeline completed [17.9s]
@@ -343,3 +351,17 @@ usethis::use_data(yeo7, overwrite = TRUE, compress = "xz")
 ```
 
 The `compress = "xz"` flag gives the best compression for sf geometry data.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.
