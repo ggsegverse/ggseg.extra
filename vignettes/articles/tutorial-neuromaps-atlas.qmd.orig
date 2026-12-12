@@ -202,10 +202,8 @@ wall is in neither `core` nor the geometry:
 ```{r}
 #| label: postprocessing
 #| eval: !expr can_run
-atlas_clean <- atlas_full
-
-"unknown" %in% atlas_regions(atlas_clean)
-any(grepl("unknown", atlas_labels(atlas_clean)))
+"unknown" %in% atlas_regions(atlas_full)
+any(grepl("unknown", atlas_labels(atlas_full)))
 ```
 
 So there is nothing here for `atlas_region_contextual()` to convert, and it
@@ -226,11 +224,11 @@ nothing to configure. It is for looking at an atlas while you build it.
 #| fig-width: 10
 #| fig-cap: "2D gene expression atlas, drawn by the base-graphics overview."
 #| fig-alt: "2D brain atlas plot showing gene expression quantile bins across lateral, medial, inferior, and superior views."
-plot(atlas_clean)
+plot(atlas_full)
 ```
 
 For a figure you intend to publish, reach for the ggplot2 layer in ggseg instead ---
-`ggplot() + geom_brain(atlas = atlas_clean)` --- where legends, scales and
+`ggplot() + geom_brain(atlas = atlas_full)` --- where legends, scales and
 themes are yours to control in the usual way.
 
 ```{r}
@@ -239,7 +237,7 @@ themes are yours to control in the usual way.
 #| fig-width: 7
 #| fig-cap: "3D rendering of the final gene expression atlas."
 #| fig-alt: "3D rendering of the left hemisphere showing the final gene expression atlas with 7 quantile bins coloured along a spectral gradient."
-ggseg3d::ggseg3d(atlas = atlas_clean, hemisphere = "left")
+ggseg3d::ggseg3d(atlas = atlas_full, hemisphere = "left")
 ```
 
 ## Working with parcellation maps

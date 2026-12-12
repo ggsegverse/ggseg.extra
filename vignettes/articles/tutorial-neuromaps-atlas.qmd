@@ -296,7 +296,7 @@ atlas_full <- create_cortical_from_neuromaps(
 #> ── Creating brain atlas "abagen_genepc1" from neuromaps ────────────────────────
 #> ℹ Input files: '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-L_feature.func.gii' and '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-R_feature.func.gii'
 #> ℹ Reading neuromaps annotation
-#> ✔ Reading neuromaps annotation [95ms]
+#> ✔ Reading neuromaps annotation [96ms]
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
@@ -311,7 +311,7 @@ atlas_full <- create_cortical_from_neuromaps(
 #> 
 #> ✔ Temporary files removed
 #> ✔ Brain atlas created with 14 regions
-#> ℹ Pipeline completed [7.7s]
+#> ℹ Pipeline completed [7.9s]
 #> Warning: Atlas has 44142 vertices, against a budget of 14000 for 14 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
@@ -330,11 +330,9 @@ wall is in neither `core` nor the geometry:
 
 
 ``` r
-atlas_clean <- atlas_full
-
-"unknown" %in% atlas_regions(atlas_clean)
+"unknown" %in% atlas_regions(atlas_full)
 #> [1] FALSE
-any(grepl("unknown", atlas_labels(atlas_clean)))
+any(grepl("unknown", atlas_labels(atlas_full)))
 #> [1] FALSE
 ```
 
@@ -352,7 +350,7 @@ nothing to configure. It is for looking at an atlas while you build it.
 
 
 ``` r
-plot(atlas_clean)
+plot(atlas_full)
 ```
 
 <div class="figure">
@@ -361,12 +359,12 @@ plot(atlas_clean)
 </div>
 
 For a figure you intend to publish, reach for the ggplot2 layer in ggseg instead ---
-`ggplot() + geom_brain(atlas = atlas_clean)` --- where legends, scales and
+`ggplot() + geom_brain(atlas = atlas_full)` --- where legends, scales and
 themes are yours to control in the usual way.
 
 
 ``` r
-ggseg3d::ggseg3d(atlas = atlas_clean, hemisphere = "left")
+ggseg3d::ggseg3d(atlas = atlas_full, hemisphere = "left")
 ```
 
 <div class="figure">
