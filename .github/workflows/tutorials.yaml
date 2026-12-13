@@ -19,7 +19,9 @@
 # Cortical, label, subcortical and tract build from what the image carries --
 # fsaverage5, and the one trctrain subject the tract tutorial uses; cerebellar
 # fetches a 12 KB SUIT parcellation from the same Diedrichsen Lab repository
-# the package already pulls its deformation field from, and wholebrain a
+# the package already pulls its deformation field from, brain-meshes reads
+# fsaverage5's own surfaces (the first tutorial to use `surf/` rather than
+# `label/` or `mri/`), and wholebrain a
 # 560 KB Harvard-Oxford volume from the NeuroVault collection it already
 # links to. Both fetches are asserted before the knit, so a network failure
 # fails here rather than writing a page with no output in it.
@@ -175,7 +177,8 @@ jobs:
             "vignettes/articles/tutorial-label-atlas.qmd.orig",
             "vignettes/articles/tutorial-subcortical-atlas.qmd.orig",
             "vignettes/articles/tutorial-tract-atlas.qmd.orig",
-            "vignettes/articles/tutorial-wholebrain-atlas.qmd.orig"
+            "vignettes/articles/tutorial-wholebrain-atlas.qmd.orig",
+            "vignettes/articles/tutorial-brain-meshes.qmd.orig"
           )
 
           # Knitting writes the .qmd next to its source. The rendered output
@@ -196,7 +199,8 @@ jobs:
                    vignettes/articles/tutorial-label-atlas.qmd \
                    vignettes/articles/tutorial-subcortical-atlas.qmd \
                    vignettes/articles/tutorial-tract-atlas.qmd \
-                   vignettes/articles/tutorial-wholebrain-atlas.qmd; do
+                   vignettes/articles/tutorial-wholebrain-atlas.qmd \
+                   vignettes/articles/tutorial-brain-meshes.qmd; do
             if grep -nE '^#> (Error|Quitting)' "$f"; then
               echo "::error file=$f::the tutorial rendered an error"
               status=1

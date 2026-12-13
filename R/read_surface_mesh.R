@@ -20,9 +20,13 @@
 #' `ggseg.meshes` cortical surfaces are 1-based -- because four build scripts
 #' each chose independently. Choosing here, once, is the point.
 #'
-#' FreeSurfer surfaces are read through `mris_convert` where it is available,
-#' which handles the QUAD surfaces `mri_tessellate` writes, falling back to
-#' `freesurferformats`.
+#' FreeSurfer surfaces are read with `freesurferformats`, which reads the
+#' binary directly and so returns exactly the coordinates the file holds.
+#' FreeSurfer's own `mris_convert` is the fallback, used when that fails:
+#' it round-trips through ASCII and shifts coordinates by about 5e-7 mm, but
+#' it reads the QUAD surfaces `mri_tessellate` writes, which
+#' `freesurferformats` cannot. A FreeSurfer installation is therefore not
+#' required to read an ordinary surface.
 #'
 #' @param path Path to a FreeSurfer binary surface or a GIFTI surface file.
 #' @param space A [ggseg.formats::mesh_space()] describing what the mesh's
