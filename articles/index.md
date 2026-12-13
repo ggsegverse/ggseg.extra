@@ -13,6 +13,8 @@
 
 Understanding package functionality
 
+- [Surfaces, spaces and
+  meshes](https://ggsegverse.github.io/ggseg.extra/articles/coordinate-frames.md):
 - [Pipeline
   configuration](https://ggsegverse.github.io/ggseg.extra/articles/pipeline-configuration.md):
 - [Post-processing
@@ -36,6 +38,8 @@ Step-by-step atlas creation with full pipelines
   atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-tract-atlas.md):
 - [Tutorial: Creating an atlas from label
   files](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-label-atlas.md):
+- [Tutorial: Creating a brain
+  mesh](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-brain-meshes.md):
 
 ### Tutorials: Working with Atlases
 

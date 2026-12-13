@@ -13,7 +13,7 @@ and relationship to a standard space."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9181</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,9 +134,13 @@ converted to rather than assumed, and
 holds both conventions – <code>ggseg.formats</code> inflated surfaces are 0-based,
 <code>ggseg.meshes</code> cortical surfaces are 1-based – because four build scripts
 each chose independently. Choosing here, once, is the point.</p>
-<p>FreeSurfer surfaces are read through <code>mris_convert</code> where it is available,
-which handles the QUAD surfaces <code>mri_tessellate</code> writes, falling back to
-<code>freesurferformats</code>.</p>
+<p>FreeSurfer surfaces are read with <code>freesurferformats</code>, which reads the
+binary directly and so returns exactly the coordinates the file holds.
+FreeSurfer's own <code>mris_convert</code> is the fallback, used when that fails:
+it round-trips through ASCII and shifts coordinates by about 5e-7 mm, but
+it reads the QUAD surfaces <code>mri_tessellate</code> writes, which
+<code>freesurferformats</code> cannot. A FreeSurfer installation is therefore not
+required to read an ordinary surface.</p>
     </div>
 
     <div class="section level2">

@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9181</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,12 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9181" id="ggsegextra-1999181">ggseg.extra 1.9.9.9181<a class="anchor" aria-label="anchor" href="#ggsegextra-1999181"></a></h2>
+<ul><li><p>New tutorial, <em>Creating a brain mesh</em>: an atlas is regions, a mesh is the surface they are drawn on, and <code><a href="../reference/read_surface_mesh.html">read_surface_mesh()</a></code> was the only function in its family with no narrative anywhere. Covers <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/mesh_space.html" class="external-link">mesh_space()</a></code>, why <code>anatomical</code> and <code>vertex_space</code> decide whether a mesh is usable, and the <code>face_index_base</code> convention the ecosystem genuinely holds both sides of.</p></li>
+<li><p><code><a href="../reference/read_surface_mesh.html">read_surface_mesh()</a></code>’s documentation had the reader order backwards. It said FreeSurfer surfaces are read through <code>mris_convert</code> falling back to <code>freesurferformats</code>; the code does the reverse, and a FreeSurfer installation is not needed to read an ordinary surface.</p></li>
+<li><p>New vignette <code><a href="../articles/coordinate-frames.html">vignette("coordinate-frames")</a></code>: which surface an atlas’s vertex indices point into, what frame its own coordinates are in, and what frame a mesh is in are three different questions with three accessors. They share vocabulary – <code>suit</code> is a surface, never a space – and confusing them produces an atlas that looks right and is not.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9180" id="ggsegextra-1999180">ggseg.extra 1.9.9.9180<a class="anchor" aria-label="anchor" href="#ggsegextra-1999180"></a></h2>
 <ul><li><p><code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> gains step 6, which builds the white matter labels into their own atlas and returns it in <code>$white_matter</code>. The labels were already classified and then discarded. <code>force_type</code> and the lookup table’s <code>type</code> column both accept <code>white_matter</code>, <code>white_matter_opts</code> forwards to <code><a href="../reference/create_white_matter_atlas.html">create_white_matter_atlas()</a></code>, and <code>steps = 1:5</code> skips the white matter.</p></li>
