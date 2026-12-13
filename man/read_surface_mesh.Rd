@@ -49,9 +49,13 @@ holds both conventions -- \code{ggseg.formats} inflated surfaces are 0-based,
 \code{ggseg.meshes} cortical surfaces are 1-based -- because four build scripts
 each chose independently. Choosing here, once, is the point.
 
-FreeSurfer surfaces are read through \code{mris_convert} where it is available,
-which handles the QUAD surfaces \code{mri_tessellate} writes, falling back to
-\code{freesurferformats}.
+FreeSurfer surfaces are read with \code{freesurferformats}, which reads the
+binary directly and so returns exactly the coordinates the file holds.
+FreeSurfer's own \code{mris_convert} is the fallback, used when that fails:
+it round-trips through ASCII and shifts coordinates by about 5e-7 mm, but
+it reads the QUAD surfaces \code{mri_tessellate} writes, which
+\code{freesurferformats} cannot. A FreeSurfer installation is therefore not
+required to read an ordinary surface.
 }
 \examples{
 \dontshow{if (FALSE) withAutoprint(\{ # examplesIf}

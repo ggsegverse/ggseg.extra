@@ -60,6 +60,13 @@
       "section_desc": "Step-by-step atlas creation with full pipelines"
     },
     {
+      "slug": "articles/tutorial-brain-meshes",
+      "title": "Tutorial: Creating a brain mesh",
+      "href": "articles/tutorial-brain-meshes.html",
+      "section": "Tutorials: Creating Atlases",
+      "section_desc": "Step-by-step atlas creation with full pipelines"
+    },
+    {
       "slug": "articles/tutorial-lookup-tables",
       "title": "Tutorial: Lookup tables and colours",
       "href": "articles/tutorial-lookup-tables.html",

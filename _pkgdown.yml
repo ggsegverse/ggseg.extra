@@ -70,6 +70,7 @@ articles:
   - title: How-To
     desc: Understanding package functionality
     contents:
+      - coordinate-frames
       - pipeline-configuration
       - post-processing
 
@@ -83,6 +84,7 @@ articles:
       - articles/tutorial-cerebellar-atlas
       - articles/tutorial-tract-atlas
       - articles/tutorial-label-atlas
+      - articles/tutorial-brain-meshes
 
   - title: "Tutorials: Working with Atlases"
     desc: Preparing the inputs an atlas needs, and shipping the result

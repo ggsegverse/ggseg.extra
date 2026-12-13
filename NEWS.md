@@ -1,3 +1,22 @@
+# ggseg.extra 1.9.9.9181
+
+- New tutorial, *Creating a brain mesh*: an atlas is regions, a mesh is the
+  surface they are drawn on, and `read_surface_mesh()` was the only function
+  in its family with no narrative anywhere. Covers `mesh_space()`, why
+  `anatomical` and `vertex_space` decide whether a mesh is usable, and the
+  `face_index_base` convention the ecosystem genuinely holds both sides of.
+
+- `read_surface_mesh()`'s documentation had the reader order backwards. It
+  said FreeSurfer surfaces are read through `mris_convert` falling back to
+  `freesurferformats`; the code does the reverse, and a FreeSurfer
+  installation is not needed to read an ordinary surface.
+
+- New vignette `vignette("coordinate-frames")`: which surface an atlas's
+  vertex indices point into, what frame its own coordinates are in, and what
+  frame a mesh is in are three different questions with three accessors. They
+  share vocabulary -- `suit` is a surface, never a space -- and confusing them
+  produces an atlas that looks right and is not.
+
 # ggseg.extra 1.9.9.9180
 
 - `create_wholebrain_from_volume()` gains step 6, which builds the white
