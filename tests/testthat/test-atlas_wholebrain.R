@@ -1979,7 +1979,8 @@ describe("validate_wholebrain_opts", {
     result <- validate_wholebrain_opts(
       cortical_opts = list(views = c("lateral", "medial")),
       subcortical_opts = list(),
-      cerebellar_opts = list()
+      cerebellar_opts = list(),
+      white_matter_opts = list()
     )
     expect_identical(result$cortical$views, c("lateral", "medial"))
   })
@@ -2025,11 +2026,56 @@ describe("validate_wholebrain_opts", {
     )
   })
 
+  it("validates white_matter_opts like its siblings", {
+    result <- validate_wholebrain_opts(
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(decimate = 0.25)
+    )
+    expect_identical(result$white_matter$decimate, 0.25)
+
+    expect_error(
+      validate_wholebrain_opts(
+        cortical_opts = list(),
+        subcortical_opts = list(),
+        cerebellar_opts = list(),
+        white_matter_opts = list(bogus = TRUE)
+      ),
+      "Unknown .*white_matter_opts.* entr"
+    )
+  })
+
+  it("refuses an anatomical space set per sub-pipeline", {
+    # One volume is in one space, so the pipeline manages it. Allowing it
+    # here would let the subcortical and white matter atlases from a single
+    # build disagree, and ggseg3d would then refuse to draw them together.
+    expect_error(
+      validate_wholebrain_opts(
+        cortical_opts = list(),
+        subcortical_opts = list(anatomical_space = "mni152"),
+        cerebellar_opts = list(),
+        white_matter_opts = list()
+      ),
+      "subcortical_opts"
+    )
+    expect_error(
+      validate_wholebrain_opts(
+        cortical_opts = list(),
+        subcortical_opts = list(),
+        cerebellar_opts = list(),
+        white_matter_opts = list(anatomical_space = "mni152")
+      ),
+      "white_matter_opts"
+    )
+  })
+
   it("still validates subcortical and cerebellar opts", {
     result <- validate_wholebrain_opts(
       cortical_opts = list(),
       subcortical_opts = list(decimate = 0.4),
-      cerebellar_opts = list(decimate = 0.3)
+      cerebellar_opts = list(decimate = 0.3),
+      white_matter_opts = list()
     )
     expect_identical(result$subcortical$decimate, 0.4)
     expect_identical(result$cerebellar$decimate, 0.3)
@@ -2322,7 +2368,7 @@ describe("fill_missing_rgb", {
 })
 
 
-describe("wholebrain_prepare_cerebellar_volume", {
+describe("wholebrain_filter_volume", {
   it("keeps only cerebellar indices in output", {
     vol <- array(0L, dim = c(5, 5, 5))
     vol[1, 1, 1] <- 1L
@@ -2332,9 +2378,9 @@ describe("wholebrain_prepare_cerebellar_volume", {
     RNifti::writeNifti(as_oriented_nifti(vol), vol_file)
     out_file <- withr::local_tempfile(fileext = ".nii.gz")
 
-    wholebrain_prepare_cerebellar_volume(
+    wholebrain_filter_volume(
       input_volume = vol_file,
-      cerebellar_idx = c(1L, 3L),
+      keep_idx = c(1L, 3L),
       output_file = out_file
     )
 
@@ -2351,9 +2397,9 @@ describe("wholebrain_prepare_cerebellar_volume", {
       vol_file
     )
     out_file <- withr::local_tempfile(fileext = ".nii.gz")
-    result <- wholebrain_prepare_cerebellar_volume(
+    result <- wholebrain_filter_volume(
       input_volume = vol_file,
-      cerebellar_idx = integer(0),
+      keep_idx = integer(0),
       output_file = out_file
     )
     expect_identical(result, out_file)
@@ -2489,7 +2535,7 @@ describe("wholebrain_run_cerebellar", {
     )
     .cap$captured <- NULL
     local_mocked_bindings(
-      wholebrain_prepare_cerebellar_volume = function(...) {
+      wholebrain_filter_volume = function(...) {
         invisible("cer_vol.nii.gz")
       },
       create_cerebellar_from_volume = function(...) {
@@ -2528,7 +2574,7 @@ describe("wholebrain_run_cerebellar", {
     )
     .cap$captured <- NULL
     local_mocked_bindings(
-      wholebrain_prepare_cerebellar_volume = function(...) {
+      wholebrain_filter_volume = function(...) {
         invisible("cer_vol.nii.gz")
       },
       create_cerebellar_from_volume = function(...) {
@@ -2567,7 +2613,7 @@ describe("wholebrain_run_cerebellar", {
       cleanup = FALSE
     )
     local_mocked_bindings(
-      wholebrain_prepare_cerebellar_volume = function(...) {
+      wholebrain_filter_volume = function(...) {
         invisible("cer_vol.nii.gz")
       },
       create_cerebellar_from_volume = function(...) {
@@ -2671,12 +2717,14 @@ describe("wholebrain_log_summary", {
     withr::local_options(width = 200)
     subcortical <- stub_atlas(regions = c("thalamus", "putamen"))
     cerebellar <- stub_atlas(regions = "lobule_I", type = "cerebellar")
+    white <- stub_atlas(regions = "cerebral white matter")
 
     expect_snapshot(
       result <- wholebrain_log_summary(
         cortical_atlas = NULL,
         subcortical_atlas = subcortical,
         cerebellar_atlas = cerebellar,
+        white_matter_atlas = white,
         start_time = Sys.time()
       )
     )
@@ -2855,7 +2903,7 @@ describe("wholebrain_run_cerebellar space handling", {
     )
     .cap$captured <- NULL
     local_mocked_bindings(
-      wholebrain_prepare_cerebellar_volume = function(...) {
+      wholebrain_filter_volume = function(...) {
         invisible("cer_vol.nii.gz")
       },
       wholebrain_cerebellar_to_suit = function(...) "cer_vol_suit.nii.gz",
@@ -2871,7 +2919,7 @@ describe("wholebrain_run_cerebellar space handling", {
   })
 })
 
-describe("wholebrain_prepare_cerebellar_volume orientation", {
+describe("wholebrain_filter_volume orientation", {
   it("reorients non-RAS output to RAS", {
     vol <- array(0L, dim = c(5, 5, 5))
     vol[1, 1, 1] <- 1L
@@ -2883,9 +2931,9 @@ describe("wholebrain_prepare_cerebellar_volume orientation", {
     RNifti::writeNifti(nii, vol_file)
     out_file <- withr::local_tempfile(fileext = ".nii.gz")
 
-    wholebrain_prepare_cerebellar_volume(
+    wholebrain_filter_volume(
       input_volume = vol_file,
-      cerebellar_idx = 1L,
+      keep_idx = 1L,
       output_file = out_file
     )
 
@@ -3643,6 +3691,61 @@ describe("create_wholebrain_from_volume argument groups", {
     )
   }
 
+  # Four wires reach step 6 from the public signature, and each can be cut
+  # without any mocked unit test noticing: the force_type route, the opts
+  # list, the step ceiling, and the step list itself.
+  it("records one anatomical space on every atlas the volume produces", {
+    seen <- capture_setup(list(anatomical_space = "mni152"))
+
+    expect_identical(seen$config$anatomical_space, "mni152")
+  })
+
+  it("accepts white_matter in force_type", {
+    seen <- capture_setup(list(
+      force_type = list(white_matter = "Left-Cerebral-White-Matter")
+    ))
+
+    expect_identical(
+      seen$force_type$white_matter,
+      "Left-Cerebral-White-Matter"
+    )
+  })
+
+  it("carries white_matter_opts through to the white matter pipeline", {
+    seen <- capture_setup(list(white_matter_opts = list(decimate = 0.25)))
+
+    expect_identical(seen$opts$white_matter$decimate, 0.25)
+  })
+
+  # `steps` is resolved inside validate_wholebrain_config(), which the mock
+  # above skips, so the step ceiling is pinned there instead.
+  it("resolves the steps a white matter build needs", {
+    vol <- withr::local_tempfile(fileext = ".nii.gz")
+    file.create(vol)
+    local_mocked_bindings(check_fs = function(...) TRUE)
+
+    resolve <- function(steps) {
+      validate_wholebrain_config(
+        input_volume = vol,
+        input_lut = NULL,
+        atlas_name = "t",
+        output_dir = withr::local_tempdir(),
+        projfrac = 0.5,
+        projfrac_range = c(0, 1, 0.1),
+        subject = "fsaverage5",
+        registration = "header",
+        min_vertices = 50L,
+        verbose = FALSE,
+        cleanup = FALSE,
+        skip_existing = FALSE,
+        steps = steps
+      )$steps
+    }
+
+    expect_true(6L %in% resolve(NULL))
+    expect_identical(resolve(1:6), 1:6)
+  })
+
   it("fills projection_opts out with its defaults", {
     seen <- capture_setup(list())
 
@@ -3782,9 +3885,9 @@ describe("wholebrain label stamping", {
     arr[3, 3, 1] <- 17L
 
     out <- withr::local_tempfile(fileext = ".nii.gz")
-    wholebrain_prepare_cerebellar_volume(
+    wholebrain_filter_volume(
       write_vol(arr),
-      cerebellar_idx = c(7L, 8L),
+      keep_idx = c(7L, 8L),
       output_file = out
     )
 
@@ -4026,11 +4129,12 @@ describe("classify_labels_manual", {
     # Callers c() these together and take their length; a NULL where a
     # character(0) belongs is a type that works by accident.
     expect_identical(
-      classify_labels_manual(c("a", "b"), NULL, NULL, NULL),
+      classify_labels_manual(c("a", "b"), NULL, NULL, NULL, NULL),
       list(
         cortical = character(0),
         subcortical = character(0),
-        cerebellar = character(0)
+        cerebellar = character(0),
+        white_matter = character(0)
       )
     )
   })
@@ -4473,5 +4577,327 @@ describe("volumes derived from a source keep the source's geometry", {
     )
     expect_lt(world_x(as.array(written), RNifti::xform(written), 10), 0)
     expect_gt(world_x(as.array(written), RNifti::xform(written), 49), 0)
+  })
+})
+
+
+describe("wholebrain_run_white_matter", {
+  it("sends only the white matter labels to create_white_matter_atlas", {
+    test_dir <- withr::local_tempdir()
+    dirs <- list(base = test_dir)
+    colortable <- data.frame(
+      idx = c(1L, 2L, 12L),
+      label = c("cortex_a", "Left_WM", "Right_WM"),
+      R = c(255L, 245L, 245L),
+      G = c(0L, 245L, 245L),
+      B = c(0L, 245L, 245L),
+      A = c(255L, 255L, 255L),
+      stringsAsFactors = FALSE
+    )
+    split <- list(
+      white_matter_labels = c("Left_WM", "Right_WM"),
+      cortical_labels = "cortex_a",
+      context_labels = character(0)
+    )
+    config <- list(
+      atlas_name = "test",
+      verbose = FALSE,
+      input_volume = "fake.nii.gz",
+      skip_existing = FALSE,
+      cleanup = FALSE,
+      min_coverage = NULL,
+      context = list(silhouette = "cortex", subject = NULL)
+    )
+    .cap$captured <- NULL
+    prep_args <- NULL
+    local_mocked_bindings(
+      wholebrain_prepare_subcortical_volume = function(...) {
+        prep_args <<- list(...)
+        list(context_idx = 3L)
+      },
+      create_white_matter_atlas = function(...) {
+        .cap$captured <- list(...)
+        structure(list(), class = "ggseg_atlas")
+      }
+    )
+    wholebrain_run_white_matter(
+      config,
+      dirs,
+      split,
+      colortable,
+      opts = list(decimate = 0.25)
+    )
+
+    expect_identical(.cap$captured$decimate, 0.25)
+    lut <- .cap$captured$input_lut
+    # "only": the cortical label must not leak in as a parcel. The context row
+    # declare_wholebrain_context() adds is the one legitimate extra.
+    expect_setequal(
+      lut$label[is.na(lut$context)],
+      c("Left_WM", "Right_WM")
+    )
+    # The cortical labels become the brain outline drawn behind it, and that
+    # outline is declared as context rather than shipped as a parcel.
+    expect_identical(prep_args$cortical_idx, 1L)
+    expect_identical(sort(prep_args$subcortical_idx), c(2L, 12L))
+    expect_true(3L %in% lut$idx)
+    expect_false(any(is.na(lut$context[lut$idx == 3L])))
+    # Step 6 must draw the backdrop step 4 draws, from the same options.
+    expect_identical(prep_args$silhouette, "cortex")
+    expect_null(prep_args$cortex_subject)
+    expect_identical(.cap$captured$atlas_name, "test_white_matter")
+  })
+})
+
+
+describe("wholebrain_run_white_matter reserved indices", {
+  it("reindexes a white matter label off the brain outline's values", {
+    withr::local_options(width = 200)
+    test_dir <- withr::local_tempdir()
+    # FreeSurfer puts cerebellar white matter at 7 and 46, both reserved for
+    # the silhouette, so this is the ordinary case rather than a contrived one.
+    colortable <- data.frame(
+      idx = c(1L, 7L, 46L),
+      label = c("cortex_a", "Left_Cerebellum_WM", "Right_Cerebellum_WM"),
+      R = c(255L, 245L, 245L),
+      G = c(0L, 245L, 245L),
+      B = c(0L, 245L, 245L),
+      A = c(255L, 255L, 255L),
+      stringsAsFactors = FALSE
+    )
+    split <- list(
+      white_matter_labels = c("Left_Cerebellum_WM", "Right_Cerebellum_WM"),
+      cortical_labels = "cortex_a",
+      context_labels = character(0)
+    )
+    config <- list(
+      atlas_name = "test",
+      verbose = TRUE,
+      input_volume = "fake.nii.gz",
+      skip_existing = FALSE,
+      cleanup = FALSE,
+      min_coverage = NULL,
+      anatomical_space = NULL,
+      context = list(silhouette = "cortex", subject = NULL)
+    )
+    prep_args <- NULL
+    local_mocked_bindings(
+      wholebrain_prepare_subcortical_volume = function(...) {
+        prep_args <<- list(...)
+        list(context_idx = integer(0))
+      },
+      create_white_matter_atlas = function(...) {
+        structure(list(), class = "ggseg_atlas")
+      }
+    )
+
+    # The report must name white matter, not "subcortical".
+    expect_snapshot(
+      invisible(wholebrain_run_white_matter(
+        config,
+        list(base = test_dir),
+        split,
+        colortable
+      ))
+    )
+    # The volume still reads the original indices; only the atlas moves.
+    expect_identical(sort(prep_args$subcortical_idx), c(7L, 46L))
+    expect_false(any(prep_args$target_idx %in% c(7L, 46L)))
+  })
+})
+
+
+describe("wholebrain_run_pipeline opts forwarding", {
+  it("hands each validated opts list to the step that uses it", {
+    seen <- NULL
+    local_mocked_bindings(
+      wholebrain_resolve_projection = function(...) list(colortable = NULL),
+      wholebrain_resolve_split = function(...) {
+        list(
+          cortical_labels = character(0),
+          subcortical_labels = character(0),
+          cerebellar_labels = character(0),
+          white_matter_labels = character(0)
+        )
+      },
+      wholebrain_build_atlases = function(...) {
+        seen <<- list(...)
+        list(
+          cortical = NULL,
+          subcortical = NULL,
+          cerebellar = NULL,
+          white_matter = NULL
+        )
+      },
+      wholebrain_finalize = function(...) invisible(NULL)
+    )
+
+    wholebrain_run_pipeline(
+      setup = list(config = list(steps = 1:6, verbose = FALSE), dirs = NULL),
+      opts = list(
+        cortical = list(views = "lateral"),
+        subcortical = list(decimate = 0.4),
+        cerebellar = list(decimate = 0.3),
+        white_matter = list(decimate = 0.25)
+      ),
+      force_type = list(),
+      start_time = Sys.time()
+    )
+
+    expect_identical(seen$white_matter_opts, list(decimate = 0.25))
+    expect_identical(seen$subcortical_opts, list(decimate = 0.4))
+  })
+})
+
+
+describe("wholebrain_run_white_matter verbose logging", {
+  it("announces the step like every other pipeline does", {
+    withr::local_options(width = 200)
+    test_dir <- withr::local_tempdir()
+    colortable <- data.frame(
+      idx = c(1L, 2L),
+      label = c("cortex_a", "Left_WM"),
+      R = c(255L, 245L),
+      G = c(0L, 245L),
+      B = c(0L, 245L),
+      A = c(255L, 255L),
+      stringsAsFactors = FALSE
+    )
+    split <- list(
+      white_matter_labels = "Left_WM",
+      cortical_labels = "cortex_a",
+      context_labels = character(0)
+    )
+    config <- list(
+      atlas_name = "test",
+      verbose = TRUE,
+      input_volume = "fake.nii.gz",
+      skip_existing = FALSE,
+      cleanup = FALSE,
+      min_coverage = NULL,
+      context = list(silhouette = "cortex", subject = NULL)
+    )
+    local_mocked_bindings(
+      wholebrain_prepare_subcortical_volume = function(...) {
+        list(context_idx = integer(0))
+      },
+      create_white_matter_atlas = function(...) {
+        structure(list(), class = "ggseg_atlas")
+      }
+    )
+
+    expect_snapshot(
+      invisible(wholebrain_run_white_matter(
+        config,
+        list(base = test_dir),
+        split,
+        colortable
+      ))
+    )
+  })
+})
+
+
+describe("wholebrain_build_atlases white matter step", {
+  it("runs step 6 and returns the atlas in $white_matter", {
+    config <- list(steps = 1:6)
+    split <- list(
+      cortical_labels = character(0),
+      subcortical_labels = character(0),
+      cerebellar_labels = character(0),
+      white_matter_labels = "Left_WM"
+    )
+    local_mocked_bindings(
+      wholebrain_run_white_matter = function(..., opts) {
+        structure(list(tag = "wm", opts = opts), class = "ggseg_atlas")
+      }
+    )
+    result <- wholebrain_build_atlases(
+      config,
+      dirs = list(base = "."),
+      projection = list(colortable = NULL),
+      split = split,
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(decimate = 0.25)
+    )
+    expect_identical(result$white_matter$tag, "wm")
+    # The validated list must reach the step, not a fresh empty one.
+    expect_identical(result$white_matter$opts$decimate, 0.25)
+  })
+
+  it("leaves $white_matter NULL when step 6 is not requested", {
+    config <- list(steps = 1:5)
+    split <- list(
+      cortical_labels = character(0),
+      subcortical_labels = character(0),
+      cerebellar_labels = character(0),
+      white_matter_labels = "Left_WM"
+    )
+    local_mocked_bindings(
+      wholebrain_run_white_matter = function(...) {
+        stop("step 6 must not run")
+      }
+    )
+    result <- wholebrain_build_atlases(
+      config,
+      dirs = list(base = "."),
+      projection = list(colortable = NULL),
+      split = split,
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list()
+    )
+    expect_null(result$white_matter)
+  })
+
+  it("leaves $white_matter NULL when no label is white matter", {
+    config <- list(steps = 1:6)
+    split <- list(
+      cortical_labels = character(0),
+      subcortical_labels = character(0),
+      cerebellar_labels = character(0),
+      white_matter_labels = character(0)
+    )
+    local_mocked_bindings(
+      wholebrain_run_white_matter = function(...) {
+        stop("step 6 must not run")
+      }
+    )
+    result <- wholebrain_build_atlases(
+      config,
+      dirs = list(base = "."),
+      projection = list(colortable = NULL),
+      split = split,
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list()
+    )
+    expect_null(result$white_matter)
+  })
+})
+
+
+describe("force_type white_matter override", {
+  it("routes a named label to white matter ahead of the type column", {
+    prep <- list(all_labels = c("a", "b"))
+    colortable <- data.frame(
+      label = c("a", "b"),
+      type = c("cortical", "cortical"),
+      stringsAsFactors = FALSE
+    )
+    assigned <- classify_labels_assign(
+      prep,
+      colortable,
+      cortical_labels = NULL,
+      subcortical_labels = NULL,
+      cerebellar_labels = NULL,
+      white_matter_labels = "b"
+    )
+    expect_identical(assigned$white_matter, "b")
+    expect_false("b" %in% assigned$cortical)
   })
 })

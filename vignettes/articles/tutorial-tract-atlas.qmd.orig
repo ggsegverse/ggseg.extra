@@ -270,15 +270,15 @@ sum(count_vertices(tracula_raw))
 plot(tracula_raw)
 ```
 
-`method = "chaikin"` is not optional for the context. The default `close` dilates and then erodes, which fills any hole narrower than the smoothing distance --- on a cortex silhouette those holes are the sulci, so the default destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
+`method = "chaikin"` is the default, and for the context it is the one to keep. `method = "close"` dilates and then erodes, which fills any hole narrower than the smoothing distance --- on a cortex silhouette those holes are the sulci, so asking for it destroys exactly what the context is for. Chaikin's corner-cutting preserves rings instead.
 
-Notice that the count went back up. Smoothing is not a reduction step: chaikin subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
+Notice that the count went back up. Smoothing is not a reduction step: chaikin, the default, subdivides each corner it cuts, and `close` resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.
 
 This atlas stays heavy even so --- forty-two tracts across seven views, each with its own silhouette, is a lot of geometry. If the total matters more than the coverage, the levers are the same ones used above: fewer views, or fewer tracts.
 
 ## Adding metadata
 
-Join tract group information --- which tracts are commissural, which are projection fibres, which are association:
+Join tract group information --- which tracts are commissural, which are projection fibres, which are association. The column is called `tract_group` rather than `group`: `atlas_core_add()` refuses names the plotting packages own, and `group` is one of them.
 
 ```{r}
 #| label: metadata
@@ -305,7 +305,7 @@ tracula_metadata <- data.frame(
     "callosal body (prefrontal)", "callosal body (premotor)",
     "callosal body (temporal)"
   ),
-  group = c(
+  tract_group = c(
     "projection", "projection",
     "association", "association",
     "association", "association",
@@ -317,10 +317,23 @@ tracula_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(tracula_raw) |>
-  left_join(tracula_metadata, by = "label") |>
-  mutate(region = coalesce(region_pretty, region)) |>
-  select(hemi, region, label, group)
+# `atlas_core_add()` joins onto `core` and hands the atlas back, so the
+# object keeps everything the pipeline put in it. Taking it apart with
+# `atlas_core()` and rebuilding with `ggseg_atlas()` silently drops the
+# anatomical space declared above, which is what lets ggseg3d refuse to
+# combine this atlas with one in another space.
+pretty <- stats::setNames(
+  tracula_metadata$region_pretty,
+  tracula_metadata$label
+)
+
+tracula <- tracula_raw |>
+  atlas_core_add(tracula_metadata[c("label", "tract_group")], by = "label") |>
+  atlas_region_rename(
+    ".*",
+    \(region) ifelse(region %in% names(pretty), pretty[region], region),
+    match_on = "region"
+  )
 ```
 
 ## Rebuilding and saving
@@ -328,14 +341,6 @@ core_with_meta <- atlas_core(tracula_raw) |>
 ```{r}
 #| label: rebuild
 #| eval: !expr can_run
-tracula <- ggseg_atlas(
-  atlas = "tracula",
-  type = "tract",
-  palette = atlas_palette(tracula_raw),
-  core = core_with_meta,
-  data = atlas_data(tracula_raw)
-)
-
 tracula
 ```
 
@@ -364,3 +369,17 @@ ggplot2::ggplot() +
 ```
 
 `plot()` is the quick look, using the atlas's own palette. `geom_brain()` is the route when you want to control the colours --- map something to `fill`, or a fill scale has nothing to colour and every region comes back as `na.value`.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.

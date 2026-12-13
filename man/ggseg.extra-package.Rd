@@ -93,7 +93,7 @@ volume such as FreeSurfer's \code{aseg}.
 \item \strong{White-matter tract} — \code{\link[=create_tract_from_tractography]{create_tract_from_tractography()}} from
 streamlines, or \code{\link[=create_tract_from_volume]{create_tract_from_volume()}} from a tract label map.
 \item \strong{Whole brain at once} — \code{\link[=create_wholebrain_from_volume]{create_wholebrain_from_volume()}}, which splits
-one volume across the three pipelines above.
+one volume across the pipelines above.
 }
 
 A freshly built atlas usually carries more vertices than a plot needs.

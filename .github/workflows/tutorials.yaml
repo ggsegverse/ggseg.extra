@@ -19,11 +19,13 @@
 # Cortical, label, subcortical and tract build from what the image carries --
 # fsaverage5, and the one trctrain subject the tract tutorial uses; cerebellar
 # fetches a 12 KB SUIT parcellation from the same Diedrichsen Lab repository
-# the package already pulls its deformation field from.
+# the package already pulls its deformation field from, and wholebrain a
+# 560 KB Harvard-Oxford volume from the NeuroVault collection it already
+# links to. Both fetches are asserted before the knit, so a network failure
+# fails here rather than writing a page with no output in it.
 #
-# Deliberately not built: wholebrain needs a Harvard-Oxford volume that only
-# ships with FSL, and neuromaps downloads its annotation at run time. The
-# audit is the only cover those two have, plus the synthetic pipeline tests in
+# Deliberately not built: neuromaps downloads its annotation at run time. The
+# audit is the only cover it has, plus the synthetic pipeline tests in
 # tests/testthat/.
 #
 # The lookup-table tutorial is absent from both jobs on purpose: it renders
@@ -88,6 +90,27 @@ jobs:
       - name: Audit every vignette against the package API
         run: Rscript dev/audit-tutorial-api.R
 
+      # A recipe that selects nothing is the failure mode these tutorials
+      # keep hitting: a pattern spelled the way the source spells it rather
+      # than the way the pipeline leaves it. The packages say so when it
+      # happens, and the committed output keeps the message, so this reads
+      # all nine -- including the four the build job below cannot rebuild.
+      #
+      # The build job greps the output it just produced for Error and
+      # Quitting. Neither fires for a selector that matched nothing, which
+      # is why a dead `atlas_region_remove()` and an all-NA metadata join
+      # both shipped.
+      - name: No committed tutorial output records a selector matching nothing
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='No (regions|labels|views|vertices) matched'
+          if grep -nEr "$pattern" vignettes/articles/*.qmd vignettes/*.Rmd; then
+            echo "::error::a tutorial's committed output records a selector that matched nothing; the recipe above it does not do what it says"
+            exit 1
+          fi
+          echo "no dead selectors in committed tutorial output"
+
   build:
     runs-on: ubuntu-latest
     container:
@@ -142,13 +165,17 @@ jobs:
           if (is.null(tutorial_suit_parcellation())) {
             stop("could not fetch the SUIT parcellation the cerebellar tutorial needs")
           }
+          if (is.null(tutorial_ho_volume())) {
+            stop("could not fetch the Harvard-Oxford volume the wholebrain tutorial needs")
+          }
 
           tutorials <- c(
             "vignettes/articles/tutorial-cerebellar-atlas.qmd.orig",
             "vignettes/articles/tutorial-cortical-atlas.qmd.orig",
             "vignettes/articles/tutorial-label-atlas.qmd.orig",
             "vignettes/articles/tutorial-subcortical-atlas.qmd.orig",
-            "vignettes/articles/tutorial-tract-atlas.qmd.orig"
+            "vignettes/articles/tutorial-tract-atlas.qmd.orig",
+            "vignettes/articles/tutorial-wholebrain-atlas.qmd.orig"
           )
 
           # Knitting writes the .qmd next to its source. The rendered output
@@ -168,7 +195,8 @@ jobs:
                    vignettes/articles/tutorial-cortical-atlas.qmd \
                    vignettes/articles/tutorial-label-atlas.qmd \
                    vignettes/articles/tutorial-subcortical-atlas.qmd \
-                   vignettes/articles/tutorial-tract-atlas.qmd; do
+                   vignettes/articles/tutorial-tract-atlas.qmd \
+                   vignettes/articles/tutorial-wholebrain-atlas.qmd; do
             if grep -nE '^#> (Error|Quitting)' "$f"; then
               echo "::error file=$f::the tutorial rendered an error"
               status=1

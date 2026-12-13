@@ -16,7 +16,9 @@ create_wholebrain_from_volume(
   cortical_opts = list(),
   subcortical_opts = list(),
   cerebellar_opts = list(),
+  white_matter_opts = list(),
   context_opts = list(),
+  anatomical_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -65,6 +67,8 @@ the lookup table's \code{type} column and the vertex-count heuristic. Entries:
 \item \code{cerebellar}: label names to send through the cerebellar SUIT
 flatmap pipeline, using the bundled surfaces from
 \code{\link[=suit_flatmap_path]{suit_flatmap_path()}} and \code{\link[=suit_3d_path]{suit_3d_path()}}.
+\item \code{white_matter}: label names to build as a white matter atlas of
+their own, kept out of the surface projection.
 }
 Unnamed or unknown entries error.}
 
@@ -93,14 +97,15 @@ Leave empty to use defaults.}
 \code{\link[=create_subcortical_from_volume]{create_subcortical_from_volume()}}. Any argument of that function may
 be set here except those managed by the wholebrain pipeline
 (\code{input_volume}, \code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose},
-\code{cleanup}, \code{skip_existing}). Use this to tune \code{vertex_size_limits},
+\code{cleanup}, \code{skip_existing}, \code{min_coverage}, \code{anatomical_space}). Use
+this to tune \code{vertex_size_limits},
 \code{decimate}, \code{slabs}.}
 
 \item{cerebellar_opts}{Named list of extra arguments forwarded to
 \code{\link[=create_cerebellar_from_volume]{create_cerebellar_from_volume()}}. Any argument of that function may be
 set here except those managed by the wholebrain pipeline
 (\code{input_volume}, \code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose},
-\code{cleanup}, \code{skip_existing}).
+\code{cleanup}, \code{skip_existing}, \code{min_coverage}, \code{anatomical_space}).
 
 One entry is not forwarded: \code{cerebellar_space} is consumed here, and
 names the space \code{input_volume}'s cerebellar labels are in. The flatmap
@@ -109,6 +114,12 @@ the matching \code{\link[=suit_deformation_field]{suit_deformation_field()}} fir
 records a volume's space, so \code{"suit"} is an assumption rather than a
 detection: set it if your volume is in an MNI space. See
 \code{\link[=suit_deformation_field]{suit_deformation_field()}} for the spaces available.}
+
+\item{white_matter_opts}{Named list of extra arguments forwarded to
+\code{\link[=create_white_matter_atlas]{create_white_matter_atlas()}}. Any argument of that function may be set
+here except those managed by the wholebrain pipeline (\code{input_volume},
+\code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose}, \code{cleanup},
+\code{skip_existing}, \code{min_coverage}, \code{anatomical_space}).}
 
 \item{context_opts}{Named list controlling the grey backdrop the
 subcortical structures are drawn against, with these entries and
@@ -127,16 +138,28 @@ millimetres off it.
 }
 Unknown entries error.}
 
+\item{anatomical_space}{Which anatomical space \code{input_volume} is in,
+recorded on the subcortical and white matter atlases so \code{ggseg3d} can
+tell whether two atlases may be drawn together. One volume is in one
+space, so it is declared here rather than per sub-pipeline, and setting
+it inside \code{subcortical_opts} or \code{white_matter_opts} is an error.}
+
 \item{steps}{Which pipeline steps to run. Default NULL runs all steps.
 Steps are:
 \itemize{
 \item 1: Project volume onto surface
-\item 2: Split labels into cortical/subcortical/cerebellar
+\item 2: Split labels into cortical/subcortical/cerebellar/white matter
 \item 3: Run cortical pipeline
 \item 4: Run subcortical pipeline
 \item 5: Run cerebellar pipeline
+\item 6: Run white matter pipeline
 }
-Use \code{steps = 1:2} to run projection and split only.}
+Use \code{steps = 1:2} to run projection and split only, and \code{steps = 1:5}
+to build everything except the white matter, though a run that stops
+before the last step keeps its working directory whatever \code{cleanup}
+says, so the step it stopped before can reuse it. The cost-free way to
+skip the white matter is to declare no label as \code{white_matter}: step 6
+then finds nothing to build and cleanup still runs.}
 
 \item{min_coverage}{Smallest share of \code{core} labels that must end up with
 2D geometry, between 0 and 1. A build that falls below it warns and names
@@ -170,11 +193,11 @@ steps out of \code{steps}.}
 }
 \value{
 For a full run, a named list with elements \code{cortical},
-\code{subcortical} and \code{cerebellar}, each a \code{ggseg_atlas} object (or \code{NULL}
-if no regions of that type exist). A run that stops at or before step 2
-instead returns, invisibly, the label split to inspect:
-\code{cortical_labels}, \code{subcortical_labels}, \code{cerebellar_labels} and
-\code{vertex_counts}.
+\code{subcortical}, \code{cerebellar} and \code{white_matter}, each a \code{ggseg_atlas}
+object (or \code{NULL} if no regions of that type exist). A run that stops at
+or before step 2 instead returns, invisibly, the label split to inspect:
+\code{cortical_labels}, \code{subcortical_labels}, \code{cerebellar_labels},
+\code{white_matter_labels} and \code{vertex_counts}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -193,11 +216,11 @@ The pipeline must know which labels are cortical (rendered on the surface)
 and which are subcortical (rendered as 3D meshes / 2D slices). Three
 mechanisms are available, applied in priority order:
 \enumerate{
-\item \strong{The \code{force_type} argument} (highest priority): \code{force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)} overrides
-everything for the labels it names.
+\item \strong{The \code{force_type} argument} (highest priority): \code{force_type = list(cortical = ..., subcortical = ..., cerebellar = ..., white_matter = ...)} overrides everything for the labels it names.
 \item \strong{LUT \code{type} column}: If the colour lookup table has a \code{type} column
-with values \code{"cortical"}, \code{"subcortical"} or \code{"cerebellar"}, that
-classification is used for any labels \code{force_type} does not name. This is
+with values \code{"cortical"}, \code{"subcortical"}, \code{"cerebellar"} or
+\code{"white_matter"}, that classification is used for any labels
+\code{force_type} does not name. This is
 the recommended approach for reproducible atlas creation. Any other
 value is an error, raised before the projection starts; \code{NA} leaves a
 label to the next step.

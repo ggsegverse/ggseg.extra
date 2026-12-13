@@ -19,11 +19,12 @@
 #' mechanisms are available, applied in priority order:
 #'
 #' 1. **The `force_type` argument** (highest priority): `force_type =
-#'    list(cortical = ..., subcortical = ..., cerebellar = ...)` overrides
-#'    everything for the labels it names.
+#'    list(cortical = ..., subcortical = ..., cerebellar = ...,
+#'    white_matter = ...)` overrides everything for the labels it names.
 #' 2. **LUT `type` column**: If the colour lookup table has a `type` column
-#'    with values `"cortical"`, `"subcortical"` or `"cerebellar"`, that
-#'    classification is used for any labels `force_type` does not name. This is
+#'    with values `"cortical"`, `"subcortical"`, `"cerebellar"` or
+#'    `"white_matter"`, that classification is used for any labels
+#'    `force_type` does not name. This is
 #'    the recommended approach for reproducible atlas creation. Any other
 #'    value is an error, raised before the projection starts; `NA` leaves a
 #'    label to the next step.
@@ -160,6 +161,8 @@
 #'     \item `cerebellar`: label names to send through the cerebellar SUIT
 #'       flatmap pipeline, using the bundled surfaces from
 #'       [suit_flatmap_path()] and [suit_3d_path()].
+#'     \item `white_matter`: label names to build as a white matter atlas of
+#'       their own, kept out of the surface projection.
 #'   }
 #'   Unnamed or unknown entries error.
 #' @param labels `r lifecycle::badge("deprecated")` Renamed to `force_type`.
@@ -179,6 +182,16 @@
 #'       **Label classification**.
 #'   }
 #'   Unknown entries error.
+#' @param white_matter_opts Named list of extra arguments forwarded to
+#'   [create_white_matter_atlas()]. Any argument of that function may be set
+#'   here except those managed by the wholebrain pipeline (`input_volume`,
+#'   `input_lut`, `atlas_name`, `output_dir`, `verbose`, `cleanup`,
+#'   `skip_existing`, `min_coverage`, `anatomical_space`).
+#' @param anatomical_space Which anatomical space `input_volume` is in,
+#'   recorded on the subcortical and white matter atlases so `ggseg3d` can
+#'   tell whether two atlases may be drawn together. One volume is in one
+#'   space, so it is declared here rather than per sub-pipeline, and setting
+#'   it inside `subcortical_opts` or `white_matter_opts` is an error.
 #' @param context_opts Named list controlling the grey backdrop the
 #'   subcortical structures are drawn against, with these entries and
 #'   defaults:
@@ -202,13 +215,14 @@
 #'   [create_subcortical_from_volume()]. Any argument of that function may
 #'   be set here except those managed by the wholebrain pipeline
 #'   (`input_volume`, `input_lut`, `atlas_name`, `output_dir`, `verbose`,
-#'   `cleanup`, `skip_existing`). Use this to tune `vertex_size_limits`,
+#'   `cleanup`, `skip_existing`, `min_coverage`, `anatomical_space`). Use
+#'   this to tune `vertex_size_limits`,
 #'   `decimate`, `slabs`.
 #' @param cerebellar_opts Named list of extra arguments forwarded to
 #'   [create_cerebellar_from_volume()]. Any argument of that function may be
 #'   set here except those managed by the wholebrain pipeline
 #'   (`input_volume`, `input_lut`, `atlas_name`, `output_dir`, `verbose`,
-#'   `cleanup`, `skip_existing`).
+#'   `cleanup`, `skip_existing`, `min_coverage`, `anatomical_space`).
 #'
 #'   One entry is not forwarded: `cerebellar_space` is consumed here, and
 #'   names the space `input_volume`'s cerebellar labels are in. The flatmap
@@ -225,12 +239,18 @@
 #'   Steps are:
 #'   \itemize{
 #'     \item 1: Project volume onto surface
-#'     \item 2: Split labels into cortical/subcortical/cerebellar
+#'     \item 2: Split labels into cortical/subcortical/cerebellar/white matter
 #'     \item 3: Run cortical pipeline
 #'     \item 4: Run subcortical pipeline
 #'     \item 5: Run cerebellar pipeline
+#'     \item 6: Run white matter pipeline
 #'   }
-#'   Use `steps = 1:2` to run projection and split only.
+#'   Use `steps = 1:2` to run projection and split only, and `steps = 1:5`
+#'   to build everything except the white matter, though a run that stops
+#'   before the last step keeps its working directory whatever `cleanup`
+#'   says, so the step it stopped before can reuse it. The cost-free way to
+#'   skip the white matter is to declare no label as `white_matter`: step 6
+#'   then finds nothing to build and cleanup still runs.
 #'
 #' @section Registration:
 #' `fsaverage` lives in MNI305, so an MNI152 volume projected with
@@ -305,11 +325,11 @@
 #' is reported with `verbose = TRUE`.
 #'
 #' @return For a full run, a named list with elements `cortical`,
-#'   `subcortical` and `cerebellar`, each a `ggseg_atlas` object (or `NULL`
-#'   if no regions of that type exist). A run that stops at or before step 2
-#'   instead returns, invisibly, the label split to inspect:
-#'   `cortical_labels`, `subcortical_labels`, `cerebellar_labels` and
-#'   `vertex_counts`.
+#'   `subcortical`, `cerebellar` and `white_matter`, each a `ggseg_atlas`
+#'   object (or `NULL` if no regions of that type exist). A run that stops at
+#'   or before step 2 instead returns, invisibly, the label split to inspect:
+#'   `cortical_labels`, `subcortical_labels`, `cerebellar_labels`,
+#'   `white_matter_labels` and `vertex_counts`.
 #' @family atlas creation
 #' @seealso [atlas_polish()] to simplify and round off the result, which
 #'   most builds want next.
@@ -383,7 +403,9 @@ create_wholebrain_from_volume <- function(
   cortical_opts = list(),
   subcortical_opts = list(),
   cerebellar_opts = list(),
+  white_matter_opts = list(),
   context_opts = list(),
+  anatomical_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -420,9 +442,10 @@ create_wholebrain_from_volume <- function(
 
   start_time <- Sys.time()
   opts <- validate_wholebrain_opts(
-    cortical_opts,
-    subcortical_opts,
-    cerebellar$opts
+    cortical_opts = cortical_opts,
+    subcortical_opts = subcortical_opts,
+    cerebellar_opts = cerebellar$opts,
+    white_matter_opts = white_matter_opts
   )
   setup <- wholebrain_setup(
     input_volume = input_volume,
@@ -440,6 +463,7 @@ create_wholebrain_from_volume <- function(
     steps = steps,
     cerebellar_space = cerebellar$space,
     context = context,
+    anatomical_space = anatomical_space,
     min_coverage = min_coverage
   )
   wholebrain_run_pipeline(setup, opts, force_type, start_time)
@@ -475,7 +499,8 @@ WHOLEBRAIN_SILHOUETTES <- c("atlas", "aseg")
 WHOLEBRAIN_LABEL_DEFAULTS <- list(
   cortical = NULL,
   subcortical = NULL,
-  cerebellar = NULL
+  cerebellar = NULL,
+  white_matter = NULL
 )
 # nolint end
 
@@ -497,6 +522,10 @@ redirect_sub_pipeline_args <- function(nms) {
     ),
     cerebellar_opts = setdiff(
       names(formals(create_cerebellar_from_volume)),
+      c(SUB_PIPELINE_MANAGED_ARGS, "...")
+    ),
+    white_matter_opts = setdiff(
+      names(formals(create_white_matter_atlas)),
       c(SUB_PIPELINE_MANAGED_ARGS, "...")
     )
   )
@@ -550,6 +579,7 @@ wholebrain_setup <- function(
   steps,
   cerebellar_space,
   context,
+  anatomical_space = NULL,
   min_coverage = NULL
 ) {
   config <- validate_wholebrain_config(
@@ -568,6 +598,7 @@ wholebrain_setup <- function(
     steps = steps,
     cerebellar_space = cerebellar_space,
     context = context,
+    anatomical_space = anatomical_space,
     min_coverage = min_coverage
   )
 
@@ -600,7 +631,8 @@ wholebrain_run_pipeline <- function(setup, opts, force_type, start_time) {
     projection,
     cortical_labels = force_type$cortical,
     subcortical_labels = force_type$subcortical,
-    cerebellar_labels = force_type$cerebellar
+    cerebellar_labels = force_type$cerebellar,
+    white_matter_labels = force_type$white_matter
   )
 
   if (max(config$steps) <= 2L) {
@@ -617,7 +649,8 @@ wholebrain_run_pipeline <- function(setup, opts, force_type, start_time) {
     split,
     cortical_opts = opts$cortical,
     subcortical_opts = opts$subcortical,
-    cerebellar_opts = opts$cerebellar
+    cerebellar_opts = opts$cerebellar,
+    white_matter_opts = opts$white_matter
   )
 
   wholebrain_finalize(config, dirs, result, start_time)
@@ -638,6 +671,7 @@ wholebrain_finalize <- function(config, dirs, result, start_time) {
       result$cortical,
       result$subcortical,
       result$cerebellar,
+      result$white_matter,
       start_time
     )
   }
@@ -646,7 +680,7 @@ wholebrain_finalize <- function(config, dirs, result, start_time) {
 }
 
 
-#' Run pipeline steps 3-5 and assemble the result list
+#' Run pipeline steps 3-6 and assemble the result list
 #' @noRd
 wholebrain_build_atlases <- function(
   config,
@@ -655,7 +689,8 @@ wholebrain_build_atlases <- function(
   split,
   cortical_opts,
   subcortical_opts,
-  cerebellar_opts
+  cerebellar_opts,
+  white_matter_opts
 ) {
   cortical_atlas <- NULL
   subcortical_atlas <- NULL
@@ -697,10 +732,22 @@ wholebrain_build_atlases <- function(
     )
   }
 
+  white_matter_atlas <- NULL
+  if (6L %in% config$steps && length(split$white_matter_labels) > 0) {
+    white_matter_atlas <- wholebrain_run_white_matter(
+      config,
+      dirs,
+      split,
+      colortable = projection$colortable,
+      opts = white_matter_opts
+    )
+  }
+
   list(
     cortical = cortical_atlas,
     subcortical = subcortical_atlas,
-    cerebellar = cerebellar_atlas
+    cerebellar = cerebellar_atlas,
+    white_matter = white_matter_atlas
   )
 }
 
@@ -710,9 +757,9 @@ wholebrain_build_atlases <- function(
 wholebrain_log_split_inspect <- function(start_time) {
   cli::cli_alert_info(
     "Inspect {.code split$cortical_labels}, {.code split$subcortical_labels},
-    and {.code split$cerebellar_labels}. Override with
-    {.code force_type = list(cortical = , subcortical = , cerebellar = )} if
-    needed, then re-run with all steps.",
+    {.code split$cerebellar_labels} and {.code split$white_matter_labels}.
+    Override with {.code force_type = list(cortical = , subcortical = ,
+    cerebellar = , white_matter = )} if needed, then re-run with all steps.",
     wrap = TRUE
   )
   log_elapsed(start_time)
@@ -720,12 +767,13 @@ wholebrain_log_split_inspect <- function(start_time) {
 }
 
 
-#' Validate all three sub-pipeline opts lists for the wholebrain pipeline
+#' Validate every sub-pipeline opts list for the wholebrain pipeline
 #' @noRd
 validate_wholebrain_opts <- function(
   cortical_opts,
   subcortical_opts,
-  cerebellar_opts
+  cerebellar_opts,
+  white_matter_opts
 ) {
   allowed <- function(fn) {
     setdiff(names(formals(fn)), c(SUB_PIPELINE_MANAGED_ARGS, "..."))
@@ -746,6 +794,11 @@ validate_wholebrain_opts <- function(
       cerebellar_opts,
       "cerebellar_opts",
       allowed(create_cerebellar_from_volume)
+    ),
+    white_matter = validate_pipeline_opts(
+      white_matter_opts,
+      "white_matter_opts",
+      allowed(create_white_matter_atlas)
     )
   )
 }
@@ -779,16 +832,18 @@ wholebrain_log_summary <- function(
   cortical_atlas,
   subcortical_atlas,
   cerebellar_atlas,
+  white_matter_atlas,
   start_time
 ) {
   # nolint start: object_usage_linter.
   n_cort <- n_atlas_regions(cortical_atlas)
   n_sub <- n_atlas_regions(subcortical_atlas)
   n_cer <- n_atlas_regions(cerebellar_atlas)
+  n_wm <- n_atlas_regions(white_matter_atlas)
   # nolint end
   cli::cli_alert_success(
     "Whole-brain atlas created: {n_cort} cortical, {n_sub} subcortical,
-    {n_cer} cerebellar",
+    {n_cer} cerebellar, {n_wm} white matter",
     wrap = TRUE
   )
   log_elapsed(start_time)
@@ -804,6 +859,7 @@ SUBCORT_RESERVED_IDX <- c(3L, 7L, 8L, 16L, 42L, 46L, 47L)
 
 
 SUB_PIPELINE_MANAGED_ARGS <- c(
+  "anatomical_space",
   "input_volume",
   "input_lut",
   "atlas_name",
@@ -873,6 +929,7 @@ validate_wholebrain_config <- function(
   steps,
   cerebellar_space = "suit",
   context = WHOLEBRAIN_CONTEXT_DEFAULTS,
+  anatomical_space = NULL,
   min_coverage = NULL
 ) {
   config <- resolve_common_config(
@@ -881,7 +938,7 @@ validate_wholebrain_config <- function(
     cleanup,
     skip_existing,
     steps,
-    max_step = 5L,
+    max_step = 6L,
     min_coverage = min_coverage
   )
 
@@ -928,6 +985,7 @@ validate_wholebrain_config <- function(
     c("suit", "MNI152NLin6AsymC", "MNI152NLin2009cSymC")
   )
   config$context <- validate_context_opts(context)
+  config$anatomical_space <- anatomical_space
   config
 }
 
@@ -1399,7 +1457,8 @@ wholebrain_resolve_split <- function(
   projection,
   cortical_labels = NULL,
   subcortical_labels = NULL,
-  cerebellar_labels = NULL
+  cerebellar_labels = NULL,
+  white_matter_labels = NULL
 ) {
   files <- as.character(fs::path(dirs$base, "label_split.rds"))
   cached <- load_or_run_step(
@@ -1433,6 +1492,7 @@ wholebrain_resolve_split <- function(
     cortical_labels = cortical_labels,
     subcortical_labels = subcortical_labels,
     cerebellar_labels = cerebellar_labels,
+    white_matter_labels = white_matter_labels,
     verbose = config$verbose
   )
 
@@ -1448,10 +1508,10 @@ wholebrain_resolve_split <- function(
 #' Classify volume labels as cortical, subcortical, or cerebellar
 #'
 #' Classification priority:
-#' 1. `cortical_labels`/`subcortical_labels`/`cerebellar_labels` function
-#'    arguments (highest)
-#' 2. `type` column on the colortable (`"cortical"`, `"subcortical"`, or
-#'    `"cerebellar"`)
+#' 1. `cortical_labels`/`subcortical_labels`/`cerebellar_labels`/
+#'    `white_matter_labels` function arguments (highest)
+#' 2. `type` column on the colortable (`"cortical"`, `"subcortical"`,
+#'    `"cerebellar"` or `"white_matter"`)
 #' 3. Vertex-count heuristic: labels with >= `min_vertices` on the surface
 #'    projection are cortical, the rest subcortical (lowest). It warns
 #'    whenever it runs, because it measures a label's surface area rather
@@ -1460,19 +1520,24 @@ wholebrain_resolve_split <- function(
 #' @param atlas_data Tibble from `wholebrain_project_to_surface()` with
 #'   `source_label` and `vertices` columns.
 #' @param colortable Colortable data.frame. If it has a `type` column with
-#'   values `"cortical"` / `"subcortical"` / `"cerebellar"`, that is used.
+#'   values `"cortical"` / `"subcortical"` / `"cerebellar"` /
+#'   `"white_matter"`, that is used.
 #' @param min_vertices Minimum vertex count on the surface projection for
 #'   cortical classification, summed over every region sharing a label name.
 #' @param cortical_labels Manual override: force these labels as cortical.
 #' @param subcortical_labels Manual override: force these labels as subcortical.
 #' @param cerebellar_labels Manual override: force these labels as cerebellar.
+#' @param white_matter_labels Manual override: force these labels as white
+#'   matter.
 #' @param verbose Print classification summary.
 #'
 #' @return Named list with `cortical_labels`, `subcortical_labels`,
 #'   `cerebellar_labels` and `white_matter_labels` (character vectors of
-#'   source label names). White matter is not one of the three grey classes
-#'   and is not drawn: it is the interior the mantle encloses, and including
-#'   it would fill the sulci the ribbon exists to show.
+#'   source label names). White matter is kept apart from the three grey
+#'   classes because it is the interior the mantle encloses: projected onto
+#'   the surface alongside them it would fill the sulci the ribbon exists to
+#'   show. Step 6 builds it as its own atlas instead, where nothing it
+#'   encloses is being drawn.
 #' @noRd
 wholebrain_classify_labels <- function(
   atlas_data,
@@ -1481,7 +1546,8 @@ wholebrain_classify_labels <- function(
   colortable = NULL,
   cortical_labels = NULL,
   subcortical_labels = NULL,
-  cerebellar_labels = NULL
+  cerebellar_labels = NULL,
+  white_matter_labels = NULL
 ) {
   declared <- declared_context_labels(colortable)
   if (length(declared)) {
@@ -1501,7 +1567,8 @@ wholebrain_classify_labels <- function(
     colortable,
     cortical_labels,
     subcortical_labels,
-    cerebellar_labels
+    cerebellar_labels,
+    white_matter_labels
   )
   classified_cortical <- assigned$cortical
   classified_subcortical <- assigned$subcortical
@@ -1585,13 +1652,15 @@ classify_labels_assign <- function(
   colortable,
   cortical_labels,
   subcortical_labels,
-  cerebellar_labels
+  cerebellar_labels,
+  white_matter_labels = NULL
 ) {
   manual <- classify_labels_manual(
     prep$all_labels,
     cortical_labels,
     subcortical_labels,
-    cerebellar_labels
+    cerebellar_labels,
+    white_matter_labels
   )
   classified_cortical <- manual$cortical
   classified_subcortical <- manual$subcortical
@@ -1599,18 +1668,23 @@ classify_labels_assign <- function(
 
   remaining <- setdiff(
     prep$all_labels,
-    c(classified_cortical, classified_subcortical, classified_cerebellar)
+    c(
+      classified_cortical,
+      classified_subcortical,
+      classified_cerebellar,
+      manual$white_matter
+    )
   )
 
   check_lut_type(colortable)
-  classified_white <- character(0)
+  classified_white <- manual$white_matter
   has_type <- !is.null(colortable) && "type" %in% names(colortable)
   if (has_type && length(remaining) > 0) {
     by_type <- classify_labels_by_type(colortable, remaining)
     classified_cortical <- c(classified_cortical, by_type$cortical)
     classified_subcortical <- c(classified_subcortical, by_type$subcortical)
     classified_cerebellar <- c(classified_cerebellar, by_type$cerebellar)
-    classified_white <- by_type$white_matter
+    classified_white <- c(classified_white, by_type$white_matter)
     remaining <- setdiff(
       remaining,
       c(
@@ -1713,7 +1787,7 @@ warn_vertex_count_fallback <- function(n) {
 }
 
 
-#' Apply explicit cortical/subcortical/cerebellar label overrides
+#' Apply explicit cortical/subcortical/cerebellar/white-matter overrides
 #'
 #' Returns the labels matched by the manual override vectors. Warns about
 #' subcortical labels that are not present in the data.
@@ -1722,12 +1796,14 @@ classify_labels_manual <- function(
   all_labels,
   cortical_labels,
   subcortical_labels,
-  cerebellar_labels
+  cerebellar_labels,
+  white_matter_labels = NULL
 ) {
   requested <- list(
     cortical = cortical_labels,
     subcortical = subcortical_labels,
-    cerebellar = cerebellar_labels
+    cerebellar = cerebellar_labels,
+    white_matter = white_matter_labels
   )
 
   warn_unmatched_overrides(requested, all_labels)
@@ -1747,13 +1823,13 @@ classify_labels_manual <- function(
 #' instead. The override does not fail; it is quietly replaced by a guess,
 #' which is worse than being refused.
 #'
-#' All three arguments are checked through one path. Three near-identical
+#' Every override argument is checked through one path. Near-identical
 #' branches are how only `subcortical_labels` came to be checked: the other
 #' two were written by copying the branch that did the work and dropping the
 #' part that validates.
 #'
-#' @param requested Named list of the three override arguments, `NULL` where
-#'   not supplied.
+#' @param requested Named list of the override arguments, `NULL` where not
+#'   supplied.
 #' @param all_labels Every label the volume and the projection have between
 #'   them.
 #' @noRd
@@ -1823,7 +1899,7 @@ classify_labels_log_summary <- function(
   )
   if (length(classified_white) > 0) {
     cli::cli_alert_info(
-      "{length(classified_white)} white matter label{?s} left undrawn:
+      "{length(classified_white)} white matter label{?s}:
       {.val {classified_white}}",
       wrap = TRUE
     )
@@ -2215,7 +2291,8 @@ wholebrain_run_subcortical <- function(
     verbose = config$verbose,
     cleanup = FALSE,
     skip_existing = config$skip_existing,
-    min_coverage = config$min_coverage
+    min_coverage = config$min_coverage,
+    anatomical_space = config$anatomical_space
   )
   atlas <- do.call(
     create_subcortical_from_volume,
@@ -2252,9 +2329,9 @@ wholebrain_run_cerebellar <- function(
   cer_lut <- sub_pipeline_lut(cer_ct)
 
   filtered_vol <- as.character(fs::path(dirs$base, "cerebellar_volume.nii.gz"))
-  wholebrain_prepare_cerebellar_volume(
+  wholebrain_filter_volume(
     input_volume = config$input_volume,
-    cerebellar_idx = cer_ct$idx,
+    keep_idx = cer_ct$idx,
     output_file = filtered_vol
   )
   filtered_vol <- wholebrain_cerebellar_to_suit(filtered_vol, config, dirs)
@@ -2273,6 +2350,80 @@ wholebrain_run_cerebellar <- function(
   )
   args <- c(managed, opts)
   do.call(create_cerebellar_from_volume, args)
+}
+
+
+# Step 6: Run white matter pipeline ----
+
+#' Build the white matter labels into their own atlas
+#'
+#' White matter is kept out of the surface projection on purpose -- it is the
+#' interior the cortical mantle encloses, so projecting it would fill the
+#' sulci the ribbon exists to show. That argument is about drawing it
+#' *alongside* the cortex, not about whether it can be drawn at all, and the
+#' same volume already carries the labels. This runs them through the
+#' subcortical machinery, which is what `create_white_matter_atlas()` wraps.
+#' @noRd
+wholebrain_run_white_matter <- function(
+  config,
+  dirs,
+  split,
+  colortable,
+  opts = list()
+) {
+  if (config$verbose) {
+    cli::cli_h2(
+      "White matter pipeline ({length(split$white_matter_labels)} regions)"
+    )
+  }
+
+  wm_ct <- colortable[
+    colortable$label %in% c(split$white_matter_labels, split$context_labels),
+  ]
+  wm_ct <- fill_missing_rgb(wm_ct, "white matter")
+  wm_ct <- reindex_reserved_subcort_idx(
+    wm_ct,
+    config$verbose,
+    what = "white matter"
+  )
+  wm_lut <- sub_pipeline_lut(wm_ct)
+
+  cortical_idx <- colortable$idx[
+    colortable$label %in% split$cortical_labels
+  ]
+
+  # White matter floats worse than a nucleus does: it has no neighbours in
+  # its own atlas to place it against, so it gets the same brain outline
+  # step 4 draws behind the subcortical structures.
+  filtered_vol <- as.character(
+    fs::path(dirs$base, "white_matter_volume.nii.gz")
+  )
+  prepared <- wholebrain_prepare_subcortical_volume(
+    input_volume = config$input_volume,
+    subcortical_idx = wm_ct$source_idx,
+    cortical_idx = cortical_idx,
+    output_file = filtered_vol,
+    target_idx = wm_ct$idx,
+    silhouette = config$context$silhouette,
+    cortex_subject = config$context$subject,
+    verbose = config$verbose
+  )
+  wm_lut <- declare_wholebrain_context(wm_lut, prepared$context_idx)
+
+  wm_name <- paste0(config$atlas_name, "_white_matter")
+
+  managed <- list(
+    input_volume = filtered_vol,
+    input_lut = wm_lut,
+    atlas_name = wm_name,
+    output_dir = dirs$base,
+    verbose = config$verbose,
+    cleanup = FALSE,
+    skip_existing = config$skip_existing,
+    min_coverage = config$min_coverage,
+    anatomical_space = config$anatomical_space
+  )
+  do.call(create_white_matter_atlas, c(managed, opts))
 }
 
 
@@ -2446,15 +2597,15 @@ nifti_with_source_geometry <- function(
 #' Keeps only cerebellar labels in the volume and zeros everything else.
 #' @noRd
 # nolint next: object_length_linter.
-wholebrain_prepare_cerebellar_volume <- function(
+wholebrain_filter_volume <- function(
   input_volume,
-  cerebellar_idx,
+  keep_idx,
   output_file
 ) {
   vol <- read_volume(input_volume, reorient = FALSE)
   arr <- as.array(vol)
   result <- array(0L, dim = dim(arr))
-  keep <- arr %in% cerebellar_idx
+  keep <- arr %in% keep_idx
   result[keep] <- arr[keep]
   out <- nifti_with_source_geometry(result, input_volume, vol)
   if (RNifti::orientation(out) != "RAS") {
@@ -2475,13 +2626,20 @@ wholebrain_prepare_cerebellar_volume <- function(
 #' invisible in the finished atlas: regions are identified by label, and the
 #' LUT written for the pipeline carries the new indices.
 #'
-#' @param ct Subcortical colortable with `idx` and `label` columns
+#' @param ct Colortable with `idx` and `label` columns
 #' @param verbose Report the reindexed labels
+#' @param what The noun for the reindexed labels in that report; the
+#'   subcortical and white matter steps both reindex against the same
+#'   reserved values
 #'
 #' @return `ct` with a `source_idx` column holding the original indices and
 #'   `idx` moved off the reserved values
 #' @noRd
-reindex_reserved_subcort_idx <- function(ct, verbose = TRUE) {
+reindex_reserved_subcort_idx <- function(
+  ct,
+  verbose = TRUE,
+  what = "subcortical"
+) {
   ct$source_idx <- ct$idx
   clashing <- ct$idx %in% SUBCORT_RESERVED_IDX
   if (!any(clashing)) {
@@ -2503,7 +2661,8 @@ reindex_reserved_subcort_idx <- function(ct, verbose = TRUE) {
       ")"
     )
     cli::cli_alert_info(
-      "Reindexed {sum(clashing)} subcortical label{?s} clashing with the
+      "Reindexed {sum(clashing)} {what} {cli::qty(sum(clashing))}label{?s}
+      clashing with the
       brain outline: {moved}",
       wrap = TRUE
     )

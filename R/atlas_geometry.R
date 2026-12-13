@@ -90,6 +90,7 @@
 #'
 #' @examplesIf rlang::is_installed("smoothr")
 #' dk <- ggseg.formats::dk()
+#' aseg <- ggseg.formats::aseg()
 #'
 #' # Round off the voxel staircase.
 #' atlas_smooth(dk, smoothness = 0.4)
@@ -98,12 +99,14 @@
 #' # Leave the brain outline alone.
 #' atlas_smooth(dk, smoothness = 0.4, exclude = context_pattern)
 #'
-#' # Round a cortical ribbon without closing its sulci.
+#' # `close` rounds compact structures more smoothly, but fills holes
+#' # narrower than the smoothing distance -- so it suits the structures of a
+#' # subcortical atlas, not a cortical ribbon and not the brain outline.
 #' atlas_smooth(
-#'   dk,
+#'   aseg,
 #'   smoothness = 0.4,
-#'   method = "chaikin",
-#'   pattern = context_pattern
+#'   method = "close",
+#'   exclude = context_pattern
 #' )
 #' }
 atlas_smooth <- function(

@@ -124,6 +124,13 @@ This gives you a cli-style progress bar that updates as each region or step
 completes.
 It works with both sequential and parallel execution.
 
+`handlers(global = TRUE)` installs a global calling handler, so it belongs in
+an interactive session rather than in a script that renders a document.
+Called while something else is already handling conditions -- knitr, for one
+-- it errors with *should not be called with handlers on the stack*.
+Drop that line and keep `handlers("cli")` when you want progress from a
+pipeline running inside a build script.
+
 ## Checking your setup
 
 Run the setup report to verify everything is in place:

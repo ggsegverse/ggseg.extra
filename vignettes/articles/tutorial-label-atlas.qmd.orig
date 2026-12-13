@@ -98,6 +98,8 @@ atlas <- create_cortical_from_labels(
 
 Left and right hemisphere versions of the same region should share the same region name --- the hemisphere column distinguishes them.
 
+This set does not quite manage it: `lh.BA3a_exvivo` projects to no polygons at this resolution, so the pipeline drops it and says so, leaving eight regions on the left against nine on the right. A label kept in `core` without geometry would count towards the region total and still not draw, which is why dropping it is the safer default.
+
 ## The 2D geometry
 
 There is nothing extra to switch on: the call above already ran the full pipeline, the same one behind `create_cortical_from_annotation()`, projecting the inflated mesh triangles straight to 2D and converting them to sf polygons. The atlas is ready to plot.
@@ -150,7 +152,7 @@ sum(count_vertices(ba_atlas))
 plot(ba_atlas)
 ```
 
-Around two thirds of the vertices are gone and the areas read more cleanly, which is the trade this step exists to make.
+The totals above show what the two steps cost, and the areas read more cleanly for it --- which is the trade this step exists to make.
 
 ## Post-processing
 
@@ -159,19 +161,18 @@ Clean up region names:
 ```{r}
 #| label: post-process
 #| eval: !expr can_run
-core_clean <- atlas_core(ba_atlas) |>
-  mutate(
-    region = gsub("\\.", " ", region),
-    region = gsub("_exvivo", "", region)
-  )
-
-ba_atlas <- ggseg_atlas(
-  atlas = atlas_name(ba_atlas),
-  type = atlas_type(ba_atlas),
-  palette = atlas_palette(ba_atlas),
-  core = core_clean,
-  data = atlas_data(ba_atlas)
+# The pipeline has already turned "lh.BA1_exvivo.label" into region
+# "ba1 exvivo"; what is left to drop is the suffix, with the space the
+# sanitiser put there. `atlas_region_rename()` edits `region` and hands the
+# atlas back, so nothing else about it has to be rebuilt.
+ba_atlas <- atlas_region_rename(
+  ba_atlas,
+  " exvivo$",
+  "",
+  match_on = "region"
 )
+
+sort(unique(atlas_regions(ba_atlas)))
 ```
 
 ```{r}
@@ -241,3 +242,17 @@ atlas <- create_cortical_from_labels(
 
 The only constraint is that all label files must reference the same surface mesh.
 Labels created for fsaverage won't match fsaverage5 vertices without resampling.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](tutorial-publishing-an-atlas.html) picks up from here --- scaffolding
+the repository with `setup_atlas_repo()`, filling in `DESCRIPTION`, the build
+script that regenerates the atlas from source, continuous integration,
+getting it onto GitHub and tagging a release.
+
+If the atlas covers a parcellation other people use, consider contributing it
+to [ggsegverse](https://github.com/ggsegverse) rather than keeping it to
+yourself: an atlas in the ecosystem is installed the same way as every other,
+and gets the same checks run against it.

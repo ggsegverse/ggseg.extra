@@ -13,7 +13,7 @@
 #
 # Only tutorials that cannot run unattended are pre-compiled. A tutorial earns
 # a `.orig` by needing something a runner does not have: a FreeSurfer subject
-# directory, a SUIT template, a Harvard-Oxford volume, a neuromaps download --
+# directory, a SUIT template, a neuromaps download --
 # or, as in the publishing tutorial, a network fetch that degrades to a
 # fallback with different output instead of failing, which would silently
 # change the rendered page.
@@ -162,6 +162,47 @@ tutorial_suit_parcellation <- function() {
     "https://raw.githubusercontent.com/DiedrichsenLab/cerebellar_atlases/",
     "master/Diedrichsen_2009/",
     filename
+  )
+
+  ok <- tryCatch(
+    {
+      utils::download.file(url, cached, mode = "wb", quiet = TRUE)
+      file.exists(cached) && file.size(cached) > 0
+    },
+    error = function(e) FALSE,
+    warning = function(w) FALSE
+  )
+
+  if (!ok) {
+    unlink(cached)
+    return(NULL)
+  }
+  cached
+}
+
+
+# The whole-brain tutorial needs the combined Harvard-Oxford volume -- 48
+# cortical regions and 17 subcortical structures in one file. It is not
+# bundled, and it is not the pair of separate cort/sub volumes an FSL install
+# carries: it is a single image in NeuroVault collection 262, which the
+# tutorial links to. 560 KB, cached under the session's temp directory.
+#
+# Returns NULL rather than failing when there is no network, so the tutorial
+# degrades to its unevaluated form instead of taking the build down. CI
+# asserts the download separately, so a silent skip there is not possible.
+tutorial_ho_volume <- function() {
+  filename <- "HarvardOxford-cort_and_sub-maxprob-thr25-1mm.nii.gz"
+  cached <- file.path(tempdir(), filename)
+  if (file.exists(cached)) {
+    return(cached)
+  }
+
+  # The upload kept the full filename and NeuroVault appended its own
+  # extension, so the doubled .nii.gz is the real path, not a typo.
+  url <- paste0(
+    "https://neurovault.org/media/images/262/",
+    filename,
+    ".nii.gz"
   )
 
   ok <- tryCatch(
