@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/ggsegverse/ggseg.extra",
   "issueTracker": "https://github.com/ggsegverse/ggseg.extra/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.9.9.9180",
+  "version": "1.9.9.9181",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -130,6 +130,19 @@
         "url": "https://cran.r-project.org"
       },
       "sameAs": "https://CRAN.R-project.org/package=ggseg"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "identifier": "ggseg.meshes",
+      "name": "ggseg.meshes",
+      "version": ">= 0.0.1.9003",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=ggseg.meshes"
     },
     {
       "@type": "SoftwareApplication",
@@ -488,7 +501,7 @@
     },
     "SystemRequirements": "FreeSurfer (subcortical/wholebrain pipelines), \n    Connectome Workbench (optional, for CIFTI resampling),\n    V8 (>= 6.0.0, required by the 'rmapshaper' dependency), \n    GDAL (>= 2.0.1), \n    GEOS (>= 3.4.0), \n    PROJ (>= 4.8.0), \n    sqlite3"
   },
-  "fileSize": "4580.836KB",
+  "fileSize": "4588.125KB",
   "citation": [
     {
       "@type": "CreativeWork",
