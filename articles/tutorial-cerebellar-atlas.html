@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,23 +151,23 @@
 <span><span class="co">#&gt; ── suit_lobules ggseg atlas ────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; Type: cerebellar</span></span>
 <span><span class="co">#&gt; Regions: 11</span></span>
-<span><span class="co">#&gt; Hemispheres: left, right, vermis, midline</span></span>
+<span><span class="co">#&gt; Hemispheres: left, right, midline</span></span>
 <span><span class="co">#&gt; Views: flatmap</span></span>
 <span><span class="co">#&gt; Palette: ✔</span></span>
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;      hemi region       label</span></span>
-<span><span class="co">#&gt; 1    left   I_IV   left_I_IV</span></span>
-<span><span class="co">#&gt; 2   right   I_IV  right_I_IV</span></span>
-<span><span class="co">#&gt; 3    left      V      left_V</span></span>
-<span><span class="co">#&gt; 4   right      V     right_V</span></span>
-<span><span class="co">#&gt; 5    left     VI     left_VI</span></span>
-<span><span class="co">#&gt; 6  vermis     VI   vermis_VI</span></span>
-<span><span class="co">#&gt; 7   right     VI    right_VI</span></span>
-<span><span class="co">#&gt; 8    left  CrusI  left_CrusI</span></span>
-<span><span class="co">#&gt; 9   right  CrusI right_CrusI</span></span>
-<span><span class="co">#&gt; 10   left CrusII left_CrusII</span></span>
+<span><span class="co">#&gt;       hemi region       label display</span></span>
+<span><span class="co">#&gt; 1     left   i iv   left_I_IV    I_IV</span></span>
+<span><span class="co">#&gt; 2    right   i iv  right_I_IV    I_IV</span></span>
+<span><span class="co">#&gt; 3     left      v      left_V       V</span></span>
+<span><span class="co">#&gt; 4    right      v     right_V       V</span></span>
+<span><span class="co">#&gt; 5     left     vi     left_VI      VI</span></span>
+<span><span class="co">#&gt; 6  midline     vi  midline_VI      VI</span></span>
+<span><span class="co">#&gt; 7    right     vi    right_VI      VI</span></span>
+<span><span class="co">#&gt; 8     left  crusi  left_CrusI   CrusI</span></span>
+<span><span class="co">#&gt; 9    right  crusi right_CrusI   CrusI</span></span>
+<span><span class="co">#&gt; 10    left crusii left_CrusII  CrusII</span></span>
 <span><span class="co">#&gt; ... with 17 more rows</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span></span></code></pre></div>
@@ -230,14 +230,14 @@ Stage 1 — straight out of the pipeline, at flatmap mesh resolution.
 <p>The cerebellar pipeline now returns raw, unsmoothed flatmap polygons. Tidying them is a separate post-processing step in two parts — <code><a href="../reference/atlas_simplify.html">atlas_simplify()</a></code> drops vertices, <code><a href="../reference/atlas_smooth.html">atlas_smooth()</a></code> rounds off what is left — so you can tune either without re-running the pipeline:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 9463</span></span>
+<span><span class="co">#&gt; [1] 10406</span></span>
 <span></span>
 <span><span class="va">atlas</span> <span class="op">&lt;-</span> <span class="va">atlas</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.2</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2627</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 3868</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -245,7 +245,7 @@ Stage 1 — straight out of the pipeline, at flatmap mesh resolution.
 Stage 2 — simplified and smoothed.
 </p>
 </div>
-<p>Roughly three quarters of the vertices are gone and the lobules read more clearly for it — the flatmap is a schematic, so nothing is lost by drawing it as one.</p>
+<p>Most of the vertices are gone — compare the two totals above — and the lobules read more clearly for it. The flatmap is a schematic, so nothing is lost by drawing it as one.</p>
 <p>For 3D meshes, <code>decimate</code> controls quadric edge decimation (0–1, default 0.5). A value of 0.5 reduces the mesh to roughly half its original vertex count.</p>
 <p>The <code>tolerance</code>, <code>smoothness</code> and <code>smooth_refinements</code> arguments on the <code>create_*()</code> functions are gone. Shape the geometry after the build instead: see <code><a href="../reference/atlas_polish.html">atlas_polish()</a></code>.</p>
 </section><section class="level2"><h2 id="post-processing">Post-processing<a class="anchor" aria-label="anchor" href="#post-processing"></a>
@@ -253,12 +253,12 @@ Stage 2 — simplified and smoothed.
 <p>The same post-processing tools from the other tutorials work here. What needs removing depends on the parcellation, so look before you cut:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "CrusI"     "CrusII"    "I_IV"      "IX"        "region_28" "V"        </span></span>
-<span><span class="co">#&gt;  [7] "VI"        "VIIb"      "VIIIa"     "VIIIb"     "X"</span></span></code></pre></div>
-<p><code>region_28</code> is the giveaway — a midline strip the parcellation numbers but does not name. Drop it:</p>
+<span><span class="co">#&gt;  [1] "crusi"     "crusii"    "i iv"      "ix"        "region 28" "v"        </span></span>
+<span><span class="co">#&gt;  [7] "vi"        "viib"      "viiia"     "viiib"     "x"</span></span></code></pre></div>
+<p><code>region 28</code> is the giveaway — a midline strip the parcellation numbers but does not name. The pipeline sanitises <code>region</code>, so match it as it appears above, not as the source spells it. Drop it:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_remove</a></span><span class="op">(</span><span class="va">atlas</span>, <span class="st">"region_28"</span>, match_on <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span></code></pre></div>
-<p>Cerebellar atlases use hemisphere values <code>"left"</code>, <code>"right"</code>, and <code>"vermis"</code> — the pipeline detects these from region name prefixes like “Left I-IV”, “Right Crus I”, or “Vermis VI”. A label whose name says none of these is filed under <code>"midline"</code>. When the names can’t be relied on, pass <code>input_lut</code> as a data.frame with a <code>hemi</code> column: a value there (<code>"left"</code>, <code>"right"</code>, <code>"vermis"</code> or <code>"midline"</code>) is used instead of the name, a row left <code>NA</code> is still read from its name, and anything else is an error. The <code>region</code> column has the hemisphere prefix stripped and the remainder sanitised, so you get <code>I_IV</code> and <code>CrusI</code> rather than “Left I-IV” and “Right Crus I”.</p>
+<code class="sourceCode R"><span><span class="va">atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_remove</a></span><span class="op">(</span><span class="va">atlas</span>, <span class="st">"region 28"</span>, match_on <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span></code></pre></div>
+<p>Cerebellar atlases store hemisphere values <code>"left"</code>, <code>"right"</code> and <code>"midline"</code> — the vocabulary is closed, and <code>"vermis"</code> is not in it. The pipeline detects the hemisphere from region name prefixes like “Left I-IV”, “Right Crus I” or “Vermis VI”, and a vermis prefix is normalised to <code>"midline"</code>, which is what the vermis anatomically is. A label whose name says none of these is filed under <code>"midline"</code>. When the names can’t be relied on, pass <code>input_lut</code> as a data.frame with a <code>hemi</code> column: a value there is used instead of the name, a row left <code>NA</code> is still read from its name, and anything else is an error. <code>"vermis"</code> is accepted there as an input alias and stored as <code>"midline"</code>. The <code>region</code> column has the hemisphere prefix stripped and the remainder sanitised, so you get <code>I_IV</code> and <code>CrusI</code> rather than “Left I-IV” and “Right Crus I”.</p>
 </section><section class="level2"><h2 id="visualization">Visualization<a class="anchor" aria-label="anchor" href="#visualization"></a>
 </h2>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -281,6 +281,10 @@ Stage 3 — the finished atlas, after the unwanted regions are dropped.
 </section><section class="level2"><h2 id="cerebellar-regions-in-whole-brain-atlases">Cerebellar regions in whole-brain atlases<a class="anchor" aria-label="anchor" href="#cerebellar-regions-in-whole-brain-atlases"></a>
 </h2>
 <p>If your parcellation volume contains cerebellar labels alongside cortical and subcortical structures, you don’t need to run the cerebellar pipeline separately. <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> detects cerebellar labels and routes them through this pipeline automatically — see the <a href="tutorial-wholebrain-atlas.html">whole-brain tutorial</a> for details.</p>
+</section><section class="level2"><h2 id="publishing-it">Publishing it<a class="anchor" aria-label="anchor" href="#publishing-it"></a>
+</h2>
+<p><code>use_data()</code> puts the atlas in a package; it does not make that package something anyone else can install. <a href="tutorial-publishing-an-atlas.html">Publishing an atlas</a> picks up from here — scaffolding the repository with <code><a href="../reference/setup_atlas_repo.html">setup_atlas_repo()</a></code>, filling in <code>DESCRIPTION</code>, the build script that regenerates the atlas from source, continuous integration, getting it onto GitHub and tagging a release.</p>
+<p>If the atlas covers a parcellation other people use, consider contributing it to <a href="https://github.com/ggsegverse" class="external-link">ggsegverse</a> rather than keeping it to yourself: an atlas in the ecosystem is installed the same way as every other, and gets the same checks run against it.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

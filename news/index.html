@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,18 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9180" id="ggsegextra-1999180">ggseg.extra 1.9.9.9180<a class="anchor" aria-label="anchor" href="#ggsegextra-1999180"></a></h2>
+<ul><li><p><code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> gains step 6, which builds the white matter labels into their own atlas and returns it in <code>$white_matter</code>. The labels were already classified and then discarded. <code>force_type</code> and the lookup table’s <code>type</code> column both accept <code>white_matter</code>, <code>white_matter_opts</code> forwards to <code><a href="../reference/create_white_matter_atlas.html">create_white_matter_atlas()</a></code>, and <code>steps = 1:5</code> skips the white matter.</p></li>
+<li><p><code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> gains <code>anatomical_space</code>, and records it on both the subcortical and white matter atlases. One volume is in one space, so declaring it per sub-pipeline let the two halves of a single build disagree, and ggseg3d then refused to draw them together; setting it inside <code>subcortical_opts</code> or <code>white_matter_opts</code> is now an error. <code><a href="../reference/create_white_matter_atlas.html">create_white_matter_atlas()</a></code> gains the same argument for standalone use.</p></li>
+<li><p>The whole-brain tutorial now runs. Every chunk was <code>eval: false</code>, so the page carried no computed output and an undefined variable had gone unnoticed; the Harvard-Oxford volume it needs is a public download rather than an FSL-only file, and CI builds the tutorial for real.</p></li>
+<li><p><code>post-processing.Rmd</code> rebuilds atlases with <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/set_atlas_core.html" class="external-link">set_atlas_core()</a></code> and the <code>atlas_*()</code> verbs instead of <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas()</a></code>, which silently dropped <code>space</code> and <code>provenance</code>.</p></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9179" id="ggsegextra-1999179">ggseg.extra 1.9.9.9179<a class="anchor" aria-label="anchor" href="#ggsegextra-1999179"></a></h2>
+<ul><li>
+<code><a href="../reference/atlas_smooth.html">atlas_smooth()</a></code>’s default has been <code>chaikin</code> since 1.9.9.9142. Its example and the vignettes still described <code>close</code> as the default and built advice on it; corrected, and the pre-compiled tutorials are re-knitted so their output is what the current code produces.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9178" id="ggsegextra-1999178">ggseg.extra 1.9.9.9178<a class="anchor" aria-label="anchor" href="#ggsegextra-1999178"></a></h2>
 <ul><li>Spelling failures fail <code>R CMD check</code>. <code>tests/spelling.R</code> ran with <code>error = FALSE</code> and this package has no <code>spelling.Rout.save</code>, so a misspelling was printed and the test passed.</li>

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,6 +148,10 @@
 <span>  label_files <span class="op">=</span> <span class="va">ba_labels</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="st">"brodmann"</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Dropping 1 label with no geometry.</span></span>
+<span><span class="co">#&gt; ✖ Dropped: "lh_BA3a_exvivo"</span></span>
+<span><span class="co">#&gt; ℹ A label kept in core without a shape counts towards the region total and</span></span>
+<span><span class="co">#&gt;   cannot be drawn.</span></span>
 <span></span>
 <span><span class="va">ba_atlas</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -160,18 +164,18 @@
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;     hemi      region          label</span></span>
-<span><span class="co">#&gt; 1   left  BA1_exvivo  lh_BA1_exvivo</span></span>
-<span><span class="co">#&gt; 2   left  BA2_exvivo  lh_BA2_exvivo</span></span>
-<span><span class="co">#&gt; 3   left BA3a_exvivo lh_BA3a_exvivo</span></span>
-<span><span class="co">#&gt; 4   left BA3b_exvivo lh_BA3b_exvivo</span></span>
-<span><span class="co">#&gt; 5   left BA44_exvivo lh_BA44_exvivo</span></span>
-<span><span class="co">#&gt; 6   left BA45_exvivo lh_BA45_exvivo</span></span>
-<span><span class="co">#&gt; 7   left BA4a_exvivo lh_BA4a_exvivo</span></span>
-<span><span class="co">#&gt; 8   left BA4p_exvivo lh_BA4p_exvivo</span></span>
-<span><span class="co">#&gt; 9   left  BA6_exvivo  lh_BA6_exvivo</span></span>
-<span><span class="co">#&gt; 10 right  BA1_exvivo  rh_BA1_exvivo</span></span>
-<span><span class="co">#&gt; ... with 8 more rows</span></span></code></pre></div>
+<span><span class="co">#&gt;     hemi      region          label     display</span></span>
+<span><span class="co">#&gt; 1   left  ba1 exvivo  lh_BA1_exvivo  BA1_exvivo</span></span>
+<span><span class="co">#&gt; 2   left  ba2 exvivo  lh_BA2_exvivo  BA2_exvivo</span></span>
+<span><span class="co">#&gt; 3   left ba3b exvivo lh_BA3b_exvivo BA3b_exvivo</span></span>
+<span><span class="co">#&gt; 4   left ba44 exvivo lh_BA44_exvivo BA44_exvivo</span></span>
+<span><span class="co">#&gt; 5   left ba45 exvivo lh_BA45_exvivo BA45_exvivo</span></span>
+<span><span class="co">#&gt; 6   left ba4a exvivo lh_BA4a_exvivo BA4a_exvivo</span></span>
+<span><span class="co">#&gt; 7   left ba4p exvivo lh_BA4p_exvivo BA4p_exvivo</span></span>
+<span><span class="co">#&gt; 8   left  ba6 exvivo  lh_BA6_exvivo  BA6_exvivo</span></span>
+<span><span class="co">#&gt; 9  right  ba1 exvivo  rh_BA1_exvivo  BA1_exvivo</span></span>
+<span><span class="co">#&gt; 10 right  ba2 exvivo  rh_BA2_exvivo  BA2_exvivo</span></span>
+<span><span class="co">#&gt; ... with 7 more rows</span></span></code></pre></div>
 <p>The function detects hemisphere from filename prefixes (<code>lh.</code> or <code>rh.</code>) and derives region names from the rest of the filename.</p>
 </section><section class="level2"><h2 id="custom-names-and-colours">Custom names and colours<a class="anchor" aria-label="anchor" href="#custom-names-and-colours"></a>
 </h2>
@@ -189,6 +193,7 @@
 <span>  colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#E74C3C"</span>, <span class="st">"#E74C3C"</span>, <span class="st">"#3498DB"</span>, <span class="st">"#3498DB"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Left and right hemisphere versions of the same region should share the same region name — the hemisphere column distinguishes them.</p>
+<p>This set does not quite manage it: <code>lh.BA3a_exvivo</code> projects to no polygons at this resolution, so the pipeline drops it and says so, leaving eight regions on the left against nine on the right. A label kept in <code>core</code> without geometry would count towards the region total and still not draw, which is why dropping it is the safer default.</p>
 </section><section class="level2"><h2 id="the-2d-geometry">The 2D geometry<a class="anchor" aria-label="anchor" href="#the-2d-geometry"></a>
 </h2>
 <p>There is nothing extra to switch on: the call above already ran the full pipeline, the same one behind <code><a href="../reference/create_cortical_from_annotation.html">create_cortical_from_annotation()</a></code>, projecting the inflated mesh triangles straight to 2D and converting them to sf polygons. The atlas is ready to plot.</p>
@@ -216,7 +221,7 @@ Stage 1 — straight out of the pipeline, boundaries still following the mesh.
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 3731</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -224,24 +229,24 @@ Stage 1 — straight out of the pipeline, boundaries still following the mesh.
 Stage 2 — simplified and smoothed.
 </p>
 </div>
-<p>Around two thirds of the vertices are gone and the areas read more cleanly, which is the trade this step exists to make.</p>
+<p>The totals above show what the two steps cost, and the areas read more cleanly for it — which is the trade this step exists to make.</p>
 </section><section class="level2"><h2 id="post-processing">Post-processing<a class="anchor" aria-label="anchor" href="#post-processing"></a>
 </h2>
 <p>Clean up region names:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">core_clean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core.html" class="external-link">atlas_core</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"\\."</span>, <span class="st">" "</span>, <span class="va">region</span><span class="op">)</span>,</span>
-<span>    region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_exvivo"</span>, <span class="st">""</span>, <span class="va">region</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># The pipeline has already turned "lh.BA1_exvivo.label" into region</span></span>
+<span><span class="co"># "ba1 exvivo"; what is left to drop is the suffix, with the space the</span></span>
+<span><span class="co"># sanitiser put there. `atlas_region_rename()` edits `region` and hands the</span></span>
+<span><span class="co"># atlas back, so nothing else about it has to be rebuilt.</span></span>
+<span><span class="va">ba_atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_rename</a></span><span class="op">(</span></span>
+<span>  <span class="va">ba_atlas</span>,</span>
+<span>  <span class="st">" exvivo$"</span>,</span>
+<span>  <span class="st">""</span>,</span>
+<span>  match_on <span class="op">=</span> <span class="st">"region"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ba_atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas</a></span><span class="op">(</span></span>
-<span>  atlas <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_name.html" class="external-link">atlas_name</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_type.html" class="external-link">atlas_type</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span>,</span>
-<span>  palette <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_palette.html" class="external-link">atlas_palette</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span>,</span>
-<span>  core <span class="op">=</span> <span class="va">core_clean</span>,</span>
-<span>  data <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_data.html" class="external-link">atlas_data</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">ba_atlas</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "ba1"  "ba2"  "ba3a" "ba3b" "ba44" "ba45" "ba4a" "ba4p" "ba6"</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg/reference/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">ba_atlas</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -290,6 +295,10 @@ Stage 3 — the finished atlas, drawn through ggplot2 with a viridis fill.
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The only constraint is that all label files must reference the same surface mesh. Labels created for fsaverage won’t match fsaverage5 vertices without resampling.</p>
+</section><section class="level2"><h2 id="publishing-it">Publishing it<a class="anchor" aria-label="anchor" href="#publishing-it"></a>
+</h2>
+<p><code>use_data()</code> puts the atlas in a package; it does not make that package something anyone else can install. <a href="tutorial-publishing-an-atlas.html">Publishing an atlas</a> picks up from here — scaffolding the repository with <code><a href="../reference/setup_atlas_repo.html">setup_atlas_repo()</a></code>, filling in <code>DESCRIPTION</code>, the build script that regenerates the atlas from source, continuous integration, getting it onto GitHub and tagging a release.</p>
+<p>If the atlas covers a parcellation other people use, consider contributing it to <a href="https://github.com/ggsegverse" class="external-link">ggsegverse</a> rather than keeping it to yourself: an atlas in the ecosystem is installed the same way as every other, and gets the same checks run against it.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

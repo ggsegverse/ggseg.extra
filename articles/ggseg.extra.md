@@ -47,7 +47,7 @@ Each function produces a `ggseg_atlas` object that works with both ggseg
 (2D) and ggseg3d (3D). The exception is
 [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md),
 which returns a named list of them: one each for the cortical,
-subcortical and cerebellar parts of the volume.
+subcortical, cerebellar and white matter parts of the volume.
 
 ### What’s inside a ggseg_atlas
 

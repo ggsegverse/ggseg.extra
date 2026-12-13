@@ -21,7 +21,7 @@ Requires FreeSurfer."><meta property="og:image" content="https://ggsegverse.gith
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,9 @@ the mesh-based subcortical pipeline.</p>
 <span>  cortical_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  subcortical_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  cerebellar_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  white_matter_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  context_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  anatomical_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  steps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cleanup <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -170,6 +172,8 @@ the lookup table's <code>type</code> column and the vertex-count heuristic. Entr
 <li><p><code>cerebellar</code>: label names to send through the cerebellar SUIT
 flatmap pipeline, using the bundled surfaces from
 <code><a href="suit_flatmap_path.html">suit_flatmap_path()</a></code> and <code><a href="suit_3d_path.html">suit_3d_path()</a></code>.</p></li>
+<li><p><code>white_matter</code>: label names to build as a white matter atlas of
+their own, kept out of the surface projection.</p></li>
 </ul><p>Unnamed or unknown entries error.</p></dd>
 
 
@@ -200,7 +204,8 @@ Leave empty to use defaults.</p></dd>
 <code><a href="create_subcortical_from_volume.html">create_subcortical_from_volume()</a></code>. Any argument of that function may
 be set here except those managed by the wholebrain pipeline
 (<code>input_volume</code>, <code>input_lut</code>, <code>atlas_name</code>, <code>output_dir</code>, <code>verbose</code>,
-<code>cleanup</code>, <code>skip_existing</code>). Use this to tune <code>vertex_size_limits</code>,
+<code>cleanup</code>, <code>skip_existing</code>, <code>min_coverage</code>, <code>anatomical_space</code>). Use
+this to tune <code>vertex_size_limits</code>,
 <code>decimate</code>, <code>slabs</code>.</p></dd>
 
 
@@ -209,7 +214,7 @@ be set here except those managed by the wholebrain pipeline
 <code><a href="create_cerebellar_from_volume.html">create_cerebellar_from_volume()</a></code>. Any argument of that function may be
 set here except those managed by the wholebrain pipeline
 (<code>input_volume</code>, <code>input_lut</code>, <code>atlas_name</code>, <code>output_dir</code>, <code>verbose</code>,
-<code>cleanup</code>, <code>skip_existing</code>).</p>
+<code>cleanup</code>, <code>skip_existing</code>, <code>min_coverage</code>, <code>anatomical_space</code>).</p>
 <p>One entry is not forwarded: <code>cerebellar_space</code> is consumed here, and
 names the space <code>input_volume</code>'s cerebellar labels are in. The flatmap
 they are drawn on is in SUIT space, so anything else is transformed with
@@ -217,6 +222,14 @@ the matching <code><a href="suit_deformation_field.html">suit_deformation_field(
 records a volume's space, so <code>"suit"</code> is an assumption rather than a
 detection: set it if your volume is in an MNI space. See
 <code><a href="suit_deformation_field.html">suit_deformation_field()</a></code> for the spaces available.</p></dd>
+
+
+<dt id="arg-white-matter-opts">white_matter_opts<a class="anchor" aria-label="anchor" href="#arg-white-matter-opts"></a></dt>
+<dd><p>Named list of extra arguments forwarded to
+<code><a href="create_white_matter_atlas.html">create_white_matter_atlas()</a></code>. Any argument of that function may be set
+here except those managed by the wholebrain pipeline (<code>input_volume</code>,
+<code>input_lut</code>, <code>atlas_name</code>, <code>output_dir</code>, <code>verbose</code>, <code>cleanup</code>,
+<code>skip_existing</code>, <code>min_coverage</code>, <code>anatomical_space</code>).</p></dd>
 
 
 <dt id="arg-context-opts">context_opts<a class="anchor" aria-label="anchor" href="#arg-context-opts"></a></dt>
@@ -235,14 +248,28 @@ millimetres off it.</p></li>
 </ul><p>Unknown entries error.</p></dd>
 
 
+<dt id="arg-anatomical-space">anatomical_space<a class="anchor" aria-label="anchor" href="#arg-anatomical-space"></a></dt>
+<dd><p>Which anatomical space <code>input_volume</code> is in,
+recorded on the subcortical and white matter atlases so <code>ggseg3d</code> can
+tell whether two atlases may be drawn together. One volume is in one
+space, so it is declared here rather than per sub-pipeline, and setting
+it inside <code>subcortical_opts</code> or <code>white_matter_opts</code> is an error.</p></dd>
+
+
 <dt id="arg-steps">steps<a class="anchor" aria-label="anchor" href="#arg-steps"></a></dt>
 <dd><p>Which pipeline steps to run. Default NULL runs all steps.
 Steps are:</p><ul><li><p>1: Project volume onto surface</p></li>
-<li><p>2: Split labels into cortical/subcortical/cerebellar</p></li>
+<li><p>2: Split labels into cortical/subcortical/cerebellar/white matter</p></li>
 <li><p>3: Run cortical pipeline</p></li>
 <li><p>4: Run subcortical pipeline</p></li>
 <li><p>5: Run cerebellar pipeline</p></li>
-</ul><p>Use <code>steps = 1:2</code> to run projection and split only.</p></dd>
+<li><p>6: Run white matter pipeline</p></li>
+</ul><p>Use <code>steps = 1:2</code> to run projection and split only, and <code>steps = 1:5</code>
+to build everything except the white matter, though a run that stops
+before the last step keeps its working directory whatever <code>cleanup</code>
+says, so the step it stopped before can reuse it. The cost-free way to
+skip the white matter is to declare no label as <code>white_matter</code>: step 6
+then finds nothing to build and cleanup still runs.</p></dd>
 
 
 <dt id="arg-min-coverage">min_coverage<a class="anchor" aria-label="anchor" href="#arg-min-coverage"></a></dt>
@@ -284,11 +311,11 @@ steps out of <code>steps</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For a full run, a named list with elements <code>cortical</code>,
-<code>subcortical</code> and <code>cerebellar</code>, each a <code>ggseg_atlas</code> object (or <code>NULL</code>
-if no regions of that type exist). A run that stops at or before step 2
-instead returns, invisibly, the label split to inspect:
-<code>cortical_labels</code>, <code>subcortical_labels</code>, <code>cerebellar_labels</code> and
-<code>vertex_counts</code>.</p>
+<code>subcortical</code>, <code>cerebellar</code> and <code>white_matter</code>, each a <code>ggseg_atlas</code>
+object (or <code>NULL</code> if no regions of that type exist). A run that stops at
+or before step 2 instead returns, invisibly, the label split to inspect:
+<code>cortical_labels</code>, <code>subcortical_labels</code>, <code>cerebellar_labels</code>,
+<code>white_matter_labels</code> and <code>vertex_counts</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="label-classification">Label classification<a class="anchor" aria-label="anchor" href="#label-classification"></a></h2>
@@ -296,11 +323,11 @@ instead returns, invisibly, the label split to inspect:
 
 <p>The pipeline must know which labels are cortical (rendered on the surface)
 and which are subcortical (rendered as 3D meshes / 2D slices). Three
-mechanisms are available, applied in priority order:</p><ol><li><p><strong>The <code>force_type</code> argument</strong> (highest priority): <code>force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)</code> overrides
-everything for the labels it names.</p></li>
+mechanisms are available, applied in priority order:</p><ol><li><p><strong>The <code>force_type</code> argument</strong> (highest priority): <code>force_type = list(cortical = ..., subcortical = ..., cerebellar = ..., white_matter = ...)</code> overrides everything for the labels it names.</p></li>
 <li><p><strong>LUT <code>type</code> column</strong>: If the colour lookup table has a <code>type</code> column
-with values <code>"cortical"</code>, <code>"subcortical"</code> or <code>"cerebellar"</code>, that
-classification is used for any labels <code>force_type</code> does not name. This is
+with values <code>"cortical"</code>, <code>"subcortical"</code>, <code>"cerebellar"</code> or
+<code>"white_matter"</code>, that classification is used for any labels
+<code>force_type</code> does not name. This is
 the recommended approach for reproducible atlas creation. Any other
 value is an error, raised before the projection starts; <code>NA</code> leaves a
 label to the next step.</p></li>

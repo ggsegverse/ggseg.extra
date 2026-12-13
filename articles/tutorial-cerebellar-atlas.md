@@ -83,23 +83,23 @@ atlas
 #> ── suit_lobules ggseg atlas ────────────────────────────────────────────────────
 #> Type: cerebellar
 #> Regions: 11
-#> Hemispheres: left, right, vermis, midline
+#> Hemispheres: left, right, midline
 #> Views: flatmap
 #> Palette: ✔
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>      hemi region       label
-#> 1    left   I_IV   left_I_IV
-#> 2   right   I_IV  right_I_IV
-#> 3    left      V      left_V
-#> 4   right      V     right_V
-#> 5    left     VI     left_VI
-#> 6  vermis     VI   vermis_VI
-#> 7   right     VI    right_VI
-#> 8    left  CrusI  left_CrusI
-#> 9   right  CrusI right_CrusI
-#> 10   left CrusII left_CrusII
+#>       hemi region       label display
+#> 1     left   i iv   left_I_IV    I_IV
+#> 2    right   i iv  right_I_IV    I_IV
+#> 3     left      v      left_V       V
+#> 4    right      v     right_V       V
+#> 5     left     vi     left_VI      VI
+#> 6  midline     vi  midline_VI      VI
+#> 7    right     vi    right_VI      VI
+#> 8     left  crusi  left_CrusI   CrusI
+#> 9    right  crusi right_CrusI   CrusI
+#> 10    left crusii left_CrusII  CrusII
 #> ... with 17 more rows
 ```
 
@@ -222,14 +222,14 @@ pipeline:
 ``` r
 
 sum(count_vertices(atlas))
-#> [1] 9463
+#> [1] 10406
 
 atlas <- atlas |>
   atlas_simplify(keep = 0.2, exclude = context_pattern) |>
   atlas_smooth(exclude = context_pattern)
 
 sum(count_vertices(atlas))
-#> [1] 2627
+#> [1] 3868
 ```
 
 ``` r
@@ -242,9 +242,9 @@ lobule boundaries.](figures/tutorial-cerebellar-atlas-plot-tidy-1.png)
 
 Stage 2 — simplified and smoothed.
 
-Roughly three quarters of the vertices are gone and the lobules read
-more clearly for it — the flatmap is a schematic, so nothing is lost by
-drawing it as one.
+Most of the vertices are gone — compare the two totals above — and the
+lobules read more clearly for it. The flatmap is a schematic, so nothing
+is lost by drawing it as one.
 
 For 3D meshes, `decimate` controls quadric edge decimation (0–1, default
 0.5). A value of 0.5 reduces the mesh to roughly half its original
@@ -263,28 +263,31 @@ needs removing depends on the parcellation, so look before you cut:
 ``` r
 
 sort(unique(atlas_regions(atlas)))
-#>  [1] "CrusI"     "CrusII"    "I_IV"      "IX"        "region_28" "V"        
-#>  [7] "VI"        "VIIb"      "VIIIa"     "VIIIb"     "X"
+#>  [1] "crusi"     "crusii"    "i iv"      "ix"        "region 28" "v"        
+#>  [7] "vi"        "viib"      "viiia"     "viiib"     "x"
 ```
 
-`region_28` is the giveaway — a midline strip the parcellation numbers
-but does not name. Drop it:
+`region 28` is the giveaway — a midline strip the parcellation numbers
+but does not name. The pipeline sanitises `region`, so match it as it
+appears above, not as the source spells it. Drop it:
 
 ``` r
 
-atlas <- atlas_region_remove(atlas, "region_28", match_on = "region")
+atlas <- atlas_region_remove(atlas, "region 28", match_on = "region")
 ```
 
-Cerebellar atlases use hemisphere values `"left"`, `"right"`, and
-`"vermis"` — the pipeline detects these from region name prefixes like
-“Left I-IV”, “Right Crus I”, or “Vermis VI”. A label whose name says
-none of these is filed under `"midline"`. When the names can’t be relied
-on, pass `input_lut` as a data.frame with a `hemi` column: a value there
-(`"left"`, `"right"`, `"vermis"` or `"midline"`) is used instead of the
-name, a row left `NA` is still read from its name, and anything else is
-an error. The `region` column has the hemisphere prefix stripped and the
-remainder sanitised, so you get `I_IV` and `CrusI` rather than “Left
-I-IV” and “Right Crus I”.
+Cerebellar atlases store hemisphere values `"left"`, `"right"` and
+`"midline"` — the vocabulary is closed, and `"vermis"` is not in it. The
+pipeline detects the hemisphere from region name prefixes like “Left
+I-IV”, “Right Crus I” or “Vermis VI”, and a vermis prefix is normalised
+to `"midline"`, which is what the vermis anatomically is. A label whose
+name says none of these is filed under `"midline"`. When the names can’t
+be relied on, pass `input_lut` as a data.frame with a `hemi` column: a
+value there is used instead of the name, a row left `NA` is still read
+from its name, and anything else is an error. `"vermis"` is accepted
+there as an input alias and stored as `"midline"`. The `region` column
+has the hemisphere prefix stripped and the remainder sanitised, so you
+get `I_IV` and `CrusI` rather than “Left I-IV” and “Right Crus I”.
 
 ## Visualization
 
@@ -333,3 +336,19 @@ detects cerebellar labels and routes them through this pipeline
 automatically — see the [whole-brain
 tutorial](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-wholebrain-atlas.md)
 for details.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.md)
+picks up from here — scaffolding the repository with
+[`setup_atlas_repo()`](https://ggsegverse.github.io/ggseg.extra/reference/setup_atlas_repo.md),
+filling in `DESCRIPTION`, the build script that regenerates the atlas
+from source, continuous integration, getting it onto GitHub and tagging
+a release.
+
+If the atlas covers a parcellation other people use, consider
+contributing it to [ggsegverse](https://github.com/ggsegverse) rather
+than keeping it to yourself: an atlas in the ecosystem is installed the
+same way as every other, and gets the same checks run against it.

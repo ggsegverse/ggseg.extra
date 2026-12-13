@@ -25,7 +25,9 @@ create_wholebrain_from_volume(
   cortical_opts = list(),
   subcortical_opts = list(),
   cerebellar_opts = list(),
+  white_matter_opts = list(),
   context_opts = list(),
+  anatomical_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -92,6 +94,9 @@ create_wholebrain_from_volume(
     and
     [`suit_3d_path()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_3d_path.md).
 
+  - `white_matter`: label names to build as a white matter atlas of
+    their own, kept out of the surface projection.
+
   Unnamed or unknown entries error.
 
 - projection_opts:
@@ -127,8 +132,9 @@ create_wholebrain_from_volume(
   [`create_subcortical_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_subcortical_from_volume.md).
   Any argument of that function may be set here except those managed by
   the wholebrain pipeline (`input_volume`, `input_lut`, `atlas_name`,
-  `output_dir`, `verbose`, `cleanup`, `skip_existing`). Use this to tune
-  `vertex_size_limits`, `decimate`, `slabs`.
+  `output_dir`, `verbose`, `cleanup`, `skip_existing`, `min_coverage`,
+  `anatomical_space`). Use this to tune `vertex_size_limits`,
+  `decimate`, `slabs`.
 
 - cerebellar_opts:
 
@@ -136,7 +142,8 @@ create_wholebrain_from_volume(
   [`create_cerebellar_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cerebellar_from_volume.md).
   Any argument of that function may be set here except those managed by
   the wholebrain pipeline (`input_volume`, `input_lut`, `atlas_name`,
-  `output_dir`, `verbose`, `cleanup`, `skip_existing`).
+  `output_dir`, `verbose`, `cleanup`, `skip_existing`, `min_coverage`,
+  `anatomical_space`).
 
   One entry is not forwarded: `cerebellar_space` is consumed here, and
   names the space `input_volume`'s cerebellar labels are in. The flatmap
@@ -148,6 +155,15 @@ create_wholebrain_from_volume(
   an MNI space. See
   [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
   for the spaces available.
+
+- white_matter_opts:
+
+  Named list of extra arguments forwarded to
+  [`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md).
+  Any argument of that function may be set here except those managed by
+  the wholebrain pipeline (`input_volume`, `input_lut`, `atlas_name`,
+  `output_dir`, `verbose`, `cleanup`, `skip_existing`, `min_coverage`,
+  `anatomical_space`).
 
 - context_opts:
 
@@ -167,13 +183,21 @@ create_wholebrain_from_volume(
 
   Unknown entries error.
 
+- anatomical_space:
+
+  Which anatomical space `input_volume` is in, recorded on the
+  subcortical and white matter atlases so `ggseg3d` can tell whether two
+  atlases may be drawn together. One volume is in one space, so it is
+  declared here rather than per sub-pipeline, and setting it inside
+  `subcortical_opts` or `white_matter_opts` is an error.
+
 - steps:
 
   Which pipeline steps to run. Default NULL runs all steps. Steps are:
 
   - 1: Project volume onto surface
 
-  - 2: Split labels into cortical/subcortical/cerebellar
+  - 2: Split labels into cortical/subcortical/cerebellar/white matter
 
   - 3: Run cortical pipeline
 
@@ -181,7 +205,14 @@ create_wholebrain_from_volume(
 
   - 5: Run cerebellar pipeline
 
-  Use `steps = 1:2` to run projection and split only.
+  - 6: Run white matter pipeline
+
+  Use `steps = 1:2` to run projection and split only, and `steps = 1:5`
+  to build everything except the white matter, though a run that stops
+  before the last step keeps its working directory whatever `cleanup`
+  says, so the step it stopped before can reuse it. The cost-free way to
+  skip the white matter is to declare no label as `white_matter`: step 6
+  then finds nothing to build and cleanup still runs.
 
 - min_coverage:
 
@@ -223,11 +254,12 @@ create_wholebrain_from_volume(
 
 ## Value
 
-For a full run, a named list with elements `cortical`, `subcortical` and
-`cerebellar`, each a `ggseg_atlas` object (or `NULL` if no regions of
-that type exist). A run that stops at or before step 2 instead returns,
-invisibly, the label split to inspect: `cortical_labels`,
-`subcortical_labels`, `cerebellar_labels` and `vertex_counts`.
+For a full run, a named list with elements `cortical`, `subcortical`,
+`cerebellar` and `white_matter`, each a `ggseg_atlas` object (or `NULL`
+if no regions of that type exist). A run that stops at or before step 2
+instead returns, invisibly, the label split to inspect:
+`cortical_labels`, `subcortical_labels`, `cerebellar_labels`,
+`white_matter_labels` and `vertex_counts`.
 
 ## Label classification
 
@@ -236,15 +268,15 @@ surface) and which are subcortical (rendered as 3D meshes / 2D slices).
 Three mechanisms are available, applied in priority order:
 
 1.  **The `force_type` argument** (highest priority):
-    `force_type = list(cortical = ..., subcortical = ..., cerebellar = ...)`
+    `force_type = list(cortical = ..., subcortical = ..., cerebellar = ..., white_matter = ...)`
     overrides everything for the labels it names.
 
 2.  **LUT `type` column**: If the colour lookup table has a `type`
-    column with values `"cortical"`, `"subcortical"` or `"cerebellar"`,
-    that classification is used for any labels `force_type` does not
-    name. This is the recommended approach for reproducible atlas
-    creation. Any other value is an error, raised before the projection
-    starts; `NA` leaves a label to the next step.
+    column with values `"cortical"`, `"subcortical"`, `"cerebellar"` or
+    `"white_matter"`, that classification is used for any labels
+    `force_type` does not name. This is the recommended approach for
+    reproducible atlas creation. Any other value is an error, raised
+    before the projection starts; `NA` leaves a label to the next step.
 
 3.  **Vertex-count heuristic** (fallback): Labels with at least
     `projection_opts$min_vertices` vertices on the surface projection

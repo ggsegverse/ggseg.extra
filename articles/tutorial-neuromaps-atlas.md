@@ -43,7 +43,14 @@ atlas_auto <- create_cortical_from_neuromaps(
   desc = "genepc1",
   atlas_name = "abagen_genepc1"
 )
-#> Warning: Atlas has 91189 vertices, against a budget of 32000 for 32 cortical region.
+#> ℹ `core` of "abagen_genepc1" holds 2 rows of what looks like contextual
+#>   geometry rather than a parcel: "lh_unknown" and "rh_unknown".
+#> ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a
+#>   parcel.
+#> ℹ Keep the geometry and drop the core row when rebuilding "abagen_genepc1", as
+#>   `dk()` and `aseg()` do.
+#> This message is displayed once per session.
+#> Warning: Atlas has 91195 vertices, against a budget of 32000 for 32 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
@@ -58,17 +65,17 @@ atlas_auto
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>    hemi region     label
-#> 1  left  bin_1  lh_bin_1
-#> 2  left  bin_2  lh_bin_2
-#> 3  left  bin_3  lh_bin_3
-#> 4  left  bin_4  lh_bin_4
-#> 5  left  bin_5  lh_bin_5
-#> 6  left  bin_6  lh_bin_6
-#> 7  left  bin_7  lh_bin_7
-#> 8  left  bin_8  lh_bin_8
-#> 9  left  bin_9  lh_bin_9
-#> 10 left bin_10 lh_bin_10
+#>    hemi region     label display
+#> 1  left  bin 1  lh_bin_1   bin_1
+#> 2  left  bin 2  lh_bin_2   bin_2
+#> 3  left  bin 3  lh_bin_3   bin_3
+#> 4  left  bin 4  lh_bin_4   bin_4
+#> 5  left  bin 5  lh_bin_5   bin_5
+#> 6  left  bin 6  lh_bin_6   bin_6
+#> 7  left  bin 7  lh_bin_7   bin_7
+#> 8  left  bin 8  lh_bin_8   bin_8
+#> 9  left  bin 9  lh_bin_9   bin_9
+#> 10 left bin 10 lh_bin_10  bin_10
 #> ... with 22 more rows
 ```
 
@@ -121,22 +128,22 @@ atlas_core(atlas_auto) |> filter(region != "unknown") |> distinct(region)
 #> # A tibble: 16 × 1
 #>    region
 #>    <chr> 
-#>  1 bin_1 
-#>  2 bin_2 
-#>  3 bin_3 
-#>  4 bin_4 
-#>  5 bin_5 
-#>  6 bin_6 
-#>  7 bin_7 
-#>  8 bin_8 
-#>  9 bin_9 
-#> 10 bin_10
-#> 11 bin_11
-#> 12 bin_12
-#> 13 bin_13
-#> 14 bin_14
-#> 15 bin_15
-#> 16 bin_16
+#>  1 bin 1 
+#>  2 bin 2 
+#>  3 bin 3 
+#>  4 bin 4 
+#>  5 bin 5 
+#>  6 bin 6 
+#>  7 bin 7 
+#>  8 bin 8 
+#>  9 bin 9 
+#> 10 bin 10
+#> 11 bin 11
+#> 12 bin 12
+#> 13 bin 13
+#> 14 bin 14
+#> 15 bin 15
+#> 16 bin 16
 ```
 
 **A single number** asks for that many quantile bins. Use fewer bins for
@@ -150,7 +157,14 @@ atlas_5 <- create_cortical_from_neuromaps(
   breaks = 5,
   atlas_name = "abagen_5bin"
 )
-#> Warning: Atlas has 29333 vertices, against a budget of 10000 for 10 cortical region.
+#> ℹ `core` of "abagen_5bin" holds 2 rows of what looks like contextual geometry
+#>   rather than a parcel: "lh_unknown" and "rh_unknown".
+#> ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a
+#>   parcel.
+#> ℹ Keep the geometry and drop the core row when rebuilding "abagen_5bin", as
+#>   `dk()` and `aseg()` do.
+#> This message is displayed once per session.
+#> Warning: Atlas has 29272 vertices, against a budget of 10000 for 10 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
@@ -158,11 +172,11 @@ atlas_core(atlas_5) |> filter(region != "unknown") |> distinct(region)
 #> # A tibble: 5 × 1
 #>   region
 #>   <chr> 
-#> 1 bin_1 
-#> 2 bin_2 
-#> 3 bin_3 
-#> 4 bin_4 
-#> 5 bin_5
+#> 1 bin 1 
+#> 2 bin 2 
+#> 3 bin 3 
+#> 4 bin 4 
+#> 5 bin 5
 ```
 
 ``` r
@@ -173,7 +187,14 @@ atlas_20 <- create_cortical_from_neuromaps(
   breaks = 20,
   atlas_name = "abagen_20bin"
 )
-#> Warning: Atlas has 112946 vertices, against a budget of 40000 for 40 cortical region.
+#> ℹ `core` of "abagen_20bin" holds 2 rows of what looks like contextual geometry
+#>   rather than a parcel: "lh_unknown" and "rh_unknown".
+#> ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a
+#>   parcel.
+#> ℹ Keep the geometry and drop the core row when rebuilding "abagen_20bin", as
+#>   `dk()` and `aseg()` do.
+#> This message is displayed once per session.
+#> Warning: Atlas has 112888 vertices, against a budget of 40000 for 40 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
@@ -181,26 +202,26 @@ atlas_core(atlas_20) |> filter(region != "unknown") |> distinct(region)
 #> # A tibble: 20 × 1
 #>    region
 #>    <chr> 
-#>  1 bin_1 
-#>  2 bin_2 
-#>  3 bin_3 
-#>  4 bin_4 
-#>  5 bin_5 
-#>  6 bin_6 
-#>  7 bin_7 
-#>  8 bin_8 
-#>  9 bin_9 
-#> 10 bin_10
-#> 11 bin_11
-#> 12 bin_12
-#> 13 bin_13
-#> 14 bin_14
-#> 15 bin_15
-#> 16 bin_16
-#> 17 bin_17
-#> 18 bin_18
-#> 19 bin_19
-#> 20 bin_20
+#>  1 bin 1 
+#>  2 bin 2 
+#>  3 bin 3 
+#>  4 bin 4 
+#>  5 bin 5 
+#>  6 bin 6 
+#>  7 bin 7 
+#>  8 bin 8 
+#>  9 bin 9 
+#> 10 bin 10
+#> 11 bin 11
+#> 12 bin 12
+#> 13 bin 13
+#> 14 bin 14
+#> 15 bin 15
+#> 16 bin 16
+#> 17 bin 17
+#> 18 bin 18
+#> 19 bin 19
+#> 20 bin 20
 ```
 
 ### Quantile-based breaks
@@ -297,7 +318,7 @@ atlas_full <- create_cortical_from_neuromaps(
 #> ── Creating brain atlas "abagen_genepc1" from neuromaps ────────────────────────
 #> ℹ Input files: '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-L_feature.func.gii' and '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-R_feature.func.gii'
 #> ℹ Reading neuromaps annotation
-#> ✔ Reading neuromaps annotation [155ms]
+#> ✔ Reading neuromaps annotation [96ms]
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
@@ -316,12 +337,12 @@ atlas_full <- create_cortical_from_neuromaps(
 #> ℹ Projecting mesh to 2D polygons
 ℹ Projecting "lh" "inferior"
 #> ℹ Projecting mesh to 2D polygons
-✔ Projecting mesh to 2D polygons [17.5s]
+✔ Projecting mesh to 2D polygons [7.5s]
 #> 
 #> ✔ Temporary files removed
 #> ✔ Brain atlas created with 14 regions
-#> ℹ Pipeline completed [17.9s]
-#> Warning: Atlas has 44167 vertices, against a budget of 14000 for 14 cortical region.
+#> ℹ Pipeline completed [7.9s]
+#> Warning: Atlas has 44142 vertices, against a budget of 14000 for 14 cortical region.
 #> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
 #> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
@@ -332,17 +353,26 @@ atlas_full <- atlas_full |>
 
 ## Post-processing
 
-The “unknown” region (medial wall) renders as a filled region by
-default. Convert it to a background outline with
-[`atlas_region_contextual()`](https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html):
+Binning does not carry the medial wall through. The parcellation that
+comes off the surface has an `"unknown"` region, and the pipeline says
+so while it works — but the binned atlas is built from the bins alone,
+so the medial wall is in neither `core` nor the geometry:
 
 ``` r
 
-atlas_clean <- atlas_full |>
-  atlas_region_contextual("unknown", match_on = "label")
-#> Warning in atlas_region_contextual(atlas_full, "unknown", match_on = "label"): No regions matched "unknown".
-#> ℹ No region was made contextual.
+"unknown" %in% atlas_regions(atlas_full)
+#> [1] FALSE
+any(grepl("unknown", atlas_labels(atlas_full)))
+#> [1] FALSE
 ```
+
+So there is nothing here for
+[`atlas_region_contextual()`](https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html)
+to convert, and it will tell you as much if you call it. The verb earns
+its place on a parcellation that keeps its medial wall as a parcel — one
+read straight from an annotation file, where every label in the file
+becomes a region — and turns it into a backdrop: geometry kept, `core`
+row dropped, so it is drawn but neither coloured nor counted.
 
 ## Rendering the final atlas
 
@@ -352,7 +382,7 @@ configure. It is for looking at an atlas while you build it.
 
 ``` r
 
-plot(atlas_clean)
+plot(atlas_full)
 ```
 
 ![2D brain atlas plot showing gene expression quantile bins across
@@ -362,12 +392,12 @@ views.](figures/tutorial-neuromaps-atlas-plot-2d-1.png)
 2D gene expression atlas, drawn by the base-graphics overview.
 
 For a figure you intend to publish, reach for the ggplot2 layer in ggseg
-instead — `ggplot() + geom_brain(atlas = atlas_clean)` — where legends,
+instead — `ggplot() + geom_brain(atlas = atlas_full)` — where legends,
 scales and themes are yours to control in the usual way.
 
 ``` r
 
-ggseg3d::ggseg3d(atlas = atlas_clean, hemisphere = "left")
+ggseg3d::ggseg3d(atlas = atlas_full, hemisphere = "left")
 ```
 
 ![3D rendering of the left hemisphere showing the final gene expression
@@ -449,21 +479,21 @@ annot_data
 #> # A tibble: 16 × 5
 #>    hemi  region  label      colour  vertices     
 #>    <chr> <chr>   <chr>      <chr>   <list>       
-#>  1 left  bin_1   lh_bin_1   #A71B4B <int [1,261]>
-#>  2 left  bin_2   lh_bin_2   #E96F02 <int [1,318]>
-#>  3 left  bin_3   lh_bin_3   #F9C25C <int [1,288]>
-#>  4 left  bin_4   lh_bin_4   #FEFDBE <int [1,293]>
-#>  5 left  bin_5   lh_bin_5   #81DEAD <int [1,337]>
-#>  6 left  bin_6   lh_bin_6   #00A3B6 <int [1,299]>
-#>  7 left  bin_7   lh_bin_7   #584B9F <int [1,408]>
+#>  1 left  bin 1   lh_bin_1   #A71B4B <int [1,261]>
+#>  2 left  bin 2   lh_bin_2   #E96F02 <int [1,318]>
+#>  3 left  bin 3   lh_bin_3   #F9C25C <int [1,288]>
+#>  4 left  bin 4   lh_bin_4   #FEFDBE <int [1,293]>
+#>  5 left  bin 5   lh_bin_5   #81DEAD <int [1,337]>
+#>  6 left  bin 6   lh_bin_6   #00A3B6 <int [1,299]>
+#>  7 left  bin 7   lh_bin_7   #584B9F <int [1,408]>
 #>  8 left  unknown lh_unknown #BEBEBE <int [1,038]>
-#>  9 right bin_1   rh_bin_1   #A71B4B <int [1,372]>
-#> 10 right bin_2   rh_bin_2   #E96F02 <int [1,314]>
-#> 11 right bin_3   rh_bin_3   #F9C25C <int [1,344]>
-#> 12 right bin_4   rh_bin_4   #FEFDBE <int [1,339]>
-#> 13 right bin_5   rh_bin_5   #81DEAD <int [1,295]>
-#> 14 right bin_6   rh_bin_6   #00A3B6 <int [1,333]>
-#> 15 right bin_7   rh_bin_7   #584B9F <int [1,225]>
+#>  9 right bin 1   rh_bin_1   #A71B4B <int [1,372]>
+#> 10 right bin 2   rh_bin_2   #E96F02 <int [1,314]>
+#> 11 right bin 3   rh_bin_3   #F9C25C <int [1,344]>
+#> 12 right bin 4   rh_bin_4   #FEFDBE <int [1,339]>
+#> 13 right bin 5   rh_bin_5   #81DEAD <int [1,295]>
+#> 14 right bin 6   rh_bin_6   #00A3B6 <int [1,333]>
+#> 15 right bin 7   rh_bin_7   #584B9F <int [1,225]>
 #> 16 right unknown rh_unknown #BEBEBE <int [1,020]>
 ```
 
@@ -520,3 +550,19 @@ usethis::use_data(abagen_genepc1, overwrite = TRUE, compress = "xz")
 
 The `compress = "xz"` flag gives the best compression for sf geometry
 data.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.md)
+picks up from here — scaffolding the repository with
+[`setup_atlas_repo()`](https://ggsegverse.github.io/ggseg.extra/reference/setup_atlas_repo.md),
+filling in `DESCRIPTION`, the build script that regenerates the atlas
+from source, continuous integration, getting it onto GitHub and tagging
+a release.
+
+If the atlas covers a parcellation other people use, consider
+contributing it to [ggsegverse](https://github.com/ggsegverse) rather
+than keeping it to yourself: an atlas in the ecosystem is installed the
+same way as every other, and gets the same checks run against it.

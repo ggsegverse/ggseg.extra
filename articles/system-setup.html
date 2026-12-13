@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -264,6 +264,13 @@ by default.</p>
 <p>This gives you a cli-style progress bar that updates as each region
 or step completes. It works with both sequential and parallel
 execution.</p>
+<p><code>handlers(global = TRUE)</code> installs a global calling
+handler, so it belongs in an interactive session rather than in a script
+that renders a document. Called while something else is already handling
+conditions – knitr, for one – it errors with <em>should not be called
+with handlers on the stack</em>. Drop that line and keep
+<code>handlers("cli")</code> when you want progress from a pipeline
+running inside a build script.</p>
 </div>
 <div class="section level2">
 <h2 id="checking-your-setup">Checking your setup<a class="anchor" aria-label="anchor" href="#checking-your-setup"></a>

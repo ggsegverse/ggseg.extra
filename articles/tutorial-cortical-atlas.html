@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,7 +151,7 @@
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ── Creating brain atlas "yeo7" ─────────────────────────────────────────────────</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Input files: '$FREESURFER_HOME/subjects/fsaverage5/label/lh.Yeo2011_7Networks_N1000.annot' and '$FREESURFER_HOME/subjects/fsaverage5/label/rh.Yeo2011_7Networks_N1000.annot'</span></span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Reading annotation files</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Reading annotation files [188ms]</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Reading annotation files [174ms]</span></span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
 <span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting "rh" "lateral"</span></span>
@@ -170,38 +170,37 @@
 <span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
 <span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>ℹ Projecting <span class="st">"lh"</span> <span class="st">"inferior"</span></span>
 <span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>✔ Projecting mesh to <span class="dv">2</span>D polygons [<span class="fl">3.8</span>s]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>✔ Projecting mesh to <span class="dv">2</span>D polygons [<span class="dv">6</span>s]</span>
 <span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Brain atlas created with 14 regions</span></span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Pipeline completed [4.1s]</span></span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Warning: Atlas has 21514 vertices (threshold: 10000)</span></span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Large atlases may be slow to plot and increase package size</span></span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Call `atlas_simplify(atlas, keep = 0.2)`, then `atlas_smooth(atlas)`, to tidy</span></span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   it and reduce vertices</span></span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>yeo7_raw</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ── yeo7 ggseg atlas ────────────────────────────────────────────────────────────</span></span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Type: cortical</span></span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Regions: 7</span></span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Hemispheres: left, right</span></span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Views: inferior, lateral, medial, superior</span></span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Palette: ✔</span></span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
-<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     hemi      region          label</span></span>
-<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1   left 7Networks_1 lh_7Networks_1</span></span>
-<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2   left 7Networks_2 lh_7Networks_2</span></span>
-<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3   left 7Networks_3 lh_7Networks_3</span></span>
-<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4   left 7Networks_4 lh_7Networks_4</span></span>
-<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5   left 7Networks_5 lh_7Networks_5</span></span>
-<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6   left 7Networks_6 lh_7Networks_6</span></span>
-<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7   left 7Networks_7 lh_7Networks_7</span></span>
-<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  right 7Networks_1 rh_7Networks_1</span></span>
-<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  right 7Networks_2 rh_7Networks_2</span></span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 right 7Networks_3 rh_7Networks_3</span></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ... with 4 more rows</span></span></code></pre></div>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Pipeline completed [6.3s]</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Warning: Atlas has 21454 vertices, against a budget of 14000 for 14 cortical region.</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ A large atlas is slow to plot and makes the package that ships it bigger.</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>yeo7_raw</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ── yeo7 ggseg atlas ────────────────────────────────────────────────────────────</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Type: cortical</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Regions: 7</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Hemispheres: left, right</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Views: inferior, lateral, medial, superior</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Palette: ✔</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     hemi      region          label     display</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1   left 7networks 1 lh_7Networks_1 7Networks_1</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2   left 7networks 2 lh_7Networks_2 7Networks_2</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3   left 7networks 3 lh_7Networks_3 7Networks_3</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4   left 7networks 4 lh_7Networks_4 7Networks_4</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5   left 7networks 5 lh_7Networks_5 7Networks_5</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6   left 7networks 6 lh_7Networks_6 7Networks_6</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7   left 7networks 7 lh_7Networks_7 7Networks_7</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  right 7networks 1 rh_7Networks_1 7Networks_1</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  right 7networks 2 rh_7Networks_2 7Networks_2</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 right 7networks 3 rh_7Networks_3 7Networks_3</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ... with 4 more rows</span></span></code></pre></div>
 <p>A few things to note about the parameters:</p>
 <ul>
 <li>
@@ -220,7 +219,7 @@ Stage 1 — straight out of the pipeline. The boundaries still follow the mesh t
 <p>Every boundary is a staircase. The pipeline traces the edges of mesh triangles, so each region’s outline is made of the vertices it inherited rather than a line anyone would draw by hand. <code><a href="../reference/count_vertices.html">count_vertices()</a></code> gives the price of that:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">yeo7_raw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 21514</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 21454</span></span></code></pre></div>
 <p>The <code>create_*()</code> functions warn above ten thousand, because an atlas that heavy is slow to plot and bulky to ship.</p>
 </section><section class="level2"><h2 id="tidying-the-geometry">Tidying the geometry<a class="anchor" aria-label="anchor" href="#tidying-the-geometry"></a>
 </h2>
@@ -230,7 +229,7 @@ Stage 1 — straight out of the pipeline. The boundaries still follow the mesh t
 <code class="sourceCode R"><span><span class="va">yeo7_simple</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span><span class="va">yeo7_raw</span>, keep <span class="op">=</span> <span class="fl">0.2</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">yeo7_simple</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 5645</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 6371</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">yeo7_simple</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -244,7 +243,7 @@ Stage 2 — simplified. Most of the vertices are gone; the corners they left beh
 <code class="sourceCode R"><span><span class="va">yeo7_smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span><span class="va">yeo7_simple</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7354</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 6916</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -271,10 +270,12 @@ Stage 3 — smoothed. The staircases are gone.
 </h2>
 <p>The atlas has region names derived from the annotation file. For the Yeo atlas, they are numeric network IDs. Map them to descriptive names on <code>region</code> rather than <code>label</code> — the label carries a hemisphere prefix (<code>lh_7Networks_1</code>), so a table keyed on the bare network name joins to <code>region</code> and matches both hemispheres at once:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">yeo7_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"7Networks_1"</span>, <span class="st">"7Networks_2"</span>, <span class="st">"7Networks_3"</span>, <span class="st">"7Networks_4"</span>,</span>
-<span>    <span class="st">"7Networks_5"</span>, <span class="st">"7Networks_6"</span>, <span class="st">"7Networks_7"</span></span>
+<code class="sourceCode R"><span><span class="co"># The pipeline sanitises `region`: the annotation's "7Networks_1" becomes</span></span>
+<span><span class="co"># "7networks 1". Key the table on that.</span></span>
+<span><span class="va">yeo7_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  network <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"7networks 1"</span>, <span class="st">"7networks 2"</span>, <span class="st">"7networks 3"</span>, <span class="st">"7networks 4"</span>,</span>
+<span>    <span class="st">"7networks 5"</span>, <span class="st">"7networks 6"</span>, <span class="st">"7networks 7"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  region_pretty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"visual"</span>, <span class="st">"somatomotor"</span>, <span class="st">"dorsal attention"</span>,</span>
@@ -282,23 +283,24 @@ Stage 3 — smoothed. The staircases are gone.
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">core_with_meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core.html" class="external-link">atlas_core</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">yeo7_metadata</span>, by <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>region <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/coalesce.html" class="external-link">coalesce</a></span><span class="op">(</span><span class="va">region_pretty</span>, <span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">hemi</span>, <span class="va">region</span>, <span class="va">label</span><span class="op">)</span></span></code></pre></div>
-</section><section class="level2"><h2 id="rebuilding-the-atlas">Rebuilding the atlas<a class="anchor" aria-label="anchor" href="#rebuilding-the-atlas"></a>
-</h2>
-<p>Construct the final atlas from the modified core:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">yeo7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas</a></span><span class="op">(</span></span>
-<span>  atlas <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_name.html" class="external-link">atlas_name</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_type.html" class="external-link">atlas_type</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span>,</span>
-<span>  palette <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_palette.html" class="external-link">atlas_palette</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span>,</span>
-<span>  core <span class="op">=</span> <span class="va">core_with_meta</span>,</span>
-<span>  data <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_data.html" class="external-link">atlas_data</a></span><span class="op">(</span><span class="va">yeo7_smooth</span><span class="op">)</span></span>
+<span><span class="co"># Rename `region` only. `display` already holds the annotation's own</span></span>
+<span><span class="co"># "7Networks_1", and overwriting it would make it a copy of `region`.</span></span>
+<span><span class="va">pretty</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
+<span>  <span class="va">yeo7_metadata</span><span class="op">$</span><span class="va">region_pretty</span>,</span>
+<span>  <span class="va">yeo7_metadata</span><span class="op">$</span><span class="va">network</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">yeo7</span></span>
+<span><span class="va">yeo7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_rename</a></span><span class="op">(</span></span>
+<span>  <span class="va">yeo7_smooth</span>,</span>
+<span>  <span class="st">".*"</span>,</span>
+<span>  \<span class="op">(</span><span class="va">region</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">region</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pretty</span><span class="op">)</span>, <span class="va">pretty</span><span class="op">[</span><span class="va">region</span><span class="op">]</span>, <span class="va">region</span><span class="op">)</span>,</span>
+<span>  match_on <span class="op">=</span> <span class="st">"region"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</section><section class="level2"><h2 id="the-renamed-atlas">The renamed atlas<a class="anchor" aria-label="anchor" href="#the-renamed-atlas"></a>
+</h2>
+<p><code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_rename()</a></code> returns the atlas, so there is nothing to put back together — and nothing to forget to put back. Rebuilding by hand with <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas()</a></code> means restating <code>space</code> and <code>provenance</code> too, and an atlas quietly loses them when you do not.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">yeo7</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── yeo7 ggseg atlas ────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; Type: cortical</span></span>
@@ -309,17 +311,17 @@ Stage 3 — smoothed. The staircases are gone.
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;     hemi            region          label</span></span>
-<span><span class="co">#&gt; 1   left            visual lh_7Networks_1</span></span>
-<span><span class="co">#&gt; 2   left       somatomotor lh_7Networks_2</span></span>
-<span><span class="co">#&gt; 3   left  dorsal attention lh_7Networks_3</span></span>
-<span><span class="co">#&gt; 4   left ventral attention lh_7Networks_4</span></span>
-<span><span class="co">#&gt; 5   left            limbic lh_7Networks_5</span></span>
-<span><span class="co">#&gt; 6   left    frontoparietal lh_7Networks_6</span></span>
-<span><span class="co">#&gt; 7   left           default lh_7Networks_7</span></span>
-<span><span class="co">#&gt; 8  right            visual rh_7Networks_1</span></span>
-<span><span class="co">#&gt; 9  right       somatomotor rh_7Networks_2</span></span>
-<span><span class="co">#&gt; 10 right  dorsal attention rh_7Networks_3</span></span>
+<span><span class="co">#&gt;     hemi            region          label     display</span></span>
+<span><span class="co">#&gt; 1   left            visual lh_7Networks_1 7Networks_1</span></span>
+<span><span class="co">#&gt; 2   left       somatomotor lh_7Networks_2 7Networks_2</span></span>
+<span><span class="co">#&gt; 3   left  dorsal attention lh_7Networks_3 7Networks_3</span></span>
+<span><span class="co">#&gt; 4   left ventral attention lh_7Networks_4 7Networks_4</span></span>
+<span><span class="co">#&gt; 5   left            limbic lh_7Networks_5 7Networks_5</span></span>
+<span><span class="co">#&gt; 6   left    frontoparietal lh_7Networks_6 7Networks_6</span></span>
+<span><span class="co">#&gt; 7   left           default lh_7Networks_7 7Networks_7</span></span>
+<span><span class="co">#&gt; 8  right            visual rh_7Networks_1 7Networks_1</span></span>
+<span><span class="co">#&gt; 9  right       somatomotor rh_7Networks_2 7Networks_2</span></span>
+<span><span class="co">#&gt; 10 right  dorsal attention rh_7Networks_3 7Networks_3</span></span>
 <span><span class="co">#&gt; ... with 4 more rows</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">yeo7</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -337,7 +339,7 @@ Stage 4 — the finished atlas. The geometry is stage 3’s; what changed is the
 <p>Side by side with stage 1, that is the whole job: the same parcellation, a fraction of the vertices, and boundaries that look drawn rather than sampled.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">yeo7</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7354</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 6916</span></span></code></pre></div>
 </section><section class="level2"><h2 id="applying-the-same-pattern-to-larger-atlases">Applying the same pattern to larger atlases<a class="anchor" aria-label="anchor" href="#applying-the-same-pattern-to-larger-atlases"></a>
 </h2>
 <p>The Yeo 7-network atlas runs in seconds because it has few regions. Larger atlases like aparc (34 regions/hemisphere) or Glasser (180 regions/hemisphere) take a bit longer but follow the same pattern and still complete in under a minute:</p>
@@ -358,6 +360,9 @@ Stage 4 — the finished atlas. The geometry is stage 3’s; what changed is the
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_data</span><span class="op">(</span><span class="va">yeo7</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span>, compress <span class="op">=</span> <span class="st">"xz"</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>compress = "xz"</code> flag gives the best compression for sf geometry data.</p>
+</section><section class="level2"><h2 id="publishing-it">Publishing it<a class="anchor" aria-label="anchor" href="#publishing-it"></a>
+</h2>
+<p><code>use_data()</code> puts the atlas in a package; it does not make that package something anyone else can install. <a href="tutorial-publishing-an-atlas.html">Publishing an atlas</a> picks up from here — scaffolding</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

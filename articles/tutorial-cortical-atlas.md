@@ -66,7 +66,7 @@ yeo7_raw <- create_cortical_from_annotation(
 #> ── Creating brain atlas "yeo7" ─────────────────────────────────────────────────
 #> ℹ Input files: '$FREESURFER_HOME/subjects/fsaverage5/label/lh.Yeo2011_7Networks_N1000.annot' and '$FREESURFER_HOME/subjects/fsaverage5/label/rh.Yeo2011_7Networks_N1000.annot'
 #> ℹ Reading annotation files
-#> ✔ Reading annotation files [188ms]
+#> ✔ Reading annotation files [174ms]
 #> 
 #> ℹ Projecting mesh to 2D polygons
 #> ℹ Projecting "rh" "lateral"
@@ -85,14 +85,13 @@ yeo7_raw <- create_cortical_from_annotation(
 #> ℹ Projecting mesh to 2D polygons
 ℹ Projecting "lh" "inferior"
 #> ℹ Projecting mesh to 2D polygons
-✔ Projecting mesh to 2D polygons [3.8s]
+✔ Projecting mesh to 2D polygons [6s]
 #> 
 #> ✔ Brain atlas created with 14 regions
-#> ℹ Pipeline completed [4.1s]
-#> Warning: Atlas has 21514 vertices (threshold: 10000)
-#> ℹ Large atlases may be slow to plot and increase package size
-#> ℹ Call `atlas_simplify(atlas, keep = 0.2)`, then `atlas_smooth(atlas)`, to tidy
-#>   it and reduce vertices
+#> ℹ Pipeline completed [6.3s]
+#> Warning: Atlas has 21454 vertices, against a budget of 14000 for 14 cortical region.
+#> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
+#> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
 yeo7_raw
 #> 
@@ -105,17 +104,17 @@ yeo7_raw
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi      region          label
-#> 1   left 7Networks_1 lh_7Networks_1
-#> 2   left 7Networks_2 lh_7Networks_2
-#> 3   left 7Networks_3 lh_7Networks_3
-#> 4   left 7Networks_4 lh_7Networks_4
-#> 5   left 7Networks_5 lh_7Networks_5
-#> 6   left 7Networks_6 lh_7Networks_6
-#> 7   left 7Networks_7 lh_7Networks_7
-#> 8  right 7Networks_1 rh_7Networks_1
-#> 9  right 7Networks_2 rh_7Networks_2
-#> 10 right 7Networks_3 rh_7Networks_3
+#>     hemi      region          label     display
+#> 1   left 7networks 1 lh_7Networks_1 7Networks_1
+#> 2   left 7networks 2 lh_7Networks_2 7Networks_2
+#> 3   left 7networks 3 lh_7Networks_3 7Networks_3
+#> 4   left 7networks 4 lh_7Networks_4 7Networks_4
+#> 5   left 7networks 5 lh_7Networks_5 7Networks_5
+#> 6   left 7networks 6 lh_7Networks_6 7Networks_6
+#> 7   left 7networks 7 lh_7Networks_7 7Networks_7
+#> 8  right 7networks 1 rh_7Networks_1 7Networks_1
+#> 9  right 7networks 2 rh_7Networks_2 7Networks_2
+#> 10 right 7networks 3 rh_7Networks_3 7Networks_3
 #> ... with 4 more rows
 ```
 
@@ -150,7 +149,7 @@ gives the price of that:
 ``` r
 
 sum(count_vertices(yeo7_raw))
-#> [1] 21514
+#> [1] 21454
 ```
 
 The `create_*()` functions warn above ten thousand, because an atlas
@@ -173,7 +172,7 @@ first:
 yeo7_simple <- atlas_simplify(yeo7_raw, keep = 0.2, exclude = context_pattern)
 
 sum(count_vertices(yeo7_simple))
-#> [1] 5645
+#> [1] 6371
 ```
 
 ``` r
@@ -203,7 +202,7 @@ is for:
 yeo7_smooth <- atlas_smooth(yeo7_simple, exclude = context_pattern)
 
 sum(count_vertices(yeo7_smooth))
-#> [1] 7354
+#> [1] 6916
 ```
 
 ``` r
@@ -273,10 +272,12 @@ atlas, they are numeric network IDs. Map them to descriptive names on
 
 ``` r
 
+# The pipeline sanitises `region`: the annotation's "7Networks_1" becomes
+# "7networks 1". Key the table on that.
 yeo7_metadata <- data.frame(
-  region = c(
-    "7Networks_1", "7Networks_2", "7Networks_3", "7Networks_4",
-    "7Networks_5", "7Networks_6", "7Networks_7"
+  network = c(
+    "7networks 1", "7networks 2", "7networks 3", "7networks 4",
+    "7networks 5", "7networks 6", "7networks 7"
   ),
   region_pretty = c(
     "visual", "somatomotor", "dorsal attention",
@@ -284,25 +285,31 @@ yeo7_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(yeo7_smooth) |>
-  left_join(yeo7_metadata, by = "region") |>
-  mutate(region = coalesce(region_pretty, region)) |>
-  select(hemi, region, label)
+# Rename `region` only. `display` already holds the annotation's own
+# "7Networks_1", and overwriting it would make it a copy of `region`.
+pretty <- stats::setNames(
+  yeo7_metadata$region_pretty,
+  yeo7_metadata$network
+)
+
+yeo7 <- atlas_region_rename(
+  yeo7_smooth,
+  ".*",
+  \(region) ifelse(region %in% names(pretty), pretty[region], region),
+  match_on = "region"
+)
 ```
 
-## Rebuilding the atlas
+## The renamed atlas
 
-Construct the final atlas from the modified core:
+[`atlas_region_rename()`](https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html)
+returns the atlas, so there is nothing to put back together — and
+nothing to forget to put back. Rebuilding by hand with
+[`ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html)
+means restating `space` and `provenance` too, and an atlas quietly loses
+them when you do not.
 
 ``` r
-
-yeo7 <- ggseg_atlas(
-  atlas = atlas_name(yeo7_smooth),
-  type = atlas_type(yeo7_smooth),
-  palette = atlas_palette(yeo7_smooth),
-  core = core_with_meta,
-  data = atlas_data(yeo7_smooth)
-)
 
 yeo7
 #> 
@@ -315,17 +322,17 @@ yeo7
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi            region          label
-#> 1   left            visual lh_7Networks_1
-#> 2   left       somatomotor lh_7Networks_2
-#> 3   left  dorsal attention lh_7Networks_3
-#> 4   left ventral attention lh_7Networks_4
-#> 5   left            limbic lh_7Networks_5
-#> 6   left    frontoparietal lh_7Networks_6
-#> 7   left           default lh_7Networks_7
-#> 8  right            visual rh_7Networks_1
-#> 9  right       somatomotor rh_7Networks_2
-#> 10 right  dorsal attention rh_7Networks_3
+#>     hemi            region          label     display
+#> 1   left            visual lh_7Networks_1 7Networks_1
+#> 2   left       somatomotor lh_7Networks_2 7Networks_2
+#> 3   left  dorsal attention lh_7Networks_3 7Networks_3
+#> 4   left ventral attention lh_7Networks_4 7Networks_4
+#> 5   left            limbic lh_7Networks_5 7Networks_5
+#> 6   left    frontoparietal lh_7Networks_6 7Networks_6
+#> 7   left           default lh_7Networks_7 7Networks_7
+#> 8  right            visual rh_7Networks_1 7Networks_1
+#> 9  right       somatomotor rh_7Networks_2 7Networks_2
+#> 10 right  dorsal attention rh_7Networks_3 7Networks_3
 #> ... with 4 more rows
 ```
 
@@ -361,7 +368,7 @@ sampled.
 ``` r
 
 sum(count_vertices(yeo7))
-#> [1] 7354
+#> [1] 6916
 ```
 
 ## Applying the same pattern to larger atlases
@@ -396,3 +403,10 @@ usethis::use_data(yeo7, overwrite = TRUE, compress = "xz")
 
 The `compress = "xz"` flag gives the best compression for sf geometry
 data.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.md)
+picks up from here — scaffolding

@@ -61,6 +61,10 @@ ba_atlas <- create_cortical_from_labels(
   label_files = ba_labels,
   atlas_name = "brodmann"
 )
+#> Warning: Dropping 1 label with no geometry.
+#> ✖ Dropped: "lh_BA3a_exvivo"
+#> ℹ A label kept in core without a shape counts towards the region total and
+#>   cannot be drawn.
 
 ba_atlas
 #> 
@@ -73,18 +77,18 @@ ba_atlas
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (vertices)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi      region          label
-#> 1   left  BA1_exvivo  lh_BA1_exvivo
-#> 2   left  BA2_exvivo  lh_BA2_exvivo
-#> 3   left BA3a_exvivo lh_BA3a_exvivo
-#> 4   left BA3b_exvivo lh_BA3b_exvivo
-#> 5   left BA44_exvivo lh_BA44_exvivo
-#> 6   left BA45_exvivo lh_BA45_exvivo
-#> 7   left BA4a_exvivo lh_BA4a_exvivo
-#> 8   left BA4p_exvivo lh_BA4p_exvivo
-#> 9   left  BA6_exvivo  lh_BA6_exvivo
-#> 10 right  BA1_exvivo  rh_BA1_exvivo
-#> ... with 8 more rows
+#>     hemi      region          label     display
+#> 1   left  ba1 exvivo  lh_BA1_exvivo  BA1_exvivo
+#> 2   left  ba2 exvivo  lh_BA2_exvivo  BA2_exvivo
+#> 3   left ba3b exvivo lh_BA3b_exvivo BA3b_exvivo
+#> 4   left ba44 exvivo lh_BA44_exvivo BA44_exvivo
+#> 5   left ba45 exvivo lh_BA45_exvivo BA45_exvivo
+#> 6   left ba4a exvivo lh_BA4a_exvivo BA4a_exvivo
+#> 7   left ba4p exvivo lh_BA4p_exvivo BA4p_exvivo
+#> 8   left  ba6 exvivo  lh_BA6_exvivo  BA6_exvivo
+#> 9  right  ba1 exvivo  rh_BA1_exvivo  BA1_exvivo
+#> 10 right  ba2 exvivo  rh_BA2_exvivo  BA2_exvivo
+#> ... with 7 more rows
 ```
 
 The function detects hemisphere from filename prefixes (`lh.` or `rh.`)
@@ -112,6 +116,12 @@ atlas <- create_cortical_from_labels(
 
 Left and right hemisphere versions of the same region should share the
 same region name — the hemisphere column distinguishes them.
+
+This set does not quite manage it: `lh.BA3a_exvivo` projects to no
+polygons at this resolution, so the pipeline drops it and says so,
+leaving eight regions on the left against nine on the right. A label
+kept in `core` without geometry would count towards the region total and
+still not draw, which is why dropping it is the safer default.
 
 ## The 2D geometry
 
@@ -170,7 +180,7 @@ ba_atlas <- ba_atlas |>
   atlas_smooth(exclude = context_pattern)
 
 sum(count_vertices(ba_atlas))
-#> [1] 2690
+#> [1] 3731
 ```
 
 ``` r
@@ -183,8 +193,8 @@ rounded boundaries.](figures/tutorial-label-atlas-plot-tidy-1.png)
 
 Stage 2 — simplified and smoothed.
 
-Around two thirds of the vertices are gone and the areas read more
-cleanly, which is the trade this step exists to make.
+The totals above show what the two steps cost, and the areas read more
+cleanly for it — which is the trade this step exists to make.
 
 ## Post-processing
 
@@ -192,19 +202,19 @@ Clean up region names:
 
 ``` r
 
-core_clean <- atlas_core(ba_atlas) |>
-  mutate(
-    region = gsub("\\.", " ", region),
-    region = gsub("_exvivo", "", region)
-  )
-
-ba_atlas <- ggseg_atlas(
-  atlas = atlas_name(ba_atlas),
-  type = atlas_type(ba_atlas),
-  palette = atlas_palette(ba_atlas),
-  core = core_clean,
-  data = atlas_data(ba_atlas)
+# The pipeline has already turned "lh.BA1_exvivo.label" into region
+# "ba1 exvivo"; what is left to drop is the suffix, with the space the
+# sanitiser put there. `atlas_region_rename()` edits `region` and hands the
+# atlas back, so nothing else about it has to be rebuilt.
+ba_atlas <- atlas_region_rename(
+  ba_atlas,
+  " exvivo$",
+  "",
+  match_on = "region"
 )
+
+sort(unique(atlas_regions(ba_atlas)))
+#> [1] "ba1"  "ba2"  "ba3a" "ba3b" "ba44" "ba45" "ba4a" "ba4p" "ba6"
 ```
 
 ``` r
@@ -282,3 +292,19 @@ atlas <- create_cortical_from_labels(
 The only constraint is that all label files must reference the same
 surface mesh. Labels created for fsaverage won’t match fsaverage5
 vertices without resampling.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.md)
+picks up from here — scaffolding the repository with
+[`setup_atlas_repo()`](https://ggsegverse.github.io/ggseg.extra/reference/setup_atlas_repo.md),
+filling in `DESCRIPTION`, the build script that regenerates the atlas
+from source, continuous integration, getting it onto GitHub and tagging
+a release.
+
+If the atlas covers a parcellation other people use, consider
+contributing it to [ggsegverse](https://github.com/ggsegverse) rather
+than keeping it to yourself: an atlas in the ecosystem is installed the
+same way as every other, and gets the same checks run against it.

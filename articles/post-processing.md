@@ -336,15 +336,16 @@ atlas <- atlas_simplify(atlas, keep = 0.3, pattern = context_pattern)
 ### Rounding off the staircase
 
 [`atlas_smooth()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_smooth.md)
-rounds voxel-edge stair-steps. Its default `method = "close"` is a
-morphological closing, which rounds solid shapes well but **fills holes
-narrower than the smoothing distance** — on a thin cortical ribbon that
-erases the sulci. Use `"chaikin"` when the geometry has holes worth
-keeping:
+rounds voxel-edge stair-steps. Its default `method = "chaikin"` cuts
+corners, which preserves holes – on a thin cortical ribbon, the sulci.
+`method = "close"` is a morphological closing instead: it rounds solid
+shapes more smoothly but **fills holes narrower than the smoothing
+distance**, so reach for it on compact structures and not on a ribbon:
 
 ``` r
 
-atlas <- atlas_smooth(atlas, smoothness = 0.4)
+atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "close",
+                      exclude = context_pattern)
 
 atlas <- atlas_smooth(atlas, smoothness = 0.4, method = "chaikin",
                       pattern = context_pattern)
@@ -368,7 +369,7 @@ the ribbon loses its sulci and flattens into a blob, which is the one
 thing the context was there to avoid.
 
 Polish them separately — the context gently and with `"chaikin"`, the
-structures more firmly and with the default `"close"`. That is two
+structures more firmly and with `method = "close"`. That is two
 [`atlas_polish()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_polish.md)
 calls, one selecting the context and one excluding it:
 
@@ -381,7 +382,12 @@ atlas <- atlas |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each of those four numbers is answering a question about the geometry it
@@ -397,7 +403,7 @@ applies to:
   adjacent sulci merge.
 - The structures keep a quarter of their vertices. A solid nucleus has
   no interior rings at risk, so it takes the firmer simplification.
-- The structures are smoothed with the default `"close"`, a touch harder
+- The structures are smoothed with `method = "close"`, a touch harder
   than the context, so they read as smooth shapes rather than as traced
   voxels.
 
@@ -408,22 +414,28 @@ for the context, firmly and `"close"` for the core.
 
 ## Rebuilding the atlas
 
-After modifying components directly (e.g., editing
-[`atlas_core()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_core.html)
-by hand), reconstruct the atlas with
-[`ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html)
-to ensure consistency:
+Put a modified `core` back with
+[`set_atlas_core()`](https://ggsegverse.github.io/ggseg.formats/reference/set_atlas_core.html),
+which returns the same atlas with the new table in it:
 
 ``` r
 
-atlas <- ggseg_atlas(
-  atlas = atlas_name(atlas),
-  type = atlas_type(atlas),
-  palette = atlas_palette(atlas),
-  core = modified_core,
-  data = atlas_data(atlas)
-)
+atlas <- set_atlas_core(atlas, modified_core)
 ```
+
+Reaching for
+[`ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html)
+instead works, but it builds a *new* atlas from the arguments you pass,
+and it takes more than the four above: an atlas also carries `space` and
+`provenance`. Leave them out and they are gone — and `space` is what
+lets
+[`ggseg3d::add_atlas()`](https://ggsegverse.github.io/ggseg3d/reference/add_atlas.html)
+refuse to draw two atlases that do not agree about where they are.
+
+Better still, most edits do not need the table taken out at all.
+\[[`atlas_core_add()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_core_add.html)\]\[ggseg.formats::atlas_core_add\]
+joins metadata onto it, and the `atlas_region_*()` verbs rename, drop
+and reclassify regions, each returning the atlas intact.
 
 The constructor validates that core, palette, and geometry data are
 consistent.
@@ -449,7 +461,12 @@ atlas <- atlas_raw |>
     method = "chaikin",
     pattern = context_pattern
   ) |>
-  atlas_polish(keep = 0.25, smoothness = 0.4, exclude = context_pattern)
+  atlas_polish(
+    keep = 0.25,
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 ```
 
 Each step is a pure transformation — pipe them together, inspect the

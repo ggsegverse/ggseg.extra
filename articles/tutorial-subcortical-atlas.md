@@ -118,6 +118,17 @@ aseg_raw
 #> 8  left                pallidum                Left-Pallidum
 #> 9  <NA>           3rd ventricle                3rd-Ventricle
 #> 10 <NA>           4th ventricle                4th-Ventricle
+#>                    display
+#> 1    Cerebral-White-Matter
+#> 2        Lateral-Ventricle
+#> 3             Inf-Lat-Vent
+#> 4  Cerebellum-White-Matter
+#> 5                 Thalamus
+#> 6                  Caudate
+#> 7                  Putamen
+#> 8                 Pallidum
+#> 9            3rd-Ventricle
+#> 10           4th-Ventricle
 #> ... with 29 more rows
 ```
 
@@ -262,9 +273,9 @@ gives the price, and says where it is being paid:
 vertices <- count_vertices(aseg_raw)
 
 sum(vertices)
-#> [1] 10740
+#> [1] 12031
 sum(vertices[grepl(context_pattern(aseg_raw), names(vertices))])
-#> [1] 7512
+#> [1] 8803
 ```
 
 Most of the atlas is the cortex. That matters for what comes next: the
@@ -292,7 +303,7 @@ aseg_raw <- aseg_raw |>
   atlas_simplify(keep = 0.25, exclude = context_pattern)
 
 sum(count_vertices(aseg_raw))
-#> [1] 6728
+#> [1] 7055
 ```
 
 ``` r
@@ -314,9 +325,11 @@ is a silhouette whose sulci close up as soon as it is smoothed.
 Simplification is topology-aware, so neighbouring structures lose the
 same vertices and no gaps open between them.
 
-Then smooth each separately, and note the second argument:
+Then smooth each separately, naming the method both times:
 
 ``` r
+
+aseg_simple <- aseg_raw
 
 aseg_raw <- aseg_raw |>
   atlas_smooth(
@@ -324,10 +337,14 @@ aseg_raw <- aseg_raw |>
     pattern = context_pattern,
     method = "chaikin"
   ) |>
-  atlas_smooth(smoothness = 0.4, exclude = context_pattern)
+  atlas_smooth(
+    smoothness = 0.4,
+    exclude = context_pattern,
+    method = "close"
+  )
 
 sum(count_vertices(aseg_raw))
-#> [1] 8821
+#> [1] 8428
 ```
 
 ``` r
@@ -342,16 +359,79 @@ sulci.](figures/tutorial-subcortical-atlas-plot-smooth-1.png)
 Stage 6 — smoothed. The staircases are gone and the silhouette still has
 its folds.
 
-`method = "chaikin"` is not optional for the context. The default
-`close` dilates and then erodes, which fills any hole narrower than the
-smoothing distance — and on a cortex silhouette those holes are the
-sulci, so the default destroys exactly what the context is for.
-Chaikin’s corner-cutting preserves rings instead.
+`method = "chaikin"` is the default, and for the context it is the one
+to keep. `method = "close"` dilates and then erodes, which fills any
+hole narrower than the smoothing distance — and on a cortex silhouette
+those holes are the sulci, so asking for it destroys exactly what the
+context is for. Chaikin’s corner-cutting preserves rings instead.
+
+Rather than take that on trust, smooth the same silhouette both ways and
+count the closed contours that survive. A sulcus, to the geometry, is a
+ring; vertices will not show it, because both methods resample:
+
+``` r
+
+# Only the context, whose rings are what is at stake. `group` restarts per
+# view, so the view belongs in the key.
+count_context_rings <- function(atlas) {
+  polys <- atlas_polygons(atlas)
+  keep <- grepl(context_pattern(atlas), polys$label)
+  sum(vapply(
+    polys$geometry[keep],
+    function(p) nrow(unique(as.data.frame(p)[c("view", "group", "subgroup")])),
+    integer(1)
+  ))
+}
+
+both <- lapply(c(chaikin = "chaikin", close = "close"), function(m) {
+  atlas_smooth(
+    aseg_simple,
+    smoothness = 0.35,
+    pattern = context_pattern,
+    method = m
+  )
+})
+
+c(
+  before = count_context_rings(aseg_simple),
+  vapply(both, count_context_rings, integer(1))
+)
+#>  before chaikin   close 
+#>     224     189      47
+```
+
+Chaikin keeps most of the silhouette’s rings; `close` keeps markedly
+fewer, and a lost ring is a notch that has closed up. The two figures
+below show the same thing at publication size.
+
+``` r
+
+plot(both$chaikin)
+```
+
+![All four views after smoothing the silhouette with chaikin; its sulcal
+notches still cut into the
+outline.](figures/tutorial-subcortical-atlas-plot-smooth-chaikin-1.png)
+
+Chaikin — the default. The whole atlas is shown; look at the silhouette
+behind the structures, whose folds survive the rounding.
+
+``` r
+
+plot(both$close)
+```
+
+![The same four views smoothed with close; the silhouette is thicker and
+its narrower notches have
+merged.](figures/tutorial-subcortical-atlas-plot-smooth-close-1.png)
+
+`close` — a thicker, plainer silhouette. The broad folds remain; the
+narrow ones have closed up, which is what the ring count measures.
 
 Notice that the count went back up. Smoothing is not a reduction step:
-chaikin subdivides each corner it cuts, and `close` resamples what it
-traces. Simplify to set the budget, smooth to set the look, and read the
-total after both rather than after either.
+chaikin, the default, subdivides each corner it cuts, and `close`
+resamples what it traces. Simplify to set the budget, smooth to set the
+look, and read the total after both rather than after either.
 
 These four numbers — two thresholds and two smoothing strengths — are
 the ones worth experimenting with, and none of them requires re-running
@@ -359,33 +439,22 @@ the pipeline.
 
 ## Adding metadata
 
-The raw labels are technical identifiers like “Left-Thalamus-Proper.”
-Join human-readable names and structural groupings:
+The raw labels are technical identifiers like “Left-Thalamus”, and the
+pipeline derives `region` from them.
+[`atlas_core_add()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_core_add.html)
+joins a study’s own grouping onto `core` and hands back the atlas, so
+there is no need to take it apart and reassemble it — which is also how
+an atlas loses the space and provenance it was built with.
 
 ``` r
 
-normalize_region <- function(x) {
-  ifelse(
-    is.na(x),
-    NA_character_,
-    x |>
-      tolower() |>
-      gsub("-", " ", x = _) |>
-      gsub("_", " ", x = _) |>
-      gsub("left |right ", "", x = _) |>
-      trimws()
-  )
-}
-
+# Key the table on the atlas's own spelling of `region`. The pipeline has
+# already lowercased and de-punctuated what the LUT called "Left-Thalamus",
+# so there is nothing left to normalise.
 aseg_metadata <- data.frame(
   region = c(
-    "Thalamus-Proper", "Caudate", "Putamen", "Pallidum",
-    "Hippocampus", "Amygdala", "Accumbens-area", "VentralDC",
-    "Brain-Stem"
-  ),
-  label_pretty = c(
     "thalamus", "caudate", "putamen", "pallidum",
-    "hippocampus", "amygdala", "nucleus accumbens", "ventral DC",
+    "hippocampus", "amygdala", "accumbens area", "ventraldc",
     "brain stem"
   ),
   structure = c(
@@ -395,16 +464,10 @@ aseg_metadata <- data.frame(
   )
 )
 
-core_with_meta <- atlas_core(aseg_raw) |>
-  mutate(region_key = normalize_region(region)) |>
-  left_join(
-    aseg_metadata |>
-      mutate(region_key = normalize_region(region)) |>
-      select(region_key, label_pretty, structure),
-    by = "region_key"
-  ) |>
-  mutate(region = coalesce(label_pretty, region)) |>
-  select(hemi, region, label, structure)
+aseg <- aseg_raw |>
+  atlas_core_add(aseg_metadata, by = "region") |>
+  atlas_region_rename("^accumbens area$", "nucleus accumbens", match_on = "region") |>
+  atlas_region_rename("^ventraldc$", "ventral DC", match_on = "region")
 ```
 
 ## Rebuilding and saving
@@ -412,14 +475,6 @@ core_with_meta <- atlas_core(aseg_raw) |>
 Construct the final atlas from modified components:
 
 ``` r
-
-aseg <- ggseg_atlas(
-  atlas = atlas_name(aseg_raw),
-  type = atlas_type(aseg_raw),
-  palette = atlas_palette(aseg_raw),
-  core = core_with_meta,
-  data = atlas_data(aseg_raw)
-)
 
 aseg
 #> 
@@ -432,17 +487,17 @@ aseg
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (meshes)
 #> ────────────────────────────────────────────────────────────────────────────────
-#>    hemi            region               label     structure
-#> 1  left          thalamus       Left-Thalamus          <NA>
-#> 2  left           caudate        Left-Caudate basal ganglia
-#> 3  left           putamen        Left-Putamen basal ganglia
-#> 4  left          pallidum       Left-Pallidum basal ganglia
-#> 5  <NA>        brain stem          Brain-Stem     brainstem
-#> 6  left       hippocampus    Left-Hippocampus        limbic
-#> 7  left          amygdala       Left-Amygdala        limbic
-#> 8  left nucleus accumbens Left-Accumbens-area basal ganglia
-#> 9  left        ventral DC      Left-VentralDC  diencephalon
-#> 10 left            vessel         Left-vessel          <NA>
+#>    hemi            region               label        display     structure
+#> 1  left          thalamus       Left-Thalamus       Thalamus  diencephalon
+#> 2  left           caudate        Left-Caudate        Caudate basal ganglia
+#> 3  left           putamen        Left-Putamen        Putamen basal ganglia
+#> 4  left          pallidum       Left-Pallidum       Pallidum basal ganglia
+#> 5  <NA>        brain stem          Brain-Stem     Brain-Stem     brainstem
+#> 6  left       hippocampus    Left-Hippocampus    Hippocampus        limbic
+#> 7  left          amygdala       Left-Amygdala       Amygdala        limbic
+#> 8  left nucleus accumbens Left-Accumbens-area Accumbens-area basal ganglia
+#> 9  left        ventral DC      Left-VentralDC      VentralDC  diencephalon
+#> 10 left            vessel         Left-vessel         vessel          <NA>
 #> ... with 17 more rows
 ```
 
@@ -462,7 +517,7 @@ sort(atlas_labels(aseg))
 table(atlas_core(aseg)$structure)
 #> 
 #> basal ganglia     brainstem  diencephalon        limbic 
-#>             8             1             2             4
+#>             8             1             4             4
 ```
 
 ``` r
@@ -476,3 +531,19 @@ identifiers.](figures/tutorial-subcortical-atlas-plot-1.png)
 
 Stage 7 — the finished atlas. Same geometry as stage 6; what changed is
 the names behind it.
+
+## Publishing it
+
+`use_data()` puts the atlas in a package; it does not make that package
+something anyone else can install. [Publishing an
+atlas](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.md)
+picks up from here — scaffolding the repository with
+[`setup_atlas_repo()`](https://ggsegverse.github.io/ggseg.extra/reference/setup_atlas_repo.md),
+filling in `DESCRIPTION`, the build script that regenerates the atlas
+from source, continuous integration, getting it onto GitHub and tagging
+a release.
+
+If the atlas covers a parcellation other people use, consider
+contributing it to [ggsegverse](https://github.com/ggsegverse) rather
+than keeping it to yourself: an atlas in the ecosystem is installed the
+same way as every other, and gets the same checks run against it.

@@ -104,7 +104,7 @@ Pick the creator that matches the input you have:
 
 - **Whole brain at once** —
   [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md),
-  which splits one volume across the three pipelines above.
+  which splits one volume across the pipelines above.
 
 A freshly built atlas usually carries more vertices than a plot needs.
 [`atlas_polish()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_polish.md)

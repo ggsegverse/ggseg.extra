@@ -1,5 +1,44 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9180
+
+- [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
+  gains step 6, which builds the white matter labels into their own
+  atlas and returns it in `$white_matter`. The labels were already
+  classified and then discarded. `force_type` and the lookup table’s
+  `type` column both accept `white_matter`, `white_matter_opts` forwards
+  to
+  [`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md),
+  and `steps = 1:5` skips the white matter.
+
+- [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
+  gains `anatomical_space`, and records it on both the subcortical and
+  white matter atlases. One volume is in one space, so declaring it per
+  sub-pipeline let the two halves of a single build disagree, and
+  ggseg3d then refused to draw them together; setting it inside
+  `subcortical_opts` or `white_matter_opts` is now an error.
+  [`create_white_matter_atlas()`](https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.md)
+  gains the same argument for standalone use.
+
+- The whole-brain tutorial now runs. Every chunk was `eval: false`, so
+  the page carried no computed output and an undefined variable had gone
+  unnoticed; the Harvard-Oxford volume it needs is a public download
+  rather than an FSL-only file, and CI builds the tutorial for real.
+
+- `post-processing.Rmd` rebuilds atlases with
+  [`set_atlas_core()`](https://ggsegverse.github.io/ggseg.formats/reference/set_atlas_core.html)
+  and the `atlas_*()` verbs instead of
+  [`ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html),
+  which silently dropped `space` and `provenance`.
+
+## ggseg.extra 1.9.9.9179
+
+- [`atlas_smooth()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_smooth.md)’s
+  default has been `chaikin` since 1.9.9.9142. Its example and the
+  vignettes still described `close` as the default and built advice on
+  it; corrected, and the pre-compiled tutorials are re-knitted so their
+  output is what the current code produces.
+
 ## ggseg.extra 1.9.9.9178
 
 - Spelling failures fail `R CMD check`. `tests/spelling.R` ran with

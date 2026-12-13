@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,7 +131,14 @@
 <span>  desc <span class="op">=</span> <span class="st">"genepc1"</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="st">"abagen_genepc1"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Atlas has 91189 vertices, against a budget of 32000 for 32 cortical region.</span></span>
+<span><span class="co">#&gt; ℹ `core` of "abagen_genepc1" holds 2 rows of what looks like contextual</span></span>
+<span><span class="co">#&gt;   geometry rather than a parcel: "lh_unknown" and "rh_unknown".</span></span>
+<span><span class="co">#&gt; ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a</span></span>
+<span><span class="co">#&gt;   parcel.</span></span>
+<span><span class="co">#&gt; ℹ Keep the geometry and drop the core row when rebuilding "abagen_genepc1", as</span></span>
+<span><span class="co">#&gt;   `dk()` and `aseg()` do.</span></span>
+<span><span class="co">#&gt; This message is displayed once per session.</span></span>
+<span><span class="co">#&gt; Warning: Atlas has 91195 vertices, against a budget of 32000 for 32 cortical region.</span></span>
 <span><span class="co">#&gt; ℹ A large atlas is slow to plot and makes the package that ships it bigger.</span></span>
 <span><span class="co">#&gt; ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.</span></span>
 <span></span>
@@ -146,17 +153,17 @@
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (vertices)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;    hemi region     label</span></span>
-<span><span class="co">#&gt; 1  left  bin_1  lh_bin_1</span></span>
-<span><span class="co">#&gt; 2  left  bin_2  lh_bin_2</span></span>
-<span><span class="co">#&gt; 3  left  bin_3  lh_bin_3</span></span>
-<span><span class="co">#&gt; 4  left  bin_4  lh_bin_4</span></span>
-<span><span class="co">#&gt; 5  left  bin_5  lh_bin_5</span></span>
-<span><span class="co">#&gt; 6  left  bin_6  lh_bin_6</span></span>
-<span><span class="co">#&gt; 7  left  bin_7  lh_bin_7</span></span>
-<span><span class="co">#&gt; 8  left  bin_8  lh_bin_8</span></span>
-<span><span class="co">#&gt; 9  left  bin_9  lh_bin_9</span></span>
-<span><span class="co">#&gt; 10 left bin_10 lh_bin_10</span></span>
+<span><span class="co">#&gt;    hemi region     label display</span></span>
+<span><span class="co">#&gt; 1  left  bin 1  lh_bin_1   bin_1</span></span>
+<span><span class="co">#&gt; 2  left  bin 2  lh_bin_2   bin_2</span></span>
+<span><span class="co">#&gt; 3  left  bin 3  lh_bin_3   bin_3</span></span>
+<span><span class="co">#&gt; 4  left  bin 4  lh_bin_4   bin_4</span></span>
+<span><span class="co">#&gt; 5  left  bin 5  lh_bin_5   bin_5</span></span>
+<span><span class="co">#&gt; 6  left  bin 6  lh_bin_6   bin_6</span></span>
+<span><span class="co">#&gt; 7  left  bin 7  lh_bin_7   bin_7</span></span>
+<span><span class="co">#&gt; 8  left  bin 8  lh_bin_8   bin_8</span></span>
+<span><span class="co">#&gt; 9  left  bin 9  lh_bin_9   bin_9</span></span>
+<span><span class="co">#&gt; 10 left bin 10 lh_bin_10  bin_10</span></span>
 <span><span class="co">#&gt; ... with 22 more rows</span></span></code></pre></div>
 <p>The pipeline reads the annotation, bins the values, and projects the mesh to 2D polygons — all in seconds.</p>
 <p>The regions listed are the quantile bins the pipeline created automatically. Each bin corresponds to a range of gene expression values and covers roughly the same number of vertices.</p>
@@ -184,22 +191,22 @@
 <span><span class="co">#&gt; # A tibble: 16 × 1</span></span>
 <span><span class="co">#&gt;    region</span></span>
 <span><span class="co">#&gt;    &lt;chr&gt; </span></span>
-<span><span class="co">#&gt;  1 bin_1 </span></span>
-<span><span class="co">#&gt;  2 bin_2 </span></span>
-<span><span class="co">#&gt;  3 bin_3 </span></span>
-<span><span class="co">#&gt;  4 bin_4 </span></span>
-<span><span class="co">#&gt;  5 bin_5 </span></span>
-<span><span class="co">#&gt;  6 bin_6 </span></span>
-<span><span class="co">#&gt;  7 bin_7 </span></span>
-<span><span class="co">#&gt;  8 bin_8 </span></span>
-<span><span class="co">#&gt;  9 bin_9 </span></span>
-<span><span class="co">#&gt; 10 bin_10</span></span>
-<span><span class="co">#&gt; 11 bin_11</span></span>
-<span><span class="co">#&gt; 12 bin_12</span></span>
-<span><span class="co">#&gt; 13 bin_13</span></span>
-<span><span class="co">#&gt; 14 bin_14</span></span>
-<span><span class="co">#&gt; 15 bin_15</span></span>
-<span><span class="co">#&gt; 16 bin_16</span></span></code></pre></div>
+<span><span class="co">#&gt;  1 bin 1 </span></span>
+<span><span class="co">#&gt;  2 bin 2 </span></span>
+<span><span class="co">#&gt;  3 bin 3 </span></span>
+<span><span class="co">#&gt;  4 bin 4 </span></span>
+<span><span class="co">#&gt;  5 bin 5 </span></span>
+<span><span class="co">#&gt;  6 bin 6 </span></span>
+<span><span class="co">#&gt;  7 bin 7 </span></span>
+<span><span class="co">#&gt;  8 bin 8 </span></span>
+<span><span class="co">#&gt;  9 bin 9 </span></span>
+<span><span class="co">#&gt; 10 bin 10</span></span>
+<span><span class="co">#&gt; 11 bin 11</span></span>
+<span><span class="co">#&gt; 12 bin 12</span></span>
+<span><span class="co">#&gt; 13 bin 13</span></span>
+<span><span class="co">#&gt; 14 bin 14</span></span>
+<span><span class="co">#&gt; 15 bin 15</span></span>
+<span><span class="co">#&gt; 16 bin 16</span></span></code></pre></div>
 <p><strong>A single number</strong> asks for that many quantile bins. Use fewer bins for a cleaner, more schematic look; more bins for finer spatial resolution.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">atlas_5</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_cortical_from_neuromaps.html">create_cortical_from_neuromaps</a></span><span class="op">(</span></span>
@@ -208,7 +215,14 @@
 <span>  breaks <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="st">"abagen_5bin"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Atlas has 29333 vertices, against a budget of 10000 for 10 cortical region.</span></span>
+<span><span class="co">#&gt; ℹ `core` of "abagen_5bin" holds 2 rows of what looks like contextual geometry</span></span>
+<span><span class="co">#&gt;   rather than a parcel: "lh_unknown" and "rh_unknown".</span></span>
+<span><span class="co">#&gt; ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a</span></span>
+<span><span class="co">#&gt;   parcel.</span></span>
+<span><span class="co">#&gt; ℹ Keep the geometry and drop the core row when rebuilding "abagen_5bin", as</span></span>
+<span><span class="co">#&gt;   `dk()` and `aseg()` do.</span></span>
+<span><span class="co">#&gt; This message is displayed once per session.</span></span>
+<span><span class="co">#&gt; Warning: Atlas has 29272 vertices, against a budget of 10000 for 10 cortical region.</span></span>
 <span><span class="co">#&gt; ℹ A large atlas is slow to plot and makes the package that ships it bigger.</span></span>
 <span><span class="co">#&gt; ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.</span></span>
 <span></span>
@@ -216,11 +230,11 @@
 <span><span class="co">#&gt; # A tibble: 5 × 1</span></span>
 <span><span class="co">#&gt;   region</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt; </span></span>
-<span><span class="co">#&gt; 1 bin_1 </span></span>
-<span><span class="co">#&gt; 2 bin_2 </span></span>
-<span><span class="co">#&gt; 3 bin_3 </span></span>
-<span><span class="co">#&gt; 4 bin_4 </span></span>
-<span><span class="co">#&gt; 5 bin_5</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 bin 1 </span></span>
+<span><span class="co">#&gt; 2 bin 2 </span></span>
+<span><span class="co">#&gt; 3 bin 3 </span></span>
+<span><span class="co">#&gt; 4 bin 4 </span></span>
+<span><span class="co">#&gt; 5 bin 5</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">atlas_20</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_cortical_from_neuromaps.html">create_cortical_from_neuromaps</a></span><span class="op">(</span></span>
 <span>  source <span class="op">=</span> <span class="st">"abagen"</span>,</span>
@@ -228,7 +242,14 @@
 <span>  breaks <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  atlas_name <span class="op">=</span> <span class="st">"abagen_20bin"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Atlas has 112946 vertices, against a budget of 40000 for 40 cortical region.</span></span>
+<span><span class="co">#&gt; ℹ `core` of "abagen_20bin" holds 2 rows of what looks like contextual geometry</span></span>
+<span><span class="co">#&gt;   rather than a parcel: "lh_unknown" and "rh_unknown".</span></span>
+<span><span class="co">#&gt; ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a</span></span>
+<span><span class="co">#&gt;   parcel.</span></span>
+<span><span class="co">#&gt; ℹ Keep the geometry and drop the core row when rebuilding "abagen_20bin", as</span></span>
+<span><span class="co">#&gt;   `dk()` and `aseg()` do.</span></span>
+<span><span class="co">#&gt; This message is displayed once per session.</span></span>
+<span><span class="co">#&gt; Warning: Atlas has 112888 vertices, against a budget of 40000 for 40 cortical region.</span></span>
 <span><span class="co">#&gt; ℹ A large atlas is slow to plot and makes the package that ships it bigger.</span></span>
 <span><span class="co">#&gt; ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.</span></span>
 <span></span>
@@ -236,26 +257,26 @@
 <span><span class="co">#&gt; # A tibble: 20 × 1</span></span>
 <span><span class="co">#&gt;    region</span></span>
 <span><span class="co">#&gt;    &lt;chr&gt; </span></span>
-<span><span class="co">#&gt;  1 bin_1 </span></span>
-<span><span class="co">#&gt;  2 bin_2 </span></span>
-<span><span class="co">#&gt;  3 bin_3 </span></span>
-<span><span class="co">#&gt;  4 bin_4 </span></span>
-<span><span class="co">#&gt;  5 bin_5 </span></span>
-<span><span class="co">#&gt;  6 bin_6 </span></span>
-<span><span class="co">#&gt;  7 bin_7 </span></span>
-<span><span class="co">#&gt;  8 bin_8 </span></span>
-<span><span class="co">#&gt;  9 bin_9 </span></span>
-<span><span class="co">#&gt; 10 bin_10</span></span>
-<span><span class="co">#&gt; 11 bin_11</span></span>
-<span><span class="co">#&gt; 12 bin_12</span></span>
-<span><span class="co">#&gt; 13 bin_13</span></span>
-<span><span class="co">#&gt; 14 bin_14</span></span>
-<span><span class="co">#&gt; 15 bin_15</span></span>
-<span><span class="co">#&gt; 16 bin_16</span></span>
-<span><span class="co">#&gt; 17 bin_17</span></span>
-<span><span class="co">#&gt; 18 bin_18</span></span>
-<span><span class="co">#&gt; 19 bin_19</span></span>
-<span><span class="co">#&gt; 20 bin_20</span></span></code></pre></div>
+<span><span class="co">#&gt;  1 bin 1 </span></span>
+<span><span class="co">#&gt;  2 bin 2 </span></span>
+<span><span class="co">#&gt;  3 bin 3 </span></span>
+<span><span class="co">#&gt;  4 bin 4 </span></span>
+<span><span class="co">#&gt;  5 bin 5 </span></span>
+<span><span class="co">#&gt;  6 bin 6 </span></span>
+<span><span class="co">#&gt;  7 bin 7 </span></span>
+<span><span class="co">#&gt;  8 bin 8 </span></span>
+<span><span class="co">#&gt;  9 bin 9 </span></span>
+<span><span class="co">#&gt; 10 bin 10</span></span>
+<span><span class="co">#&gt; 11 bin 11</span></span>
+<span><span class="co">#&gt; 12 bin 12</span></span>
+<span><span class="co">#&gt; 13 bin 13</span></span>
+<span><span class="co">#&gt; 14 bin 14</span></span>
+<span><span class="co">#&gt; 15 bin 15</span></span>
+<span><span class="co">#&gt; 16 bin 16</span></span>
+<span><span class="co">#&gt; 17 bin 17</span></span>
+<span><span class="co">#&gt; 18 bin 18</span></span>
+<span><span class="co">#&gt; 19 bin 19</span></span>
+<span><span class="co">#&gt; 20 bin 20</span></span></code></pre></div>
 </section><section class="level3"><h3 id="quantile-based-breaks">Quantile-based breaks<a class="anchor" aria-label="anchor" href="#quantile-based-breaks"></a>
 </h3>
 <p>Unless you supply the edges yourself, bins are created using quantile breaks, not equal-width intervals. This means each bin contains approximately the same number of vertices.</p>
@@ -314,7 +335,7 @@
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ── Creating brain atlas "abagen_genepc1" from neuromaps ────────────────────────</span></span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Input files: '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-L_feature.func.gii' and '~/Library/Caches/org.R-project.R/R/neuromapr/annotations/abagen/genepc1/fsaverage//source-abagen_desc-genepc1_space-fsaverage_den-10k_hemi-R_feature.func.gii'</span></span>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Reading neuromaps annotation</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Reading neuromaps annotation [155ms]</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Reading neuromaps annotation [96ms]</span></span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
 <span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting "rh" "lateral"</span></span>
@@ -333,12 +354,12 @@
 <span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
 <span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>ℹ Projecting <span class="st">"lh"</span> <span class="st">"inferior"</span></span>
 <span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Projecting mesh to 2D polygons</span></span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>✔ Projecting mesh to <span class="dv">2</span>D polygons [<span class="fl">17.5</span>s]</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>✔ Projecting mesh to <span class="dv">2</span>D polygons [<span class="fl">7.5</span>s]</span>
 <span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Temporary files removed</span></span>
 <span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ✔ Brain atlas created with 14 regions</span></span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Pipeline completed [17.9s]</span></span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Warning: Atlas has 44167 vertices, against a budget of 14000 for 14 cortical region.</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ Pipeline completed [7.9s]</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Warning: Atlas has 44142 vertices, against a budget of 14000 for 14 cortical region.</span></span>
 <span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ A large atlas is slow to plot and makes the package that ships it bigger.</span></span>
 <span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.</span></span>
 <span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a></span>
@@ -347,25 +368,26 @@
 <span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">atlas_smooth</span>(<span class="at">exclude =</span> context_pattern)</span></code></pre></div>
 </section><section class="level2"><h2 id="post-processing">Post-processing<a class="anchor" aria-label="anchor" href="#post-processing"></a>
 </h2>
-<p>The “unknown” region (medial wall) renders as a filled region by default. Convert it to a background outline with <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual()</a></code>:</p>
+<p>Binning does not carry the medial wall through. The parcellation that comes off the surface has an <code>"unknown"</code> region, and the pipeline says so while it works — but the binned atlas is built from the bins alone, so the medial wall is in neither <code>core</code> nor the geometry:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">atlas_clean</span> <span class="op">&lt;-</span> <span class="va">atlas_full</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual</a></span><span class="op">(</span><span class="st">"unknown"</span>, match_on <span class="op">=</span> <span class="st">"label"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in atlas_region_contextual(atlas_full, "unknown", match_on = "label"): No regions matched "unknown".</span></span>
-<span><span class="co">#&gt; ℹ No region was made contextual.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="st">"unknown"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">atlas_full</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"unknown"</span>, <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_labels.html" class="external-link">atlas_labels</a></span><span class="op">(</span><span class="va">atlas_full</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>So there is nothing here for <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual()</a></code> to convert, and it will tell you as much if you call it. The verb earns its place on a parcellation that keeps its medial wall as a parcel — one read straight from an annotation file, where every label in the file becomes a region — and turns it into a backdrop: geometry kept, <code>core</code> row dropped, so it is drawn but neither coloured nor counted.</p>
 </section><section class="level2"><h2 id="rendering-the-final-atlas">Rendering the final atlas<a class="anchor" aria-label="anchor" href="#rendering-the-final-atlas"></a>
 </h2>
 <p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> is a base-graphics overview: one call, every view, no legend and nothing to configure. It is for looking at an atlas while you build it.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">atlas_clean</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">atlas_full</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/tutorial-neuromaps-atlas-plot-2d-1.png" alt="2D brain atlas plot showing gene expression quantile bins across lateral, medial, inferior, and superior views." width="960"><p class="caption">
 2D gene expression atlas, drawn by the base-graphics overview.
 </p>
 </div>
-<p>For a figure you intend to publish, reach for the ggplot2 layer in ggseg instead — <code>ggplot() + geom_brain(atlas = atlas_clean)</code> — where legends, scales and themes are yours to control in the usual way.</p>
+<p>For a figure you intend to publish, reach for the ggplot2 layer in ggseg instead — <code>ggplot() + geom_brain(atlas = atlas_full)</code> — where legends, scales and themes are yours to control in the usual way.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggseg3d</span><span class="fu">::</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html" class="external-link">ggseg3d</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">atlas_clean</span>, hemisphere <span class="op">=</span> <span class="st">"left"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">ggseg3d</span><span class="fu">::</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html" class="external-link">ggseg3d</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">atlas_full</span>, hemisphere <span class="op">=</span> <span class="st">"left"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/tutorial-neuromaps-atlas-plot-3d-1.png" alt="3D rendering of the left hemisphere showing the final gene expression atlas with 7 quantile bins coloured along a spectral gradient." width="672"><p class="caption">
 3D rendering of the final gene expression atlas.
@@ -416,21 +438,21 @@
 <span><span class="co">#&gt; # A tibble: 16 × 5</span></span>
 <span><span class="co">#&gt;    hemi  region  label      colour  vertices     </span></span>
 <span><span class="co">#&gt;    &lt;chr&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;chr&gt;   &lt;list&gt;       </span></span>
-<span><span class="co">#&gt;  1 left  bin_1   lh_bin_1   #A71B4B &lt;int [1,261]&gt;</span></span>
-<span><span class="co">#&gt;  2 left  bin_2   lh_bin_2   #E96F02 &lt;int [1,318]&gt;</span></span>
-<span><span class="co">#&gt;  3 left  bin_3   lh_bin_3   #F9C25C &lt;int [1,288]&gt;</span></span>
-<span><span class="co">#&gt;  4 left  bin_4   lh_bin_4   #FEFDBE &lt;int [1,293]&gt;</span></span>
-<span><span class="co">#&gt;  5 left  bin_5   lh_bin_5   #81DEAD &lt;int [1,337]&gt;</span></span>
-<span><span class="co">#&gt;  6 left  bin_6   lh_bin_6   #00A3B6 &lt;int [1,299]&gt;</span></span>
-<span><span class="co">#&gt;  7 left  bin_7   lh_bin_7   #584B9F &lt;int [1,408]&gt;</span></span>
+<span><span class="co">#&gt;  1 left  bin 1   lh_bin_1   #A71B4B &lt;int [1,261]&gt;</span></span>
+<span><span class="co">#&gt;  2 left  bin 2   lh_bin_2   #E96F02 &lt;int [1,318]&gt;</span></span>
+<span><span class="co">#&gt;  3 left  bin 3   lh_bin_3   #F9C25C &lt;int [1,288]&gt;</span></span>
+<span><span class="co">#&gt;  4 left  bin 4   lh_bin_4   #FEFDBE &lt;int [1,293]&gt;</span></span>
+<span><span class="co">#&gt;  5 left  bin 5   lh_bin_5   #81DEAD &lt;int [1,337]&gt;</span></span>
+<span><span class="co">#&gt;  6 left  bin 6   lh_bin_6   #00A3B6 &lt;int [1,299]&gt;</span></span>
+<span><span class="co">#&gt;  7 left  bin 7   lh_bin_7   #584B9F &lt;int [1,408]&gt;</span></span>
 <span><span class="co">#&gt;  8 left  unknown lh_unknown #BEBEBE &lt;int [1,038]&gt;</span></span>
-<span><span class="co">#&gt;  9 right bin_1   rh_bin_1   #A71B4B &lt;int [1,372]&gt;</span></span>
-<span><span class="co">#&gt; 10 right bin_2   rh_bin_2   #E96F02 &lt;int [1,314]&gt;</span></span>
-<span><span class="co">#&gt; 11 right bin_3   rh_bin_3   #F9C25C &lt;int [1,344]&gt;</span></span>
-<span><span class="co">#&gt; 12 right bin_4   rh_bin_4   #FEFDBE &lt;int [1,339]&gt;</span></span>
-<span><span class="co">#&gt; 13 right bin_5   rh_bin_5   #81DEAD &lt;int [1,295]&gt;</span></span>
-<span><span class="co">#&gt; 14 right bin_6   rh_bin_6   #00A3B6 &lt;int [1,333]&gt;</span></span>
-<span><span class="co">#&gt; 15 right bin_7   rh_bin_7   #584B9F &lt;int [1,225]&gt;</span></span>
+<span><span class="co">#&gt;  9 right bin 1   rh_bin_1   #A71B4B &lt;int [1,372]&gt;</span></span>
+<span><span class="co">#&gt; 10 right bin 2   rh_bin_2   #E96F02 &lt;int [1,314]&gt;</span></span>
+<span><span class="co">#&gt; 11 right bin 3   rh_bin_3   #F9C25C &lt;int [1,344]&gt;</span></span>
+<span><span class="co">#&gt; 12 right bin 4   rh_bin_4   #FEFDBE &lt;int [1,339]&gt;</span></span>
+<span><span class="co">#&gt; 13 right bin 5   rh_bin_5   #81DEAD &lt;int [1,295]&gt;</span></span>
+<span><span class="co">#&gt; 14 right bin 6   rh_bin_6   #00A3B6 &lt;int [1,333]&gt;</span></span>
+<span><span class="co">#&gt; 15 right bin 7   rh_bin_7   #584B9F &lt;int [1,225]&gt;</span></span>
 <span><span class="co">#&gt; 16 right unknown rh_unknown #BEBEBE &lt;int [1,020]&gt;</span></span></code></pre></div>
 <p>For volume files in MNI152 space, use <code><a href="../reference/read_neuromaps_volume.html">read_neuromaps_volume()</a></code> instead.</p>
 </section><section class="level2"><h2 id="choosing-the-right-number-of-bins">Choosing the right number of bins<a class="anchor" aria-label="anchor" href="#choosing-the-right-number-of-bins"></a>
@@ -488,6 +510,10 @@
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_data</span><span class="op">(</span><span class="va">abagen_genepc1</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span>, compress <span class="op">=</span> <span class="st">"xz"</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>compress = "xz"</code> flag gives the best compression for sf geometry data.</p>
+</section><section class="level2"><h2 id="publishing-it">Publishing it<a class="anchor" aria-label="anchor" href="#publishing-it"></a>
+</h2>
+<p><code>use_data()</code> puts the atlas in a package; it does not make that package something anyone else can install. <a href="tutorial-publishing-an-atlas.html">Publishing an atlas</a> picks up from here — scaffolding the repository with <code><a href="../reference/setup_atlas_repo.html">setup_atlas_repo()</a></code>, filling in <code>DESCRIPTION</code>, the build script that regenerates the atlas from source, continuous integration, getting it onto GitHub and tagging a release.</p>
+<p>If the atlas covers a parcellation other people use, consider contributing it to <a href="https://github.com/ggsegverse" class="external-link">ggsegverse</a> rather than keeping it to yourself: an atlas in the ecosystem is installed the same way as every other, and gets the same checks run against it.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

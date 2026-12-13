@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9178</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,6 +183,17 @@
 <span><span class="co">#&gt; 8  left                pallidum                Left-Pallidum</span></span>
 <span><span class="co">#&gt; 9  &lt;NA&gt;           3rd ventricle                3rd-Ventricle</span></span>
 <span><span class="co">#&gt; 10 &lt;NA&gt;           4th ventricle                4th-Ventricle</span></span>
+<span><span class="co">#&gt;                    display</span></span>
+<span><span class="co">#&gt; 1    Cerebral-White-Matter</span></span>
+<span><span class="co">#&gt; 2        Lateral-Ventricle</span></span>
+<span><span class="co">#&gt; 3             Inf-Lat-Vent</span></span>
+<span><span class="co">#&gt; 4  Cerebellum-White-Matter</span></span>
+<span><span class="co">#&gt; 5                 Thalamus</span></span>
+<span><span class="co">#&gt; 6                  Caudate</span></span>
+<span><span class="co">#&gt; 7                  Putamen</span></span>
+<span><span class="co">#&gt; 8                 Pallidum</span></span>
+<span><span class="co">#&gt; 9            3rd-Ventricle</span></span>
+<span><span class="co">#&gt; 10           4th-Ventricle</span></span>
 <span><span class="co">#&gt; ... with 29 more rows</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span></span></code></pre></div>
@@ -259,9 +270,9 @@ Stage 4 — gathered. Same geometry, less white space.
 <code class="sourceCode R"><span><span class="va">vertices</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 10740</span></span>
+<span><span class="co">#&gt; [1] 12031</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="fu"><a href="../reference/context_pattern.html">context_pattern</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">vertices</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7512</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 8803</span></span></code></pre></div>
 <p>Most of the atlas is the cortex. That matters for what comes next: the <code>create_*()</code> functions warn above ten thousand vertices, and here the context geometry alone accounts for the bulk of it.</p>
 <p>Tidying is a separate post-processing step in two parts — <code><a href="../reference/atlas_simplify.html">atlas_simplify()</a></code> drops vertices, <code><a href="../reference/atlas_smooth.html">atlas_smooth()</a></code> rounds off what is left — and on a subcortical atlas <strong>both have to be applied twice</strong>, because the context and the structures want opposite things. The silhouette is only useful while its sulci and gyri survive, so it needs gentle settings; the nuclei need firmer ones to read as smooth shapes. A single pass tuned for nuclei flattens the cortical ribbon into a blob.</p>
 <p>Simplify each separately. <code>context_pattern</code>, handed over without brackets, selects whatever this atlas draws as context:</p>
@@ -271,7 +282,7 @@ Stage 4 — gathered. Same geometry, less white space.
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.25</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 6728</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 7055</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -280,18 +291,24 @@ Stage 5 — simplified. Most of the vertices are gone; the corners they left beh
 </p>
 </div>
 <p><code>keep = 0.5</code> on the context is deliberately mild. It drops roughly a quarter of the contour rings, which is a real loss, but the alternative is a silhouette whose sulci close up as soon as it is smoothed. Simplification is topology-aware, so neighbouring structures lose the same vertices and no gaps open between them.</p>
-<p>Then smooth each separately, and note the second argument:</p>
+<p>Then smooth each separately, naming the method both times:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">aseg_raw</span> <span class="op">&lt;-</span> <span class="va">aseg_raw</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">aseg_simple</span> <span class="op">&lt;-</span> <span class="va">aseg_raw</span></span>
+<span></span>
+<span><span class="va">aseg_raw</span> <span class="op">&lt;-</span> <span class="va">aseg_raw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span></span>
 <span>    smoothness <span class="op">=</span> <span class="fl">0.35</span>,</span>
 <span>    pattern <span class="op">=</span> <span class="va">context_pattern</span>,</span>
 <span>    method <span class="op">=</span> <span class="st">"chaikin"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.4</span>, exclude <span class="op">=</span> <span class="va">context_pattern</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span></span>
+<span>    smoothness <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>    exclude <span class="op">=</span> <span class="va">context_pattern</span>,</span>
+<span>    method <span class="op">=</span> <span class="st">"close"</span></span>
+<span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_vertices.html">count_vertices</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 8821</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 8428</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -299,35 +316,64 @@ Stage 5 — simplified. Most of the vertices are gone; the corners they left beh
 Stage 6 — smoothed. The staircases are gone and the silhouette still has its folds.
 </p>
 </div>
-<p><code>method = "chaikin"</code> is not optional for the context. The default <code>close</code> dilates and then erodes, which fills any hole narrower than the smoothing distance — and on a cortex silhouette those holes are the sulci, so the default destroys exactly what the context is for. Chaikin’s corner-cutting preserves rings instead.</p>
-<p>Notice that the count went back up. Smoothing is not a reduction step: chaikin subdivides each corner it cuts, and <code>close</code> resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.</p>
+<p><code>method = "chaikin"</code> is the default, and for the context it is the one to keep. <code>method = "close"</code> dilates and then erodes, which fills any hole narrower than the smoothing distance — and on a cortex silhouette those holes are the sulci, so asking for it destroys exactly what the context is for. Chaikin’s corner-cutting preserves rings instead.</p>
+<p>Rather than take that on trust, smooth the same silhouette both ways and count the closed contours that survive. A sulcus, to the geometry, is a ring; vertices will not show it, because both methods resample:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Only the context, whose rings are what is at stake. `group` restarts per</span></span>
+<span><span class="co"># view, so the view belongs in the key.</span></span>
+<span><span class="va">count_context_rings</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">polys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_polygons.html" class="external-link">atlas_polygons</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span></span>
+<span>  <span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="fu"><a href="../reference/context_pattern.html">context_pattern</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span>, <span class="va">polys</span><span class="op">$</span><span class="va">label</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
+<span>    <span class="va">polys</span><span class="op">$</span><span class="va">geometry</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>,</span>
+<span>    <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"view"</span>, <span class="st">"group"</span>, <span class="st">"subgroup"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chaikin <span class="op">=</span> <span class="st">"chaikin"</span>, close <span class="op">=</span> <span class="st">"close"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span></span>
+<span>    <span class="va">aseg_simple</span>,</span>
+<span>    smoothness <span class="op">=</span> <span class="fl">0.35</span>,</span>
+<span>    pattern <span class="op">=</span> <span class="va">context_pattern</span>,</span>
+<span>    method <span class="op">=</span> <span class="va">m</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  before <span class="op">=</span> <span class="fu">count_context_rings</span><span class="op">(</span><span class="va">aseg_simple</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">both</span>, <span class="va">count_context_rings</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;  before chaikin   close </span></span>
+<span><span class="co">#&gt;     224     189      47</span></span></code></pre></div>
+<p>Chaikin keeps most of the silhouette’s rings; <code>close</code> keeps markedly fewer, and a lost ring is a notch that has closed up. The two figures below show the same thing at publication size.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">chaikin</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/tutorial-subcortical-atlas-plot-smooth-chaikin-1.png" alt="All four views after smoothing the silhouette with chaikin; its sulcal notches still cut into the outline." width="672"><p class="caption">
+Chaikin — the default. The whole atlas is shown; look at the silhouette behind the structures, whose folds survive the rounding.
+</p>
+</div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">close</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/tutorial-subcortical-atlas-plot-smooth-close-1.png" alt="The same four views smoothed with close; the silhouette is thicker and its narrower notches have merged." width="672"><p class="caption">
+<code>close</code> — a thicker, plainer silhouette. The broad folds remain; the narrow ones have closed up, which is what the ring count measures.
+</p>
+</div>
+<p>Notice that the count went back up. Smoothing is not a reduction step: chaikin, the default, subdivides each corner it cuts, and <code>close</code> resamples what it traces. Simplify to set the budget, smooth to set the look, and read the total after both rather than after either.</p>
 <p>These four numbers — two thresholds and two smoothing strengths — are the ones worth experimenting with, and none of them requires re-running the pipeline.</p>
 </section><section class="level2"><h2 id="adding-metadata">Adding metadata<a class="anchor" aria-label="anchor" href="#adding-metadata"></a>
 </h2>
-<p>The raw labels are technical identifiers like “Left-Thalamus-Proper.” Join human-readable names and structural groupings:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">normalize_region</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
-<span>    <span class="cn">NA_character_</span>,</span>
-<span>    <span class="va">x</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"-"</span>, <span class="st">" "</span>, x <span class="op">=</span> <span class="va">_</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_"</span>, <span class="st">" "</span>, x <span class="op">=</span> <span class="va">_</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"left |right "</span>, <span class="st">""</span>, x <span class="op">=</span> <span class="va">_</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
+<p>The raw labels are technical identifiers like “Left-Thalamus”, and the pipeline derives <code>region</code> from them. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core_add.html" class="external-link">atlas_core_add()</a></code> joins a study’s own grouping onto <code>core</code> and hands back the atlas, so there is no need to take it apart and reassemble it — which is also how an atlas loses the space and provenance it was built with.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Key the table on the atlas's own spelling of `region`. The pipeline has</span></span>
+<span><span class="co"># already lowercased and de-punctuated what the LUT called "Left-Thalamus",</span></span>
+<span><span class="co"># so there is nothing left to normalise.</span></span>
 <span><span class="va">aseg_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Thalamus-Proper"</span>, <span class="st">"Caudate"</span>, <span class="st">"Putamen"</span>, <span class="st">"Pallidum"</span>,</span>
-<span>    <span class="st">"Hippocampus"</span>, <span class="st">"Amygdala"</span>, <span class="st">"Accumbens-area"</span>, <span class="st">"VentralDC"</span>,</span>
-<span>    <span class="st">"Brain-Stem"</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  label_pretty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"thalamus"</span>, <span class="st">"caudate"</span>, <span class="st">"putamen"</span>, <span class="st">"pallidum"</span>,</span>
-<span>    <span class="st">"hippocampus"</span>, <span class="st">"amygdala"</span>, <span class="st">"nucleus accumbens"</span>, <span class="st">"ventral DC"</span>,</span>
+<span>    <span class="st">"hippocampus"</span>, <span class="st">"amygdala"</span>, <span class="st">"accumbens area"</span>, <span class="st">"ventraldc"</span>,</span>
 <span>    <span class="st">"brain stem"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  structure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -337,29 +383,15 @@ Stage 6 — smoothed. The staircases are gone and the silhouette still has its f
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">core_with_meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core.html" class="external-link">atlas_core</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>region_key <span class="op">=</span> <span class="fu">normalize_region</span><span class="op">(</span><span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
-<span>    <span class="va">aseg_metadata</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>region_key <span class="op">=</span> <span class="fu">normalize_region</span><span class="op">(</span><span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">region_key</span>, <span class="va">label_pretty</span>, <span class="va">structure</span><span class="op">)</span>,</span>
-<span>    by <span class="op">=</span> <span class="st">"region_key"</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>region <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/coalesce.html" class="external-link">coalesce</a></span><span class="op">(</span><span class="va">label_pretty</span>, <span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">hemi</span>, <span class="va">region</span>, <span class="va">label</span>, <span class="va">structure</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">aseg</span> <span class="op">&lt;-</span> <span class="va">aseg_raw</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core_add.html" class="external-link">atlas_core_add</a></span><span class="op">(</span><span class="va">aseg_metadata</span>, by <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_rename</a></span><span class="op">(</span><span class="st">"^accumbens area$"</span>, <span class="st">"nucleus accumbens"</span>, match_on <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_rename</a></span><span class="op">(</span><span class="st">"^ventraldc$"</span>, <span class="st">"ventral DC"</span>, match_on <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="rebuilding-and-saving">Rebuilding and saving<a class="anchor" aria-label="anchor" href="#rebuilding-and-saving"></a>
 </h2>
 <p>Construct the final atlas from modified components:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">aseg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html" class="external-link">ggseg_atlas</a></span><span class="op">(</span></span>
-<span>  atlas <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_name.html" class="external-link">atlas_name</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_type.html" class="external-link">atlas_type</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span>,</span>
-<span>  palette <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_palette.html" class="external-link">atlas_palette</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span>,</span>
-<span>  core <span class="op">=</span> <span class="va">core_with_meta</span>,</span>
-<span>  data <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_data.html" class="external-link">atlas_data</a></span><span class="op">(</span><span class="va">aseg_raw</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">aseg</span></span>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">aseg</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── aseg ggseg atlas ────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; Type: subcortical</span></span>
@@ -370,19 +402,19 @@ Stage 6 — smoothed. The staircases are gone and the silhouette still has its f
 <span><span class="co">#&gt; Rendering: ✔ ggseg</span></span>
 <span><span class="co">#&gt; ✔ ggseg3d (meshes)</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt;    hemi            region               label     structure</span></span>
-<span><span class="co">#&gt; 1  left          thalamus       Left-Thalamus          &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2  left           caudate        Left-Caudate basal ganglia</span></span>
-<span><span class="co">#&gt; 3  left           putamen        Left-Putamen basal ganglia</span></span>
-<span><span class="co">#&gt; 4  left          pallidum       Left-Pallidum basal ganglia</span></span>
-<span><span class="co">#&gt; 5  &lt;NA&gt;        brain stem          Brain-Stem     brainstem</span></span>
-<span><span class="co">#&gt; 6  left       hippocampus    Left-Hippocampus        limbic</span></span>
-<span><span class="co">#&gt; 7  left          amygdala       Left-Amygdala        limbic</span></span>
-<span><span class="co">#&gt; 8  left nucleus accumbens Left-Accumbens-area basal ganglia</span></span>
-<span><span class="co">#&gt; 9  left        ventral DC      Left-VentralDC  diencephalon</span></span>
-<span><span class="co">#&gt; 10 left            vessel         Left-vessel          &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;    hemi            region               label        display     structure</span></span>
+<span><span class="co">#&gt; 1  left          thalamus       Left-Thalamus       Thalamus  diencephalon</span></span>
+<span><span class="co">#&gt; 2  left           caudate        Left-Caudate        Caudate basal ganglia</span></span>
+<span><span class="co">#&gt; 3  left           putamen        Left-Putamen        Putamen basal ganglia</span></span>
+<span><span class="co">#&gt; 4  left          pallidum       Left-Pallidum       Pallidum basal ganglia</span></span>
+<span><span class="co">#&gt; 5  &lt;NA&gt;        brain stem          Brain-Stem     Brain-Stem     brainstem</span></span>
+<span><span class="co">#&gt; 6  left       hippocampus    Left-Hippocampus    Hippocampus        limbic</span></span>
+<span><span class="co">#&gt; 7  left          amygdala       Left-Amygdala       Amygdala        limbic</span></span>
+<span><span class="co">#&gt; 8  left nucleus accumbens Left-Accumbens-area Accumbens-area basal ganglia</span></span>
+<span><span class="co">#&gt; 9  left        ventral DC      Left-VentralDC      VentralDC  diencephalon</span></span>
+<span><span class="co">#&gt; 10 left            vessel         Left-vessel         vessel          &lt;NA&gt;</span></span>
 <span><span class="co">#&gt; ... with 17 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_labels.html" class="external-link">atlas_labels</a></span><span class="op">(</span><span class="va">aseg</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "Brain-Stem"           "CC_Anterior"          "CC_Central"          </span></span>
 <span><span class="co">#&gt;  [4] "CC_Mid_Anterior"      "CC_Mid_Posterior"     "CC_Posterior"        </span></span>
@@ -397,14 +429,18 @@ Stage 6 — smoothed. The staircases are gone and the silhouette still has its f
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_core.html" class="external-link">atlas_core</a></span><span class="op">(</span><span class="va">aseg</span><span class="op">)</span><span class="op">$</span><span class="va">structure</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; basal ganglia     brainstem  diencephalon        limbic </span></span>
-<span><span class="co">#&gt;             8             1             2             4</span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt;             8             1             4             4</span></span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aseg</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/tutorial-subcortical-atlas-plot-1.png" alt="The same four views as the previous figure, unchanged; the structures now carry readable names in the atlas core rather than FreeSurfer identifiers." width="960"><p class="caption">
 Stage 7 — the finished atlas. Same geometry as stage 6; what changed is the names behind it.
 </p>
 </div>
+</section><section class="level2"><h2 id="publishing-it">Publishing it<a class="anchor" aria-label="anchor" href="#publishing-it"></a>
+</h2>
+<p><code>use_data()</code> puts the atlas in a package; it does not make that package something anyone else can install. <a href="tutorial-publishing-an-atlas.html">Publishing an atlas</a> picks up from here — scaffolding the repository with <code><a href="../reference/setup_atlas_repo.html">setup_atlas_repo()</a></code>, filling in <code>DESCRIPTION</code>, the build script that regenerates the atlas from source, continuous integration, getting it onto GitHub and tagging a release.</p>
+<p>If the atlas covers a parcellation other people use, consider contributing it to <a href="https://github.com/ggsegverse" class="external-link">ggsegverse</a> rather than keeping it to yourself: an atlas in the ecosystem is installed the same way as every other, and gets the same checks run against it.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
