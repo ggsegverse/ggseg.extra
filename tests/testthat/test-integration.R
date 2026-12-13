@@ -1,6 +1,6 @@
 describe("integration tests", {
   # The whole-brain and neuromaps tutorials cannot be built in CI.
-  it("returns the three-way split from the full whole-brain pipeline", {
+  it("returns every sub-atlas slot from the full whole-brain pipeline", {
     skip_if_no_freesurfer()
 
     lut <- read_lut(test_path("testdata", "volumetric", "lut.txt"))
@@ -14,14 +14,48 @@ describe("integration tests", {
       verbose = FALSE
     )
 
-    expect_named(result, c("cortical", "subcortical", "cerebellar"))
+    expect_named(
+      result,
+      c("cortical", "subcortical", "cerebellar", "white_matter")
+    )
     expect_s3_class(result$subcortical, "ggseg_atlas")
     expect_gt(length(atlas_labels(result$subcortical)), 0L)
 
-    # The fixture carries only subcortical labels, so the other two routes
+    # The fixture carries only subcortical labels, so the other three routes
     # stay empty rather than returning an atlas with nothing in it.
     expect_null(result$cortical)
     expect_null(result$cerebellar)
+    expect_null(result$white_matter)
+  })
+
+  # Every step-6 unit test mocks create_white_matter_atlas(), so without this
+  # one nothing proves the step produces a real atlas of the right type.
+  it("builds a real white matter atlas when the table declares one", {
+    skip_if_no_freesurfer()
+
+    lut <- read_lut(test_path("testdata", "volumetric", "lut.txt"))
+    # The fixture volume carries no white matter, so one subcortical label
+    # stands in for it. The point is the routing, not the anatomy.
+    lut$type <- c(NA, "white_matter", rep("subcortical", nrow(lut) - 2))
+
+    result <- create_wholebrain_from_volume(
+      input_volume = test_path("testdata", "volumetric", "aseg.mgz"),
+      input_lut = lut,
+      atlas_name = "wmsmoke",
+      output_dir = withr::local_tempdir(),
+      verbose = FALSE
+    )
+
+    expect_s3_class(result$white_matter, "ggseg_atlas")
+    expect_identical(
+      ggseg.formats::atlas_type(result$white_matter),
+      "white_matter"
+    )
+    expect_gt(length(atlas_labels(result$white_matter)), 0L)
+    # The label the table routed to white matter must not also be subcortical.
+    expect_false(
+      lut$label[2] %in% atlas_labels(result$subcortical %||% list())
+    )
   })
 
   # The pipeline once ran every step, reported success and returned NULL.

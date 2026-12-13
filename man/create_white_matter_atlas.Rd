@@ -19,6 +19,7 @@ create_white_matter_atlas(
   cleanup = NULL,
   skip_existing = NULL,
   steps = NULL,
+  anatomical_space = NULL,
   slabs = lifecycle::deprecated()
 )
 
@@ -153,6 +154,14 @@ steps out of \code{steps}.}
 }
 Use \code{steps = 1:3} for a 3D-only atlas. Geometry is shaped after the
 build, not during it: see \code{\link[=atlas_polish]{atlas_polish()}}.}
+
+\item{anatomical_space}{Which anatomical space \code{input_volume} -- and so
+the meshes built from it -- is in. \code{"mni152"} converts the finished
+meshes to MNI305, so the atlas can be drawn beside one built on
+\code{fsaverage}; \code{"mni305"} records that they are already there; \code{NULL}, the
+default, leaves the space unrecorded, and \code{\link[ggseg3d:add_atlas]{ggseg3d::add_atlas()}} then
+refuses to combine the atlas with another rather than risk misplacing
+it. See \code{ggseg.formats::atlas_space()}.}
 
 \item{slabs}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Renamed to \code{views}.}
 }

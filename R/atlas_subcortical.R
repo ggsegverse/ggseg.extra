@@ -232,6 +232,7 @@ create_white_matter_atlas <- function(
   cleanup = NULL,
   skip_existing = NULL,
   steps = NULL,
+  anatomical_space = NULL,
   slabs = lifecycle::deprecated()
 ) {
   views <- resolve_renamed_views(
@@ -253,6 +254,7 @@ create_white_matter_atlas <- function(
     cleanup = cleanup,
     skip_existing = skip_existing,
     steps = steps,
+    anatomical_space = anatomical_space,
     type = "white_matter"
   )
 }

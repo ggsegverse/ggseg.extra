@@ -55,7 +55,7 @@ Which pipeline you want depends on the format you have:
 | `create_tract_from_volume()` | Volumetric tract labels | Tracts given as a segmentation rather than streamlines |
 
 Each function produces a `ggseg_atlas` object that works with both ggseg (2D) and ggseg3d (3D).
-The exception is `create_wholebrain_from_volume()`, which returns a named list of them: one each for the cortical, subcortical and cerebellar parts of the volume.
+The exception is `create_wholebrain_from_volume()`, which returns a named list of them: one each for the cortical, subcortical, cerebellar and white matter parts of the volume.
 
 ### What's inside a ggseg_atlas
 

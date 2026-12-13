@@ -76,7 +76,7 @@
 #' * **White-matter tract** — [create_tract_from_tractography()] from
 #'   streamlines, or [create_tract_from_volume()] from a tract label map.
 #' * **Whole brain at once** — [create_wholebrain_from_volume()], which splits
-#'   one volume across the three pipelines above.
+#'   one volume across the pipelines above.
 #'
 #' A freshly built atlas usually carries more vertices than a plot needs.
 #' [atlas_polish()] simplifies and rounds it off in one call;

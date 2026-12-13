@@ -137,7 +137,8 @@
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       
       v Temporary files removed
-      v Whole-brain atlas created: 1 cortical, 0 subcortical, 0 cerebellar
+      v Whole-brain atlas created: 1 cortical, 0 subcortical, 0 cerebellar, 0 white
+      matter
 
 # create_wholebrain_from_volume verbose and cleanup / logs elapsed time for early return at step 2
 
@@ -179,9 +180,10 @@
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       
-      i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
-      subcortical = , cerebellar = )` if needed, then re-run with all steps.
+      i Inspect `split$cortical_labels`, `split$subcortical_labels`,
+      `split$cerebellar_labels` and `split$white_matter_labels`. Override with
+      `force_type = list(cortical = , subcortical = , cerebellar = , white_matter =
+      )` if needed, then re-run with all steps.
 
 # wholebrain_resolve_projection cached path / returns cached data and logs when verbose
 
@@ -253,9 +255,10 @@
       i 1 cortical, 0 subcortical, 0 cerebellar labels
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
-      i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
-      subcortical = , cerebellar = )` if needed, then re-run with all steps.
+      i Inspect `split$cortical_labels`, `split$subcortical_labels`,
+      `split$cerebellar_labels` and `split$white_matter_labels`. Override with
+      `force_type = list(cortical = , subcortical = , cerebellar = , white_matter =
+      )` if needed, then re-run with all steps.
 
 # create_wholebrain_from_volume verbose LUT path / prints LUT path when verbose and input_lut is not NULL
 
@@ -291,9 +294,10 @@
       i Classifying cortical/subcortical/cerebellar labels
       v Classifying cortical/subcortical/cerebellar labels [<time>]
       
-      i Inspect `split$cortical_labels`, `split$subcortical_labels`, and
-      `split$cerebellar_labels`. Override with `force_type = list(cortical = ,
-      subcortical = , cerebellar = )` if needed, then re-run with all steps.
+      i Inspect `split$cortical_labels`, `split$subcortical_labels`,
+      `split$cerebellar_labels` and `split$white_matter_labels`. Override with
+      `force_type = list(cortical = , subcortical = , cerebellar = , white_matter =
+      )` if needed, then re-run with all steps.
 
 # wholebrain_project_to_surface / prints verbose fill_surface_labels message
 
@@ -363,9 +367,10 @@
 # wholebrain_log_summary / counts present atlases and reports absent ones as zero
 
     Code
-      result <- wholebrain_log_summary(cortical_atlas = NULL, subcortical_atlas = subcortical, cerebellar_atlas = cerebellar, start_time = Sys.time())
+      result <- wholebrain_log_summary(cortical_atlas = NULL, subcortical_atlas = subcortical, cerebellar_atlas = cerebellar, white_matter_atlas = white, start_time = Sys.time())
     Message
-      v Whole-brain atlas created: 0 cortical, 2 subcortical, 1 cerebellar
+      v Whole-brain atlas created: 0 cortical, 2 subcortical, 1 cerebellar, 1 white
+      matter
       i Pipeline completed [<time>]
 
 # wholebrain_refine_cortical_projection verbose / logs progress steps when verbose is enabled
@@ -404,4 +409,24 @@
       x `subcortical_labels`: "subcortical_typo"
       x `cerebellar_labels`: "cerebellar_typo" and "another_typo"
       i Check the spelling against the lookup table. A label named here that the atlas does not have leaves the one you meant to be classified automatically instead.
+
+# wholebrain_run_white_matter reserved indices / reindexes a white matter label off the brain outline's values
+
+    Code
+      invisible(wholebrain_run_white_matter(config, list(base = test_dir), split, colortable))
+    Message
+      
+      -- White matter pipeline (2 regions) --
+      
+      i Reindexed 2 white matter labels clashing with the brain outline:
+      Left_Cerebellum_WM (7 -> 1) and Right_Cerebellum_WM (46 -> 2)
+
+# wholebrain_run_white_matter verbose logging / announces the step like every other pipeline does
+
+    Code
+      invisible(wholebrain_run_white_matter(config, list(base = test_dir), split, colortable))
+    Message
+      
+      -- White matter pipeline (1 regions) --
+      
 

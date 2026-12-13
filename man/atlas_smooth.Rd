@@ -108,6 +108,7 @@ voxel tracing, keeps some of the growth.
 \examples{
 \dontshow{if (rlang::is_installed("smoothr")) withAutoprint(\{ # examplesIf}
 dk <- ggseg.formats::dk()
+aseg <- ggseg.formats::aseg()
 
 # Round off the voxel staircase.
 atlas_smooth(dk, smoothness = 0.4)
@@ -116,10 +117,11 @@ atlas_smooth(dk, smoothness = 0.4)
 # Leave the brain outline alone.
 atlas_smooth(dk, smoothness = 0.4, exclude = context_pattern)
 
-# Compact structures take a firmer rounding than the default `chaikin`,
-# which cuts corners and keeps any holes.
+# `close` rounds compact structures more smoothly, but fills holes
+# narrower than the smoothing distance -- so it suits the structures of a
+# subcortical atlas, not a cortical ribbon and not the brain outline.
 atlas_smooth(
-  dk,
+  aseg,
   smoothness = 0.4,
   method = "close",
   exclude = context_pattern
