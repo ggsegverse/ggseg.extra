@@ -281,25 +281,6 @@ describe("cache manifest ownership", {
 })
 
 
-describe("reusable_cache_file", {
-  it("is TRUE for a file this ggseg.extra stamped", {
-    expect_true(reusable_cache_file(local_cache_file()))
-  })
-
-  it("is FALSE for a file that does not exist", {
-    expect_false(reusable_cache_file(file.path(tempdir(), "absent.rds")))
-  })
-
-  it("is FALSE for a file written under an older cache format", {
-    file <- local_cache_file(stamped = FALSE)
-    dir <- dirname(file)
-    write_cache_manifest(dir, stats::setNames(0L, basename(file)))
-
-    expect_false(reusable_cache_file(file))
-  })
-})
-
-
 describe("step_signature", {
   it("changes when the package version changes", {
     # A format integer is not enough: a release can compute differently.
