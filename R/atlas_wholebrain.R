@@ -2143,7 +2143,9 @@ wholebrain_run_cortical <- function(
     prep$name,
     read_fn = function() prep$data,
     step_label = "Reading projected cortical data",
-    cache_label = "Cortical step 1"
+    cache_label = "Cortical step 1",
+    # The data is the input here; the atlas name alone made the key constant.
+    inputs = prep$data
   )
 
   hemisphere <- unique(prep$data$hemi)

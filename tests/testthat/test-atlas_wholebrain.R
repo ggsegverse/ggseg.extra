@@ -4901,3 +4901,43 @@ describe("force_type white_matter override", {
     expect_false("b" %in% assigned$cortical)
   })
 })
+
+
+describe("wholebrain_run_cortical cache key", {
+  # The helper tests prove the signature covers whatever it is handed; this
+  # proves the step hands it anything at all.
+  it("keys the cortical step on the projected data", {
+    seen <- NULL
+    local_mocked_bindings(
+      wholebrain_cortical_inputs = function(...) {
+        list(
+          config = list(verbose = FALSE),
+          dirs = list(base = "."),
+          name = "wb",
+          data = data.frame(
+            hemi = "left",
+            label = "lh_r",
+            stringsAsFactors = FALSE
+          )
+        )
+      },
+      cortical_read_data = function(..., inputs = NULL) {
+        seen <<- inputs
+        stop("stop here: the key is all this test is about")
+      }
+    )
+
+    try(
+      wholebrain_run_cortical(
+        list(verbose = FALSE),
+        list(base = "."),
+        projection = NULL,
+        split = list(cortical_labels = "r")
+      ),
+      silent = TRUE
+    )
+
+    expect_false(is.null(seen))
+    expect_identical(seen$label, "lh_r")
+  })
+})
