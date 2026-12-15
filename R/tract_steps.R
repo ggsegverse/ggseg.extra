@@ -296,7 +296,7 @@ tract_create_snapshots <- function(
     cortex_vol[aseg_vol == lbl] <- 1L
   }
 
-  snapshot_tract_views(
+  signatures <- snapshot_tract_views(
     tract_volumes = tract_volumes,
     tract_labels = tract_labels,
     slabs = slabs,
@@ -308,7 +308,17 @@ tract_create_snapshots <- function(
     cli::cli_alert_info("Creating cortex reference slices")
   }
 
-  snapshot_cortex_views(cortex_vol, cortex_slices, dirs, skip_existing)
+  signatures <- c(
+    signatures,
+    snapshot_cortex_views(cortex_vol, cortex_slices, dirs, skip_existing)
+  )
+
+  # Only what is on disk: a tract with no voxels in a slab is skipped rather
+  # than drawn, so recording its signature would claim a file that is absent.
+  record_snapshot_signatures(
+    dirs$snapshots,
+    signatures[file.exists(fs::path(dirs$snapshots, names(signatures)))]
+  )
 
   list(slabs = slabs, cortex_slices = cortex_slices)
 }
