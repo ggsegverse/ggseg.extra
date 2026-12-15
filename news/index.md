@@ -1,5 +1,12 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9182
+
+- A tract rerun with `skip_existing = TRUE` and a different
+  `coord_space` no longer returns the cache it was run to replace, and
+  its projection snapshots are redrawn rather than kept from the old
+  space.
+
 ## ggseg.extra 1.9.9.9181
 
 - New tutorial, *Creating a brain mesh*: an atlas is regions, a mesh is

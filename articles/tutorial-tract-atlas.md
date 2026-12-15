@@ -507,10 +507,10 @@ Stage 5 — the finished atlas, drawn through ggplot2 with a viridis fill.
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) is the quick
 look, using the atlas’s own palette.
-[`geom_brain()`](https://rdrr.io/pkg/ggseg/man/ggbrain.html) is the
-route when you want to control the colours — map something to `fill`, or
-a fill scale has nothing to colour and every region comes back as
-`na.value`.
+[`geom_brain()`](https://ggsegverse.github.io/ggseg/reference/ggbrain.html)
+is the route when you want to control the colours — map something to
+`fill`, or a fill scale has nothing to colour and every region comes
+back as `na.value`.
 
 ## Publishing it
 

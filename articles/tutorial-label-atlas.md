@@ -234,10 +234,10 @@ Stage 3 — the finished atlas, drawn through ggplot2 with a viridis fill.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) is the quick
 look — base graphics, the atlas’s own palette, no customisation. When
 you want to control the colours, go through ggplot2:
-[`geom_brain()`](https://rdrr.io/pkg/ggseg/man/ggbrain.html) draws the
-same atlas as a layer you can add scales and themes to. Map something to
-`fill` when you do, or there is nothing for a fill scale to colour and
-every region comes back as `na.value`.
+[`geom_brain()`](https://ggsegverse.github.io/ggseg/reference/ggbrain.html)
+draws the same atlas as a layer you can add scales and themes to. Map
+something to `fill` when you do, or there is nothing for a fill scale to
+colour and every region comes back as `na.value`.
 
 ## Finding label files
 

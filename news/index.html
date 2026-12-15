@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9181</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9182</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,10 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9182" id="ggsegextra-1999182">ggseg.extra 1.9.9.9182<a class="anchor" aria-label="anchor" href="#ggsegextra-1999182"></a></h2>
+<ul><li>A tract rerun with <code>skip_existing = TRUE</code> and a different <code>coord_space</code> no longer returns the cache it was run to replace, and its projection snapshots are redrawn rather than kept from the old space.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9181" id="ggsegextra-1999181">ggseg.extra 1.9.9.9181<a class="anchor" aria-label="anchor" href="#ggsegextra-1999181"></a></h2>
 <ul><li><p>New tutorial, <em>Creating a brain mesh</em>: an atlas is regions, a mesh is the surface they are drawn on, and <code><a href="../reference/read_surface_mesh.html">read_surface_mesh()</a></code> was the only function in its family with no narrative anywhere. Covers <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/mesh_space.html" class="external-link">mesh_space()</a></code>, why <code>anatomical</code> and <code>vertex_space</code> decide whether a mesh is usable, and the <code>face_index_base</code> convention the ecosystem genuinely holds both sides of.</p></li>
