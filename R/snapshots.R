@@ -216,15 +216,17 @@ snapshot_cortex_slice <- function(
   skip_existing = get_skip_existing(),
   label = cortex_slice_label(hemi),
   start = NA_integer_,
-  end = NA_integer_
+  end = NA_integer_,
+  signature = NULL,
+  manifest = character()
 ) {
   outfile <- projection_file(path.expand(output_dir), view_name, label)
 
-  # A cut plane is fully described by the filename and the cache format. A
-  # projection also depends on the slab and the share, neither of which the
-  # tract path records, so it is redrawn: three images per run.
+  # The slab and the share are in the signature, so a projection is reusable
+  # on the same terms as a cut plane. Before signatures reached this path the
+  # two had to be told apart, and projections were redrawn every run.
   projects <- !is.na(start) && !is.na(end)
-  if (skip_existing && !projects && reusable_cache_file(outfile)) {
+  if (snapshot_is_current(outfile, signature, manifest, skip_existing)) {
     return(invisible(NULL))
   }
 
@@ -316,13 +318,15 @@ snapshot_partial_projection <- function(
   label,
   output_dir,
   skip_existing = get_skip_existing(),
-  hemi = NULL
+  hemi = NULL,
+  signature = NULL,
+  manifest = character()
 ) {
   output_dir <- path.expand(output_dir)
   label <- sanitize_label(label)
   outfile <- projection_file(output_dir, view_name, label)
 
-  if (skip_existing && reusable_cache_file(outfile)) {
+  if (snapshot_is_current(outfile, signature, manifest, skip_existing)) {
     return(invisible(NULL))
   }
 

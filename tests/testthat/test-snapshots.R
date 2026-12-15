@@ -152,6 +152,11 @@ describe("snapshot_cortex_slice", {
     outfile <- as.character(fs::path(outdir, "axial_1_cortex_left.rda"))
     saveRDS("untouched", outfile)
     stamp_cache_files(outfile)
+    signature <- snapshot_signature("cortex", "axial", 5)
+    record_snapshot_signatures(
+      outdir,
+      stats::setNames(signature, basename(outfile))
+    )
 
     result <- snapshot_cortex_slice(
       vol = vol,
@@ -162,11 +167,43 @@ describe("snapshot_cortex_slice", {
       view_name = "axial_1",
       hemi = "left",
       output_dir = outdir,
-      skip_existing = TRUE
+      skip_existing = TRUE,
+      signature = signature,
+      manifest = read_snapshot_manifest(outdir)
     )
 
     expect_null(result)
     expect_identical(readRDS(outfile), "untouched")
+  })
+
+  it("redraws a file the manifest does not vouch for", {
+    # Presence alone is what let a view keep the image drawn from a
+    # different slab.
+    vol <- array(0L, dim = c(10, 10, 10))
+    vol[4:6, 4:6, 5] <- 1L
+
+    outdir <- withr::local_tempdir("cortex_slice_unsigned_")
+    outfile <- as.character(fs::path(outdir, "axial_1_cortex_left.rda"))
+    saveRDS("untouched", outfile)
+    stamp_cache_files(outfile)
+
+    before <- unname(tools::md5sum(outfile))
+
+    snapshot_cortex_slice(
+      vol = vol,
+      x = NA,
+      y = NA,
+      z = 5,
+      slice_view = "axial",
+      view_name = "axial_1",
+      hemi = "left",
+      output_dir = outdir,
+      skip_existing = TRUE,
+      signature = snapshot_signature("cortex", "axial", 5),
+      manifest = character()
+    )
+
+    expect_false(identical(unname(tools::md5sum(outfile)), before))
   })
 })
 
@@ -275,6 +312,11 @@ describe("snapshot_partial_projection skip and zero paths", {
     outfile <- as.character(fs::path(outdir, "axial_1_test.rda"))
     saveRDS("untouched", outfile)
     stamp_cache_files(outfile)
+    signature <- snapshot_signature("test", "axial", 1, 10)
+    record_snapshot_signatures(
+      outdir,
+      stats::setNames(signature, basename(outfile))
+    )
 
     result <- snapshot_partial_projection(
       vol = array(1L, dim = c(10, 10, 10)),
@@ -284,11 +326,46 @@ describe("snapshot_partial_projection skip and zero paths", {
       view_name = "axial_1",
       label = "test",
       output_dir = outdir,
-      skip_existing = TRUE
+      skip_existing = TRUE,
+      signature = signature,
+      manifest = read_snapshot_manifest(outdir)
     )
 
     expect_null(result)
     expect_identical(readRDS(outfile), "untouched")
+  })
+
+  it("redraws when the manifest records a different view", {
+    # The bug this closes: the same filename drawn from a different slab was
+    # reused because the file merely existed.
+    outdir <- withr::local_tempdir("partial_changed_")
+    outfile <- as.character(fs::path(outdir, "axial_1_test.rda"))
+    saveRDS("untouched", outfile)
+    stamp_cache_files(outfile)
+    record_snapshot_signatures(
+      outdir,
+      stats::setNames(
+        snapshot_signature("test", "axial", 1, 5),
+        basename(outfile)
+      )
+    )
+
+    before <- unname(tools::md5sum(outfile))
+
+    snapshot_partial_projection(
+      vol = array(1L, dim = c(10, 10, 10)),
+      view = "axial",
+      start = 1,
+      end = 10,
+      view_name = "axial_1",
+      label = "test",
+      output_dir = outdir,
+      skip_existing = TRUE,
+      signature = snapshot_signature("test", "axial", 1, 10),
+      manifest = read_snapshot_manifest(outdir)
+    )
+
+    expect_false(identical(unname(tools::md5sum(outfile)), before))
   })
 
   it("redraws rather than skips a file it cannot read", {

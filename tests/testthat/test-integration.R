@@ -159,3 +159,75 @@ describe("integration tests", {
     expect_true(file.exists(lut))
   })
 })
+
+
+describe("tract snapshot reuse against real streamlines", {
+  # The unit tests above pin the signatures; this pins the thing they exist
+  # for -- that a rerun adding a view redraws that view and leaves the rest
+  # alone. TRACULA training streamlines ship with FreeSurfer, so this is a
+  # real build rather than a fixture.
+  it("redraws only the added view on a rerun", {
+    skip_if_no_freesurfer()
+
+    tract_dir <- file.path(
+      freesurfer::fs_dir(),
+      "trctrain",
+      "hcp",
+      "mni"
+    )
+    skip_if_not(dir.exists(tract_dir), "TRACULA training data not installed")
+
+    trks <- head(sort(list.files(tract_dir, "\\.trk$", full.names = TRUE)), 2L)
+    skip_if(length(trks) < 2L, "not enough training tracts")
+
+    out <- withr::local_tempdir()
+    aseg <- fsaverage5_file("mri", "aseg.mgz")
+
+    one_view <- data.frame(
+      type = "axial",
+      start = 60,
+      end = 70,
+      name = "axial_1",
+      stringsAsFactors = FALSE
+    )
+
+    build <- function(views) {
+      create_tract_from_tractography(
+        input_tracts = trks,
+        input_aseg = aseg,
+        atlas_name = "reuse",
+        output_dir = out,
+        views = views,
+        skip_existing = TRUE,
+        cleanup = FALSE,
+        steps = 1:2,
+        verbose = FALSE
+      )
+    }
+
+    build(one_view)
+    snaps <- file.path(out, "reuse", "snapshots")
+    skip_if_not(dir.exists(snaps), "snapshots not produced")
+    first <- list.files(snaps, "\\.rda$", full.names = TRUE)
+    skip_if(length(first) == 0L, "no snapshots drawn")
+    before <- file.mtime(first)
+
+    two_views <- rbind(
+      one_view,
+      data.frame(
+        type = "axial",
+        start = 80,
+        end = 90,
+        name = "axial_2",
+        stringsAsFactors = FALSE
+      )
+    )
+    build(two_views)
+
+    # The first view's images must be untouched, and the second view's must
+    # now exist. Before per-snapshot signatures, adding a view changed the
+    # step signature and every image was redrawn.
+    expect_identical(file.mtime(first), before)
+    expect_true(any(grepl("axial_2", list.files(snaps))))
+  })
+})

@@ -759,15 +759,21 @@ snapshot_tract_views <- function(
 
   p <- progressor(steps = nrow(snapshot_grid))
 
+  manifest <- read_snapshot_manifest(dirs$snapshots)
+  # One signature per tract-and-view, so adding a view redraws that view
+  # rather than every image in the directory.
+  signatures <- tract_snapshot_signatures(tract_volumes, slabs, snapshot_grid)
+
   written <- safe_future_pmap(
     list(
       view_type = slabs$type[snapshot_grid$view_idx],
       view_start = slabs$start[snapshot_grid$view_idx],
       view_end = slabs$end[snapshot_grid$view_idx],
       view_name = slabs$name[snapshot_grid$view_idx],
-      label = snapshot_grid$label
+      label = snapshot_grid$label,
+      signature = unname(signatures)
     ),
-    function(view_type, view_start, view_end, view_name, label) {
+    function(view_type, view_start, view_end, view_name, label, signature) {
       tract_vol <- tract_volumes[[label]]
       hemi <- extract_hemi_from_view(view_type, view_name)
 
@@ -780,17 +786,58 @@ snapshot_tract_views <- function(
         label = label,
         output_dir = dirs$snapshots,
         hemi = hemi,
-        skip_existing = skip_existing
+        skip_existing = skip_existing,
+        signature = signature,
+        manifest = manifest
       )
       p()
       outfile
     },
     .options = furrr_options(
       packages = "ggseg.extra",
-      globals = c("tract_volumes", "dirs", "skip_existing", "p")
+      globals = c("tract_volumes", "dirs", "skip_existing", "manifest", "p")
     )
   )
   stamp_cache_files(written)
+  signatures
+}
+
+
+#' A signature per tract-and-view projection
+#'
+#' Keyed on the one tract's voxels and the one view's extent, so a rerun that
+#' adds a view leaves every other signature unchanged and redraws only what
+#' it asked for. The subcortical pipeline has had this since snapshots were
+#' signed; the tract pipeline hashed its whole view set into the step
+#' signature instead, and so redrew everything whenever the set changed.
+#' @noRd
+tract_snapshot_signatures <- function(tract_volumes, slabs, snapshot_grid) {
+  voxels <- vapply(
+    tract_volumes,
+    function(v) rlang::hash(which(v > 0)),
+    character(1)
+  )
+
+  signatures <- vapply(
+    seq_len(nrow(snapshot_grid)),
+    function(i) {
+      view <- slabs[snapshot_grid$view_idx[i], ]
+      snapshot_signature(
+        voxels[[snapshot_grid$label[i]]],
+        view$type,
+        view$start,
+        view$end,
+        view$name
+      )
+    },
+    character(1)
+  )
+  names(signatures) <- basename(projection_file(
+    "",
+    slabs$name[snapshot_grid$view_idx],
+    sanitize_label(snapshot_grid$label)
+  ))
+  signatures
 }
 
 
@@ -804,6 +851,9 @@ snapshot_cortex_views <- function(
 ) {
   p2 <- progressor(steps = nrow(cortex_slices))
 
+  manifest <- read_snapshot_manifest(dirs$snapshots)
+  signatures <- cortex_slice_signatures(cortex_vol, cortex_slices)
+
   written <- safe_future_pmap(
     list(
       x = cortex_slices$x,
@@ -812,9 +862,10 @@ snapshot_cortex_views <- function(
       start = cortex_slices$start,
       end = cortex_slices$end,
       slice_view = cortex_slices$view,
-      view_name = cortex_slices$name
+      view_name = cortex_slices$name,
+      signature = unname(signatures)
     ),
-    function(x, y, z, start, end, slice_view, view_name) {
+    function(x, y, z, start, end, slice_view, view_name, signature) {
       hemi <- extract_hemi_from_view(slice_view, view_name)
 
       outfile <- snapshot_cortex_slice(
@@ -828,17 +879,66 @@ snapshot_cortex_views <- function(
         view_name = view_name,
         hemi = hemi,
         output_dir = dirs$snapshots,
-        skip_existing = skip_existing
+        skip_existing = skip_existing,
+        signature = signature,
+        manifest = manifest
       )
       p2()
       outfile
     },
     .options = furrr_options(
       packages = "ggseg.extra",
-      globals = c("cortex_vol", "dirs", "skip_existing", "p2")
+      globals = c("cortex_vol", "dirs", "skip_existing", "manifest", "p2")
     )
   )
   stamp_cache_files(written)
+  signatures
+}
+
+
+#' A signature per cortex reference slice
+#'
+#' The slab and the share are in the key, which is what lets a projected
+#' sagittal slice be reused at all: before this it was redrawn every run
+#' because nothing recorded what it had been drawn from.
+#' @noRd
+cortex_slice_signatures <- function(cortex_vol, cortex_slices) {
+  voxels <- rlang::hash(which(cortex_vol > 0))
+
+  signatures <- vapply(
+    seq_len(nrow(cortex_slices)),
+    function(i) {
+      slice <- cortex_slices[i, ]
+      snapshot_signature(
+        voxels,
+        slice$view,
+        slice$x,
+        slice$y,
+        slice$z,
+        slice$start,
+        slice$end,
+        slice$name
+      )
+    },
+    character(1)
+  )
+  # extract_hemi_from_view() answers for one view, so it is asked once per
+  # slice rather than handed the column.
+  labels <- vapply(
+    seq_len(nrow(cortex_slices)),
+    function(i) {
+      sanitize_label(cortex_slice_label(
+        extract_hemi_from_view(cortex_slices$view[i], cortex_slices$name[i])
+      ))
+    },
+    character(1)
+  )
+  names(signatures) <- basename(projection_file(
+    "",
+    cortex_slices$name,
+    labels
+  ))
+  signatures
 }
 
 

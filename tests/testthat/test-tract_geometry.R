@@ -1072,3 +1072,69 @@ describe("compute_streamline_density", {
     )
   })
 })
+
+
+describe("tract_snapshot_signatures", {
+  vols <- list(cst = array(c(1L, 0L), dim = c(4, 4, 4)))
+  slab <- function(name, start, end) {
+    data.frame(
+      type = "axial",
+      start = start,
+      end = end,
+      name = name,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  it("keys each image on its own tract and view", {
+    slabs <- slab("ax1", 1, 2)
+    grid <- data.frame(view_idx = 1L, label = "cst", stringsAsFactors = FALSE)
+
+    expect_named(tract_snapshot_signatures(vols, slabs, grid), "ax1_cst.rda")
+  })
+
+  it("leaves other views untouched when one is added", {
+    # The reason the cache exists: a rerun that adds a slice should redraw
+    # that slice, not every image in the directory.
+    one <- tract_snapshot_signatures(
+      vols,
+      slab("ax1", 1, 2),
+      data.frame(view_idx = 1L, label = "cst", stringsAsFactors = FALSE)
+    )
+    two <- tract_snapshot_signatures(
+      vols,
+      rbind(slab("ax1", 1, 2), slab("ax2", 3, 4)),
+      expand.grid(view_idx = 1:2, label = "cst", stringsAsFactors = FALSE)
+    )
+
+    expect_identical(two[["ax1_cst.rda"]], one[["ax1_cst.rda"]])
+    expect_true("ax2_cst.rda" %in% names(two))
+  })
+
+  it("redraws only the view whose extent changed", {
+    grid <- expand.grid(view_idx = 1:2, label = "cst", stringsAsFactors = FALSE)
+    before <- tract_snapshot_signatures(
+      vols,
+      rbind(slab("ax1", 1, 2), slab("ax2", 3, 4)),
+      grid
+    )
+    after <- tract_snapshot_signatures(
+      vols,
+      rbind(slab("ax1", 1, 2), slab("ax2", 3, 99)),
+      grid
+    )
+
+    expect_identical(after[["ax1_cst.rda"]], before[["ax1_cst.rda"]])
+    expect_false(identical(after[["ax2_cst.rda"]], before[["ax2_cst.rda"]]))
+  })
+
+  it("redraws when the tract's own voxels change", {
+    grid <- data.frame(view_idx = 1L, label = "cst", stringsAsFactors = FALSE)
+    moved <- list(cst = array(c(0L, 1L), dim = c(4, 4, 4)))
+
+    expect_false(identical(
+      tract_snapshot_signatures(moved, slab("ax1", 1, 2), grid),
+      tract_snapshot_signatures(vols, slab("ax1", 1, 2), grid)
+    ))
+  })
+})

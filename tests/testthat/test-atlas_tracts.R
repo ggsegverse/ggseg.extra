@@ -764,3 +764,134 @@ describe("tract snapshot pruning", {
     expect_identical(list.files(dir, pattern = "\\.rda$"), "axial_1_L_CST.rda")
   })
 })
+
+
+describe("tract_resolve_step1 coord_space reuse", {
+  # The helper below is only useful if step 1 actually consults it. Without
+  # this, deleting the call keeps every other test green.
+  it("rebuilds rather than returning a cache for the other space", {
+    rebuilt <- FALSE
+    local_mocked_bindings(
+      load_or_run_step = function(...) {
+        list(
+          run = FALSE,
+          data = list(
+            step1_data.rds = list(
+              coords_are_voxels = TRUE
+            )
+          )
+        )
+      },
+      tract_prepare_inputs = function(...) {
+        rebuilt <<- TRUE
+        list(streamlines_data = NULL, tract_names = "t", colours = NULL)
+      },
+      tract_build_meshes = function(...) list(),
+      tract_build_core = function(...) list(),
+      tract_step1_data = function(...) list(coords_are_voxels = FALSE),
+      save_cache_rds = function(...) invisible(NULL)
+    )
+
+    out <- suppressMessages(tract_resolve_step1(
+      config = list(
+        coords_are_voxels = FALSE,
+        verbose = FALSE,
+        steps = 1L,
+        skip_existing = TRUE,
+        input_tracts = "t.trk",
+        input_lut = NULL,
+        tube_radius = 1,
+        tube_segments = 8L,
+        n_points = 100L,
+        centerline_method = "mean"
+      ),
+      dirs = list(base = withr::local_tempdir()),
+      input_tracts = "t.trk",
+      tract_names = "t",
+      colours = NULL
+    ))
+
+    expect_true(rebuilt)
+    expect_false(out$coords_are_voxels)
+  })
+})
+
+
+describe("tract_cache_fits_coord_space", {
+  # The documented recovery for mis-placed streamlines is to rerun with
+  # `coord_space = "mm"`. Step 1's signature cannot carry the requested
+  # value, so without this check that rerun loaded the very cache it was
+  # run to replace.
+  cached_as <- function(resolved) {
+    list(data = list(step1_data.rds = list(coords_are_voxels = resolved)))
+  }
+
+  it("reuses a cache when the caller asks the pipeline to infer", {
+    # `infer` resolves to NULL: no question asked, any answer accepted.
+    expect_true(
+      tract_cache_fits_coord_space(
+        cached_as(TRUE),
+        list(coords_are_voxels = NULL)
+      )
+    )
+  })
+
+  it("reuses a cache that resolved to what the caller asks for", {
+    expect_true(
+      tract_cache_fits_coord_space(
+        cached_as(FALSE),
+        list(coords_are_voxels = FALSE)
+      )
+    )
+  })
+
+  it("refuses a cache that resolved to the opposite", {
+    expect_message(
+      expect_false(
+        tract_cache_fits_coord_space(
+          cached_as(TRUE),
+          list(coords_are_voxels = FALSE, steps = 1L)
+        )
+      ),
+      "recomputing"
+    )
+  })
+
+  it("reuses a cache that records no space at all", {
+    # Not hypothetical: the package's own `steps = 3` pipeline tests run
+    # against a step 1 cache with no recorded flag. Rebuilding every such
+    # tree is a worse failure than the one this guards against.
+    expect_true(
+      tract_cache_fits_coord_space(
+        cached_as(NULL),
+        list(coords_are_voxels = TRUE, steps = 1L)
+      )
+    )
+  })
+
+  it("refuses a cache that resolved to the opposite, either way round", {
+    # Both directions: an implementation that only caught one would pass a
+    # single-direction test.
+    expect_message(
+      expect_false(
+        tract_cache_fits_coord_space(
+          cached_as(FALSE),
+          list(coords_are_voxels = TRUE, steps = 1L)
+        )
+      ),
+      "recomputing"
+    )
+  })
+
+  it("refuses to rebuild a step the caller left out of `steps`", {
+    # Every sibling cache check refuses this rather than silently running
+    # work the caller excluded.
+    expect_error(
+      tract_cache_fits_coord_space(
+        cached_as(TRUE),
+        list(coords_are_voxels = FALSE, steps = 2:4)
+      ),
+      "include it in"
+    )
+  })
+})
