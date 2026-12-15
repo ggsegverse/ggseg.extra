@@ -818,16 +818,13 @@ describe("tract_resolve_step1 coord_space reuse", {
 
 
 describe("tract_cache_fits_coord_space", {
-  # The documented recovery for mis-placed streamlines is to rerun with
-  # `coord_space = "mm"`. Step 1's signature cannot carry the requested
-  # value, so without this check that rerun loaded the very cache it was
-  # run to replace.
+  # Step 1's signature cannot carry the requested value, so without this
+  # the documented `coord_space = "mm"` recovery reloaded the old cache.
   cached_as <- function(resolved) {
     list(data = list(step1_data.rds = list(coords_are_voxels = resolved)))
   }
 
   it("reuses a cache when the caller asks the pipeline to infer", {
-    # `infer` resolves to NULL: no question asked, any answer accepted.
     expect_true(
       tract_cache_fits_coord_space(
         cached_as(TRUE),
@@ -859,8 +856,7 @@ describe("tract_cache_fits_coord_space", {
 
   it("reuses a cache that records no space at all", {
     # Not hypothetical: the package's own `steps = 3` pipeline tests run
-    # against a step 1 cache with no recorded flag. Rebuilding every such
-    # tree is a worse failure than the one this guards against.
+    # against a cache with no recorded flag.
     expect_true(
       tract_cache_fits_coord_space(
         cached_as(NULL),
@@ -870,8 +866,6 @@ describe("tract_cache_fits_coord_space", {
   })
 
   it("refuses a cache that resolved to the opposite, either way round", {
-    # Both directions: an implementation that only caught one would pass a
-    # single-direction test.
     expect_message(
       expect_false(
         tract_cache_fits_coord_space(
@@ -884,8 +878,7 @@ describe("tract_cache_fits_coord_space", {
   })
 
   it("refuses to rebuild a step the caller left out of `steps`", {
-    # Every sibling cache check refuses this rather than silently running
-    # work the caller excluded.
+    # As every sibling cache check does.
     expect_error(
       tract_cache_fits_coord_space(
         cached_as(TRUE),

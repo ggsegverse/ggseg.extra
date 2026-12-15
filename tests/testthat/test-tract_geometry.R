@@ -1094,8 +1094,7 @@ describe("tract_snapshot_signatures", {
   })
 
   it("leaves other views untouched when one is added", {
-    # The reason the cache exists: a rerun that adds a slice should redraw
-    # that slice, not every image in the directory.
+    # The reason the cache exists.
     one <- tract_snapshot_signatures(
       vols,
       slab("ax1", 1, 2),

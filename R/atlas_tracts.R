@@ -499,11 +499,8 @@ tract_cache_fits_coord_space <- function(cached, config) {
   if (identical(cached_value, requested)) {
     return(TRUE)
   }
-  # A cache that records no space cannot be compared against a request. It
-  # is reused rather than rebuilt: the alternative rebuilds every tree
-  # written before the field existed, which is a worse failure than the one
-  # being guarded against, and the package's own `steps = 3` pipeline tests
-  # run against exactly such a cache.
+  # Reused, not rebuilt: rebuilding every tree written before this field
+  # existed is a worse failure than the one being guarded against.
   if (is.null(cached_value)) {
     return(TRUE)
   }
@@ -720,17 +717,13 @@ tract_resolve_snapshots <- function(config, dirs, step1, input_aseg, slabs) {
     files,
     config$skip_existing,
     "Step 2 (Create projection snapshots)",
-    # Two tiers, and both are load-bearing. `slabs` belongs here: it decides
-    # whether this step runs at all, and dropping it means a rerun that adds
-    # a view skips the step and never draws the new view. Which images that
-    # run then redraws is decided per snapshot, so the rest are reused.
+    # `slabs` decides whether this step runs; dropping it means a rerun
+    # that adds a view skips the step and never draws the new view.
     signature = step_signature(
       config$input_tracts,
       config$input_aseg,
       slabs,
-      # Without this, the documented `coord_space` recovery rebuilt step 1
-      # and kept step 2's snapshots: 3D centerlines in one space, 2D
-      # projections drawn from the other.
+      # Or the recovery rebuilds step 1 and keeps step 2's old-space images.
       step1$coords_are_voxels
     )
   )

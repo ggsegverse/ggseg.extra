@@ -760,8 +760,6 @@ snapshot_tract_views <- function(
   p <- progressor(steps = nrow(snapshot_grid))
 
   manifest <- read_snapshot_manifest(dirs$snapshots)
-  # One signature per tract-and-view, so adding a view redraws that view
-  # rather than every image in the directory.
   signatures <- tract_snapshot_signatures(tract_volumes, slabs, snapshot_grid)
 
   written <- safe_future_pmap(
@@ -922,8 +920,6 @@ cortex_slice_signatures <- function(cortex_vol, cortex_slices) {
     },
     character(1)
   )
-  # extract_hemi_from_view() answers for one view, so it is asked once per
-  # slice rather than handed the column.
   labels <- vapply(
     seq_len(nrow(cortex_slices)),
     function(i) {

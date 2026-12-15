@@ -162,10 +162,8 @@ describe("integration tests", {
 
 
 describe("tract snapshot reuse against real streamlines", {
-  # The unit tests above pin the signatures; this pins the thing they exist
-  # for -- that a rerun adding a view redraws that view and leaves the rest
-  # alone. TRACULA training streamlines ship with FreeSurfer, so this is a
-  # real build rather than a fixture.
+  # A real build, on the TRACULA streamlines FreeSurfer ships: the unit
+  # tests pin the signatures, this pins what they exist for.
   it("redraws only the added view on a rerun", {
     skip_if_no_freesurfer()
 
@@ -224,9 +222,6 @@ describe("tract snapshot reuse against real streamlines", {
     )
     build(two_views)
 
-    # The first view's images must be untouched, and the second view's must
-    # now exist. Before per-snapshot signatures, adding a view changed the
-    # step signature and every image was redrawn.
     expect_identical(file.mtime(first), before)
     expect_true(any(grepl("axial_2", list.files(snaps))))
   })

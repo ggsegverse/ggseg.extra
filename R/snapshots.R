@@ -222,9 +222,6 @@ snapshot_cortex_slice <- function(
 ) {
   outfile <- projection_file(path.expand(output_dir), view_name, label)
 
-  # The slab and the share are in the signature, so a projection is reusable
-  # on the same terms as a cut plane. Before signatures reached this path the
-  # two had to be told apart, and projections were redrawn every run.
   projects <- !is.na(start) && !is.na(end)
   if (snapshot_is_current(outfile, signature, manifest, skip_existing)) {
     return(invisible(NULL))

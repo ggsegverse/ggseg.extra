@@ -177,8 +177,6 @@ describe("snapshot_cortex_slice", {
   })
 
   it("redraws a file the manifest does not vouch for", {
-    # Presence alone is what let a view keep the image drawn from a
-    # different slab.
     vol <- array(0L, dim = c(10, 10, 10))
     vol[4:6, 4:6, 5] <- 1L
 
@@ -336,8 +334,7 @@ describe("snapshot_partial_projection skip and zero paths", {
   })
 
   it("redraws when the manifest records a different view", {
-    # The bug this closes: the same filename drawn from a different slab was
-    # reused because the file merely existed.
+    # The bug this closes: the same filename, a different slab.
     outdir <- withr::local_tempdir("partial_changed_")
     outfile <- as.character(fs::path(outdir, "axial_1_test.rda"))
     saveRDS("untouched", outfile)
