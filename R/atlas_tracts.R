@@ -440,7 +440,7 @@ tract_resolve_step1 <- function(
     )
   )
 
-  if (!cached$run) {
+  if (!cached$run && tract_cache_fits_coord_space(cached, config)) {
     if (config$verbose) {
       cli::cli_alert_success(
         "1/{tract_total_steps()} Loaded existing tract data"
@@ -473,6 +473,56 @@ tract_resolve_step1 <- function(
 
   save_cache_rds(dirs$base, step1_data.rds = step1_data)
   step1_data
+}
+
+
+#' Does a cached step 1 answer the coordinate space the caller asked for?
+#'
+#' `coord_space` cannot go in step 1's cache signature. The documented
+#' two-phase build runs phase 2 with the default `"infer"`, which resolves to
+#' `NULL` rather than the flag phase 1 recorded, so hashing the requested
+#' value would rebuild step 1 on every second phase.
+#'
+#' The resolved flag is persisted in `step1_data.rds`, so it is compared
+#' instead. `NULL` means the caller asked the pipeline to work it out and will
+#' accept whatever it worked out before; a concrete `TRUE`/`FALSE` that
+#' disagrees with the cache means the cache answers a different question --
+#' which is exactly the documented `coord_space = "mm"` recovery, and used to
+#' return the mis-placed streamlines it was run to replace.
+#' @noRd
+tract_cache_fits_coord_space <- function(cached, config) {
+  requested <- config$coords_are_voxels
+  if (is.null(requested)) {
+    return(TRUE)
+  }
+  cached_value <- cached$data[["step1_data.rds"]]$coords_are_voxels
+  if (identical(cached_value, requested)) {
+    return(TRUE)
+  }
+  # Reused, not rebuilt: rebuilding every tree written before this field
+  # existed is a worse failure than the one being guarded against.
+  if (is.null(cached_value)) {
+    return(TRUE)
+  }
+  # nolint start: object_usage_linter.
+  # Used only inside cli's glue interpolation below, which lintr cannot see.
+  as_space <- function(flag) if (isTRUE(flag)) "voxel" else "mm"
+  # nolint end
+  if (!(1L %in% config$steps)) {
+    cli::cli_abort(c(
+      "Step 1 (Read tracts & create tube meshes): the cache holds
+       {.val {as_space(cached_value)}} coordinates and this run asks for
+       {.val {as_space(requested)}}.",
+      "i" = "Rerun this step, or include it in {.arg steps}."
+    ))
+  }
+  cli::cli_alert_info(
+    "Step 1 (Read tracts & create tube meshes): the cache holds
+     {.val {as_space(cached_value)}} coordinates and
+     {.arg coord_space} asks for {.val {as_space(requested)}}; recomputing.",
+    wrap = TRUE
+  )
+  FALSE
 }
 
 
@@ -667,10 +717,14 @@ tract_resolve_snapshots <- function(config, dirs, step1, input_aseg, slabs) {
     files,
     config$skip_existing,
     "Step 2 (Create projection snapshots)",
+    # `slabs` decides whether this step runs; dropping it means a rerun
+    # that adds a view skips the step and never draws the new view.
     signature = step_signature(
       config$input_tracts,
       config$input_aseg,
-      slabs
+      slabs,
+      # Or the recovery rebuilds step 1 and keeps step 2's old-space images.
+      step1$coords_are_voxels
     )
   )
 

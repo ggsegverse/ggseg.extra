@@ -4,6 +4,11 @@
   was computed from the atlas name alone, so a changed volume or
   `min_vertices` reran the projection and then loaded the previous run's
   cortical geometry.
+# ggseg.extra 1.9.9.9182
+
+- A tract rerun with `skip_existing = TRUE` and a different `coord_space` no
+  longer returns the cache it was run to replace, and its projection
+  snapshots are redrawn rather than kept from the old space.
 
 # ggseg.extra 1.9.9.9181
 
