@@ -122,6 +122,27 @@ lut_classify_anatomy <- function(
 }
 
 
+#' The values a lookup table's `type` column may hold
+#'
+#' A lookup table is where you classify labels so a pipeline does not have to
+#' guess, and `type` says which pipeline builds each one. These are the four
+#' a labelled volume can hold.
+#'
+#' Not the same list as [ggseg.formats::atlas_types()], which includes
+#' `"tract"`: tracts are built from streamlines rather than from a volume's
+#' labels, so no lookup table declares one.
+#'
+#' @return A character vector of the accepted `type` values.
+#' @family lookup tables
+#' @seealso [lut_classify_anatomy()], which fills the column in for you.
+#' @export
+#' @examples
+#' lut_types()
+lut_types <- function() {
+  c("cortical", "subcortical", "cerebellar", "white_matter")
+}
+
+
 #' Is this one number between 0 and 1?
 #' @noRd
 is_share <- function(x) {
@@ -667,27 +688,6 @@ resampled_overlap <- function(inside, brain_mask) {
     return(NA_real_)
   }
   sum(inside & brain_mask) / n
-}
-
-
-#' The values a lookup table's `type` column may hold
-#'
-#' A lookup table is where you classify labels so a pipeline does not have to
-#' guess, and `type` says which pipeline builds each one. These are the four
-#' a labelled volume can hold.
-#'
-#' Not the same list as [ggseg.formats::atlas_types()], which includes
-#' `"tract"`: tracts are built from streamlines rather than from a volume's
-#' labels, so no lookup table declares one.
-#'
-#' @return A character vector of the accepted `type` values.
-#' @family lookup tables
-#' @seealso [lut_classify_anatomy()], which fills the column in for you.
-#' @export
-#' @examples
-#' lut_types()
-lut_types <- function() {
-  c("cortical", "subcortical", "cerebellar", "white_matter")
 }
 
 
