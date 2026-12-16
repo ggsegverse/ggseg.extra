@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9183
+
+- The whole-brain cortical step's cache key no longer ignores its input. It
+  was computed from the atlas name alone, so a changed volume or
+  `min_vertices` reran the projection and then loaded the previous run's
+  cortical geometry.
 # ggseg.extra 1.9.9.9182
 
 - A tract rerun with `skip_existing = TRUE` and a different `coord_space` no

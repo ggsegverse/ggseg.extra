@@ -680,7 +680,7 @@ run_cortical_creation <- function(
     read_fn = read_fn,
     step_label = step_label,
     cache_label = cache_label,
-    input_files = input_files
+    inputs = input_files
   )
 
   if (!is.null(hemisphere_fn)) {
@@ -709,7 +709,7 @@ cortical_read_data <- function(
   read_fn,
   step_label,
   cache_label,
-  input_files = NULL
+  inputs = NULL
 ) {
   files <- c(
     as.character(fs::path(dirs$base, "atlas_3d.rds")),
@@ -721,7 +721,7 @@ cortical_read_data <- function(
     files,
     config$skip_existing,
     cache_label,
-    signature = step_signature(input_files, atlas_name)
+    signature = step_signature(inputs, atlas_name)
   )
 
   if (!cached$run) {

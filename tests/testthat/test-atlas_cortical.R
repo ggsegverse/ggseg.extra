@@ -1266,3 +1266,55 @@ describe("check_cortical_views", {
     )
   })
 })
+
+
+describe("cortical_read_data signature covers its inputs", {
+  # Three steps have shipped a key that did not change when their input did
+  # (audit A2, A4, A2-bis). This is the test none of them had.
+  cache_with <- function(dir, inputs, atlas_name = "test") {
+    files <- save_cache_rds(
+      dir,
+      atlas_3d.rds = structure(list(atlas = atlas_name), class = "ggseg_atlas"),
+      components.rds = list(core = NULL, palette = NULL, vertices_df = NULL)
+    )
+    record_step_signature(files, step_signature(inputs, atlas_name))
+    files
+  }
+
+  read_with <- function(dir, inputs) {
+    cortical_read_data(
+      config = list(steps = 1:2, skip_existing = TRUE, verbose = FALSE),
+      dirs = list(base = dir),
+      atlas_name = "test",
+      read_fn = function() stop("recomputed"),
+      step_label = "test",
+      cache_label = "test",
+      inputs = inputs
+    )
+  }
+
+  it("reuses a cache when the inputs are the same", {
+    dir <- withr::local_tempdir()
+    data <- data.frame(hemi = "left", label = "lh_r", stringsAsFactors = FALSE)
+    cache_with(dir, data)
+
+    expect_warning(result <- read_with(dir, data), "without checking it")
+    expect_s3_class(result$atlas_3d, "ggseg_atlas")
+  })
+
+  it("recomputes when the data behind the cache changed", {
+    dir <- withr::local_tempdir()
+    cache_with(
+      dir,
+      data.frame(hemi = "left", label = "lh_r", stringsAsFactors = FALSE)
+    )
+
+    expect_error(
+      read_with(
+        dir,
+        data.frame(hemi = "left", label = "lh_OTHER", stringsAsFactors = FALSE)
+      ),
+      "recomputed"
+    )
+  })
+})
