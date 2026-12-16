@@ -1,3 +1,14 @@
+# ggseg.extra 1.9.9.9185
+
+- The cortical pipelines no longer advise moving backdrop out of `core`.
+  They construct an atlas that still holds it and call
+  `mark_unknown_as_context()` a few lines later, so the advice was about an
+  intermediate the caller never sees.
+
+- New `lut_types()`: the values a lookup table's `type` column takes. The
+  lookup-tables tutorial prints it rather than listing them, having gone
+  stale when `white_matter` was added.
+
 # ggseg.extra 1.9.9.9184
 
 - The rename example in `vignette("post-processing")` passes

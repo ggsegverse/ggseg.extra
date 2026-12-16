@@ -330,12 +330,12 @@ The pipeline does up to six things in sequence:
 The result is a named list with `$cortical`, `$subcortical`, `$cerebellar` and `$white_matter` — up to four separate `ggseg_atlas` objects.
 Any element is `NULL` if no labels of that type were found (or if the corresponding step was skipped).
 
-### The message about `unknown` rows
+### The medial wall
 
 Projection assigns every vertex the best label it can find, and a combined volume does not reach all of them.
-Harvard-Oxford stops at the cortical ribbon, so the medial wall gets no label, and the pipeline keeps it as geometry named `unknown` on each hemisphere — a hole in the medial view would be worse.
+Harvard-Oxford stops at the cortical ribbon, so the medial wall gets no label, and the pipeline keeps it as geometry named `unknown` on each hemisphere --- a hole in the medial view would be worse.
 
-Building that hemisphere's data trips the check `ggseg_atlas()` runs on any atlas with a backdrop in `$core`, so the message above is about an atlas mid-pipeline, not the one you are handed:
+It is geometry, not a parcel, so it is not something your data can colour:
 
 ```{r}
 #| label: unknown-already-context
@@ -344,8 +344,7 @@ grep("unknown", atlas_regions(ho$cortical), value = TRUE)
 grep("unknown", unique(atlas_sf(ho$cortical)$label), value = TRUE)
 ```
 
-No region, but the geometry is there: the pipeline has already done what the message asks for.
-Nothing for you to do.
+No region, but the geometry is there. Nothing for you to do.
 
 ## Cerebellar labels in the mix
 

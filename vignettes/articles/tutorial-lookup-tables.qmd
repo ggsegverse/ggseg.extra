@@ -243,11 +243,18 @@ The six columns are the minimum.
 A lookup table can also carry columns that *declare* something about a label, and a pipeline that finds one uses it instead of working the answer out for itself.
 Each answers one question, and all follow the same rule: a value the column cannot mean is an error before any work starts, and `NA` means "I'm not saying", which sends that one label back to the fallback.
 
-### `type`: cortical, subcortical or cerebellar
+### `type`: which pipeline builds a label
 
 For whole-brain volumes there is one more column to fill in.
-`create_wholebrain_from_volume()` needs to know which labels are cortical, subcortical and cerebellar, and it will guess from surface coverage if you don't tell it — noisily, but it will guess.
-The column takes exactly `"cortical"`, `"subcortical"` or `"cerebellar"`.
+`create_wholebrain_from_volume()` needs to know which pipeline each label belongs to, and it will guess from surface coverage if you don't tell it — noisily, but it will guess.
+The column takes these, and nothing else:
+
+```{r}
+#| label: lut-types
+lut_types()
+```
+
+`"tract"` is an atlas type but not one of them, because tracts are built from streamlines rather than from a volume's labels.
 `"Cortical"` or `"cortex"` stops the build with the offending values named, rather than quietly dropping the label into the guess you were trying to avoid.
 `lut_classify_anatomy()` works the column out properly by overlaying the volume on FreeSurfer's `aparc+aseg`:
 

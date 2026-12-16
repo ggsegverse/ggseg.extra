@@ -219,7 +219,7 @@ report_anatomy_split <- function(type) {
   # nolint next: object_usage_linter.
   counts <- table(factor(
     type[!is.na(type)],
-    levels = lut_type_values
+    levels = lut_types()
   ))
   cli::cli_alert_info(
     "{counts[['cortical']]} cortical, {counts[['subcortical']]} subcortical,
@@ -671,8 +671,24 @@ resampled_overlap <- function(inside, brain_mask) {
 
 
 #' The values a lookup table's `type` column may hold
-#' @noRd
-lut_type_values <- c("cortical", "subcortical", "cerebellar", "white_matter")
+#'
+#' A lookup table is where you classify labels so a pipeline does not have to
+#' guess, and `type` says which pipeline builds each one. These are the four
+#' a labelled volume can hold.
+#'
+#' Not the same list as [ggseg.formats::atlas_types()], which includes
+#' `"tract"`: tracts are built from streamlines rather than from a volume's
+#' labels, so no lookup table declares one.
+#'
+#' @return A character vector of the accepted `type` values.
+#' @family lookup tables
+#' @seealso [lut_classify_anatomy()], which fills the column in for you.
+#' @export
+#' @examples
+#' lut_types()
+lut_types <- function() {
+  c("cortical", "subcortical", "cerebellar", "white_matter")
+}
 
 
 #' Abort on a `type` value no pipeline recognises
@@ -685,13 +701,13 @@ check_lut_type <- function(lut) {
     return(invisible(lut))
   }
   type <- as.character(lut$type)
-  unrecognised <- !is.na(type) & !type %in% lut_type_values
+  unrecognised <- !is.na(type) & !type %in% lut_types()
   if (any(unrecognised)) {
     cli::cli_abort(c(
       "{.arg input_lut} has {sum(unrecognised)} label{?s} with an unrecognised
       {.field type}",
       "x" = "Not a type: {.val {unique(type[unrecognised])}}",
-      "i" = "Allowed: {.val {lut_type_values}}, or {.code NA} to leave a
+      "i" = "Allowed: {.val {lut_types()}}, or {.code NA} to leave a
       label undeclared."
     ))
   }

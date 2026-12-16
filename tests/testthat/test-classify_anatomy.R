@@ -639,7 +639,7 @@ describe("check_lut_type()", {
     lut <- data.frame(
       idx = 1:4,
       label = c("A", "B", "C", "D"),
-      type = c("Cortical", "cortex", lut_type_values[1], NA)
+      type = c("Cortical", "cortex", lut_types()[1], NA)
     )
     expect_snapshot(check_lut_type(lut), error = TRUE)
   })
@@ -647,10 +647,10 @@ describe("check_lut_type()", {
   it("accepts every allowed value, NA, and a table with no type column", {
     # Sized from the vocabulary rather than written out, so adding a type
     # does not silently stop this from covering every value.
-    n <- length(lut_type_values) + 1L
+    n <- length(lut_types()) + 1L
     lut <- data.frame(idx = seq_len(n), label = letters[seq_len(n)])
     expect_no_error(check_lut_type(lut))
-    lut$type <- c(lut_type_values, NA)
+    lut$type <- c(lut_types(), NA)
     expect_no_error(check_lut_type(lut))
   })
 
