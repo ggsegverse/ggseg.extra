@@ -150,8 +150,8 @@ cleans up the `region` column without touching `label`:
 ``` r
 
 atlas <- atlas |>
-  atlas_region_rename("brain stem", "brainstem") |>
-  atlas_region_rename("cerebellum cortex", "cerebellum")
+  atlas_region_rename("brain stem", "brainstem", match_on = "region") |>
+  atlas_region_rename("cerebellum cortex", "cerebellum", match_on = "region")
 ```
 
 ## Adding metadata columns

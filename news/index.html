@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9183</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9184</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,10 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9184" id="ggsegextra-1999184">ggseg.extra 1.9.9.9184<a class="anchor" aria-label="anchor" href="#ggsegextra-1999184"></a></h2>
+<ul><li>The rename example in <code><a href="../articles/post-processing.html">vignette("post-processing")</a></code> passes <code>match_on = "region"</code>. Without it the default matches <code>label</code>, and both calls did nothing.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9183" id="ggsegextra-1999183">ggseg.extra 1.9.9.9183<a class="anchor" aria-label="anchor" href="#ggsegextra-1999183"></a></h2>
 <ul><li><p>The whole-brain cortical step’s cache key no longer ignores its input. It was computed from the atlas name alone, so a changed volume or <code>min_vertices</code> reran the projection and then loaded the previous run’s cortical geometry. # ggseg.extra 1.9.9.9182</p></li>
