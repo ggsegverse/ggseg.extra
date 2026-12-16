@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9184
+
+- The rename example in `vignette("post-processing")` passes
+  `match_on = "region"`. Without it the default matches `label`, and both
+  calls did nothing.
+
 # ggseg.extra 1.9.9.9183
 
 - The whole-brain cortical step's cache key no longer ignores its input. It
