@@ -5,9 +5,10 @@
   `mark_unknown_as_context()` a few lines later, so the advice was about an
   intermediate the caller never sees.
 
-- New `lut_types()`: the values a lookup table's `type` column takes. The
-  lookup-tables tutorial prints it rather than listing them, having gone
-  stale when `white_matter` was added.
+- New `lut_types()`: the values a lookup table's `type` column takes,
+  derived from `ggseg.formats::atlas_types(from_volume = TRUE)` rather than
+  listed. The lookup-tables tutorial prints it rather than spelling them out,
+  having gone stale when `white_matter` was added.
 
 # ggseg.extra 1.9.9.9184
 

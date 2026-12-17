@@ -634,6 +634,21 @@ describe("resample_volume_to_grid()", {
 })
 
 
+describe("lut_types()", {
+  it("is the volume-derived half of the atlas vocabulary", {
+    expect_true(all(lut_types() %in% ggseg.formats::atlas_types()))
+    expect_false("tract" %in% lut_types())
+  })
+
+  it("picks up a new type from ggseg.formats rather than a list here", {
+    expect_identical(
+      lut_types(),
+      ggseg.formats::atlas_types(from_volume = TRUE)
+    )
+  })
+})
+
+
 describe("check_lut_type()", {
   it("names the values that are not a type", {
     lut <- data.frame(

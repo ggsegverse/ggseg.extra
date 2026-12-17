@@ -125,12 +125,11 @@ lut_classify_anatomy <- function(
 #' The values a lookup table's `type` column may hold
 #'
 #' A lookup table is where you classify labels so a pipeline does not have to
-#' guess, and `type` says which pipeline builds each one. These are the four
-#' a labelled volume can hold.
+#' guess, and `type` says which pipeline builds each one.
 #'
-#' Not the same list as [ggseg.formats::atlas_types()], which includes
-#' `"tract"`: tracts are built from streamlines rather than from a volume's
-#' labels, so no lookup table declares one.
+#' A shorthand for [ggseg.formats::atlas_types()] with `from_volume = TRUE`:
+#' a lookup table describes a labelled volume, and `"tract"` geometry is built
+#' from streamlines, so no lookup table declares one.
 #'
 #' @return A character vector of the accepted `type` values.
 #' @family lookup tables
@@ -139,7 +138,7 @@ lut_classify_anatomy <- function(
 #' @examples
 #' lut_types()
 lut_types <- function() {
-  c("cortical", "subcortical", "cerebellar", "white_matter")
+  ggseg.formats::atlas_types(from_volume = TRUE)
 }
 
 

@@ -11,13 +11,12 @@ A character vector of the accepted \code{type} values.
 }
 \description{
 A lookup table is where you classify labels so a pipeline does not have to
-guess, and \code{type} says which pipeline builds each one. These are the four
-a labelled volume can hold.
+guess, and \code{type} says which pipeline builds each one.
 }
 \details{
-Not the same list as \code{\link[ggseg.formats:atlas_types]{ggseg.formats::atlas_types()}}, which includes
-\code{"tract"}: tracts are built from streamlines rather than from a volume's
-labels, so no lookup table declares one.
+A shorthand for \code{\link[ggseg.formats:atlas_types]{ggseg.formats::atlas_types()}} with \code{from_volume = TRUE}:
+a lookup table describes a labelled volume, and \code{"tract"} geometry is built
+from streamlines, so no lookup table declares one.
 }
 \examples{
 lut_types()
