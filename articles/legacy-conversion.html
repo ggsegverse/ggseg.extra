@@ -117,7 +117,7 @@ vignette explains how to convert them to the current
 <ul>
 <li>
 <code>ggseg_atlas</code> objects for 2D plots with
-<code><a href="https://rdrr.io/pkg/ggseg/man/ggseg.html" class="external-link">ggseg()</a></code>
+<code><a href="https://ggsegverse.github.io/ggseg/reference/ggseg.html" class="external-link">ggseg()</a></code>
 </li>
 <li>
 <code>ggseg3d_atlas</code> objects for 3D plots with
@@ -156,7 +156,7 @@ objects:</p>
 <span>  atlas_3d <span class="op">=</span> <span class="va">old_atlas_3d</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ggseg/man/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">unified</span><span class="op">)</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg/reference/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">unified</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html" class="external-link">ggseg3d</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">unified</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -166,7 +166,7 @@ objects:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">unified</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/convert_legacy_brain_atlas.html" class="external-link">convert_legacy_brain_atlas</a></span><span class="op">(</span>atlas_2d <span class="op">=</span> <span class="va">old_atlas</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ggseg/man/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">unified</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg/reference/ggbrain.html" class="external-link">geom_brain</a></span><span class="op">(</span>atlas <span class="op">=</span> <span class="va">unified</span><span class="op">)</span></span></code></pre></div>
 <p>This atlas works with ggseg but not ggseg3d (no 3D vertex data).</p>
 </div>
 </div>
@@ -230,8 +230,8 @@ from <code>Depends</code>
 </li>
 <li>
 <strong>tests</strong>: Use <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/is_ggseg_atlas.html" class="external-link">is_ggseg_atlas()</a></code> and
-<code><a href="https://rdrr.io/pkg/ggseg/man/ggbrain.html" class="external-link">geom_brain()</a></code> instead of legacy
-<code><a href="https://ggsegverse.github.io/ggseg.formats/reference/is_ggseg_atlas.html" class="external-link">is_brain_atlas()</a></code> and <code><a href="https://rdrr.io/pkg/ggseg/man/ggseg.html" class="external-link">ggseg()</a></code>
+<code><a href="https://ggsegverse.github.io/ggseg/reference/ggbrain.html" class="external-link">geom_brain()</a></code> instead of legacy
+<code><a href="https://ggsegverse.github.io/ggseg.formats/reference/is_ggseg_atlas.html" class="external-link">is_brain_atlas()</a></code> and <code><a href="https://ggsegverse.github.io/ggseg/reference/ggseg.html" class="external-link">ggseg()</a></code>
 </li>
 <li>
 <strong>R/sysdata.rda</strong>: Delete. Palettes are embedded in the
