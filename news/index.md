@@ -1,6 +1,19 @@
 # Changelog
 
-## ggseg.extra 1.9.9.9186
+## ggseg.extra 1.9.9.9185
+
+- The cortical pipelines no longer advise moving backdrop out of `core`.
+  They construct an atlas that still holds it and call
+  `mark_unknown_as_context()` a few lines later, so the advice was about
+  an intermediate the caller never sees.
+
+- New
+  [`lut_types()`](https://ggsegverse.github.io/ggseg.extra/reference/lut_types.md):
+  the values a lookup table’s `type` column takes, derived from
+  `ggseg.formats::atlas_types(from_volume = TRUE)` rather than listed.
+  The lookup-tables tutorial prints it rather than spelling them out,
+  having gone stale when `white_matter` was added. \# ggseg.extra
+  1.9.9.9186
 
 - `setup_atlas_dirs()` now creates only the working directories the
   pipeline for that type actually reads. A tract build made an empty

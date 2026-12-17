@@ -323,12 +323,18 @@
 </section><section class="level2"><h2 id="declaring-what-the-name-doesnt-say">Declaring what the name doesn’t say<a class="anchor" aria-label="anchor" href="#declaring-what-the-name-doesnt-say"></a>
 </h2>
 <p>The six columns are the minimum. A lookup table can also carry columns that <em>declare</em> something about a label, and a pipeline that finds one uses it instead of working the answer out for itself. Each answers one question, and all follow the same rule: a value the column cannot mean is an error before any work starts, and <code>NA</code> means “I’m not saying”, which sends that one label back to the fallback.</p>
-<section class="level3"><h3 id="type-cortical-subcortical-or-cerebellar">
-<code>type</code>: cortical, subcortical or cerebellar<a class="anchor" aria-label="anchor" href="#type-cortical-subcortical-or-cerebellar"></a>
+<section class="level3"><h3 id="type-which-pipeline-builds-a-label">
+<code>type</code>: which pipeline builds a label<a class="anchor" aria-label="anchor" href="#type-which-pipeline-builds-a-label"></a>
 </h3>
-<p>For whole-brain volumes there is one more column to fill in. <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> needs to know which labels are cortical, subcortical and cerebellar, and it will guess from surface coverage if you don’t tell it — noisily, but it will guess. The column takes exactly <code>"cortical"</code>, <code>"subcortical"</code> or <code>"cerebellar"</code>. <code>"Cortical"</code> or <code>"cortex"</code> stops the build with the offending values named, rather than quietly dropping the label into the guess you were trying to avoid. <code><a href="../reference/lut_classify_anatomy.html">lut_classify_anatomy()</a></code> works the column out properly by overlaying the volume on FreeSurfer’s <code>aparc+aseg</code>:</p>
+<p>For whole-brain volumes there is one more column to fill in. <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> needs to know which pipeline each label belongs to, and it will guess from surface coverage if you don’t tell it — noisily, but it will guess. The column takes these, and nothing else:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/lut_types.html">lut_types</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "cortical"     "subcortical"  "cerebellar"   "white_matter"</span></span></code></pre></div>
+</div>
+<p><code>"tract"</code> is an atlas type but not one of them, because tracts are built from streamlines rather than from a volume’s labels. <code>"Cortical"</code> or <code>"cortex"</code> stops the build with the offending values named, rather than quietly dropping the label into the guess you were trying to avoid. <code><a href="../reference/lut_classify_anatomy.html">lut_classify_anatomy()</a></code> works the column out properly by overlaying the volume on FreeSurfer’s <code>aparc+aseg</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lut</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lut_classify_anatomy.html">lut_classify_anatomy</a></span><span class="op">(</span><span class="st">"my_parcellation.nii.gz"</span>, <span class="st">"my_LUT.txt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_lut.html">write_lut</a></span><span class="op">(</span><span class="va">lut</span>, <span class="st">"my_LUT.txt"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -338,7 +344,7 @@
 </h3>
 <p>By default a label’s hemisphere is read from its name: <code>Left-Thalamus</code>, <code>lh.something</code>, <code>region_L</code>, <code>ctx-rh-precuneus</code>. That works until the names don’t say — a parcellation numbered <code>Region_1</code> to <code>Region_268</code> has no side in its labels at all. A <code>hemi</code> column says it outright:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">numbered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  idx <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Region_1"</span>, <span class="st">"Region_2"</span>, <span class="st">"Region_3"</span><span class="op">)</span>,</span>
@@ -362,7 +368,7 @@
 <li>a label that is in the volume but not in the table at all is <strong>not drawn</strong>. Nothing has said what it is.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anatomy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  idx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">49L</span>, <span class="fl">3L</span>, <span class="fl">42L</span><span class="op">)</span>,</span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -380,7 +386,7 @@
 <p>The column is <code>TRUE</code>, <code>FALSE</code>, or a group name; a row left <code>NA</code>, or a table without the column, means region.</p>
 <p>That last rule — an unlisted label is left off the picture — matters most when the volume carries more than the atlas. A parcellation embedded in a whole <code>aparc+aseg</code> sits in a volume holding a hundred other labels, and drawing them all would put cerebral white matter and the ventricles on the picture as backdrop, filling the hollow a cortical ribbon reads by. Name the ones you want instead, and group the ribbon so it is one shape rather than seventy:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the parcels are the atlas; the cortical labels are one backdrop</span></span>
 <span><span class="va">lut</span><span class="op">$</span><span class="va">context</span> <span class="op">&lt;-</span> <span class="cn">NA_character_</span></span>
 <span><span class="va">lut</span><span class="op">$</span><span class="va">context</span><span class="op">[</span><span class="va">lut</span><span class="op">$</span><span class="va">idx</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">cortical_ids</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"cortex"</span></span></code></pre></div>
@@ -389,7 +395,7 @@
 <p>Declaring context in the table is not the same as turning a region grey afterwards with <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual()</a></code>. A region is projected through its whole slab, which turns a cortical ribbon into a solid shape; context is traced on a single slice, so the ribbon keeps its folds. Decide in the table when you can, and keep <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_contextual()</a></code> for changing your mind about an atlas you already have.</p>
 <p>Context you do not want drawn at all comes out afterwards. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_context_remove()</a></code> drops every context shape, and <code>context_pattern(atlas)</code> gives a pattern matching exactly the context of that atlas, for treating it differently when you polish:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">atlas</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_subcortical_from_volume.html">create_subcortical_from_volume</a></span><span class="op">(</span><span class="st">"aseg.mgz"</span>, input_lut <span class="op">=</span> <span class="va">anatomy</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Round the structures, leave the backdrop's folds alone</span></span>
@@ -404,7 +410,7 @@
 <p>Every atlas the pipelines build carries three ways of referring to a region. <code>label</code> is the identifier, unique and never edited. <code>region</code> is the short key derived from it, the same on both sides of the brain. <code>display</code> is the one meant to be read: the long-form name a plot shows.</p>
 <p>Left alone, <code>display</code> is the region. A <code>display</code> column in the table supplies something better, row by row:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">named</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  idx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">49L</span>, <span class="fl">28L</span><span class="op">)</span>,</span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Left-Thalamus"</span>, <span class="st">"Right-Thalamus"</span>, <span class="st">"Left-VentralDC"</span><span class="op">)</span>,</span>
@@ -421,7 +427,7 @@
 </h3>
 <p>All three columns survive a trip through a file, so the table you commit is the whole declaration. <code><a href="../reference/write_lut.html">write_lut()</a></code> puts them after the colours, and when <code>hemi</code> or <code>context</code> is there it adds a comment line naming the fields, with <code>NA</code> wherever a row declares nothing:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">numbered</span><span class="op">$</span><span class="va">type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cortical"</span>, <span class="st">"cortical"</span>, <span class="st">"subcortical"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"numbered_LUT.txt"</span><span class="op">)</span></span>
@@ -435,7 +441,7 @@
 </div>
 <p>FreeSurfer skips the comment and reads only the first six fields of each line, so this is still a colour table as far as it is concerned. <code><a href="../reference/read_lut.html">read_lut()</a></code> reads all of it back:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_lut.html">read_lut</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   idx    label   R   G   B A        type  hemi</span></span>
 <span><span class="co">#&gt; 1   1 Region_1   0 118  14 0    cortical  left</span></span>

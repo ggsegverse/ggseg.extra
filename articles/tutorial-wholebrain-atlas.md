@@ -185,17 +185,6 @@ lut <- data.frame(
 )
 
 head(lut, 10)
-#>    idx                   label   R   G   B   A        type
-#> 1  203  Left Lateral Ventricle  98  84 219 255 subcortical
-#> 2  204           Left Thalamus 114  65  61 255 subcortical
-#> 3  205            Left Caudate 202 150 177 255 subcortical
-#> 4  206            Left Putamen 123 118 203 255 subcortical
-#> 5  207           Left Pallidum 195 167  90 255 subcortical
-#> 6  208              Brain-Stem 171 179 115 255 subcortical
-#> 7  209        Left Hippocampus  98 131 105 255 subcortical
-#> 8  210           Left Amygdala 177 201 201 255 subcortical
-#> 9  211          Left Accumbens  96 162 147 255 subcortical
-#> 10 214 Right Lateral Ventricle  73 195  74 255 subcortical
 ```
 
 A lookup table is one row per label: the integer `idx` as it appears in
@@ -298,68 +287,9 @@ result <- create_wholebrain_from_volume(
 )
 
 result$cortical_labels
-#>  [1] "Angular Gyrus"                           
-#>  [2] "Central Opercular Cortex"                
-#>  [3] "Cingulate Gyrus anterior"                
-#>  [4] "Cingulate Gyrus posterior"               
-#>  [5] "Cuneal Cortex"                           
-#>  [6] "Frontal Medial Cortex"                   
-#>  [7] "Frontal Operculum Cortex"                
-#>  [8] "Frontal Orbital Cortex"                  
-#>  [9] "Frontal Pole"                            
-#> [10] "Heschls Gyrus"                           
-#> [11] "Inferior Frontal Gyrus pars opercularis" 
-#> [12] "Inferior Frontal Gyrus pars triangularis"
-#> [13] "Inferior Temporal Gyrus anterior"        
-#> [14] "Inferior Temporal Gyrus posterior"       
-#> [15] "Inferior Temporal Gyrus temporooccipital"
-#> [16] "Insular Cortex"                          
-#> [17] "Intracalcarine Cortex"                   
-#> [18] "Juxtapositional Lobule Cortex"           
-#> [19] "Lateral Occipital Cortex inferior"       
-#> [20] "Lateral Occipital Cortex superior"       
-#> [21] "Lingual Gyrus"                           
-#> [22] "Middle Frontal Gyrus"                    
-#> [23] "Middle Temporal Gyrus anterior"          
-#> [24] "Middle Temporal Gyrus posterior"         
-#> [25] "Middle Temporal Gyrus temporooccipital"  
-#> [26] "Occipital Fusiform Gyrus"                
-#> [27] "Occipital Pole"                          
-#> [28] "Paracingulate Gyrus"                     
-#> [29] "Parahippocampal Gyrus anterior"          
-#> [30] "Parahippocampal Gyrus posterior"         
-#> [31] "Parietal Operculum Cortex"               
-#> [32] "Planum Polare"                           
-#> [33] "Planum Temporale"                        
-#> [34] "Postcentral Gyrus"                       
-#> [35] "Precentral Gyrus"                        
-#> [36] "Precuneous Cortex"                       
-#> [37] "Subcallosal Cortex"                      
-#> [38] "Superior Frontal Gyrus"                  
-#> [39] "Superior Parietal Lobule"                
-#> [40] "Superior Temporal Gyrus anterior"        
-#> [41] "Superior Temporal Gyrus posterior"       
-#> [42] "Supracalcarine Cortex"                   
-#> [43] "Supramarginal Gyrus anterior"            
-#> [44] "Supramarginal Gyrus posterior"           
-#> [45] "Temporal Fusiform Cortex anterior"       
-#> [46] "Temporal Fusiform Cortex posterior"      
-#> [47] "Temporal Occipital Fusiform Cortex"      
-#> [48] "Temporal Pole"
 result$subcortical_labels
-#>  [1] "Left Amygdala"           "Left Hippocampus"       
-#>  [3] "Right Amygdala"          "Right Hippocampus"      
-#>  [5] "Left Lateral Ventricle"  "Left Thalamus"          
-#>  [7] "Left Caudate"            "Left Putamen"           
-#>  [9] "Left Pallidum"           "Brain-Stem"             
-#> [11] "Left Accumbens"          "Right Lateral Ventricle"
-#> [13] "Right Thalamus"          "Right Caudate"          
-#> [15] "Right Putamen"           "Right Pallidum"         
-#> [17] "Right Accumbens"
 result$cerebellar_labels
-#> character(0)
 result$white_matter_labels
-#> [1] "Left Cerebral White Matter"  "Right Cerebral White Matter"
 ```
 
 Check that every cortical region you expect is in `cortical_labels` and
@@ -413,62 +343,8 @@ ho <- create_wholebrain_from_volume(
   skip_existing = FALSE,
   cleanup = FALSE
 )
-#> ℹ `core` of "ho_cortical" holds 2 rows of what looks like contextual geometry
-#>   rather than a parcel: "lh_unknown" and "rh_unknown".
-#> ℹ core is the list of parcels, so backdrop in it is coloured and ordered as a
-#>   parcel.
-#> ℹ Keep the geometry and drop the core row when rebuilding "ho_cortical", as
-#>   `dk()` and `aseg()` do.
-#> This message is displayed once per session.
-#> Warning: Atlas has 11703 vertices, against a budget of 10000 for 2 white_matter region.
-#> ℹ A large atlas is slow to plot and makes the package that ships it bigger.
-#> ℹ `atlas_polish(atlas)` simplifies and smooths it in one step.
 
 ho$cortical
-#> 
-#> ── ho_cortical ggseg atlas ─────────────────────────────────────────────────────
-#> Type: cortical
-#> Regions: 48
-#> Hemispheres: left, right
-#> Views: inferior, lateral, medial, superior
-#> Palette: ✔
-#> Rendering: ✔ ggseg
-#> ✔ ggseg3d (vertices)
-#> ────────────────────────────────────────────────────────────────────────────────
-#>    hemi                                   region
-#> 1  left                             frontal pole
-#> 2  left                           insular cortex
-#> 3  left                   superior frontal gyrus
-#> 4  left                     middle frontal gyrus
-#> 5  left inferior frontal gyrus pars triangularis
-#> 6  left  inferior frontal gyrus pars opercularis
-#> 7  left                         precentral gyrus
-#> 8  left                            temporal pole
-#> 9  left         superior temporal gyrus anterior
-#> 10 left        superior temporal gyrus posterior
-#>                                          label
-#> 1                              lh_Frontal_Pole
-#> 2                            lh_Insular_Cortex
-#> 3                    lh_Superior_Frontal_Gyrus
-#> 4                      lh_Middle_Frontal_Gyrus
-#> 5  lh_Inferior_Frontal_Gyrus_pars_triangularis
-#> 6   lh_Inferior_Frontal_Gyrus_pars_opercularis
-#> 7                          lh_Precentral_Gyrus
-#> 8                             lh_Temporal_Pole
-#> 9          lh_Superior_Temporal_Gyrus_anterior
-#> 10        lh_Superior_Temporal_Gyrus_posterior
-#>                                     display
-#> 1                              Frontal_Pole
-#> 2                            Insular_Cortex
-#> 3                    Superior_Frontal_Gyrus
-#> 4                      Middle_Frontal_Gyrus
-#> 5  Inferior_Frontal_Gyrus_pars_triangularis
-#> 6   Inferior_Frontal_Gyrus_pars_opercularis
-#> 7                          Precentral_Gyrus
-#> 8                             Temporal_Pole
-#> 9          Superior_Temporal_Gyrus_anterior
-#> 10        Superior_Temporal_Gyrus_posterior
-#> ... with 86 more rows
 ```
 
 Printing an atlas gives you its type, how many regions it holds, which
@@ -522,7 +398,7 @@ The result is a named list with `$cortical`, `$subcortical`,
 objects. Any element is `NULL` if no labels of that type were found (or
 if the corresponding step was skipped).
 
-### The message about `unknown` rows
+### The medial wall
 
 Projection assigns every vertex the best label it can find, and a
 combined volume does not reach all of them. Harvard-Oxford stops at the
@@ -530,21 +406,16 @@ cortical ribbon, so the medial wall gets no label, and the pipeline
 keeps it as geometry named `unknown` on each hemisphere — a hole in the
 medial view would be worse.
 
-Building that hemisphere’s data trips the check
-[`ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/ggseg_atlas.html)
-runs on any atlas with a backdrop in `$core`, so the message above is
-about an atlas mid-pipeline, not the one you are handed:
+It is geometry, not a parcel, so it is not something your data can
+colour:
 
 ``` r
 
 grep("unknown", atlas_regions(ho$cortical), value = TRUE)
-#> character(0)
 grep("unknown", unique(atlas_sf(ho$cortical)$label), value = TRUE)
-#> [1] "lh_unknown" "rh_unknown"
 ```
 
-No region, but the geometry is there: the pipeline has already done what
-the message asks for. Nothing for you to do.
+No region, but the geometry is there. Nothing for you to do.
 
 ## Cerebellar labels in the mix
 
@@ -554,9 +425,7 @@ step 5 to build and this tutorial has no cerebellar plot to show you:
 ``` r
 
 result$cerebellar_labels
-#> character(0)
 is.null(ho$cerebellar)
-#> [1] TRUE
 ```
 
 That is the ordinary case for a slot with no labels behind it —
@@ -745,12 +614,6 @@ ho_sub <- ho$subcortical |>
 plot(ho_cort)
 ```
 
-![Harvard-Oxford cortical parcellation on the fsaverage5 surface, 48
-coloured regions across lateral, medial, inferior and superior
-views.](figures/tutorial-wholebrain-atlas-plot-cortical-1.png)
-
-The cortical half, projected from the volume onto the surface.
-
 Lower `keep` values produce simpler polygons with fewer vertices —
 important for keeping atlas file sizes manageable. The right value
 depends on your atlas: parcellations with many small regions need higher
@@ -785,13 +648,6 @@ ho_sub <- ho$subcortical |>
 plot(ho_sub)
 ```
 
-![Harvard-Oxford subcortical structures across axial, coronal and
-sagittal views, drawn in front of a faint cortex
-silhouette.](figures/tutorial-wholebrain-atlas-plot-subcortical-1.png)
-
-The subcortical half, with the silhouette polished apart from the
-structures.
-
 `chaikin` rounds by moving vertices rather than dilating, so it takes
 the voxel staircase off the outline and leaves every sulcus open. Count
 the rings before and after if you want to see it: polishing
@@ -819,32 +675,12 @@ ho_wm <- ho$white_matter |>
   atlas_smooth(smoothness = 0.4, exclude = "^cortex", method = "close")
 
 ho_wm
-#> 
-#> ── ho_white_matter ggseg atlas ─────────────────────────────────────────────────
-#> Type: white_matter
-#> Regions: 1
-#> Hemispheres: left, right
-#> Views: axial_1, axial_2, axial_3, coronal_1, coronal_2, coronal_3,
-#> sagittal_left
-#> Palette: ✔
-#> Rendering: ✔ ggseg
-#> ✔ ggseg3d (meshes)
-#> ────────────────────────────────────────────────────────────────────────────────
-#>    hemi                region                       label               display
-#> 1  left cerebral white matter  Left_Cerebral_White_Matter Cerebral_White_Matter
-#> 2 right cerebral white matter Right_Cerebral_White_Matter Cerebral_White_Matter
 ```
 
 ``` r
 
 plot(ho_wm)
 ```
-
-![Cerebral white matter as one region per hemisphere, across axial,
-coronal and sagittal
-views.](figures/tutorial-wholebrain-atlas-plot-white-matter-1.png)
-
-The fourth atlas: white matter, built by step 6 from the same volume.
 
 A parcellation that subdivides the white matter into named tracts comes
 back here as many regions rather than two, and is worth plotting the
@@ -876,8 +712,6 @@ both arrive as region `thalamus`, and the label keeps the side.
 ``` r
 
 head(atlas_regions(ho_cort), 4)
-#> [1] "frontal pole"           "insular cortex"         "superior frontal gyrus"
-#> [4] "middle frontal gyrus"
 
 subcort_metadata <- data.frame(
   region = c("thalamus", "caudate", "putamen", "pallidum",
@@ -892,29 +726,6 @@ ho_sub <- ho_sub |>
   atlas_core_add(subcort_metadata, by = "region")
 
 ho_sub
-#> 
-#> ── ho_subcortical ggseg atlas ──────────────────────────────────────────────────
-#> Type: subcortical
-#> Regions: 8
-#> Hemispheres: left, NA, right
-#> Views: axial_1, axial_2, axial_3, coronal_1, coronal_2, coronal_3,
-#> sagittal_left
-#> Palette: ✔
-#> Rendering: ✔ ggseg
-#> ✔ ggseg3d (meshes)
-#> ────────────────────────────────────────────────────────────────────────────────
-#>     hemi      region            label     display     structure
-#> 1   left    thalamus    Left_Thalamus    Thalamus  diencephalon
-#> 2   left     caudate     Left_Caudate     Caudate basal ganglia
-#> 3   left     putamen     Left_Putamen     Putamen basal ganglia
-#> 4   left    pallidum    Left_Pallidum    Pallidum basal ganglia
-#> 5   <NA>  brain stem       Brain-Stem  Brain-Stem     brainstem
-#> 6   left hippocampus Left_Hippocampus Hippocampus        limbic
-#> 7   left    amygdala    Left_Amygdala    Amygdala        limbic
-#> 8   left   accumbens   Left_Accumbens   Accumbens basal ganglia
-#> 9  right    thalamus   Right_Thalamus    Thalamus  diencephalon
-#> 10 right     caudate    Right_Caudate     Caudate basal ganglia
-#> ... with 5 more rows
 ```
 
 `structure` has arrived from the join, alongside the `region` the

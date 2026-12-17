@@ -350,16 +350,24 @@ question, and all follow the same rule: a value the column cannot mean
 is an error before any work starts, and `NA` means “I’m not saying”,
 which sends that one label back to the fallback.
 
-### `type`: cortical, subcortical or cerebellar
+### `type`: which pipeline builds a label
 
 For whole-brain volumes there is one more column to fill in.
 [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
-needs to know which labels are cortical, subcortical and cerebellar, and
-it will guess from surface coverage if you don’t tell it — noisily, but
-it will guess. The column takes exactly `"cortical"`, `"subcortical"` or
-`"cerebellar"`. `"Cortical"` or `"cortex"` stops the build with the
-offending values named, rather than quietly dropping the label into the
-guess you were trying to avoid.
+needs to know which pipeline each label belongs to, and it will guess
+from surface coverage if you don’t tell it — noisily, but it will guess.
+The column takes these, and nothing else:
+
+``` r
+
+lut_types()
+#> [1] "cortical"     "subcortical"  "cerebellar"   "white_matter"
+```
+
+`"tract"` is an atlas type but not one of them, because tracts are built
+from streamlines rather than from a volume’s labels. `"Cortical"` or
+`"cortex"` stops the build with the offending values named, rather than
+quietly dropping the label into the guess you were trying to avoid.
 [`lut_classify_anatomy()`](https://ggsegverse.github.io/ggseg.extra/reference/lut_classify_anatomy.md)
 works the column out properly by overlaying the volume on FreeSurfer’s
 `aparc+aseg`:

@@ -70,9 +70,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.9.9.9186" id="ggsegextra-1999186">ggseg.extra 1.9.9.9186<a class="anchor" aria-label="anchor" href="#ggsegextra-1999186"></a></h2>
-<ul><li>
-<code>setup_atlas_dirs()</code> now creates only the working directories the pipeline for that type actually reads. A tract build made an empty <code>volumes/</code> that nothing has ever written to, and a cerebellar build made an empty <code>meshes/</code> while its deep nuclei went to <code>deep_meshes/</code>.</li>
+<h2 class="pkg-version" data-toc-text="1.9.9.9185" id="ggsegextra-1999185">ggseg.extra 1.9.9.9185<a class="anchor" aria-label="anchor" href="#ggsegextra-1999185"></a></h2>
+<ul><li><p>The cortical pipelines no longer advise moving backdrop out of <code>core</code>. They construct an atlas that still holds it and call <code>mark_unknown_as_context()</code> a few lines later, so the advice was about an intermediate the caller never sees.</p></li>
+<li><p>New <code><a href="../reference/lut_types.html">lut_types()</a></code>: the values a lookup table’s <code>type</code> column takes, derived from <code>ggseg.formats::atlas_types(from_volume = TRUE)</code> rather than listed. The lookup-tables tutorial prints it rather than spelling them out, having gone stale when <code>white_matter</code> was added. # ggseg.extra 1.9.9.9186</p></li>
+<li><p><code>setup_atlas_dirs()</code> now creates only the working directories the pipeline for that type actually reads. A tract build made an empty <code>volumes/</code> that nothing has ever written to, and a cerebellar build made an empty <code>meshes/</code> while its deep nuclei went to <code>deep_meshes/</code>.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9184" id="ggsegextra-1999184">ggseg.extra 1.9.9.9184<a class="anchor" aria-label="anchor" href="#ggsegextra-1999184"></a></h2>
