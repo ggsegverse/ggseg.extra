@@ -417,7 +417,7 @@ describe("create_wholebrain_from_volume validation", {
     lut <- data.frame(
       idx = 1:2,
       label = c("A", "B"),
-      type = c(lut_type_values[1], "Cortical")
+      type = c(lut_types()[1], "Cortical")
     )
     expect_error(
       create_wholebrain_from_volume(
@@ -3988,7 +3988,7 @@ describe("sub_pipeline_lut", {
   it("carries a declared hemisphere and nothing else the pipeline added", {
     ct <- miccai_style()
     ct$hemi <- c("right", "left")
-    ct$type <- lut_type_values[2]
+    ct$type <- lut_types()[2]
     ct$source_idx <- ct$idx
 
     handed_over <- sub_pipeline_lut(ct)

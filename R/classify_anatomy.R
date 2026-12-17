@@ -122,6 +122,26 @@ lut_classify_anatomy <- function(
 }
 
 
+#' The values a lookup table's `type` column may hold
+#'
+#' A lookup table is where you classify labels so a pipeline does not have to
+#' guess, and `type` says which pipeline builds each one.
+#'
+#' A shorthand for [ggseg.formats::atlas_types()] with `from_volume = TRUE`:
+#' a lookup table describes a labelled volume, and `"tract"` geometry is built
+#' from streamlines, so no lookup table declares one.
+#'
+#' @return A character vector of the accepted `type` values.
+#' @family lookup tables
+#' @seealso [lut_classify_anatomy()], which fills the column in for you.
+#' @export
+#' @examples
+#' lut_types()
+lut_types <- function() {
+  ggseg.formats::atlas_types(from_volume = TRUE)
+}
+
+
 #' Is this one number between 0 and 1?
 #' @noRd
 is_share <- function(x) {
@@ -219,7 +239,7 @@ report_anatomy_split <- function(type) {
   # nolint next: object_usage_linter.
   counts <- table(factor(
     type[!is.na(type)],
-    levels = lut_type_values
+    levels = lut_types()
   ))
   cli::cli_alert_info(
     "{counts[['cortical']]} cortical, {counts[['subcortical']]} subcortical,
@@ -670,11 +690,6 @@ resampled_overlap <- function(inside, brain_mask) {
 }
 
 
-#' The values a lookup table's `type` column may hold
-#' @noRd
-lut_type_values <- c("cortical", "subcortical", "cerebellar", "white_matter")
-
-
 #' Abort on a `type` value no pipeline recognises
 #'
 #' `NA` is allowed: it declares nothing and leaves the label to be classified
@@ -685,13 +700,13 @@ check_lut_type <- function(lut) {
     return(invisible(lut))
   }
   type <- as.character(lut$type)
-  unrecognised <- !is.na(type) & !type %in% lut_type_values
+  unrecognised <- !is.na(type) & !type %in% lut_types()
   if (any(unrecognised)) {
     cli::cli_abort(c(
       "{.arg input_lut} has {sum(unrecognised)} label{?s} with an unrecognised
       {.field type}",
       "x" = "Not a type: {.val {unique(type[unrecognised])}}",
-      "i" = "Allowed: {.val {lut_type_values}}, or {.code NA} to leave a
+      "i" = "Allowed: {.val {lut_types()}}, or {.code NA} to leave a
       label undeclared."
     ))
   }

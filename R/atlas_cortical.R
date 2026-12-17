@@ -744,13 +744,13 @@ cortical_read_data <- function(
   }
 
   components <- build_atlas_components(atlas_data)
-  atlas_3d <- ggseg_atlas(
+  atlas_3d <- quietly_pending_context(ggseg_atlas(
     atlas = atlas_name,
     type = "cortical",
     palette = components$palette,
     core = core_with_display(components$core),
     data = ggseg_data_cortical(vertices = components$vertices_df)
-  )
+  ))
 
   save_cache_rds(
     dirs$base,
@@ -790,7 +790,7 @@ cortical_project_and_build <- function(
 
   components <- drop_labels_without_geometry(components, sf_data)
 
-  atlas <- ggseg_atlas(
+  atlas <- quietly_pending_context(ggseg_atlas(
     atlas = atlas_name,
     type = "cortical",
     palette = components$palette,
@@ -799,12 +799,26 @@ cortical_project_and_build <- function(
       geom = sf_data,
       vertices = components$vertices_df
     )
-  )
+  ))
 
   atlas <- ggseg.formats::atlas_view_gather(atlas)
   atlas <- mark_unknown_as_context(atlas)
 
   cortical_finalize(atlas, config, dirs, start_time)
+}
+
+
+#' Build an atlas whose backdrop is still sitting in `core`
+#'
+#' The constructor advises moving it out, which is right for an atlas author
+#' and noise from a pipeline that calls `mark_unknown_as_context()` a few
+#' lines later. Both cortical constructions are intermediates in that sense.
+#' @noRd
+quietly_pending_context <- function(expr) {
+  withCallingHandlers(
+    expr,
+    ggseg.formats_core_context = function(cnd) rlang::cnd_muffle(cnd)
+  )
 }
 
 
