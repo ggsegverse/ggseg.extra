@@ -9,6 +9,12 @@
   derived from `ggseg.formats::atlas_types(from_volume = TRUE)` rather than
   listed. The lookup-tables tutorial prints it rather than spelling them out,
   having gone stale when `white_matter` was added.
+# ggseg.extra 1.9.9.9186
+
+- `setup_atlas_dirs()` now creates only the working directories the pipeline
+  for that type actually reads. A tract build made an empty `volumes/` that
+  nothing has ever written to, and a cerebellar build made an empty `meshes/`
+  while its deep nuclei went to `deep_meshes/`.
 
 # ggseg.extra 1.9.9.9184
 
