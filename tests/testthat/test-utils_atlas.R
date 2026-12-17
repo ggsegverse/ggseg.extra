@@ -347,15 +347,26 @@ describe("setup_atlas_dirs", {
     expect_null(dirs$masks)
   })
 
-  it("creates additional dirs for subcortical type", {
-    tmp <- withr::local_tempdir()
-    dirs <- setup_atlas_dirs(
-      tmp,
-      atlas_name = "test_subcort",
-      type = "subcortical"
+  it("creates only the working dirs that type's pipeline reads", {
+    extra <- list(
+      cortical = character(),
+      subcortical = "meshes",
+      tract = character(),
+      cerebellar = character(),
+      white_matter = "meshes"
     )
 
-    expect_true(dir.exists(dirs$meshes))
+    expect_setequal(names(extra), ggseg.formats::atlas_types())
+
+    for (type in ggseg.formats::atlas_types()) {
+      tmp <- withr::local_tempdir()
+      dirs <- setup_atlas_dirs(tmp, atlas_name = "a", type = type)
+
+      expect_setequal(names(dirs), c("base", "snapshots", extra[[type]]))
+      for (d in dirs) {
+        expect_true(dir.exists(d))
+      }
+    }
   })
 
   it("handles existing directories without error", {

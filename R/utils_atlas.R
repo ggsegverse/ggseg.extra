@@ -890,12 +890,8 @@ setup_atlas_dirs <- function(
     snapshots = as.character(fs::path(base, "snapshots"))
   )
 
-  if (type %in% c("subcortical", "cerebellar", "white_matter")) {
+  if (type %in% c("subcortical", "white_matter")) {
     dirs$meshes <- as.character(fs::path(base, "meshes"))
-  }
-
-  if (type == "tract") {
-    dirs$volumes <- as.character(fs::path(base, "volumes"))
   }
 
   invisible(

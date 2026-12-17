@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9186
+
+- `setup_atlas_dirs()` now creates only the working directories the pipeline
+  for that type actually reads. A tract build made an empty `volumes/` that
+  nothing has ever written to, and a cerebellar build made an empty `meshes/`
+  while its deep nuclei went to `deep_meshes/`.
+
 # ggseg.extra 1.9.9.9184
 
 - The rename example in `vignette("post-processing")` passes
