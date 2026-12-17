@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9184</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9186</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,15 +115,20 @@ own atlas’s coordinates.</p>
 <h2 id="three-questions">Three questions<a class="anchor" aria-label="anchor" href="#three-questions"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surfaces.html" class="external-link">atlas_surfaces</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_templates.html" class="external-link">atlas_surfaces</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: `atlas_surfaces()` was deprecated in ggseg.formats 0.0.4.9060.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Please use `atlas_templates()` instead.</span></span>
+<span><span class="co">## <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
+<span><span class="co">## <span style="color: #555555;">Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span></span>
+<span><span class="co">## <span style="color: #555555;">generated.</span></span></span></code></pre>
 <pre><code><span><span class="co">## [1] "fsaverage5" "suit"</span></span></code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_spaces.html" class="external-link">atlas_spaces</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "mni305" "mni152"</span></span></code></pre>
 <p><strong>Which surface do these vertex indices point into?</strong>
 Some atlases are not coordinates at all. A cortical parcellation is a
 list of vertex numbers, and a vertex number means nothing without the
-surface it indexes. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html" class="external-link">atlas_surface()</a></code> answers this, and the
+surface it indexes. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html" class="external-link">atlas_surface()</a></code> answers this, and the
 vocabulary is closed.</p>
 <p><strong>What frame are these coordinates in?</strong> Atlases that
 carry their own coordinates — subcortical structures, tracts, white
@@ -135,16 +140,21 @@ own objects with their own provenance, answered by
 because a mesh may come from anywhere.</p>
 <p>Every atlas in the ecosystem answers one of the first two, not
 both:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frame_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    type <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_type.html" class="external-link">atlas_type</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span>,</span>
-<span>    surface <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html" class="external-link">atlas_surface</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="cn">NA_character_</span>,</span>
+<span>    surface <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html" class="external-link">atlas_surface</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="cn">NA_character_</span>,</span>
 <span>    space <span class="op">=</span> <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html" class="external-link">atlas_space</a></span><span class="op">(</span><span class="va">atlas</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="cn">NA_character_</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/dk.html" class="external-link">dk</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/aseg.html" class="external-link">aseg</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/tracula.html" class="external-link">tracula</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="va">frame_of</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: `atlas_surface()` was deprecated in ggseg.formats 0.0.4.9060.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Please use `atlas_template()` instead.</span></span>
+<span><span class="co">## <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
+<span><span class="co">## <span style="color: #555555;">Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span></span>
+<span><span class="co">## <span style="color: #555555;">generated.</span></span></span></code></pre>
 <pre><code><span><span class="co">##          type    surface  space</span></span>
 <span><span class="co">## 1    cortical fsaverage5   &lt;NA&gt;</span></span>
 <span><span class="co">## 2 subcortical       &lt;NA&gt; mni305</span></span>
@@ -160,7 +170,7 @@ index.</p>
 </h2>
 <p>The cerebellar atlases are the trap, because SUIT is a template and
 it is tempting to call it a space.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">frame_of</span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/suit.html" class="external-link">suit</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##         type surface space</span></span>
 <span><span class="co">## 1 cerebellar    suit  &lt;NA&gt;</span></span></code></pre>
@@ -181,7 +191,7 @@ indexes SUIT.</p>
 template from the volume’s header — NIfTI can record one in
 <code>sform_code</code>, but it is set unreliably — so you declare which
 template the <em>input volume</em> is in:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume</a></span><span class="op">(</span></span>
 <span>  input_volume <span class="op">=</span> <span class="st">"my_atlas.nii.gz"</span>,</span>
 <span>  input_lut <span class="op">=</span> <span class="va">lut</span>,</span>
@@ -214,20 +224,20 @@ thing to check.</p>
 <h2 id="a-separate-vocabulary-mesh-surfaces">A separate vocabulary: mesh surfaces<a class="anchor" aria-label="anchor" href="#a-separate-vocabulary-mesh-surfaces"></a>
 </h2>
 <p>One more set of names, which is where most of the remaining confusion
-comes from. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html" class="external-link">atlas_surface()</a></code> names <em>which</em> surface —
+comes from. <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html" class="external-link">atlas_surface()</a></code> names <em>which</em> surface —
 <code>fsaverage5</code> or <code>suit</code>. ggseg.meshes names
 <em>which geometry variant</em> of it you want to draw on:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggseg.meshes</span><span class="fu">::</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.meshes/reference/available_cortical_surfaces.html" class="external-link">available_cortical_surfaces</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "pial"          "white"         "midthickness"  "semi-inflated"</span></span>
 <span><span class="co">## [5] "sphere"        "smoothwm"      "orig"</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggseg.meshes</span><span class="fu">::</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.meshes/reference/available_cerebellar_surfaces.html" class="external-link">available_cerebellar_surfaces</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "suit_flat"</span></span></code></pre>
 <p>These are different questions wearing similar words.
 <code>fsaverage5</code> is a surface an atlas indexes; <code>pial</code>
 is a shape that surface can take. An atlas never names the second.</p>
-<p>Note the two spellings of SUIT: <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html" class="external-link">atlas_surface()</a></code> says
+<p>Note the two spellings of SUIT: <code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html" class="external-link">atlas_surface()</a></code> says
 <code>suit</code>, the mesh list says <code>suit_flat</code>. They refer
 to the same template through different questions — the surface the
 indices point into, and the flattened geometry drawn on screen.</p>
@@ -251,7 +261,7 @@ indices point into, and the flattened geometry drawn on screen.</p>
 <tbody>
 <tr class="odd">
 <td>Which surface do these indices point into?</td>
-<td><code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html" class="external-link">atlas_surface()</a></code></td>
+<td><code><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html" class="external-link">atlas_surface()</a></code></td>
 <td>closed: <code>fsaverage5</code>, <code>suit</code>
 </td>
 <td>derived from type</td>

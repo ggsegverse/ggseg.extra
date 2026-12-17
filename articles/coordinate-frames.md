@@ -15,6 +15,12 @@ atlas’s coordinates.
 atlas_surfaces()
 ```
 
+    ## Warning: `atlas_surfaces()` was deprecated in ggseg.formats 0.0.4.9060.
+    ## ℹ Please use `atlas_templates()` instead.
+    ## This warning is displayed once per session.
+    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    ## generated.
+
     ## [1] "fsaverage5" "suit"
 
 ``` r
@@ -28,7 +34,7 @@ atlas_spaces()
 not coordinates at all. A cortical parcellation is a list of vertex
 numbers, and a vertex number means nothing without the surface it
 indexes.
-[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html)
+[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html)
 answers this, and the vocabulary is closed.
 
 **What frame are these coordinates in?** Atlases that carry their own
@@ -57,6 +63,12 @@ frame_of <- function(atlas) {
 
 do.call(rbind, lapply(list(dk(), aseg(), tracula()), frame_of))
 ```
+
+    ## Warning: `atlas_surface()` was deprecated in ggseg.formats 0.0.4.9060.
+    ## ℹ Please use `atlas_template()` instead.
+    ## This warning is displayed once per session.
+    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    ## generated.
 
     ##          type    surface  space
     ## 1    cortical fsaverage5   <NA>
@@ -135,7 +147,7 @@ to check.
 
 One more set of names, which is where most of the remaining confusion
 comes from.
-[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html)
+[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html)
 names *which* surface — `fsaverage5` or `suit`. ggseg.meshes names
 *which geometry variant* of it you want to draw on:
 
@@ -159,7 +171,7 @@ surface an atlas indexes; `pial` is a shape that surface can take. An
 atlas never names the second.
 
 Note the two spellings of SUIT:
-[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html)
+[`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html)
 says `suit`, the mesh list says `suit_flat`. They refer to the same
 template through different questions — the surface the indices point
 into, and the flattened geometry drawn on screen.
@@ -168,7 +180,7 @@ into, and the flattened geometry drawn on screen.
 
 | Question | Accessor | Vocabulary | Who sets it |
 |----|----|----|----|
-| Which surface do these indices point into? | [`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_surface.html) | closed: `fsaverage5`, `suit` | derived from type |
+| Which surface do these indices point into? | [`atlas_surface()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_template.html) | closed: `fsaverage5`, `suit` | derived from type |
 | What frame are these coordinates in? | [`atlas_space()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_space.html) | closed: `mni305`, `mni152` | you, at build time |
 | What frame is this mesh in? | [`get_mesh_space()`](https://ggsegverse.github.io/ggseg.formats/reference/set_mesh_space.html) | open string | whoever built the mesh |
 | Which geometry of the surface to draw? | `ggseg.meshes::available_*_surfaces()` | closed, per type | you, at plot time |

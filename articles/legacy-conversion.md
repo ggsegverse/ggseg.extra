@@ -15,7 +15,7 @@ library(ggseg3d)
 Previous versions used separate objects for 2D and 3D rendering:
 
 - `ggseg_atlas` objects for 2D plots with
-  [`ggseg()`](https://ggsegverse.github.io/ggseg/reference/ggseg.html)
+  [`ggseg()`](https://rdrr.io/pkg/ggseg/man/ggseg.html)
 - `ggseg3d_atlas` objects for 3D plots with
   [`ggseg3d()`](https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html)
 
@@ -128,12 +128,10 @@ Each converted atlas package needs these updates:
 - **R/-package.R**: Add `@import ggseg.formats`
 - **tests**: Use
   [`is_ggseg_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/is_ggseg_atlas.html)
-  and
-  [`geom_brain()`](https://ggsegverse.github.io/ggseg/reference/ggbrain.html)
+  and [`geom_brain()`](https://rdrr.io/pkg/ggseg/man/ggbrain.html)
   instead of legacy
   [`is_brain_atlas()`](https://ggsegverse.github.io/ggseg.formats/reference/is_ggseg_atlas.html)
-  and
-  [`ggseg()`](https://ggsegverse.github.io/ggseg/reference/ggseg.html)
+  and [`ggseg()`](https://rdrr.io/pkg/ggseg/man/ggseg.html)
 - **R/sysdata.rda**: Delete. Palettes are embedded in the atlas object
   ([`atlas_palette()`](https://ggsegverse.github.io/ggseg.formats/reference/atlas_palette.html)),
   not stored separately in `brain_pals`
