@@ -1,3 +1,8 @@
+# ggseg.extra 1.9.9.9188
+
+- A `# nolint` directive that sat on its own line is removed. It named a
+  check but applied to the comment line itself, so it suppressed nothing.
+
 # ggseg.extra 1.9.9.9187
 
 First CRAN release, renamed and restructured from 'ggsegExtra'. Every pipeline
