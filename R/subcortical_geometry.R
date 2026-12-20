@@ -170,7 +170,7 @@ tessellate_label <- function(
   volume_file,
   label_id,
   output_dir,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   skip_existing = get_skip_existing()
 ) {
   check_fs(abort = TRUE)

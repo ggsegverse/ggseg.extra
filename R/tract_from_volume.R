@@ -59,7 +59,7 @@ create_tract_from_volume <- function(
   n_points = 50L,
   min_voxels = 30L,
   smoother = "smooth_spline",
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_aseg = NULL,
   exclude_idx = NULL,

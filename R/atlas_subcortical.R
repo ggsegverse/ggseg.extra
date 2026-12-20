@@ -140,7 +140,7 @@
 create_subcortical_from_volume <- function(
   input_volume,
   decimate = 0.5,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_lut = NULL,
   atlas_name = NULL,

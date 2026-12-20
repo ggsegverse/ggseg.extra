@@ -2,7 +2,6 @@
 
 #' @noRd
 run_cmd <- function(cmd, verbose = get_verbose(), no_ui = FALSE) {
-  # nolint: object_usage_linter
   # nocov start
   # Freeview needs a display, so this branch cannot run under CI.
   if (no_ui) {

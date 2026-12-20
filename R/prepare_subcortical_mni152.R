@@ -148,7 +148,7 @@ prepare_subcortical_mni152 <- function(
   target_subject = "fsaverage5",
   registration = "mni152",
   subjects_dir = freesurfer::fs_subj_dir(),
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   idx = NULL,
   lut = NULL,
   output_file = NULL,

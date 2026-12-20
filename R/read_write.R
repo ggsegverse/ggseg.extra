@@ -27,7 +27,8 @@ read_annotation_data <- function(annot_files) {
   )
 
   if (!all(file.exists(annot_files))) {
-    missing <- annot_files[!file.exists(annot_files)] # nolint: object_usage_linter
+    # nolint next: object_usage_linter.
+    missing <- annot_files[!file.exists(annot_files)]
     cli::cli_abort("Annotation file{?s} not found: {.path {missing}}")
   }
 

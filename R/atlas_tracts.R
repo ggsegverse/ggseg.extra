@@ -123,7 +123,7 @@
 #' }
 create_tract_from_tractography <- function(
   input_tracts,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_aseg = NULL,
   input_lut = NULL,
