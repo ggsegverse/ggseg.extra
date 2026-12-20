@@ -654,7 +654,7 @@ dilate_mask <- function(sf_labels, pattern, exclude) {
 extract_contours <- function(
   input_dir,
   output_dir,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   step = "",
   vertex_size_limits = NULL
 ) {

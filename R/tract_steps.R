@@ -45,7 +45,7 @@ tract_read_input <- function(input_tracts, tract_names) {
     }
   } else {
     if (!all(file.exists(input_tracts))) {
-      missing <- # nolint: object_usage_linter
+      missing <- # nolint: object_usage_linter.
         input_tracts[!file.exists(input_tracts)]
       cli::cli_abort("Tract files not found: {.path {missing}}")
     }

@@ -55,7 +55,7 @@ coregister_volume <- function(
   binarise = TRUE,
   subjects_dir = freesurfer::fs_subj_dir(),
   skip_existing = FALSE,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   output_lta = NULL
 ) {
   check_fs(abort = TRUE)
@@ -201,7 +201,7 @@ project_volume_anatomical <- function(
   id_offset = 200L,
   protect_cortex = TRUE,
   subjects_dir = freesurfer::fs_subj_dir(),
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   lut = NULL,
   output_file = NULL
 ) {
@@ -314,7 +314,7 @@ prepare_subcortical_anatomical <- function(
   binarise = TRUE,
   subjects_dir = freesurfer::fs_subj_dir(),
   skip_existing = FALSE,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   lut = NULL,
   output_file = NULL,
   output_lta = NULL

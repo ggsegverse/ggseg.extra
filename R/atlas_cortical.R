@@ -137,7 +137,7 @@ create_cortical_from_annotation <- function(
 create_cortical_from_labels <- function(
   label_files,
   views = c("lateral", "medial"),
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_lut = NULL,
   atlas_name = NULL,
@@ -158,7 +158,7 @@ create_cortical_from_labels <- function(
   )
 
   if (!all(file.exists(label_files))) {
-    missing <- # nolint: object_usage_linter
+    missing <- # nolint: object_usage_linter.
       label_files[!file.exists(label_files)]
     cli::cli_abort("Label files not found: {missing}")
   }

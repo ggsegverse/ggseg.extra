@@ -44,7 +44,7 @@ mri_surf2surf_rereg <- function(
     subject,
     "label"
   )),
-  verbose = get_verbose() # nolint: object_usage_linter
+  verbose = get_verbose() # nolint: object_usage_linter.
 ) {
   check_fs(abort = TRUE)
   hemisphere <- match.arg(hemisphere, c("lh", "rh"))
@@ -722,7 +722,7 @@ mri_vol2surf <- function(
   output_file,
   hemisphere,
   projfrac = 0.5,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   projfrac_range = NULL,
   reg = NULL,
   srcsubject = NULL,
@@ -792,7 +792,7 @@ mri_pretess <- function(
   template,
   label,
   output_file,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   opts = NULL
 ) {
   check_fs(abort = TRUE)

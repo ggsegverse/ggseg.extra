@@ -393,7 +393,7 @@
 #' }
 create_wholebrain_from_volume <- function(
   input_volume,
-  verbose = get_verbose(), # nolint: object_usage_linter
+  verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_lut = NULL,
   atlas_name = NULL,
@@ -1280,7 +1280,7 @@ wholebrain_project_to_surface <- function(
   all_data <- list()
 
   for (hemi_short in c("lh", "rh")) {
-    hemi <- normalise_hemi(hemi_short) # nolint: object_usage_linter
+    hemi <- normalise_hemi(hemi_short) # nolint: object_usage_linter.
     overlay <- wholebrain_vol2surf_overlay(
       input_volume = projection_volume,
       hemi_short = hemi_short,
