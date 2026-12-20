@@ -1,5 +1,3 @@
-# Snapshot functions ----
-
 # Volume extraction helpers ----
 
 #' Extract 2D slice from 3D volume

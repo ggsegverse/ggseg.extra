@@ -710,8 +710,6 @@ trilinear_sample <- function(vi, mni_arr, mni_dims) {
 }
 
 
-# Cerebellar atlas creation ----
-
 # Cerebellar pipeline helpers ----
 
 #' @noRd
