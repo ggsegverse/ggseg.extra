@@ -1132,6 +1132,8 @@ read_dpv <- function(path) {
 }
 
 
+# FreeSurfer color table functions ----
+
 # GIFTI annotation reading ----
 
 #' Detect hemisphere from GIFTI filename
@@ -1164,6 +1166,8 @@ detect_hemi_from_neuromaps_filename <- function(filename) {
   detect_hemi_from_gifti_filename(filename)
 }
 
+
+# CIFTI annotation reading ----
 
 # Neuromaps annotation reading ----
 
