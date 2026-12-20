@@ -952,7 +952,8 @@ resolve_tract_coord_space <- function(
 ) {
   if (!is.null(coords_are_voxels)) {
     if (verbose) {
-      space <- if (coords_are_voxels) "voxel" else "mm" # nolint: object_usage_linter
+      # nolint next: object_usage_linter.
+      space <- if (coords_are_voxels) "voxel" else "mm"
       cli::cli_alert_info("Coordinate space (as declared): {.val {space}}")
     }
     return(coords_are_voxels)
@@ -965,7 +966,8 @@ resolve_tract_coord_space <- function(
   )
   coords_are_voxels <- detect_coords_are_voxels(all_streamlines)
   if (verbose) {
-    space <- if (coords_are_voxels) "voxel" else "mm" # nolint: object_usage_linter
+    # nolint next: object_usage_linter.
+    space <- if (coords_are_voxels) "voxel" else "mm"
     cli::cli_inform(c(
       "i" = "Auto-detected coordinate space: {.val {space}}",
       "i" = "Set {.arg coord_space} to declare it instead of relying on the \\

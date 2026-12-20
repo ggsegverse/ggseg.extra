@@ -448,7 +448,7 @@ read_step_cache <- function(files) {
 
 #' @noRd
 abort_missing_step_files <- function(files, step_num, step_name) {
-  missing <- files[!file.exists(files)] # nolint: object_usage_linter
+  missing <- files[!file.exists(files)] # nolint: object_usage_linter.
   # nolint start
   cli::cli_abort(c(
     "{step_name} was not run but required files are missing",

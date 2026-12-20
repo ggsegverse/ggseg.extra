@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9189
+
+- 22 `# nolint` directives named a check but omitted the trailing period the
+  syntax requires, so each suppressed every check on its line instead of the
+  one it named.
+
 # ggseg.extra 1.9.9.9187
 
 First CRAN release, renamed and restructured from 'ggsegExtra'. Every pipeline
