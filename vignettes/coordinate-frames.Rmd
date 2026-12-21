@@ -1,8 +1,8 @@
 ---
-title: "Surfaces, spaces and meshes"
+title: "Templates, spaces and meshes"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Surfaces, spaces and meshes}
+  %\VignetteIndexEntry{Templates, spaces and meshes}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -26,14 +26,14 @@ atlas's coordinates.
 
 ```{r}
 #| label: three-questions
-atlas_surfaces()
+atlas_templates()
 atlas_spaces()
 ```
 
-**Which surface do these vertex indices point into?** Some atlases are not
+**Which template do these vertex indices point into?** Some atlases are not
 coordinates at all. A cortical parcellation is a list of vertex numbers, and a
-vertex number means nothing without the surface it indexes. `atlas_surface()`
-answers this, and the vocabulary is closed.
+vertex number means nothing without the template it indexes.
+`atlas_template()` answers this, and the vocabulary is closed.
 
 **What frame are these coordinates in?** Atlases that carry their own
 coordinates --- subcortical structures, tracts, white matter --- are in a
@@ -51,7 +51,7 @@ Every atlas in the ecosystem answers one of the first two, not both:
 frame_of <- function(atlas) {
   data.frame(
     type = atlas_type(atlas),
-    surface = atlas_surface(atlas) %||% NA_character_,
+    template = atlas_template(atlas) %||% NA_character_,
     space = atlas_space(atlas) %||% NA_character_
   )
 }
@@ -59,11 +59,11 @@ frame_of <- function(atlas) {
 do.call(rbind, lapply(list(dk(), aseg(), tracula()), frame_of))
 ```
 
-A cortical atlas has a surface and no space. A subcortical or tract atlas has a
-space and no surface. Neither is missing information: a vertex index has no
-coordinate frame, and a coordinate has no surface to index.
+A cortical atlas has a template and no space. A subcortical or tract atlas has
+a space and no template. Neither is missing information: a vertex index has no
+coordinate frame, and a coordinate has no template to index.
 
-## `suit` is a surface, not a space
+## `suit` is a template, not a space
 
 The cerebellar atlases are the trap, because SUIT is a template and it is
 tempting to call it a space.
@@ -73,14 +73,14 @@ tempting to call it a space.
 frame_of(suit())
 ```
 
-A cerebellar atlas is vertex indices into the SUIT surface, exactly as a
+A cerebellar atlas is vertex indices into the SUIT template, exactly as a
 cortical atlas is indices into fsaverage5. Being in SUIT belongs to the mesh those
 indices point at, not to the atlas. `atlas_spaces()` does not list `suit`, and
 nothing in the ecosystem sets or reads it.
 
 ## What the pipelines set, and what you declare
 
-You do not write `surface` yourself. The creation pipelines derive it from the
+You do not write `template` yourself. The creation pipelines derive it from the
 atlas type, because the type already determines it: a cortical atlas indexes
 fsaverage5, a cerebellar atlas indexes SUIT.
 
@@ -127,7 +127,7 @@ check.
 ## A separate vocabulary: mesh surfaces
 
 One more set of names, which is where most of the remaining confusion comes
-from. `atlas_surface()` names *which* surface --- `fsaverage5` or `suit`.
+from. `atlas_template()` names *which* template --- `fsaverage5` or `suit`.
 ggseg.meshes names *which geometry variant* of it you want to draw on:
 
 ```{r}
@@ -138,22 +138,22 @@ ggseg.meshes::available_cerebellar_surfaces()
 ```
 
 These are different questions wearing similar words. `fsaverage5` is a
-surface an atlas indexes; `pial` is a shape that surface can take. An atlas
+template an atlas indexes; `pial` is a shape that template can take. An atlas
 never names the second.
 
-Note the two spellings of SUIT: `atlas_surface()` says `suit`, the mesh list
+Note the two spellings of SUIT: `atlas_template()` says `suit`, the mesh list
 says `suit_flat`. They refer to the same template through different questions
---- the surface the indices point into, and the flattened geometry drawn on
+--- the template the indices point into, and the flattened geometry drawn on
 screen.
 
 ## Summary
 
 | Question | Accessor | Vocabulary | Who sets it |
 |---|---|---|---|
-| Which surface do these indices point into? | `atlas_surface()` | closed: `fsaverage5`, `suit` | derived from type |
+| Which template do these indices point into? | `atlas_template()` | closed: `fsaverage5`, `suit` | derived from type |
 | What frame are these coordinates in? | `atlas_space()` | closed: `mni305`, `mni152` | you, at build time |
 | What frame is this mesh in? | `get_mesh_space()` | open string | whoever built the mesh |
-| Which geometry of the surface to draw? | `ggseg.meshes::available_*_surfaces()` | closed, per type | you, at plot time |
+| Which geometry of the template to draw? | `ggseg.meshes::available_*_surfaces()` | closed, per type | you, at plot time |
 
 ggseg.extra records the space, every ggseg.formats verb preserves it, and
 ggseg3d enforces it at render.
