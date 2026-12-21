@@ -48,7 +48,7 @@
 # nolint next: object_length_linter.
 create_cortical_from_annotation <- function(
   input_annot,
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   verbose = get_verbose(),
   ...,
@@ -209,7 +209,7 @@ create_cortical_from_labels <- function(
 #' }
 create_cortical_from_gifti <- function(
   gifti_files,
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   verbose = get_verbose(),
   ...,
@@ -286,7 +286,7 @@ create_cortical_from_gifti <- function(
 #' }
 create_cortical_from_cifti <- function(
   cifti_file,
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   verbose = get_verbose(),
   ...,
@@ -378,7 +378,7 @@ create_cortical_from_neuromaps <- function(
   desc,
   space = "fsaverage",
   density = "10k",
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   verbose = get_verbose(),
   ...,
@@ -656,7 +656,7 @@ run_cortical_creation <- function(
   cache_label,
   header_msg,
   input_files,
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   hemisphere_fn = NULL
 ) {
