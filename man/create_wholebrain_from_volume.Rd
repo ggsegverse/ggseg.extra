@@ -19,6 +19,7 @@ create_wholebrain_from_volume(
   white_matter_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
+  cerebellar_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -107,13 +108,9 @@ set here except those managed by the wholebrain pipeline
 (\code{input_volume}, \code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose},
 \code{cleanup}, \code{skip_existing}, \code{min_coverage}, \code{anatomical_space}).
 
-One entry is not forwarded: \code{cerebellar_space} is consumed here, and
-names the space \code{input_volume}'s cerebellar labels are in. The flatmap
-they are drawn on is in SUIT space, so anything else is transformed with
-the matching \code{\link[=suit_deformation_field]{suit_deformation_field()}} first. Nothing in a NIfTI header
-records a volume's space, so \code{"suit"} is an assumption rather than a
-detection: set it if your volume is in an MNI space. See
-\code{\link[=suit_deformation_field]{suit_deformation_field()}} for the spaces available.}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} A \code{cerebellar_space} entry here is
+still honoured, with a warning. Pass the \code{cerebellar_space} argument
+instead; supplying both is an error.}
 
 \item{white_matter_opts}{Named list of extra arguments forwarded to
 \code{\link[=create_white_matter_atlas]{create_white_matter_atlas()}}. Any argument of that function may be set
@@ -143,6 +140,13 @@ recorded on the subcortical and white matter atlases so \code{ggseg3d} can
 tell whether two atlases may be drawn together. One volume is in one
 space, so it is declared here rather than per sub-pipeline, and setting
 it inside \code{subcortical_opts} or \code{white_matter_opts} is an error.}
+
+\item{cerebellar_space}{Which space \code{input_volume}'s cerebellar labels are
+in. The flatmap they are drawn on is in SUIT space, so anything else is
+transformed with the matching \code{\link[=suit_deformation_field]{suit_deformation_field()}} first. Nothing
+in a NIfTI header records a volume's space, so \code{"suit"} is an assumption
+rather than a detection: set it if your volume is in an MNI space. See
+\code{\link[=suit_deformation_field]{suit_deformation_field()}} for the spaces available.}
 
 \item{steps}{Which pipeline steps to run. Default NULL runs all steps.
 Steps are:
@@ -466,7 +470,7 @@ result <- create_wholebrain_from_volume(
     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
   ),
   projection_opts = list(registration = "mni152", subject = "fsaverage6"),
-  cerebellar_opts = list(cerebellar_space = "MNI152NLin6AsymC")
+  cerebellar_space = "MNI152NLin6AsymC"
 )
 }
 }

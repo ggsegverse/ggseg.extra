@@ -1,3 +1,9 @@
+# ggseg.extra 1.9.9.9188
+
+- `create_wholebrain_from_volume()` gains a `cerebellar_space` argument.
+
+- Passing `cerebellar_space` inside `cerebellar_opts` is deprecated.
+
 # ggseg.extra 1.9.9.9187
 
 First CRAN release, renamed and restructured from 'ggsegExtra'. Every pipeline

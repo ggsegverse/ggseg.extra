@@ -3807,7 +3807,6 @@ describe("create_wholebrain_from_volume argument groups", {
       "subject",
       "registration",
       "min_vertices",
-      "cerebellar_space",
       "regheader"
     )) {
       expect_error(
@@ -3856,14 +3855,45 @@ describe("create_wholebrain_from_volume argument groups", {
     )
   })
 
-  it("carries cerebellar_space through cerebellar_opts", {
-    seen <- capture_setup(list(
-      cerebellar_opts = list(cerebellar_space = "MNI152NLin6AsymC")
-    ))
+  it("defaults cerebellar_space to suit", {
+    seen <- capture_setup(list())
+
+    expect_identical(
+      match.arg(seen$config$cerebellar_space, WHOLEBRAIN_CEREBELLAR_SPACES),
+      "suit"
+    )
+  })
+
+  it("takes cerebellar_space from its own argument", {
+    seen <- capture_setup(list(cerebellar_space = "MNI152NLin6AsymC"))
 
     expect_identical(seen$config$cerebellar_space, "MNI152NLin6AsymC")
     # and is not forwarded to the cerebellar builder, which has no such argument
     expect_false("cerebellar_space" %in% names(seen$opts$cerebellar))
+  })
+
+  it("still takes a deprecated cerebellar_space from cerebellar_opts", {
+    expect_warning(
+      seen <- capture_setup(list(
+        cerebellar_opts = list(cerebellar_space = "MNI152NLin6AsymC")
+      )),
+      class = "lifecycle_warning_deprecated"
+    )
+
+    expect_identical(seen$config$cerebellar_space, "MNI152NLin6AsymC")
+    expect_false("cerebellar_space" %in% names(seen$opts$cerebellar))
+  })
+
+  it("errors, without warning, when both routes are used", {
+    expect_no_warning(
+      expect_error(
+        capture_setup(list(
+          cerebellar_space = "MNI152NLin6AsymC",
+          cerebellar_opts = list(cerebellar_space = "suit")
+        )),
+        "not both"
+      )
+    )
   })
 })
 
