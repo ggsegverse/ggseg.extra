@@ -19,7 +19,7 @@ create_wholebrain_from_volume(
   white_matter_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
-  cerebellar_space = WHOLEBRAIN_CEREBELLAR_SPACES,
+  cerebellar_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
