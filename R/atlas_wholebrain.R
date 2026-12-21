@@ -408,7 +408,7 @@ create_wholebrain_from_volume <- function(
   white_matter_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
-  cerebellar_space = WHOLEBRAIN_CEREBELLAR_SPACES,
+  cerebellar_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -441,10 +441,7 @@ create_wholebrain_from_volume <- function(
     "context_opts",
     WHOLEBRAIN_CONTEXT_DEFAULTS
   )
-  cerebellar <- take_cerebellar_space(
-    cerebellar_opts,
-    if (missing(cerebellar_space)) NULL else cerebellar_space
-  )
+  cerebellar <- take_cerebellar_space(cerebellar_opts, cerebellar_space)
 
   start_time <- Sys.time()
   opts <- validate_wholebrain_opts(
