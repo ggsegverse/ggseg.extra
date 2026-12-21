@@ -863,11 +863,3 @@ cortical_finalize <- function(atlas, config, dirs, start_time) {
   }
   atlas
 }
-
-# Label atlas creation ----
-
-# GIFTI atlas creation ----
-
-# CIFTI atlas creation ----
-
-# Neuromaps atlas creation ----
