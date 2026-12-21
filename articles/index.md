@@ -13,7 +13,7 @@
 
 Understanding package functionality
 
-- [Surfaces, spaces and
+- [Templates, spaces and
   meshes](https://ggsegverse.github.io/ggseg.extra/articles/coordinate-frames.md):
 - [Pipeline
   configuration](https://ggsegverse.github.io/ggseg.extra/articles/pipeline-configuration.md):
