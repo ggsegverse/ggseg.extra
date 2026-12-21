@@ -1,38 +1,13 @@
 #!/usr/bin/env Rscript
-# Check that every console line a vignette quotes is still a message the
-# package emits, and exit non-zero when one is not.
-#
-# Why this exists: the whole-brain tutorial quotes the pipeline's own output
-# verbatim so a reader can match what they see against what the page says.
-# Nothing re-runs those blocks -- they are prose -- so a reworded message
-# leaves the quotation behind, and the page goes on describing output that no
-# longer exists. That happened within a single PR. The API audit resolves
-# calls and arguments; the dead-selector grep looks for one fixed string in
-# rendered output; neither reads a fenced block of expected console text.
-#
-# What is checked: every line inside a plain (non-`{r}`) fence that starts
-# with a cli bullet -- `i`, `!`, `v`, `x`, `*`, `->` -- must be producible by
-# some `cli_*` template in R/. Templates interpolate, so the comparison is on
-# the literal prose between the `{...}` holes, in order, with each hole free
-# to stand for anything. A line wrapped across two lines of the document is
-# joined first.
-#
-# What it cannot check: output from base R or another package. Those lines do
-# not start with a cli bullet, so they are out of scope by construction; one
-# that does belongs in `external_quotes` below, named, rather than being
-# dropped quietly.
-#
+# Fail when a vignette quotes console output no cli template in R/ can emit.
 #   Rscript dev/audit-tutorial-console.R
 
-# Quoted lines that look like cli output but are not ours to gate. Each entry
-# is the line as it appears in the document, bullet and all, and must say
-# where it comes from.
+# Not ours to gate. Each entry is the line verbatim, and says where it is from.
 external_quotes <- character()
 
 normalize <- function(x) trimws(gsub("[[:space:]]+", " ", x))
 
-# cli markup is `{...}`, nested (`{.val {x}}`), so the holes are found by
-# depth rather than by a regex. What survives is the literal prose.
+# cli markup nests (`{.val {x}}`), so holes are found by depth, not by regex.
 template_fragments <- function(tmpl) {
   chars <- strsplit(tmpl, "", fixed = TRUE)[[1]]
   opens <- chars == "{"
@@ -51,8 +26,7 @@ template_fragments <- function(tmpl) {
   )
 }
 
-# A template made only of holes, or of a few characters of punctuation, would
-# match anything; it is reported as ungateable rather than used.
+# A template of only holes would match anything; reported, not used.
 is_gateable <- function(fragments) {
   literal <- paste(fragments, collapse = "")
   nchar(gsub("[^[:alnum:]]", "", literal)) >= 12L
@@ -93,9 +67,7 @@ is_cli_call <- function(expr) {
   is.name(head) && grepl("^cli_", as.character(head))
 }
 
-# Each cli call contributes its string literals one by one -- a bullet list
-# is one message per element -- and also their concatenation, because
-# `cli_alert_info(c("a ", "b"))` glues them into a single line.
+# Also the concatenation: `cli_alert_info(c("a ", "b"))` is one line.
 collect_templates <- function(expr, out = character()) {
   if (!is.call(expr)) {
     return(out)
@@ -128,9 +100,7 @@ package_templates <- function() {
 
 bullet <- "^(i|!|v|x|\\*|->|ℹ|✔|✖|→) "
 
-# Quoted output lives in plain fences; `{r}` chunks are code and are the API
-# audit's business. A quoted line wrapped by the console across two lines of
-# the document is one message, so continuation lines are folded back in.
+# Console-wrapped lines are one message, so continuations are folded back in.
 quoted_lines <- function(path) {
   lines <- readLines(path, warn = FALSE)
   fences <- grepl("^```", lines)
