@@ -786,22 +786,16 @@ mri_vol2surf <- function(
 #' @param label label to run
 #' @template output_file
 #' @template verbose
-#' @template opts
 #' @noRd
 mri_pretess <- function(
   template,
   label,
   output_file,
-  verbose = get_verbose(), # nolint: object_usage_linter.
-  opts = NULL
+  verbose = get_verbose() # nolint: object_usage_linter.
 ) {
   check_fs(abort = TRUE)
 
   fscmd <- "mri_pretess"
-
-  if (!is.null(opts)) {
-    fscmd <- paste(fscmd, opts)
-  }
 
   label <- as.integer(label)
   cmd <- paste(
@@ -822,22 +816,16 @@ mri_pretess <- function(
 #' @template verbose
 #' @template output_file
 #' @param input_file input file
-#' @template opts
 #' @noRd
 mri_tessellate <- function(
   input_file,
   label,
   output_file,
-  verbose,
-  opts = NULL
+  verbose
 ) {
   check_fs(abort = TRUE)
 
   fscmd <- "mri_tessellate"
-
-  if (!is.null(opts)) {
-    fscmd <- paste(fscmd, opts)
-  }
 
   label <- as.integer(label)
   cmd <- paste(fscmd, shQuote(input_file), label, shQuote(output_file))
@@ -851,15 +839,11 @@ mri_tessellate <- function(
 #' @param input_file input file to smooth
 #' @template output_file
 #' @template verbose
-#' @template opts
 #' @noRd
-mri_smooth <- function(input_file, output_file, verbose, opts = NULL) {
+mri_smooth <- function(input_file, output_file, verbose) {
   check_fs(abort = TRUE)
 
   fscmd <- "mris_smooth"
-  if (!is.null(opts)) {
-    fscmd <- paste(fscmd, opts)
-  }
 
   cmd <- paste(
     fscmd,
