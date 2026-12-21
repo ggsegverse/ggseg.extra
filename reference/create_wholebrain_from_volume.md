@@ -28,6 +28,7 @@ create_wholebrain_from_volume(
   white_matter_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
+  cerebellar_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -145,16 +146,9 @@ create_wholebrain_from_volume(
   `output_dir`, `verbose`, `cleanup`, `skip_existing`, `min_coverage`,
   `anatomical_space`).
 
-  One entry is not forwarded: `cerebellar_space` is consumed here, and
-  names the space `input_volume`'s cerebellar labels are in. The flatmap
-  they are drawn on is in SUIT space, so anything else is transformed
-  with the matching
-  [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
-  first. Nothing in a NIfTI header records a volume's space, so `"suit"`
-  is an assumption rather than a detection: set it if your volume is in
-  an MNI space. See
-  [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
-  for the spaces available.
+  **\[deprecated\]** A `cerebellar_space` entry here is still honoured,
+  with a warning. Pass the `cerebellar_space` argument instead;
+  supplying both is an error.
 
 - white_matter_opts:
 
@@ -190,6 +184,18 @@ create_wholebrain_from_volume(
   atlases may be drawn together. One volume is in one space, so it is
   declared here rather than per sub-pipeline, and setting it inside
   `subcortical_opts` or `white_matter_opts` is an error.
+
+- cerebellar_space:
+
+  Which space `input_volume`'s cerebellar labels are in. The flatmap
+  they are drawn on is in SUIT space, so anything else is transformed
+  with the matching
+  [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
+  first. Nothing in a NIfTI header records a volume's space, so `"suit"`
+  is an assumption rather than a detection: set it if your volume is in
+  an MNI space. See
+  [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
+  for the spaces available.
 
 - steps:
 
@@ -545,7 +551,7 @@ result <- create_wholebrain_from_volume(
     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
   ),
   projection_opts = list(registration = "mni152", subject = "fsaverage6"),
-  cerebellar_opts = list(cerebellar_space = "MNI152NLin6AsymC")
+  cerebellar_space = "MNI152NLin6AsymC"
 )
 } # }
 ```

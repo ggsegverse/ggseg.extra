@@ -21,7 +21,7 @@ Requires FreeSurfer."><meta property="og:image" content="https://ggsegverse.gith
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9187</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9188</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,6 +109,7 @@ the mesh-based subcortical pipeline.</p>
 <span>  white_matter_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  context_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  anatomical_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cerebellar_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  steps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cleanup <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -215,13 +216,9 @@ this to tune <code>vertex_size_limits</code>,
 set here except those managed by the wholebrain pipeline
 (<code>input_volume</code>, <code>input_lut</code>, <code>atlas_name</code>, <code>output_dir</code>, <code>verbose</code>,
 <code>cleanup</code>, <code>skip_existing</code>, <code>min_coverage</code>, <code>anatomical_space</code>).</p>
-<p>One entry is not forwarded: <code>cerebellar_space</code> is consumed here, and
-names the space <code>input_volume</code>'s cerebellar labels are in. The flatmap
-they are drawn on is in SUIT space, so anything else is transformed with
-the matching <code><a href="suit_deformation_field.html">suit_deformation_field()</a></code> first. Nothing in a NIfTI header
-records a volume's space, so <code>"suit"</code> is an assumption rather than a
-detection: set it if your volume is in an MNI space. See
-<code><a href="suit_deformation_field.html">suit_deformation_field()</a></code> for the spaces available.</p></dd>
+<p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> A <code>cerebellar_space</code> entry here is
+still honoured, with a warning. Pass the <code>cerebellar_space</code> argument
+instead; supplying both is an error.</p></dd>
 
 
 <dt id="arg-white-matter-opts">white_matter_opts<a class="anchor" aria-label="anchor" href="#arg-white-matter-opts"></a></dt>
@@ -254,6 +251,15 @@ recorded on the subcortical and white matter atlases so <code>ggseg3d</code> can
 tell whether two atlases may be drawn together. One volume is in one
 space, so it is declared here rather than per sub-pipeline, and setting
 it inside <code>subcortical_opts</code> or <code>white_matter_opts</code> is an error.</p></dd>
+
+
+<dt id="arg-cerebellar-space">cerebellar_space<a class="anchor" aria-label="anchor" href="#arg-cerebellar-space"></a></dt>
+<dd><p>Which space <code>input_volume</code>'s cerebellar labels are
+in. The flatmap they are drawn on is in SUIT space, so anything else is
+transformed with the matching <code><a href="suit_deformation_field.html">suit_deformation_field()</a></code> first. Nothing
+in a NIfTI header records a volume's space, so <code>"suit"</code> is an assumption
+rather than a detection: set it if your volume is in an MNI space. See
+<code><a href="suit_deformation_field.html">suit_deformation_field()</a></code> for the spaces available.</p></dd>
 
 
 <dt id="arg-steps">steps<a class="anchor" aria-label="anchor" href="#arg-steps"></a></dt>
@@ -572,7 +578,7 @@ most builds want next.</p>
 <span class="r-in"><span>    cerebellar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Left-Cerebellum-Cortex"</span>, <span class="st">"Right-Cerebellum-Cortex"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  projection_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>registration <span class="op">=</span> <span class="st">"mni152"</span>, subject <span class="op">=</span> <span class="st">"fsaverage6"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  cerebellar_opts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cerebellar_space <span class="op">=</span> <span class="st">"MNI152NLin6AsymC"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  cerebellar_space <span class="op">=</span> <span class="st">"MNI152NLin6AsymC"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
