@@ -92,6 +92,13 @@ jobs:
       - name: Audit every vignette against the package API
         run: Rscript dev/audit-tutorial-api.R
 
+      # A tutorial that quotes the pipeline's own console output has no way
+      # of noticing when the pipeline stops saying that. Within one PR a
+      # message was reworded and its quotation went stale; the audit above
+      # reads calls, not fenced blocks of expected output.
+      - name: Every quoted console line is still a message the code emits
+        run: Rscript dev/audit-tutorial-console.R
+
       # A recipe that selects nothing is the failure mode these tutorials
       # keep hitting: a pattern spelled the way the source spells it rather
       # than the way the pipeline leaves it. The packages say so when it
