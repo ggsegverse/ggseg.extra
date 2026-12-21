@@ -244,18 +244,16 @@
 <p>Run it once, eyeball the result, and commit the column. That is the point: a <code>type</code> column you have committed is visible in a code review and reproducible by someone without FreeSurfer, where a classification inferred at build time is neither.</p>
 <section class="level3"><h3 id="when-the-release-ships-no-colours">When the release ships no colours<a class="anchor" aria-label="anchor" href="#when-the-release-ships-no-colours"></a>
 </h3>
-<p>Plenty of parcellations come as names only, with every RGB channel set to <code>0 0 0 0</code>. A table that is black from end to end is not a table that chose black, so <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> treats it as unpainted and generates a palette, telling you it has:</p>
-<pre><code>i No colours for 41 regions; generating that many</code></pre>
-<p>It paints each atlas on its own, after the split, so the cortical and subcortical halves each get the whole colour circle rather than a slice of a shared one — the same thing <code>by = "type"</code> does below. Both hemispheres of a region share a colour.</p>
-<p>That is a safety net, not the recommended route: it paints a table nobody reviews. <code><a href="../reference/lut_generate_colors.html">lut_generate_colors()</a></code> builds the palette in your build script instead, where you can commit it:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Plenty of parcellations come as names only, with every RGB channel set to <code>0 0 0 0</code>. A table that is black from end to end is not a table that chose black, so <code><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume()</a></code> treats it as unpainted: it leaves the colours out rather than shipping one ink for every structure, and <code>ggseg</code> generates a palette when you plot. Nothing is printed about it, because nothing was decided at build time. Each atlas is plotted on its own, so the cortical and subcortical halves each get the whole colour circle rather than a slice of a shared one.</p>
+<p>That is a safety net, not the recommended route: the saved atlas carries no palette for anyone to review. <code><a href="../reference/lut_generate_colors.html">lut_generate_colors()</a></code> builds the palette in your build script instead, where you can commit it:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lut</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lut_generate_colors.html">lut_generate_colors</a></span><span class="op">(</span><span class="va">lut</span>, by <span class="op">=</span> <span class="st">"type"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_lut.html">write_lut</a></span><span class="op">(</span><span class="va">lut</span>, <span class="st">"my_atlas_LUT.txt"</span><span class="op">)</span></span></code></pre></div>
 <p>Colours are assigned per structure rather than per region, so a structure’s two hemispheres share one — the way FreeSurfer’s own tables do. <code>by = "type"</code> is what matters on a whole-brain table: the cortical and subcortical rows become two atlases that are never plotted together, so a colour only has to be unique within an atlas, and each half gets the whole colour circle to spend rather than a thin slice of a shared one. Write the coloured table back out and commit it, for the same reason you commit the <code>type</code> column.</p>
 </section></section><section class="level2"><h2 id="the-two-pass-verification-workflow">The two-pass verification workflow<a class="anchor" aria-label="anchor" href="#the-two-pass-verification-workflow"></a>
 </h2>
 <p>The wholebrain pipeline is the most complex pipeline in ggseg.extra, and the one most likely to need manual correction. Running the full pipeline blind is asking for trouble. Instead, run steps 1–2 first to project the volume onto the surface and classify labels, then inspect the result before committing to the expensive steps:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume</a></span><span class="op">(</span></span>
 <span>  input_volume <span class="op">=</span> <span class="va">remapped_path</span>,</span>
 <span>  input_lut <span class="op">=</span> <span class="va">lut</span>,</span>
@@ -281,7 +279,7 @@
 </section><section class="level2"><h2 id="running-the-full-pipeline">Running the full pipeline<a class="anchor" aria-label="anchor" href="#running-the-full-pipeline"></a>
 </h2>
 <p>It is worth watching while it works, so set up progress reporting and parallelism first. This belongs in an interactive session rather than in a script that knits a document: <code>handlers(global = TRUE)</code> installs a global calling handler, which errors when something else is already handling conditions — knitr, for one.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://progressr.futureverse.org" class="external-link">progressr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://future.futureverse.org" class="external-link">future</a></span><span class="op">)</span></span>
 <span></span>
@@ -289,7 +287,7 @@
 <span><span class="fu"><a href="https://progressr.futureverse.org/reference/handlers.html" class="external-link">handlers</a></span><span class="op">(</span><span class="st">"cli"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://progressr.futureverse.org/reference/handlers.html" class="external-link">handlers</a></span><span class="op">(</span>global <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><a href="../articles/system-setup.html">System setup</a> goes into which <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan()</a></code> is worth using for which pipeline.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ho</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_wholebrain_from_volume.html">create_wholebrain_from_volume</a></span><span class="op">(</span></span>
 <span>  input_volume <span class="op">=</span> <span class="va">remapped_path</span>,</span>
 <span>  input_lut <span class="op">=</span> <span class="va">lut</span>,</span>
@@ -321,19 +319,19 @@
 </h3>
 <p>Projection assigns every vertex the best label it can find, and a combined volume does not reach all of them. Harvard-Oxford stops at the cortical ribbon, so the medial wall gets no label, and the pipeline keeps it as geometry named <code>unknown</code> on each hemisphere — a hole in the medial view would be worse.</p>
 <p>It is geometry, not a parcel, so it is not something your data can colour:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"unknown"</span>, <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">ho</span><span class="op">$</span><span class="va">cortical</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"unknown"</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_sf.html" class="external-link">atlas_sf</a></span><span class="op">(</span><span class="va">ho</span><span class="op">$</span><span class="va">cortical</span><span class="op">)</span><span class="op">$</span><span class="va">label</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>No region, but the geometry is there. Nothing for you to do.</p>
 </section></section><section class="level2"><h2 id="cerebellar-labels-in-the-mix">Cerebellar labels in the mix<a class="anchor" aria-label="anchor" href="#cerebellar-labels-in-the-mix"></a>
 </h2>
 <p>Harvard-Oxford stops at the cerebellum, so there is nothing here for step 5 to build and this tutorial has no cerebellar plot to show you:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span><span class="op">$</span><span class="va">cerebellar_labels</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">ho</span><span class="op">$</span><span class="va">cerebellar</span><span class="op">)</span></span></code></pre></div>
 <p>That is the ordinary case for a slot with no labels behind it — <code>$cerebellar</code> is <code>NULL</code>, step 5 never runs, and nothing warns, because a parcellation that does not cover the cerebellum is not doing anything wrong.</p>
 <p>Other whole-brain parcellations do cover it — the Buckner atlas and the combined Schaefer+Melbourne parcellations are the common examples. Declaring those labels works exactly like the other types: set <code>type = "cerebellar"</code> on their rows,</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lut</span><span class="op">$</span><span class="va">type</span><span class="op">[</span><span class="va">lut</span><span class="op">$</span><span class="va">label</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Left I-IV"</span>, <span class="st">"Right I-IV"</span>, <span class="st">"Vermis VI"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span></span>
 <span>  <span class="st">"cerebellar"</span></span></code></pre></div>
 <p>or name them with <code>force_type = list(cerebellar = ...)</code>, or leave them to the heuristic. Step 5 then filters the volume to those labels, transforms them into SUIT cerebellar space and runs the cerebellar pipeline, and <code>$cerebellar</code> comes back a <code>ggseg_atlas</code> with SUIT flatmap polygons and 3D meshes, ready for <code>ggplot() + geom_brain()</code> and <code><a href="https://ggsegverse.github.io/ggseg3d/reference/ggseg3d.html" class="external-link">ggseg3d()</a></code>.</p>
@@ -376,32 +374,32 @@ Cerebral White Matter"</code></pre>
 </section><section class="level2"><h2 id="post-processing">Post-processing<a class="anchor" aria-label="anchor" href="#post-processing"></a>
 </h2>
 <p>The raw atlas usually needs cleanup. Simplify the contours for faster plotting using topology-preserving simplification:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ho_cort</span> <span class="op">&lt;-</span> <span class="va">ho</span><span class="op">$</span><span class="va">cortical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ho_sub</span> <span class="op">&lt;-</span> <span class="va">ho</span><span class="op">$</span><span class="va">subcortical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ho_cort</span><span class="op">)</span></span></code></pre></div>
 <p>Lower <code>keep</code> values produce simpler polygons with fewer vertices — important for keeping atlas file sizes manageable. The right value depends on your atlas: parcellations with many small regions need higher <code>keep</code> values than those with a few large ones.</p>
 <section class="level3"><h3 id="polish-the-backdrop-apart-from-the-parcels">Polish the backdrop apart from the parcels<a class="anchor" aria-label="anchor" href="#polish-the-backdrop-apart-from-the-parcels"></a>
 </h3>
 <p>The subcortical atlas is two kinds of geometry in one object, and one setting cannot serve both. The structures are small and compact and carry no detail worth keeping, so they simplify hard and want <code>atlas_smooth(method = "close")</code>, which is what rounds a marching-squares parcel into a recognisable nucleus. It is not the default; <code>chaikin</code> is. The <code>cortex</code> silhouette is the opposite: what makes it read as a brain is its sulcal and gyral shape, which is fine-scale detail, and its holes. Simplified as hard as a parcel the gyral crowns straighten into facets, and <code>method = "close"</code> fills anything narrower than the smoothing distance — which a sulcus is — so the hollow ribbon comes back a solid mass. Addressing them separately costs two more lines and is the difference between a brain and a potato:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ho_sub</span> <span class="op">&lt;-</span> <span class="va">ho</span><span class="op">$</span><span class="va">subcortical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.5</span>, pattern <span class="op">=</span> <span class="st">"^cortex"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.35</span>, pattern <span class="op">=</span> <span class="st">"^cortex"</span>, method <span class="op">=</span> <span class="st">"chaikin"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.25</span>, exclude <span class="op">=</span> <span class="st">"^cortex"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.4</span>, exclude <span class="op">=</span> <span class="st">"^cortex"</span>, method <span class="op">=</span> <span class="st">"close"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ho_sub</span><span class="op">)</span></span></code></pre></div>
 <p><code>chaikin</code> rounds by moving vertices rather than dilating, so it takes the voxel staircase off the outline and leaves every sulcus open. Count the rings before and after if you want to see it: polishing Hammersmith’s backdrop like a parcel took its outline from 46 rings to 19, and the settings above keep 45 of the 46.</p>
 </section><section class="level3"><h3 id="the-white-matter-atlas">The white matter atlas<a class="anchor" aria-label="anchor" href="#the-white-matter-atlas"></a>
 </h3>
 <p>Step 6 produced one more. It is two hemispheres of a single region — a solid interior rather than a parcellation, which is what cerebral white matter is when nothing has subdivided it.</p>
 <p>Step 6 draws the same <code>cortex</code> silhouette behind it that step 4 draws behind the subcortical structures, so this atlas is two kinds of geometry in one object exactly as <code>ho_sub</code> is, and wants the same four-line treatment. Polish it as a single shape and the silhouette is the thing you lose:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ho_wm</span> <span class="op">&lt;-</span> <span class="va">ho</span><span class="op">$</span><span class="va">white_matter</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_simplify.html">atlas_simplify</a></span><span class="op">(</span>keep <span class="op">=</span> <span class="fl">0.5</span>, pattern <span class="op">=</span> <span class="st">"^cortex"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.35</span>, pattern <span class="op">=</span> <span class="st">"^cortex"</span>, method <span class="op">=</span> <span class="st">"chaikin"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -409,18 +407,18 @@ Cerebral White Matter"</code></pre>
 <span>  <span class="fu"><a href="../reference/atlas_smooth.html">atlas_smooth</a></span><span class="op">(</span>smoothness <span class="op">=</span> <span class="fl">0.4</span>, exclude <span class="op">=</span> <span class="st">"^cortex"</span>, method <span class="op">=</span> <span class="st">"close"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ho_wm</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ho_wm</span><span class="op">)</span></span></code></pre></div>
 <p>A parcellation that subdivides the white matter into named tracts comes back here as many regions rather than two, and is worth plotting the same way.</p>
 <p>You can also remove unwanted regions from the subcortical atlas (ventricles, white matter), just like in the <a href="tutorial-subcortical-atlas.html">subcortical tutorial</a>:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ho_sub</span> <span class="op">&lt;-</span> <span class="va">ho_sub</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/region_manipulation.html" class="external-link">atlas_region_remove</a></span><span class="op">(</span><span class="st">"Ventricle"</span>, match_on <span class="op">=</span> <span class="st">"label"</span><span class="op">)</span></span></code></pre></div>
 </section></section><section class="level2"><h2 id="structuring-atlas-metadata">Structuring atlas metadata<a class="anchor" aria-label="anchor" href="#structuring-atlas-metadata"></a>
 </h2>
 <p>The <a href="post-processing.html">post-processing vignette</a> covers this in detail — the key idea is that <code>label</code> stays machine-readable, matching the source parcellation, while <code>region</code> is what a plot legend shows.</p>
 <p>The pipeline has already done the first half of that job. It derives <code>region</code> from your table’s labels: in lower case, hemisphere taken off, underscores turned into spaces. <code>Left_Thalamus</code> and <code>Right_Thalamus</code> both arrive as region <code>thalamus</code>, and the label keeps the side.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://ggsegverse.github.io/ggseg.formats/reference/atlas_regions.html" class="external-link">atlas_regions</a></span><span class="op">(</span><span class="va">ho_cort</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">subcort_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -443,7 +441,7 @@ Cerebral White Matter"</code></pre>
 </h2>
 <p>The pipeline hands back one list holding several atlases, and that list is not what you save. <code><a href="https://rdrr.io/r/base/save.html" class="external-link">save()</a></code> stores <em>named objects from an environment</em>, found by name through its <code>list</code> argument, so each atlas has to be assigned to an object of its own first. <code>save(ho, ...)</code> would store the whole pipeline result — cortical, subcortical and white matter in one blob — under a single name, which is not what any wrapper function expects to load.</p>
 <p>So assign each atlas you intend to ship, then name those objects:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">.hoCort</span> <span class="op">&lt;-</span> <span class="va">ho_cort</span></span>
 <span><span class="va">.hoSub</span> <span class="op">&lt;-</span> <span class="va">ho_sub</span></span>
 <span><span class="va">.hoWM</span> <span class="op">&lt;-</span> <span class="va">ho_wm</span></span>
