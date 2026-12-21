@@ -224,12 +224,14 @@
 #'   (`input_volume`, `input_lut`, `atlas_name`, `output_dir`, `verbose`,
 #'   `cleanup`, `skip_existing`, `min_coverage`, `anatomical_space`).
 #'
-#'   One entry is not forwarded: `cerebellar_space` is consumed here, and
-#'   names the space `input_volume`'s cerebellar labels are in. The flatmap
-#'   they are drawn on is in SUIT space, so anything else is transformed with
-#'   the matching [suit_deformation_field()] first. Nothing in a NIfTI header
-#'   records a volume's space, so `"suit"` is an assumption rather than a
-#'   detection: set it if your volume is in an MNI space. See
+#'   `r lifecycle::badge("deprecated")` A `cerebellar_space` entry here is
+#'   still honoured, with a warning. Pass the `cerebellar_space` argument
+#'   instead; supplying both is an error.
+#' @param cerebellar_space Which space `input_volume`'s cerebellar labels are
+#'   in. The flatmap they are drawn on is in SUIT space, so anything else is
+#'   transformed with the matching [suit_deformation_field()] first. Nothing
+#'   in a NIfTI header records a volume's space, so `"suit"` is an assumption
+#'   rather than a detection: set it if your volume is in an MNI space. See
 #'   [suit_deformation_field()] for the spaces available.
 #' @template min_coverage
 #' @template cleanup
@@ -388,7 +390,7 @@
 #'     cerebellar = c("Left-Cerebellum-Cortex", "Right-Cerebellum-Cortex")
 #'   ),
 #'   projection_opts = list(registration = "mni152", subject = "fsaverage6"),
-#'   cerebellar_opts = list(cerebellar_space = "MNI152NLin6AsymC")
+#'   cerebellar_space = "MNI152NLin6AsymC"
 #' )
 #' }
 create_wholebrain_from_volume <- function(
@@ -406,6 +408,7 @@ create_wholebrain_from_volume <- function(
   white_matter_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
+  cerebellar_space = NULL,
   steps = NULL,
   min_coverage = NULL,
   cleanup = NULL,
@@ -438,7 +441,7 @@ create_wholebrain_from_volume <- function(
     "context_opts",
     WHOLEBRAIN_CONTEXT_DEFAULTS
   )
-  cerebellar <- take_cerebellar_space(cerebellar_opts)
+  cerebellar <- take_cerebellar_space(cerebellar_opts, cerebellar_space)
 
   start_time <- Sys.time()
   opts <- validate_wholebrain_opts(
@@ -545,19 +548,51 @@ redirect_sub_pipeline_args <- function(nms) {
 }
 
 
-#' Split `cerebellar_space` back out of `cerebellar_opts`
+#' Take the cerebellar space from the argument or the deprecated opts entry
 #'
-#' It is not a formal of `create_cerebellar_from_volume()`, so it cannot be
-#' forwarded with the rest of the list; it tells the wholebrain pipeline
+#' It is not a formal of `create_cerebellar_from_volume()`, so it was never
+#' forwarded with the rest of the list: it tells the wholebrain pipeline
 #' whether to transform the volume before the cerebellar builder ever runs.
+#' That makes it a pipeline argument, and it is now spelled as one.
+#'
+#' Aborts before warning when both routes are used, so the user is not told
+#' to do the thing they are about to be refused for.
+#'
+#' @param cerebellar_opts The sub-pipeline list, possibly carrying the
+#'   deprecated entry; it is returned with the entry removed.
+#' @param cerebellar_space The argument's value, or `NULL` when unsupplied.
 #' @noRd
-take_cerebellar_space <- function(cerebellar_opts) {
-  space <- cerebellar_opts$cerebellar_space
+take_cerebellar_space <- function(
+  cerebellar_opts,
+  cerebellar_space,
+  call = rlang::caller_env()
+) {
+  from_opts <- cerebellar_opts$cerebellar_space
   cerebellar_opts$cerebellar_space <- NULL
-  if (is.null(space)) {
-    space <- c("suit", "MNI152NLin6AsymC", "MNI152NLin2009cSymC")
+  if (!is.null(from_opts)) {
+    if (!is.null(cerebellar_space)) {
+      cli::cli_abort(
+        c(
+          "Pass either {.arg cerebellar_space} or the deprecated
+           {.code cerebellar_opts$cerebellar_space}, not both.",
+          "i" = "{.code cerebellar_opts$cerebellar_space} was promoted to the
+                 argument {.arg cerebellar_space}."
+        ),
+        call = call
+      )
+    }
+    lifecycle::deprecate_warn(
+      "1.9.9.9188",
+      "create_wholebrain_from_volume(cerebellar_opts)",
+      "create_wholebrain_from_volume(cerebellar_space)",
+      details = "Only its `cerebellar_space` entry has moved."
+    )
+    cerebellar_space <- from_opts
   }
-  list(space = space, opts = cerebellar_opts)
+  list(
+    space = cerebellar_space %||% WHOLEBRAIN_CEREBELLAR_SPACES,
+    opts = cerebellar_opts
+  )
 }
 
 
@@ -870,6 +905,11 @@ SUB_PIPELINE_MANAGED_ARGS <- c(
   "min_coverage"
 )
 CORTICAL_ALLOWED_ARGS <- "views"
+WHOLEBRAIN_CEREBELLAR_SPACES <- c(
+  "suit",
+  "MNI152NLin6AsymC",
+  "MNI152NLin2009cSymC"
+)
 # nolint end
 
 #' Validate a named-list of extra arguments for a sub-pipeline
@@ -982,7 +1022,7 @@ validate_wholebrain_config <- function(
   config$min_vertices <- as.integer(min_vertices)
   config$cerebellar_space <- match.arg(
     cerebellar_space,
-    c("suit", "MNI152NLin6AsymC", "MNI152NLin2009cSymC")
+    WHOLEBRAIN_CEREBELLAR_SPACES
   )
   config$context <- validate_context_opts(context)
   config$anatomical_space <- anatomical_space

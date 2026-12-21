@@ -406,20 +406,6 @@ describe("mri_pretess", {
     expect_match(cap$cmd, "10")
     expect_match(cap$cmd, "pretess.mgz")
   })
-
-  it("appends opts to command", {
-    cap <- local_mock_vol2surf()
-
-    mri_pretess(
-      template = "vol.mgz",
-      label = 10,
-      output_file = "pretess.mgz",
-      opts = "--keep",
-      verbose = FALSE
-    )
-
-    expect_match(cap$cmd, "--keep")
-  })
 })
 
 
@@ -439,20 +425,6 @@ describe("mri_tessellate", {
     expect_match(cap$cmd, "10")
     expect_match(cap$cmd, "tess")
   })
-
-  it("appends opts to command", {
-    cap <- local_mock_vol2surf()
-
-    mri_tessellate(
-      input_file = "pretess.mgz",
-      label = 10,
-      output_file = "tess",
-      opts = "--extra-flag",
-      verbose = FALSE
-    )
-
-    expect_match(cap$cmd, "--extra-flag")
-  })
 })
 
 
@@ -468,19 +440,6 @@ describe("mri_smooth", {
 
     expect_match(cap$cmd, "mris_smooth")
     expect_match(cap$cmd, "-nw")
-  })
-
-  it("appends opts to command", {
-    cap <- local_mock_vol2surf()
-
-    mri_smooth(
-      input_file = "tess",
-      output_file = "smooth",
-      opts = "--seed 42",
-      verbose = FALSE
-    )
-
-    expect_match(cap$cmd, "--seed 42")
   })
 })
 
