@@ -10,7 +10,7 @@ file must be in fsaverage5 space (10,242 vertices per hemisphere).
 ``` r
 create_cortical_from_cifti(
   cifti_file,
-  hemisphere = c("rh", "lh"),
+  hemisphere = c("lh", "rh"),
   views = cortical_views(),
   verbose = get_verbose(),
   ...,
