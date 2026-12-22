@@ -445,3 +445,25 @@ describe("create_cortical_from_neuromaps", {
     expect_true(.cap$pipeline_called)
   })
 })
+
+
+describe("create_cortical_from_neuromaps hemisphere default", {
+  it("defaults to lh before rh", {
+    .cap$hemi <- NULL
+    local_mocked_bindings(
+      run_neuromaps_creation = function(..., hemisphere) {
+        .cap$hemi <- hemisphere
+        NULL
+      }
+    )
+
+    create_cortical_from_neuromaps(
+      source = "test",
+      desc = "testdesc",
+      atlas_name = "test_neuromaps",
+      verbose = FALSE
+    )
+
+    expect_identical(.cap$hemi, c("lh", "rh"))
+  })
+})

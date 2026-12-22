@@ -1318,3 +1318,48 @@ describe("cortical_read_data signature covers its inputs", {
     )
   })
 })
+
+
+describe("cortical creator hemisphere defaults", {
+  it("defaults create_cortical_from_gifti to lh before rh", {
+    .cap$hemi <- NULL
+    local_mocked_bindings(
+      run_cortical_creation = function(..., hemisphere) {
+        .cap$hemi <- hemisphere
+        NULL
+      }
+    )
+
+    local_test_workdir()
+    writeLines("mock", "lh.test.label.gii")
+
+    create_cortical_from_gifti(
+      gifti_files = "lh.test.label.gii",
+      atlas_name = "test_gifti",
+      verbose = FALSE
+    )
+
+    expect_identical(.cap$hemi, c("lh", "rh"))
+  })
+
+  it("defaults create_cortical_from_cifti to lh before rh", {
+    .cap$hemi <- NULL
+    local_mocked_bindings(
+      run_cortical_creation = function(..., hemisphere) {
+        .cap$hemi <- hemisphere
+        NULL
+      }
+    )
+
+    local_test_workdir()
+    writeLines("mock", "test.dlabel.nii")
+
+    create_cortical_from_cifti(
+      cifti_file = "test.dlabel.nii",
+      atlas_name = "test_cifti",
+      verbose = FALSE
+    )
+
+    expect_identical(.cap$hemi, c("lh", "rh"))
+  })
+})

@@ -39,14 +39,6 @@
       v Reading annotation files [<time>]
       
       i Projecting mesh to 2D polygons
-      i Projecting "rh" "lateral"
-      i Projecting mesh to 2D polygons
-      i Projecting "rh" "medial"
-      i Projecting mesh to 2D polygons
-      i Projecting "rh" "superior"
-      i Projecting mesh to 2D polygons
-      i Projecting "rh" "inferior"
-      i Projecting mesh to 2D polygons
       i Projecting "lh" "lateral"
       i Projecting mesh to 2D polygons
       i Projecting "lh" "medial"
@@ -54,6 +46,14 @@
       i Projecting "lh" "superior"
       i Projecting mesh to 2D polygons
       i Projecting "lh" "inferior"
+      i Projecting mesh to 2D polygons
+      i Projecting "rh" "lateral"
+      i Projecting mesh to 2D polygons
+      i Projecting "rh" "medial"
+      i Projecting mesh to 2D polygons
+      i Projecting "rh" "superior"
+      i Projecting mesh to 2D polygons
+      i Projecting "rh" "inferior"
       i Projecting mesh to 2D polygons
       v Projecting mesh to 2D polygons [<time>]
       
