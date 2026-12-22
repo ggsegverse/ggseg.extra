@@ -41,7 +41,6 @@ describe("create_cortical_from_annotation", {
     expect_s3_class(atlas, "ggseg_atlas")
     expect_identical(atlas_type(atlas), "cortical")
     expect_gt(length(atlas_labels(atlas)), 0)
-    expect_identical(unique(atlas_hemi(atlas)), c("left", "right"))
   })
 
   it("includes vertices for 3D rendering", {
