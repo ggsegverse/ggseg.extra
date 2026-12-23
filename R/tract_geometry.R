@@ -807,3 +807,13 @@ resolve_tract_coord_space <- function(
   }
   coords_are_voxels
 }
+
+#' Cross product of two 3D vectors
+#' @noRd
+cross_product <- function(a, b) {
+  c(
+    a[2] * b[3] - a[3] * b[2],
+    a[3] * b[1] - a[1] * b[3],
+    a[1] * b[2] - a[2] * b[1]
+  )
+}

@@ -26,7 +26,7 @@
 #'   `method = "arc"`. Required for that method, ignored by the others.
 #' @param exclude Optional regex. Matching labels are left alone. Only one of
 #'   `pattern` or `exclude` may be given.
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
+#' @template deprecated_labels_pattern
 #'
 #' @details
 #' # Choosing a method
@@ -230,7 +230,7 @@ atlas_smooth <- function(
 #'   that takes the atlas and returns one. Pass `context_pattern`, without
 #'   calling it, to select the atlas's context.
 #' @param exclude Optional regex. Matching labels are left alone.
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
+#' @template deprecated_labels_pattern
 #' @param close_gaps Whether to hand back the slivers the operations open
 #'   between neighbouring regions. See [atlas_smooth()].
 #'
@@ -323,7 +323,7 @@ atlas_polish <- function(
 #'   a regular expression, or a function that takes the atlas and returns
 #'   one. Pass `context_pattern`, without calling it, to select the atlas's
 #'   context. Give at most one.
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
+#' @template deprecated_labels_pattern
 #'
 #' @return The `ggseg_atlas`, in the representation it arrived in.
 #' @family atlas geometry
@@ -452,7 +452,7 @@ count_vertices <- function(atlas) {
 #'   a regular expression, or a function that takes the atlas and returns
 #'   one. Pass `context_pattern`, without calling it, to select the atlas's
 #'   context. Give at most one.
-#' @param labels `r lifecycle::badge("deprecated")` Renamed to `pattern`.
+#' @template deprecated_labels_pattern
 #' @param close_gaps Whether to hand back any sliver the simplification
 #'   opens between neighbouring regions. Simplification is topology-aware,
 #'   so on geometry straight out of a pipeline, whose neighbours share their
