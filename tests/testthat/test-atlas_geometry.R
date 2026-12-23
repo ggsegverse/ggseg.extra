@@ -1938,6 +1938,48 @@ describe("the labels/pattern rename", {
     expect_identical(old, new)
   }
 
+  it("blames the caller, not the package", {
+    atlas <- two_region_atlas()
+    seen <- new.env(parent = emptyenv())
+    seen$msg <- character()
+    withCallingHandlers(
+      atlas_simplify(atlas, keep = 0.3, labels = "region_a"),
+      lifecycle_warning_deprecated = function(w) {
+        seen$msg <- c(seen$msg, rlang::cnd_message(w, inherit = TRUE))
+        invokeRestart("muffleWarning")
+      }
+    )
+
+    expect_length(seen$msg, 1L)
+    expect_false(grepl("report the issue", seen$msg, fixed = TRUE))
+  })
+
+  it("treats an explicit NULL as not supplied", {
+    atlas <- two_region_atlas()
+    expect_no_warning(
+      null_labels <- atlas_simplify(atlas, keep = 0.3, labels = NULL),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(null_labels, atlas_simplify(atlas, keep = 0.3))
+  })
+
+  it("accepts pattern alongside an explicit NULL labels", {
+    atlas <- two_region_atlas()
+    expect_no_warning(
+      both <- atlas_simplify(
+        atlas,
+        keep = 0.3,
+        pattern = "region_a",
+        labels = NULL
+      ),
+      class = "lifecycle_warning_deprecated"
+    )
+    expect_identical(
+      both,
+      atlas_simplify(atlas, keep = 0.3, pattern = "region_a")
+    )
+  })
+
   it("atlas_simplify() takes the old `labels` spelling", {
     atlas <- two_region_atlas()
     expect_renamed(
