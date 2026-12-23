@@ -201,7 +201,7 @@ tract_tube_mesh <- function(
     density_radius_range
   )
 
-  generate_tube_mesh(
+  ggseg3d::generate_tube_mesh(
     centerline = centerline,
     radius = radius,
     segments = tube_segments

@@ -47,91 +47,6 @@ make_test_tract_atlas_geom <- function() {
   )
 }
 
-describe("generate_tube_mesh", {
-  it("creates valid mesh from centerline", {
-    centerline <- matrix(
-      c(
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        2,
-        0.5,
-        0,
-        3,
-        1,
-        0,
-        4,
-        1,
-        0.5
-      ),
-      ncol = 3,
-      byrow = TRUE
-    )
-    colnames(centerline) <- c("x", "y", "z")
-
-    mesh <- generate_tube_mesh(centerline, radius = 0.5, segments = 8)
-
-    expect_type(mesh, "list")
-    expect_true(all(c("vertices", "faces") %in% names(mesh)))
-    expect_gt(nrow(mesh$vertices), 0)
-    expect_gt(nrow(mesh$faces), 0)
-  })
-
-  it("creates correct number of vertices", {
-    n_points <- 10
-    segments <- 8
-    centerline <- matrix(
-      c(seq_len(n_points), rep(0, n_points * 2)),
-      ncol = 3
-    )
-    colnames(centerline) <- c("x", "y", "z")
-
-    mesh <- generate_tube_mesh(centerline, radius = 1, segments = segments)
-
-    expected_vertices <- as.integer(n_points * segments)
-    expect_identical(nrow(mesh$vertices), expected_vertices)
-  })
-
-  it("creates correct number of faces", {
-    n_points <- 10
-    segments <- 8
-    centerline <- matrix(
-      c(seq_len(n_points), rep(0, n_points * 2)),
-      ncol = 3
-    )
-    colnames(centerline) <- c("x", "y", "z")
-
-    mesh <- generate_tube_mesh(centerline, radius = 1, segments = segments)
-
-    expected_faces <- as.integer((n_points - 1) * segments * 2)
-    expect_identical(nrow(mesh$faces), expected_faces)
-  })
-
-  it("respects radius parameter", {
-    centerline <- matrix(c(0, 0, 0, 10, 0, 0), ncol = 3, byrow = TRUE)
-    colnames(centerline) <- c("x", "y", "z")
-
-    mesh_small <- generate_tube_mesh(centerline, radius = 0.1, segments = 8)
-    mesh_large <- generate_tube_mesh(centerline, radius = 1.0, segments = 8)
-
-    small_range <- max(mesh_small$vertices$y) - min(mesh_small$vertices$y)
-    large_range <- max(mesh_large$vertices$y) - min(mesh_large$vertices$y)
-
-    expect_gt(large_range, small_range * 5)
-  })
-
-  it("errors with too few points", {
-    centerline <- matrix(c(0, 0, 0), ncol = 3)
-    colnames(centerline) <- c("x", "y", "z")
-
-    expect_error(generate_tube_mesh(centerline), "at least 2 rows")
-  })
-})
-
-
 describe("extract_centerline", {
   it("returns input for single streamline", {
     streamline <- matrix(c(1:10, rep(0, 20)), ncol = 3)
@@ -171,56 +86,6 @@ describe("extract_centerline", {
 
     result <- extract_centerline(NULL)
     expect_null(result)
-  })
-})
-
-
-describe("compute_parallel_transport_frames", {
-  it("returns orthonormal frames", {
-    curve <- matrix(
-      c(
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        2,
-        0.5,
-        0,
-        3,
-        1,
-        0
-      ),
-      ncol = 3,
-      byrow = TRUE
-    )
-
-    frames <- compute_parallel_transport_frames(curve)
-
-    expect_true(all(c("tangents", "normals", "binormals") %in% names(frames)))
-    expect_identical(nrow(frames$tangents), nrow(curve))
-    expect_identical(nrow(frames$normals), nrow(curve))
-    expect_identical(nrow(frames$binormals), nrow(curve))
-
-    for (i in seq_len(nrow(curve))) {
-      t <- frames$tangents[i, ]
-      n <- frames$normals[i, ]
-      b <- frames$binormals[i, ]
-
-      expect_identical(sqrt(sum(n^2)), 1, tolerance = 1e-6)
-      expect_identical(sqrt(sum(b^2)), 1, tolerance = 1e-6)
-      expect_identical(sum(n * b), 0, tolerance = 1e-6)
-    }
-  })
-
-  it("does not produce NaN frames when the first segment is degenerate", {
-    curve <- rbind(c(0, 0, 0), c(0, 0, 0), c(1, 0, 0), c(2, 0, 0))
-
-    frames <- compute_parallel_transport_frames(curve)
-
-    expect_false(any(is.nan(frames$normals)))
-    expect_false(any(is.nan(frames$binormals)))
   })
 })
 
@@ -279,39 +144,6 @@ describe("cross_product", {
     result2 <- cross_product(b, a)
 
     expect_identical(result1, -result2)
-  })
-})
-
-
-describe("rotate_vector", {
-  it("rotates vector 90 degrees around z-axis", {
-    v <- c(1, 0, 0)
-    axis <- c(0, 0, 1)
-    angle <- pi / 2
-
-    result <- rotate_vector(v, axis, angle)
-
-    expect_identical(result[1], 0, tolerance = 1e-6)
-    expect_identical(result[2], 1, tolerance = 1e-6)
-    expect_identical(result[3], 0, tolerance = 1e-6)
-  })
-
-  it("does not change vector when angle is 0", {
-    v <- c(1, 2, 3)
-    axis <- c(0, 0, 1)
-
-    result <- rotate_vector(v, axis, 0)
-
-    expect_identical(result, v, tolerance = 1e-6)
-  })
-
-  it("returns original vector when rotating around itself", {
-    v <- c(0, 0, 1)
-    axis <- c(0, 0, 1)
-
-    result <- rotate_vector(v, axis, pi / 4)
-
-    expect_identical(result, v, tolerance = 1e-6)
   })
 })
 
@@ -639,30 +471,6 @@ describe("resample_streamline", {
     result <- resample_streamline(streamline, 5)
     expect_identical(nrow(result), 5L)
     expect_identical(as.numeric(result[5, 1]), 5, tolerance = 1e-6)
-  })
-})
-
-
-describe("generate_tube_mesh", {
-  it("errors with wrong radius length", {
-    centerline <- matrix(c(0, 0, 0, 1, 0, 0, 2, 0, 0), ncol = 3, byrow = TRUE)
-    colnames(centerline) <- c("x", "y", "z")
-    expect_error(
-      generate_tube_mesh(centerline, radius = c(1, 2)),
-      "radius must be length 1 or 3"
-    )
-  })
-
-  it("accepts per-point radius vector", {
-    centerline <- matrix(c(0, 0, 0, 1, 0, 0, 2, 0, 0), ncol = 3, byrow = TRUE)
-    colnames(centerline) <- c("x", "y", "z")
-    mesh <- generate_tube_mesh(
-      centerline,
-      radius = c(0.5, 1.0, 0.5),
-      segments = 4
-    )
-    expect_identical(nrow(mesh$vertices), 3L * 4L)
-    expect_identical(nrow(mesh$faces), 2L * 4L * 2L)
   })
 })
 
