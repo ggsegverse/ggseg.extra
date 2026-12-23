@@ -8,7 +8,7 @@
 #' Handles all view-specific transformations internally.
 #'
 #' @param vol 3D array in RAS orientation
-#' @param view "axial", "coronal", or "sagittal"
+#' @template view_plane
 #' @param pos Slice position (x for sagittal, y for coronal, z for axial)
 #'
 #' @return 2D matrix ready for image() display
@@ -50,7 +50,7 @@ extract_slice_2d <- function(vol, view, pos, hemi = NULL) {
 #' a subset of slices.
 #'
 #' @param vol 3D array in RAS orientation
-#' @param view "axial", "coronal", or "sagittal"
+#' @template view_plane
 #' @param start First slice index (NULL for full projection)
 #' @param end Last slice index (NULL for full projection)
 #' @param fraction Share of the slab's slices a voxel must fill to be drawn.
@@ -129,7 +129,7 @@ volume_projection <- function(
 #' face each other when plotted side-by-side.
 #'
 #' @param slice 2D matrix
-#' @param view "axial", "coronal", or "sagittal"
+#' @template view_plane
 #' @param hemi Hemisphere for sagittal views: "left" or "right". Left sagittal
 #'   is flipped horizontally so left and right face each other when plotted.
 #'

@@ -15,9 +15,8 @@
 #'   prefix (e.g., `c("lh.aparc.annot", "rh.aparc.annot")`).
 #' @template atlas_name
 #' @template output_dir
-#' @param hemisphere Which hemispheres to include: "lh", "rh", or both.
-#' @param views Which views to include: "lateral", "medial",
-#'   "superior", "inferior".
+#' @template hemisphere_cortical
+#' @template views_cortical
 #' @template min_coverage
 #' @template cleanup
 #' @template verbose
@@ -184,9 +183,8 @@ create_cortical_from_labels <- function(
 #'   Hemisphere is detected from filename patterns (`lh.`, `rh.`, `.L.`, `.R.`).
 #' @template atlas_name
 #' @template output_dir
-#' @param hemisphere Which hemispheres to include: "lh", "rh", or both.
-#' @param views Which views to include: "lateral", "medial",
-#'   "superior", "inferior".
+#' @template hemisphere_cortical
+#' @template views_cortical
 #' @template min_coverage
 #' @template cleanup
 #' @template verbose
@@ -261,9 +259,8 @@ create_cortical_from_gifti <- function(
 #' @inheritParams read_cifti_annotation
 #' @template atlas_name
 #' @template output_dir
-#' @param hemisphere Which hemispheres to include: "lh", "rh", or both.
-#' @param views Which views to include: "lateral", "medial",
-#'   "superior", "inferior".
+#' @template hemisphere_cortical
+#' @template views_cortical
 #' @template min_coverage
 #' @template cleanup
 #' @template verbose
@@ -348,9 +345,8 @@ create_cortical_from_cifti <- function(
 #' @inheritParams read_neuromaps_annotation
 #' @template atlas_name
 #' @template output_dir
-#' @param hemisphere Which hemispheres to include: "lh", "rh", or both.
-#' @param views Which views to include: "lateral", "medial",
-#'   "superior", "inferior".
+#' @template hemisphere_cortical
+#' @template views_cortical
 #' @template min_coverage
 #' @template cleanup
 #' @template verbose
