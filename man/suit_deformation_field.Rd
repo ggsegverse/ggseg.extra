@@ -2,7 +2,7 @@
 % Please edit documentation in R/atlas_cerebellar.R
 \name{suit_deformation_field}
 \alias{suit_deformation_field}
-\title{Download SUIT deformation field for MNI-to-SUIT transforms}
+\title{Path to the cached SUIT deformation field}
 \usage{
 suit_deformation_field(
   template = c("MNI152NLin6AsymC", "MNI152NLin2009cSymC"),
@@ -13,18 +13,23 @@ suit_deformation_field(
 \item{template}{Which MNI template the source volume is in.
 Default \code{"MNI152NLin6AsymC"} (FreeSurfer/FSL).}
 
-\item{cache_dir}{Directory for caching downloaded files. Defaults to
-\code{tools::R_user_dir("ggseg.extra", "data")}.}
+\item{cache_dir}{Directory holding the cached files. Defaults to
+\code{tools::R_user_dir("ggseg.extra", "data")}, which honours the
+\code{R_USER_DATA_DIR} environment variable, so CI can restore a cache
+there and point at it without changing any call.}
 }
 \value{
-Path to the downloaded deformation field NIfTI file.
+Path to the cached deformation field NIfTI file.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Downloads the nonlinear deformation field needed to transform volumes
-from MNI152 space to SUIT cerebellar space. The files are cached in
-the user's data directory so they only need to be downloaded once.
+Returns the path to the nonlinear deformation field that transforms
+volumes from MNI152 space into SUIT cerebellar space.
+The file is never fetched here:
+it must already be in the cache,
+put there by \code{\link[=suit_fetch_deformation_field]{suit_fetch_deformation_field()}}.
+A rebuild with the asset cached therefore touches the network not at all.
 
 Two MNI templates are supported:
 \itemize{
@@ -38,4 +43,7 @@ Use this for FreeSurfer's Buckner cerebellar atlases.
 xfm <- suit_deformation_field()
 suit_vol <- transform_mni_to_suit(mni_volume, xfm)
 }
+}
+\seealso{
+\code{\link[=suit_fetch_deformation_field]{suit_fetch_deformation_field()}} to populate the cache.
 }
