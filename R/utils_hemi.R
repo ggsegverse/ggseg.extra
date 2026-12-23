@@ -139,7 +139,7 @@ lut_hemi <- function(lut_row, label_name, from_name = detect_hemi) {
 #' hemisphere to be read from the label's name. A lookup table without a
 #' `hemi` column passes untouched.
 #'
-#' @param lut A lookup table, or the path to a lookup table file.
+#' @template lut
 #' @noRd
 check_lut_hemi <- function(lut) {
   if (rlang::is_string(lut) && file.exists(lut)) {

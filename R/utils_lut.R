@@ -88,7 +88,7 @@ lut_is_context <- function(lut) {
 }
 
 #' Abort on a `context` value that is neither yes nor no
-#' @param lut A lookup table, or the path to a lookup table file.
+#' @template lut
 #' @noRd
 check_lut_context <- function(lut) {
   if (rlang::is_string(lut) && file.exists(lut)) {
@@ -108,7 +108,7 @@ check_lut_context <- function(lut) {
 #' finished atlas fails `assert_atlas_core()` on duplicate labels -- after the
 #' meshes and snapshots have been built, which is hours on a real atlas.
 #'
-#' @param lut A lookup table, or the path to a lookup table file.
+#' @template lut
 #' @noRd
 check_lut_label_collisions <- function(lut) {
   if (rlang::is_string(lut) && file.exists(lut)) {
