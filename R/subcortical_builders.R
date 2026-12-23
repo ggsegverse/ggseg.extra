@@ -170,7 +170,8 @@ resolve_renamed_views <- function(views, slabs, fn) {
     "slabs",
     "views",
     "1.9.9.9142",
-    call = rlang::caller_env()
+    call = rlang::caller_env(),
+    user_env = rlang::caller_env()
   )
 }
 
@@ -186,6 +187,8 @@ resolve_renamed_views <- function(views, slabs, fn) {
 #' @param when The version the rename happened in.
 #' @param call The frame to blame, so the error names the function the user
 #'   called rather than this helper.
+#' @param user_env The caller's frame, so the deprecation warning blames the
+#'   caller rather than this package.
 #' @noRd
 resolve_renamed_arg <- function(
   new,
@@ -194,9 +197,11 @@ resolve_renamed_arg <- function(
   from,
   to,
   when,
-  call = rlang::caller_env()
+  call = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
 ) {
-  if (!lifecycle::is_present(old)) {
+  force(user_env)
+  if (!lifecycle::is_present(old) || is.null(old)) {
     return(new)
   }
   if (!is.null(new)) {
@@ -209,9 +214,10 @@ resolve_renamed_arg <- function(
     )
   }
   lifecycle::deprecate_warn(
-    when,
-    paste0(fn, "(", from, ")"),
-    paste0(fn, "(", to, ")")
+    when = when,
+    what = paste0(fn, "(", from, ")"),
+    with = paste0(fn, "(", to, ")"),
+    user_env = user_env
   )
   old
 }
