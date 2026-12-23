@@ -174,6 +174,33 @@ describe("tract_read_input file path branch", {
 })
 
 
+describe("tract_tube_mesh", {
+  it("builds a tube from ggseg3d with the requested segment count", {
+    streamlines <- lapply(1:5, function(k) {
+      t <- seq(0, 4, length.out = 12)
+      cbind(t, sin(t) + k / 100, 0)
+    })
+
+    mesh <- tract_tube_mesh(
+      streamlines = streamlines,
+      centerline_method = "mean",
+      n_points = 12,
+      tube_radius = 2,
+      tube_segments = 6,
+      density_radius_range = c(0.2, 1.0)
+    )
+
+    expect_identical(nrow(mesh$vertices), 12L * 6L)
+    expect_identical(nrow(mesh$faces), (12L - 1L) * 6L * 2L)
+    expect_equal(
+      max(abs(mesh$vertices$z)),
+      2,
+      tolerance = 1e-6
+    )
+  })
+})
+
+
 describe("tract_create_meshes", {
   it("creates meshes and filters out NULL results", {
     .cap$call_count <- 0L
@@ -181,11 +208,7 @@ describe("tract_create_meshes", {
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
       furrr_options = function(...) list(),
-      extract_centerline = function(streamlines, ...) {
-        matrix(1:9, ncol = 3, dimnames = list(NULL, c("x", "y", "z")))
-      },
-      resolve_tube_radius = function(...) rep(1, 3),
-      generate_tube_mesh = function(...) {
+      tract_tube_mesh = function(...) {
         .cap$call_count <- .cap$call_count + 1L
         if (.cap$call_count == 1L) {
           list(
@@ -250,11 +273,7 @@ describe("tract_create_meshes", {
       progressor = function(...) function(...) NULL,
       future_map2 = mock_future_map2,
       furrr_options = function(...) list(),
-      extract_centerline = function(streamlines, ...) {
-        matrix(1:6, ncol = 3, dimnames = list(NULL, c("x", "y", "z")))
-      },
-      resolve_tube_radius = function(...) rep(1, 2),
-      generate_tube_mesh = function(...) NULL
+      tract_tube_mesh = function(...) NULL
     )
 
     streamlines_data <- list(t1 = list(matrix(1:9, ncol = 3)))
