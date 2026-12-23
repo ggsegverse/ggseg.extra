@@ -1,5 +1,10 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9192
+
+- Deprecation warnings for renamed arguments no longer ask users to
+  report a bug, and an explicit `labels = NULL` counts as not supplied.
+
 ## ggseg.extra 1.9.9.9188
 
 - [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
