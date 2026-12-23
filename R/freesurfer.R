@@ -206,8 +206,7 @@ resolve_registration <- function(registration) {
 #' values the volume never held. `--regheader` is the other way of saying
 #' where the volume already sits, and so never accompanies `--reg`.
 #'
-#' @param registration One of `"mni152"`, `"header"`, or a path to a
-#'   register.dat or LTA file.
+#' @template registration_spec
 #' @param subject Subject whose surfaces the volume is sampled onto.
 #' @noRd
 resolve_vol2surf_registration <- function(registration, subject) {
@@ -243,8 +242,7 @@ resolve_vol2surf_registration <- function(registration, subject) {
 #'
 #' `mri_vol2surf` is unaffected and takes the matrix as it is.
 #'
-#' @param registration One of `"mni152"`, `"header"`, or a path to a
-#'   register.dat or LTA file.
+#' @template registration_spec
 #' @param mov,targ The volumes this call registers between, which are what
 #'   give the LTA its geometry.
 #' @param envir Frame whose exit removes the LTA, so a temporary file does
@@ -274,8 +272,7 @@ vol2vol_registration <- function(
 #' FreeSurfer tool failed and raises a classed condition. This states the
 #' flag spelling once for that caller.
 #'
-#' @param registration One of `"mni152"`, `"header"`, or a path to a
-#'   register.dat or LTA file.
+#' @template registration_spec
 #' @param mov,targ The volumes this call registers between.
 #' @param envir Frame whose exit removes a converted LTA.
 #' @noRd
