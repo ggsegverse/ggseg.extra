@@ -1130,7 +1130,120 @@ build_contour_sf <- function(
 
   conts$label <- strip_view_prefix(conts$filenm, conts$view)
 
-  arrange_contour_sf(conts, context_labels)
+  sf_data <- arrange_contour_sf(conts, context_labels)
+  warn_if_parcel_spans_context(sf_data, context_labels)
+  sf_data
+}
+
+
+#' Share of a view's backdrop a single parcel piece may span
+#'
+#' Calibrated against the 35 shipped volumetric atlases: the largest
+#' legitimate piece spans 0.21 of its view's backdrop box (miccai's
+#' `Right_Cerebellum_Exterior`), while the four atlases whose backdrop
+#' leaked into a parcel span 0.54 to 1.00.
+#' @noRd
+silhouette_span_limit <- 0.35
+
+
+#' Warn when a parcel piece spans most of the view's backdrop
+#'
+#' A lookup table that cannot name a region also cannot declare the
+#' cortical-mask index as context, so that index is auto-named and
+#' snapshotted as an ordinary parcel. The hemisphere silhouette then
+#' travels inside some structure's multipolygon and renders in that
+#' structure's data colour. Nothing downstream can tell it apart -- by the
+#' structural rule it is a parcel -- so it is caught here, where the
+#' finished per-view contours and the backdrop are both in hand.
+#'
+#' Compared by bounding box rather than area: a leaked silhouette is
+#' recognisable by spanning the backdrop's extent, which separates it from
+#' a merely large structure far better than area does (cerebellar cortex
+#' covers 0.72 of its backdrop's area but only 0.19 of its box), and a
+#' box survives the simplification and smoothing that follow.
+#'
+#' Assumes a backdrop that encloses the parcels, which is what
+#' [build_contour_sf()]'s callers -- the volumetric pipelines -- draw. A
+#' surface atlas's backdrop is an unlabelled medial wall that encloses
+#' nothing, and the ratio means nothing against it.
+#' @noRd
+warn_if_parcel_spans_context <- function(
+  sf_data,
+  context_labels = character()
+) {
+  is_ctx <- is_cortex_outline(sf_data$label) | sf_data$label %in% context_labels
+  if (!any(is_ctx) || all(is_ctx)) {
+    return(invisible(NULL))
+  }
+
+  backdrop <- contour_part_bounds(sf_data[is_ctx, , drop = FALSE])
+  extent <- vapply(
+    split(backdrop, backdrop$view),
+    function(d) {
+      (max(d$xmax) - min(d$xmin)) * (max(d$ymax) - min(d$ymin))
+    },
+    numeric(1)
+  )
+
+  parts <- contour_part_bounds(sf_data[!is_ctx, , drop = FALSE])
+  parts$ratio <- (parts$xmax - parts$xmin) *
+    (parts$ymax - parts$ymin) /
+    extent[parts$view]
+
+  over <- parts[!is.na(parts$ratio) & parts$ratio > silhouette_span_limit, ]
+  if (nrow(over) == 0L) {
+    return(invisible(NULL))
+  }
+
+  over <- over[order(-over$ratio), , drop = FALSE]
+  over <- over[!duplicated(over$label), , drop = FALSE]
+  # nolint start: object_usage_linter.
+  offenders <- sprintf(
+    "%s (%s, %s of the backdrop)",
+    over$label,
+    over$view,
+    format(round(over$ratio, 2), nsmall = 2)
+  )
+  # nolint end
+
+  cli::cli_warn(
+    c(
+      "{nrow(over)} parcel{?s} span{?s/} more than
+      {round(silhouette_span_limit * 100)}% of the backdrop outline.",
+      "x" = "{.val {offenders}}",
+      "i" = "A lookup table that cannot name the cortical-mask index also
+      cannot mark it as context, so the hemisphere silhouette is auto-named
+      and drawn as a parcel in a data colour.",
+      "i" = "Check that {.arg input_lut} names every index in the volume and
+      marks the mask index with {.code context = TRUE}."
+    ),
+    class = "ggseg_parcel_spans_context",
+    wrap = TRUE
+  )
+
+  invisible(NULL)
+}
+
+
+#' Bounding box of every disjoint piece of every contour
+#' @noRd
+#' @importFrom sf st_coordinates
+contour_part_bounds <- function(sf_data) {
+  per_row <- lapply(sf_data$geometry, function(g) {
+    co <- sf::st_coordinates(g)
+    part <- co[, "L2"]
+    data.frame(
+      xmin = tapply(co[, "X"], part, min),
+      xmax = tapply(co[, "X"], part, max),
+      ymin = tapply(co[, "Y"], part, min),
+      ymax = tapply(co[, "Y"], part, max)
+    )
+  })
+  bounds <- do.call(rbind, per_row)
+  n_parts <- vapply(per_row, nrow, integer(1))
+  bounds$label <- rep(sf_data$label, n_parts)
+  bounds$view <- rep(sf_data$view, n_parts)
+  bounds
 }
 
 

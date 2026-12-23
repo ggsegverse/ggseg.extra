@@ -2029,3 +2029,71 @@ describe("the labels/pattern rename", {
     }
   })
 })
+
+describe("warn_if_parcel_spans_context", {
+  rect <- function(x0, x1, y0, y1) {
+    sf::st_polygon(list(matrix(
+      c(x0, y0, x1, y0, x1, y1, x0, y1, x0, y0),
+      ncol = 2,
+      byrow = TRUE
+    )))
+  }
+
+  contour_fixture <- function(parcel) {
+    contours <- sf::st_sf(
+      filenm = c("axial_1_cortex", "axial_1_Amygdala_r"),
+      geometry = sf::st_sfc(
+        sf::st_multipolygon(list(rect(0, 100, 0, 100))),
+        parcel
+      )
+    )
+    file <- withr::local_tempfile(
+      fileext = ".rda",
+      .local_envir = parent.frame()
+    )
+    save_contours_fixture(file, contours = contours)
+    file
+  }
+
+  slabs <- data.frame(
+    name = "axial_1",
+    type = "axial",
+    start = 85,
+    end = 95,
+    stringsAsFactors = FALSE
+  )
+
+  mock_loader <- function() {
+    local_mocked_bindings(
+      make_multipolygon = function(f) {
+        env <- new.env()
+        load(f, envir = env)
+        env$contours
+      },
+      layout_volumetric_views = function(df) df,
+      .env = parent.frame()
+    )
+  }
+
+  it("warns when a parcel piece spans most of the backdrop", {
+    leaked <- sf::st_multipolygon(list(
+      rect(40, 55, 40, 55),
+      rect(1, 50, 1, 99)
+    ))
+    file <- contour_fixture(leaked)
+    mock_loader()
+
+    expect_warning(
+      build_contour_sf(file, slabs),
+      class = "ggseg_parcel_spans_context"
+    )
+  })
+
+  it("stays silent for a structure that is merely large", {
+    big <- sf::st_multipolygon(list(rect(20, 60, 20, 50)))
+    file <- contour_fixture(big)
+    mock_loader()
+
+    expect_no_warning(build_contour_sf(file, slabs))
+  })
+})
