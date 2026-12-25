@@ -118,6 +118,26 @@ describe("use_atlas_github_actions", {
 
 
 describe("atlas workflow templates", {
+  it("never run on the template repo that ships them", {
+    # ggseg-atlas-template carries the same callers so a repo created with
+    # "Use this template" has CI from the start; on the template itself the
+    # placeholders make every job fail, so each caller opts out there.
+    for (nm in ggseg_atlas_github_actions()) {
+      path <- system.file(
+        "templates",
+        "workflows",
+        paste0(nm, ".yaml"),
+        package = "ggseg.extra"
+      )
+      expect_match(
+        paste(readLines(path), collapse = "\n"),
+        "if: github.repository != 'ggsegverse/ggseg-atlas-template'",
+        fixed = TRUE,
+        info = nm
+      )
+    }
+  })
+
   it("point dependency resolution at the r-universe", {
     # ggseg's DESCRIPTION floor names a ggseg.formats newer than CRAN's, so a
     # workflow that resolves against CRAN alone fails before the check runs.

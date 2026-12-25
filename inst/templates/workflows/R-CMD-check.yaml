@@ -11,6 +11,9 @@ permissions: read-all
 
 jobs:
   R-CMD-check:
+    # The template repo ships these callers too; they only make sense in a
+    # package created from it.
+    if: github.repository != 'ggsegverse/ggseg-atlas-template'
     uses: ggsegverse/.github/.github/workflows/R-CMD-check.yaml@main
     with:
       # An atlas package's dependencies include ggseg, whose DESCRIPTION floor

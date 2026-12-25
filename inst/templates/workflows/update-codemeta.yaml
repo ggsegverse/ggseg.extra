@@ -14,5 +14,8 @@ permissions:
 
 jobs:
   update-codemeta:
+    # The template repo ships these callers too; they only make sense in a
+    # package created from it.
+    if: github.repository != 'ggsegverse/ggseg-atlas-template'
     uses: ggsegverse/.github/.github/workflows/update-codemeta.yaml@main
     secrets: inherit

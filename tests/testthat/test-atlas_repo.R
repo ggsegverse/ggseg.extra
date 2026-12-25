@@ -92,6 +92,29 @@ describe("setup_atlas_repo", {
 })
 
 
+describe("copy_template_files", {
+  it("leaves the template's own README.md and .github behind", {
+    template_dir <- withr::local_tempdir()
+    writeLines("about the template", file.path(template_dir, "README.md"))
+    writeLines("# PKGNAME", file.path(template_dir, "README.qmd"))
+    dir.create(
+      file.path(template_dir, ".github", "workflows"),
+      recursive = TRUE
+    )
+    writeLines(
+      "on: push",
+      file.path(template_dir, ".github", "workflows", "x.yaml")
+    )
+    pkg <- withr::local_tempdir()
+
+    copy_template_files(pkg, template_dir)
+
+    expect_true(file.exists(file.path(pkg, "README.qmd")))
+    expect_false(file.exists(file.path(pkg, "README.md")))
+    expect_false(dir.exists(file.path(pkg, ".github")))
+  })
+})
+
 describe("atlas_name_from_path", {
   it("strips the ggseg prefix from a ggsegXxx directory", {
     expect_identical(atlas_name_from_path("/x/ggsegSchaefer", NULL), "schaefer")
