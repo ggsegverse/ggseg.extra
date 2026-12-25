@@ -482,8 +482,10 @@ copy_template_files <- function(path, template_dir) {
     all.files = TRUE,
     no.. = TRUE
   )
-  # .github/ is the template's own infrastructure, not an atlas's.
-  files <- files[!grepl("^\\.git(/|$)|^\\.github(/|$)", files)]
+  # .github/ and README.md are the template's own infrastructure and
+  # documentation, not an atlas's; a package renders its README from
+  # README.qmd.
+  files <- files[!grepl("^\\.git(/|$)|^\\.github(/|$)|^README\\.md$", files)]
 
   for (f in files) {
     src <- as.character(fs::path(template_dir, f))
