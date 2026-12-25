@@ -208,7 +208,7 @@ progressr::handlers(global = TRUE)
 
 # ATLASNAME <- set_atlas_core(
 #   ATLASNAME,
-#   atlas_core(ATLASNAME) |>
+#   ggseg.formats::atlas_core(ATLASNAME) |>
 #     mutate(
 #       region = gsub("_L$|_R$|_lh$|_rh$", "", region),
 #       region = if_else(
