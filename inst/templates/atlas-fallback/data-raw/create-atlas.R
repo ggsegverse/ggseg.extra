@@ -6,7 +6,6 @@
 library(ggseg.extra)
 library(dplyr)
 
-future::plan(future::sequential)
 progressr::handlers("cli")
 progressr::handlers(global = TRUE)
 
@@ -82,7 +81,8 @@ progressr::handlers(global = TRUE)
 # Uncomment this section for parcellations available via neuromaps.
 # `source` and `desc` identify the annotation; see the neuromapr package for
 # the available combinations. Continuous brain maps are discretised into
-# `breaks` quantile bins, each becoming a plottable region.
+# quantile bins, each becoming a plottable region; `breaks` takes a bin
+# count, the bin edges, or a function returning them.
 
 # ATLASNAME <- create_cortical_from_neuromaps(
 #   source = "ATLASNAME",
@@ -173,31 +173,51 @@ progressr::handlers(global = TRUE)
 # )
 
 # =============================================================================
-# SMOOTH AND SIMPLIFY (optional)
+# SMOOTH AND SIMPLIFY
 # =============================================================================
-# The pipelines return raw, unsmoothed polygons. Tidying them is a separate
-# post-processing step in two parts: atlas_simplify() drops vertices and
-# atlas_smooth() rounds off what is left, so you can tune either without
-# re-running the pipeline. `exclude = "cortex_"` keeps the brain outline
-# crisp.
+# The pipelines return raw, unsmoothed polygons. Skipping this step ships an
+# atlas several times over its vertex budget, so it is a step with a tunable
+# `keep`, not one to leave out.
+#
+# atlas_polish() simplifies and rounds in one call, and owns the order the two
+# belong in. The context silhouette and the structures want different budgets,
+# so each gets its own call: loose on the backdrop, tight on the structures.
+#
+# Pass context_pattern without calling it. Each atlas type spells its backdrop
+# differently -- `lh_cortex`/`rh_cortex`, `cortex`, `cortex_`, `cerebellum` --
+# and a literal that matches nothing is simplified away in silence.
+#
+# `keep` is a dial, not a guarantee: simplification will not take a ring below
+# the vertices that hold its shape, so an atlas of many small rings lands above
+# what was asked. Ask for what you want, then check what you got with
+# count_vertices().
 
 # ATLASNAME <- ATLASNAME |>
-#   atlas_simplify(keep = 0.2, exclude = "cortex_") |>
-#   atlas_smooth(exclude = "cortex_")
+#   atlas_polish(keep = 0.4, pattern = context_pattern) |>
+#   atlas_polish(keep = 0.1, exclude = context_pattern)
+
+# Use the separate steps when a build needs to interleave them differently.
+#
+# ATLASNAME <- ATLASNAME |>
+#   atlas_simplify(keep = 0.2, exclude = context_pattern) |>
+#   atlas_smooth(exclude = context_pattern)
 
 # =============================================================================
 # CLEAN UP REGION NAMES (optional)
 # =============================================================================
 
-# ATLASNAME$core <- ATLASNAME$core |>
-#   mutate(
-#     region = gsub("_L$|_R$|_lh$|_rh$", "", region),
-#     region = if_else(
-#       grepl("unknown|wall|\\?|corpus.callosum", region, ignore.case = TRUE),
-#       NA_character_,
-#       region
+# ATLASNAME <- set_atlas_core(
+#   ATLASNAME,
+#   atlas_core(ATLASNAME) |>
+#     mutate(
+#       region = gsub("_L$|_R$|_lh$|_rh$", "", region),
+#       region = if_else(
+#         grepl("unknown|wall|\\?|corpus.callosum", region, ignore.case = TRUE),
+#         NA_character_,
+#         region
+#       )
 #     )
-#   )
+# )
 
 # =============================================================================
 # VERIFY
