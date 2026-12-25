@@ -1443,6 +1443,36 @@ describe("close_gaps", {
     )
   })
 
+  it("repairs a row that simplification left as a geometry collection", {
+    square <- function(x0, y0, x1 = x0 + 1, y1 = y0 + 1) {
+      sf::st_polygon(list(rbind(
+        c(x0, y0), c(x1, y0), c(x1, y1), c(x0, y1), c(x0, y0)
+      )))
+    }
+    cells <- expand.grid(x = 0:2, y = 0:2)
+    before <- sf::st_sf(
+      label = paste0("r", seq_len(nrow(cells))),
+      view = "v1",
+      geometry = sf::st_sfc(Map(square, cells$x, cells$y))
+    )
+    centre <- which(cells$x == 1 & cells$y == 1)
+    shaved <- sf::st_geometrycollection(list(
+      square(1, 1, x1 = 1.9),
+      sf::st_linestring(rbind(c(1.9, 1), c(1.9, 2)))
+    ))
+    after <- before
+    sf::st_geometry(after)[centre] <- sf::st_sfc(shaved)
+
+    result <- close_coverage_gaps(after, before)
+
+    expect_equal(
+      as.numeric(sf::st_area(sf::st_union(sf::st_geometry(result)))),
+      9,
+      tolerance = 1e-9
+    )
+    expect_false(any(sf::st_is(sf::st_geometry(result), "GEOMETRYCOLLECTION")))
+  })
+
   it("ignores a backdrop that covers the parcellation", {
     atlas <- grid_atlas()
     geom <- ggseg.formats::atlas_geom(atlas)

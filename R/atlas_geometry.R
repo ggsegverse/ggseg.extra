@@ -1304,6 +1304,9 @@ close_coverage_gaps <- function(new_sf, old_sf, passes = 3L, selected = NULL) {
   if (length(parcels) < 2L) {
     return(new_sf)
   }
+  sf::st_geometry(new_sf)[parcels] <- polygonal_only(
+    sf::st_make_valid(sf::st_geometry(new_sf)[parcels])
+  )
   covered <- sf::st_union(
     sf::st_make_valid(sf::st_geometry(old_sf)[parcels])
   )
@@ -1403,6 +1406,25 @@ polygonal_parts <- function(geom) {
     }
   }
   sf::st_sfc(parts, crs = sf::st_crs(geom))
+}
+
+
+#' Each geometry reduced to its polygonal part, one for one
+#'
+#' Simplifying can leave a region as a GEOMETRYCOLLECTION whose extra members
+#' are degenerate lines and points. GEOS refuses the boundary of a collection
+#' and a MULTIPOLYGON cast of one fails, so the repair works on the polygons
+#' alone. A geometry with no polygon left becomes an empty MULTIPOLYGON.
+#' @noRd
+polygonal_only <- function(geom) {
+  reduced <- lapply(geom, function(g) {
+    parts <- polygons_within(g)
+    if (length(parts) == 0L) {
+      return(sf::st_multipolygon())
+    }
+    sf::st_cast(sf::st_union(sf::st_sfc(parts)), "MULTIPOLYGON")[[1L]]
+  })
+  sf::st_sfc(reduced, crs = sf::st_crs(geom))
 }
 
 
