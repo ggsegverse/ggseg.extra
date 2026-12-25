@@ -1171,17 +1171,16 @@ describe("transform_mni_to_suit", {
 
 
 describe("suit_deformation_field", {
-  it("errors without internet when not cached", {
-    local_mocked_bindings(can_reach_github = function() FALSE)
-
+  it("names the prefetch call when the asset is not cached", {
     tmp <- withr::local_tempdir()
-    expect_error(
+    expect_snapshot(
       suit_deformation_field(cache_dir = tmp),
-      "Cannot reach GitHub"
+      error = TRUE,
+      transform = function(x) sub("Expected at .*", "Expected at <path>.", x)
     )
   })
 
-  it("returns cached path without downloading", {
+  it("reaches no network at all when the asset is cached", {
     tmp <- withr::local_tempdir()
     cached <- as.character(fs::path(
       tmp,
@@ -1189,8 +1188,16 @@ describe("suit_deformation_field", {
     ))
     writeBin(raw(1e6 + 1), cached)
 
-    result <- suit_deformation_field(cache_dir = tmp)
-    expect_identical(result, cached)
+    local_mocked_bindings(
+      can_reach_github = function() stop("network reached"),
+      download_suit_xfm = function(...) stop("network reached")
+    )
+    local_mocked_bindings(
+      download.file = function(...) stop("network reached"),
+      .package = "utils"
+    )
+
+    expect_identical(suit_deformation_field(cache_dir = tmp), cached)
   })
 
   it("accepts both MNI template options", {
@@ -1198,6 +1205,148 @@ describe("suit_deformation_field", {
       suit_deformation_field(template = "invalid"),
       "arg.*should be one of"
     )
+  })
+})
+
+
+describe("suit_fetch_deformation_field", {
+  it("does not re-download an asset that is already cached", {
+    tmp <- withr::local_tempdir()
+    cached <- as.character(fs::path(
+      tmp,
+      "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+    ))
+    writeBin(raw(1e6 + 1), cached)
+    local_mocked_bindings(
+      download_suit_xfm = function(...) stop("downloaded anyway")
+    )
+
+    expect_message(
+      result <- suit_fetch_deformation_field(cache_dir = tmp),
+      "Already cached"
+    )
+    expect_identical(result, cached)
+  })
+
+  it("downloads into the cache when the asset is missing", {
+    tmp <- withr::local_tempdir()
+    requested <- NULL
+    local_mocked_bindings(
+      download_suit_xfm = function(filename, cached_path) {
+        requested <<- filename
+        cached_path
+      }
+    )
+
+    result <- suit_fetch_deformation_field(
+      template = "MNI152NLin2009cSymC",
+      cache_dir = tmp
+    )
+
+    expect_identical(
+      requested,
+      "tpl-SUIT_from-MNI152NLin2009cSymC_mode-image_xfm.nii"
+    )
+    expect_identical(result, as.character(fs::path(tmp, requested)))
+  })
+
+  it("re-downloads a cached asset when overwrite is TRUE", {
+    tmp <- withr::local_tempdir()
+    cached <- as.character(fs::path(
+      tmp,
+      "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+    ))
+    writeBin(raw(1e6 + 1), cached)
+    called <- FALSE
+    local_mocked_bindings(
+      download_suit_xfm = function(filename, cached_path) {
+        called <<- TRUE
+        cached_path
+      }
+    )
+
+    suit_fetch_deformation_field(cache_dir = tmp, overwrite = TRUE)
+    expect_true(called)
+  })
+})
+
+
+describe("validate_suit_xfm_checksum", {
+  it("accepts a file matching the recorded checksum", {
+    tmp <- withr::local_tempfile()
+    writeBin(as.raw(1:10), tmp)
+    local_mocked_bindings(
+      suit_xfm_md5 = function() {
+        c(MNI152NLin6AsymC = unname(tools::md5sum(tmp)))
+      }
+    )
+    expect_true(validate_suit_xfm_checksum(
+      tmp,
+      "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+    ))
+  })
+
+  it("aborts when the upstream file no longer matches the pin", {
+    tmp <- withr::local_tempfile()
+    writeBin(as.raw(1:10), tmp)
+    expect_error(
+      validate_suit_xfm_checksum(
+        tmp,
+        "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+      ),
+      "does not match its recorded checksum"
+    )
+  })
+})
+
+
+describe("download_suit_xfm checksum gate", {
+  it("leaves nothing cached when the checksum does not match", {
+    tmp <- withr::local_tempdir()
+    filename <- "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+    cached <- as.character(fs::path(tmp, filename))
+    local_mocked_bindings(
+      can_reach_github = function() TRUE,
+      validate_suit_xfm_download = function(...) invisible(TRUE)
+    )
+    local_mocked_bindings(
+      download.file = function(url, destfile, ...) {
+        writeBin(raw(2e6), destfile)
+        0L
+      },
+      .package = "utils"
+    )
+
+    expect_error(
+      download_suit_xfm(filename, cached),
+      "does not match its recorded checksum"
+    )
+    expect_false(file.exists(cached))
+    expect_identical(list.files(tmp), character(0))
+  })
+
+  it("pins the download URL to a fixed upstream commit", {
+    tmp <- withr::local_tempdir()
+    filename <- "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii"
+    seen <- NULL
+    local_mocked_bindings(
+      can_reach_github = function() TRUE,
+      validate_suit_xfm_download = function(...) invisible(TRUE),
+      validate_suit_xfm_checksum = function(...) invisible(TRUE)
+    )
+    local_mocked_bindings(
+      download.file = function(url, destfile, ...) {
+        seen <<- url
+        writeBin(raw(10), destfile)
+        0L
+      },
+      .package = "utils"
+    )
+
+    download_suit_xfm(filename, as.character(fs::path(tmp, filename)))
+
+    expect_match(seen, suit_xfm_commit(), fixed = TRUE)
+    expect_no_match(seen, "master", fixed = TRUE)
   })
 })
 
@@ -1290,7 +1439,10 @@ describe("download_suit_xfm", {
       RNifti::asNifti(array(0, dim = c(64, 64, 64))),
       valid_nii_path
     )
-    local_mocked_bindings(can_reach_github = function() TRUE)
+    local_mocked_bindings(
+      can_reach_github = function() TRUE,
+      validate_suit_xfm_checksum = function(...) invisible(TRUE)
+    )
     local_mocked_bindings(
       download.file = function(url, destfile, ...) {
         file.copy(valid_nii_path, destfile, overwrite = TRUE)
@@ -2398,8 +2550,9 @@ describe("suit_deformation_field default cache dir", {
   it("uses tools::R_user_dir when cache_dir is NULL", {
     tmp <- withr::local_tempdir()
     local_mocked_bindings(R_user_dir = function(...) tmp, .package = "tools")
-    local_mocked_bindings(
-      download_suit_xfm = function(filename, cached_path) cached_path
+    writeBin(
+      raw(1e6 + 1),
+      file.path(tmp, "tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii")
     )
     result <- suit_deformation_field(cache_dir = NULL)
     expect_match(result, "tpl-SUIT_from-MNI152NLin6AsymC")

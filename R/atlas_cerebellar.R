@@ -54,14 +54,17 @@ suit_3d_path <- function() {
   path
 }
 
-#' Download SUIT deformation field for MNI-to-SUIT transforms
+#' Path to the cached SUIT deformation field
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Downloads the nonlinear deformation field needed to transform volumes
-#' from MNI152 space to SUIT cerebellar space. The files are cached in
-#' the user's data directory so they only need to be downloaded once.
+#' Returns the path to the nonlinear deformation field that transforms
+#' volumes from MNI152 space into SUIT cerebellar space.
+#' The file is never fetched here:
+#' it must already be in the cache,
+#' put there by [suit_fetch_deformation_field()].
+#' A rebuild with the asset cached therefore touches the network not at all.
 #'
 #' Two MNI templates are supported:
 #' - `"MNI152NLin6AsymC"`: FSL MNI152 template (used by FreeSurfer).
@@ -70,10 +73,13 @@ suit_3d_path <- function() {
 #'
 #' @param template Which MNI template the source volume is in.
 #'   Default `"MNI152NLin6AsymC"` (FreeSurfer/FSL).
-#' @param cache_dir Directory for caching downloaded files. Defaults to
-#'   `tools::R_user_dir("ggseg.extra", "data")`.
+#' @param cache_dir Directory holding the cached files. Defaults to
+#'   `tools::R_user_dir("ggseg.extra", "data")`, which honours the
+#'   `R_USER_DATA_DIR` environment variable, so CI can restore a cache
+#'   there and point at it without changing any call.
 #'
-#' @return Path to the downloaded deformation field NIfTI file.
+#' @return Path to the cached deformation field NIfTI file.
+#' @seealso [suit_fetch_deformation_field()] to populate the cache.
 #' @export
 #'
 #' @examples
@@ -86,24 +92,61 @@ suit_deformation_field <- function(
   cache_dir = NULL
 ) {
   template <- match.arg(template)
+  cached_path <- suit_xfm_cache_path(template, cache_dir)
 
-  if (is.null(cache_dir)) {
-    cache_dir <- tools::R_user_dir("ggseg.extra", "data")
-  }
-  dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-
-  filename <- paste0(
-    "tpl-SUIT_from-",
-    template,
-    "_mode-image_xfm.nii"
-  )
-  cached_path <- as.character(fs::path(cache_dir, filename))
-
-  if (file.exists(cached_path)) {
-    return(cached_path)
+  if (!file.exists(cached_path)) {
+    cli::cli_abort(c(
+      "The SUIT deformation field for {.val {template}} is not cached.",
+      "i" = "Run {.run ggseg.extra::suit_fetch_deformation_field(template = \"{template}\")} once to fetch it.", # nolint: line_length_linter.
+      "i" = "Expected at {.path {cached_path}}."
+    ))
   }
 
-  download_suit_xfm(filename, cached_path)
+  cached_path
+}
+
+#' Download the SUIT deformation field into the cache
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' Fetches the nonlinear MNI152-to-SUIT deformation field from the
+#' Diedrichsen Lab cerebellar atlases repository and caches it,
+#' so that every later build can run offline.
+#' This is the only place in the cerebellar pipeline that uses the network,
+#' and it never runs unless you call it.
+#'
+#' The download is pinned to a fixed upstream commit and verified against a
+#' recorded MD5 checksum,
+#' so a changed upstream file is reported rather than silently used.
+#' The file is about 13 MB per template.
+#'
+#' @inheritParams suit_deformation_field
+#' @param overwrite Re-download even when the file is already cached.
+#'
+#' @return Path to the cached deformation field NIfTI file, invisibly.
+#' @seealso [suit_deformation_field()] to read the cached path back.
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' suit_fetch_deformation_field()
+#' }
+suit_fetch_deformation_field <- function(
+  template = c("MNI152NLin6AsymC", "MNI152NLin2009cSymC"),
+  cache_dir = NULL,
+  overwrite = FALSE
+) {
+  template <- match.arg(template)
+  cached_path <- suit_xfm_cache_path(template, cache_dir)
+
+  if (file.exists(cached_path) && !overwrite) {
+    cli::cli_alert_info("Already cached at {.path {cached_path}}")
+    return(invisible(cached_path))
+  }
+
+  dir.create(dirname(cached_path), recursive = TRUE, showWarnings = FALSE)
+  invisible(download_suit_xfm(basename(cached_path), cached_path))
 }
 
 #' Transform a volume from MNI space to SUIT cerebellar space
@@ -505,11 +548,42 @@ read_suit_parcellation <- function(gifti_files) {
 }
 
 
+#' Upstream commit the SUIT deformation fields are pinned to
+#'
+#' A fixed commit rather than `master`, so the fetch is reproducible.
+#' @noRd
+suit_xfm_commit <- function() {
+  "6857dfa732de6dd60c94da2f84d0b15ccf316618"
+}
+
+#' Recorded MD5 checksums of the pinned SUIT deformation fields
+#' @noRd
+suit_xfm_md5 <- function() {
+  c(
+    MNI152NLin6AsymC = "40f51696b3ee2b5eee0d033098ff6c10",
+    MNI152NLin2009cSymC = "76ac22f29aa1d59873b5271a1cc6b34c"
+  )
+}
+
+#' @noRd
+suit_xfm_cache_path <- function(template, cache_dir = NULL) {
+  if (is.null(cache_dir)) {
+    cache_dir <- tools::R_user_dir("ggseg.extra", "data")
+  }
+  filename <- paste0("tpl-SUIT_from-", template, "_mode-image_xfm.nii")
+  as.character(fs::path(cache_dir, filename))
+}
+
+#' @noRd
+suit_template_from_filename <- function(filename) {
+  sub("^tpl-SUIT_from-(.*)_mode-image_xfm\\.nii$", "\\1", filename)
+}
+
 #' Download and validate a SUIT deformation field file
 #'
 #' Downloads to a temporary file in the same directory as `cached_path` and
-#' only `file.rename()`s it into place once it has passed both the size and
-#' NIfTI-header checks. This keeps a partial/corrupt transfer (e.g. an
+#' only `file.rename()`s it into place once it has passed the size, NIfTI
+#' header and checksum checks. This keeps a partial/corrupt transfer (e.g. an
 #' interrupted download, or a captive-portal response padded past the size
 #' threshold) from ever landing at `cached_path`, since
 #' [suit_deformation_field()] trusts any file already there without
@@ -526,7 +600,9 @@ download_suit_xfm <- function(filename, cached_path) {
 
   url <- paste0(
     "https://raw.githubusercontent.com/DiedrichsenLab/",
-    "cerebellar_atlases/master/tpl-SUIT/",
+    "cerebellar_atlases/",
+    suit_xfm_commit(),
+    "/tpl-SUIT/",
     filename
   )
 
@@ -554,6 +630,7 @@ download_suit_xfm <- function(filename, cached_path) {
     }
   )
   validate_suit_xfm_download(tmp_path)
+  validate_suit_xfm_checksum(tmp_path, filename)
 
   file.rename(tmp_path, cached_path)
   cli::cli_alert_success("Cached at {.path {cached_path}}")
@@ -579,6 +656,24 @@ validate_suit_xfm_download <- function(tmp_path) {
     cli::cli_abort(
       "Downloaded file is not a valid NIfTI image. Please try again."
     )
+  }
+  invisible(TRUE)
+}
+
+#' @noRd
+validate_suit_xfm_checksum <- function(tmp_path, filename) {
+  template <- suit_template_from_filename(filename)
+  expected <- suit_xfm_md5()[[template]]
+  got <- unname(tools::md5sum(tmp_path))
+
+  if (!identical(got, expected)) {
+    cli::cli_abort(c(
+      "The downloaded {.file {filename}} does not match its recorded checksum.",
+      "x" = "Expected MD5 {.val {expected}}, got {.val {got}}.",
+      "i" = "The upstream file changed; open an issue at
+             {.url https://github.com/ggsegverse/ggseg.extra/issues}
+             so the pin can be updated."
+    ))
   }
   invisible(TRUE)
 }
