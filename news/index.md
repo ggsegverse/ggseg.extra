@@ -1,5 +1,11 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9197
+
+- Building a volumetric atlas warns when a parcel piece spans more than
+  35% of the view’s backdrop outline, which is how an undeclared
+  cortical-mask index reaches the atlas as a region.
+
 ## ggseg.extra 1.9.9.9196
 
 - [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
