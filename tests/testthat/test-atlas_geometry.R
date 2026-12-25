@@ -1446,7 +1446,11 @@ describe("close_gaps", {
   it("repairs a row that simplification left as a geometry collection", {
     square <- function(x0, y0, x1 = x0 + 1, y1 = y0 + 1) {
       sf::st_polygon(list(rbind(
-        c(x0, y0), c(x1, y0), c(x1, y1), c(x0, y1), c(x0, y0)
+        c(x0, y0),
+        c(x1, y0),
+        c(x1, y1),
+        c(x0, y1),
+        c(x0, y0)
       )))
     }
     cells <- expand.grid(x = 0:2, y = 0:2)
