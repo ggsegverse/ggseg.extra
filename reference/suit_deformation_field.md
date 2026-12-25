@@ -1,10 +1,13 @@
-# Download SUIT deformation field for MNI-to-SUIT transforms
+# Path to the cached SUIT deformation field
 
 **\[experimental\]**
 
-Downloads the nonlinear deformation field needed to transform volumes
-from MNI152 space to SUIT cerebellar space. The files are cached in the
-user's data directory so they only need to be downloaded once.
+Returns the path to the nonlinear deformation field that transforms
+volumes from MNI152 space into SUIT cerebellar space. The file is never
+fetched here: it must already be in the cache, put there by
+[`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md).
+A rebuild with the asset cached therefore touches the network not at
+all.
 
 Two MNI templates are supported:
 
@@ -31,12 +34,19 @@ suit_deformation_field(
 
 - cache_dir:
 
-  Directory for caching downloaded files. Defaults to
-  `tools::R_user_dir("ggseg.extra", "data")`.
+  Directory holding the cached files. Defaults to
+  `tools::R_user_dir("ggseg.extra", "data")`, which honours the
+  `R_USER_DATA_DIR` environment variable, so CI can restore a cache
+  there and point at it without changing any call.
 
 ## Value
 
-Path to the downloaded deformation field NIfTI file.
+Path to the cached deformation field NIfTI file.
+
+## See also
+
+[`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md)
+to populate the cache.
 
 ## Examples
 

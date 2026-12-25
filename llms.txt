@@ -295,8 +295,10 @@ SUIT surfaces and MNI-to-SUIT transforms for cerebellar atlases
 - [`suit_3d_path()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_3d_path.md)
   : Path to bundled SUIT 3D cerebellar surface
 - [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
-  **\[experimental\]** : Download SUIT deformation field for MNI-to-SUIT
-  transforms
+  **\[experimental\]** : Path to the cached SUIT deformation field
+- [`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md)
+  **\[experimental\]** : Download the SUIT deformation field into the
+  cache
 - [`suit_flatmap_path()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_flatmap_path.md)
   : Path to bundled SUIT flatmap surface
 - [`transform_mni_to_suit()`](https://ggsegverse.github.io/ggseg.extra/reference/transform_mni_to_suit.md)

@@ -185,6 +185,8 @@ run the pipeline:
 
 ``` r
 
+suit_fetch_deformation_field(template = "MNI152NLin6AsymC")
+
 xfm <- suit_deformation_field(template = "MNI152NLin6AsymC")
 
 suit_volume <- transform_mni_to_suit(
@@ -194,9 +196,23 @@ suit_volume <- transform_mni_to_suit(
 )
 ```
 
+Fetching the warp field is a separate, deliberate step.
+[`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md)
+downloads the nonlinear warp field (~13 MB) from the Diedrichsen Lab and
+caches it in `tools::R_user_dir("ggseg.extra", "data")`. The download is
+pinned to a fixed upstream commit and verified against a recorded
+checksum, so it is reproducible and a changed upstream file is reported
+rather than used. Run it once; every later build, including
 [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
-downloads and caches the nonlinear warp field (~13 MB) from the
-Diedrichsen Lab. Two MNI templates are supported:
+and the whole-brain pipeline, then works offline.
+[`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
+never downloads anything: it errors and names the call above if the
+cache is empty.
+
+On CI, cache `tools::R_user_dir("ggseg.extra", "data")` between runs, or
+point `R_USER_DATA_DIR` at a restored directory.
+
+Two MNI templates are supported:
 
 - `"MNI152NLin6AsymC"` — the FSL/FreeSurfer MNI template. Use this for
   FreeSurfer’s Buckner cerebellar atlases.

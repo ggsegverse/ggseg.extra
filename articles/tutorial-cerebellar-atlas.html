@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9195</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9196</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -209,14 +209,18 @@ Stage 1 — straight out of the pipeline, at flatmap mesh resolution.
 </h2>
 <p>Many cerebellar parcellations ship in MNI152 space rather than SUIT space. The package provides helpers to handle the transform before you run the pipeline:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">xfm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suit_deformation_field.html">suit_deformation_field</a></span><span class="op">(</span>template <span class="op">=</span> <span class="st">"MNI152NLin6AsymC"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/suit_fetch_deformation_field.html">suit_fetch_deformation_field</a></span><span class="op">(</span>template <span class="op">=</span> <span class="st">"MNI152NLin6AsymC"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">xfm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suit_deformation_field.html">suit_deformation_field</a></span><span class="op">(</span>template <span class="op">=</span> <span class="st">"MNI152NLin6AsymC"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">suit_volume</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_mni_to_suit.html">transform_mni_to_suit</a></span><span class="op">(</span></span>
 <span>  input_volume <span class="op">=</span> <span class="st">"cerebellar_atlas_mni.nii.gz"</span>,</span>
 <span>  deformation_field <span class="op">=</span> <span class="va">xfm</span>,</span>
 <span>  interpolation <span class="op">=</span> <span class="st">"nearest"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/suit_deformation_field.html">suit_deformation_field()</a></code> downloads and caches the nonlinear warp field (~13 MB) from the Diedrichsen Lab. Two MNI templates are supported:</p>
+<p>Fetching the warp field is a separate, deliberate step. <code><a href="../reference/suit_fetch_deformation_field.html">suit_fetch_deformation_field()</a></code> downloads the nonlinear warp field (~13 MB) from the Diedrichsen Lab and caches it in <code>tools::R_user_dir("ggseg.extra", "data")</code>. The download is pinned to a fixed upstream commit and verified against a recorded checksum, so it is reproducible and a changed upstream file is reported rather than used. Run it once; every later build, including <code><a href="../reference/suit_deformation_field.html">suit_deformation_field()</a></code> and the whole-brain pipeline, then works offline. <code><a href="../reference/suit_deformation_field.html">suit_deformation_field()</a></code> never downloads anything: it errors and names the call above if the cache is empty.</p>
+<p>On CI, cache <code>tools::R_user_dir("ggseg.extra", "data")</code> between runs, or point <code>R_USER_DATA_DIR</code> at a restored directory.</p>
+<p>Two MNI templates are supported:</p>
 <ul>
 <li>
 <code>"MNI152NLin6AsymC"</code> — the FSL/FreeSurfer MNI template. Use this for FreeSurfer’s Buckner cerebellar atlases.</li>

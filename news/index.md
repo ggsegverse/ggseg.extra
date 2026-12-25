@@ -1,5 +1,16 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9196
+
+- [`suit_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_deformation_field.md)
+  no longer downloads anything; it errors naming the new
+  [`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md)
+  when the asset is not cached.
+
+- [`suit_fetch_deformation_field()`](https://ggsegverse.github.io/ggseg.extra/reference/suit_fetch_deformation_field.md)
+  fetches the SUIT deformation field from a pinned upstream commit and
+  verifies it against a recorded checksum.
+
 ## ggseg.extra 1.9.9.9192
 
 - Deprecation warnings for renamed arguments no longer ask users to
