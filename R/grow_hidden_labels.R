@@ -20,40 +20,51 @@ grow_hidden_labels <- function(
   max_rings = 4L,
   verbose = get_verbose()
 ) {
-  verts <- as.matrix(mesh$vertices)
   faces <- as.matrix(mesh$faces) + 1L
-  visible_vertex <- rep(FALSE, nrow(verts))
-  for (cam in cameras) {
-    visible_vertex[faces[cull_backfaces(verts, faces, cam), ]] <- TRUE
-  }
+  visible <- camera_visible_vertices(as.matrix(mesh$vertices), faces, cameras)
   labelled <- !is.na(vertex_labels)
-  seen <- tapply(visible_vertex[labelled], vertex_labels[labelled], any)
+  seen <- tapply(visible[labelled], vertex_labels[labelled], any)
   hidden <- names(seen)[!seen]
   if (length(hidden) == 0L) {
     return(vertex_labels)
   }
-  adj <- build_adjacency(faces, nrow(verts))
+  adj <- build_adjacency(faces, length(vertex_labels))
   for (lbl in hidden) {
-    rings <- 0L
-    repeat {
-      own <- which(!is.na(vertex_labels) & vertex_labels == lbl)
-      if (any(visible_vertex[own]) || rings >= max_rings) {
-        break
-      }
-      ring <- setdiff(unique(unlist(adj[own])), own)
-      if (length(ring) == 0L) {
-        break
-      }
-      vertex_labels[ring] <- lbl
-      rings <- rings + 1L
-    }
+    grown <- grow_label(vertex_labels, lbl, adj, visible, max_rings)
+    vertex_labels <- grown$vertex_labels
     if (verbose) {
       cli::cli_alert_info(
-        "{.val {lbl}} faces no camera; grown by {rings} ring{?s} of
+        "{.val {lbl}} faces no camera; grown by {grown$rings} ring{?s} of
         vertices so the 2D views can show it.",
         wrap = TRUE
       )
     }
   }
   vertex_labels
+}
+
+#' Which vertices sit on a triangle that faces at least one camera
+#' @noRd
+camera_visible_vertices <- function(verts, faces, cameras) {
+  visible <- rep(FALSE, nrow(verts))
+  for (cam in cameras) {
+    visible[faces[cull_backfaces(verts, faces, cam), ]] <- TRUE
+  }
+  visible
+}
+
+#' Grow one label over its mesh neighbours until a camera sees it
+#' @return List of the new `vertex_labels` and the number of `rings` grown.
+#' @noRd
+grow_label <- function(vertex_labels, lbl, adj, visible, max_rings) {
+  rings <- 0L
+  repeat {
+    own <- which(!is.na(vertex_labels) & vertex_labels == lbl)
+    ring <- setdiff(unique(unlist(adj[own])), own)
+    if (any(visible[own]) || rings >= max_rings || length(ring) == 0L) {
+      return(list(vertex_labels = vertex_labels, rings = rings))
+    }
+    vertex_labels[ring] <- lbl
+    rings <- rings + 1L
+  }
 }
