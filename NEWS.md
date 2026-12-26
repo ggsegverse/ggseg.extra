@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9199
+
+- A cortical parcel whose triangles face none of the four cameras (the
+  frontal-pole parcel of the 900-parcel Kong 2022 atlas) is no longer
+  dropped: for the 2D polygons only it grows over neighbouring vertices, up
+  to four rings, until a camera sees it. The vertex data and 3D rendering
+  stay exact.
+
 # ggseg.extra 1.9.9.9197
 
 - Building a volumetric atlas warns when a parcel piece spans more than 35%
