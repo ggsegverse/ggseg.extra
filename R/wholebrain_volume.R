@@ -268,14 +268,16 @@ wholebrain_prepare_subcortical_volume <- function(
   vol <- read_volume(input_volume, reorient = FALSE)
   arr <- as.array(vol)
   wants_aseg <- identical(silhouette, "aseg")
+  coarse <- wants_aseg && grid_too_coarse_for_ribbon(input_volume, verbose)
   carries <- !wants_aseg ||
-    grid_carries_a_ribbon(
-      input_volume,
-      arr,
-      cortical_idx,
-      cortex_subject,
-      verbose = verbose
-    )
+    (!coarse &&
+      grid_carries_a_ribbon(
+        input_volume,
+        arr,
+        cortical_idx,
+        cortex_subject,
+        verbose = verbose
+      ))
   if (!carries) {
     regridded <- regrid_onto_aseg(input_volume, cortex_subject, verbose)
     if (!is.null(regridded)) {
@@ -299,6 +301,7 @@ wholebrain_prepare_subcortical_volume <- function(
     input_volume = input_volume,
     silhouette = silhouette,
     cortex_subject = cortex_subject,
+    force_ribbon = coarse,
     verbose = verbose
   )
   out <- nifti_with_source_geometry(result, input_volume, vol)
@@ -331,7 +334,8 @@ wholebrain_write_cortex_context <- function(
   input_volume,
   silhouette,
   cortex_subject,
-  verbose
+  verbose,
+  force_ribbon = FALSE
 ) {
   cortical_mask <- arr %in% cortical_idx
   if (!any(cortical_mask)) {
@@ -362,7 +366,8 @@ wholebrain_write_cortex_context <- function(
     vol,
     aseg,
     input_volume,
-    verbose
+    verbose,
+    force_ribbon = force_ribbon
   )
   write_aseg_context(result, aseg, aseg_fossa_idx())
 }
@@ -379,9 +384,10 @@ wholebrain_write_cerebrum <- function(
   vol,
   aseg,
   input_volume,
-  verbose
+  verbose,
+  force_ribbon = FALSE
 ) {
-  solid <- cortex_mask_is_solid(cortical_mask, aseg, verbose)
+  solid <- force_ribbon || cortex_mask_is_solid(cortical_mask, aseg, verbose)
   if (!solid || !ribbon_is_resolved(aseg, verbose)) {
     return(
       wholebrain_cortex_by_midline(result, cortical_mask, vol, input_volume)
