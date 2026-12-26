@@ -1,4 +1,4 @@
-describe("reorient_volume", {
+describe("reorient_volume (internal)", {
   it("rejects an orientation that is not three axis letters", {
     skip_if_no_freesurfer()
     expect_error(
@@ -24,12 +24,17 @@ describe("reorient_volume", {
     RNifti::sform(ras) <- affine
     src <- withr::local_tempfile(fileext = ".nii.gz")
     RNifti::writeNifti(ras, src)
-    expect_error(check_mni152_grid(src), "right-handed")
+    expect_gt(det(volume_grid(src)$vox2ras[1:3, 1:3]), 0)
 
     las <- reorient_volume(src, withr::local_tempfile(fileext = ".nii.gz"))
 
     expect_lt(det(volume_grid(las)$vox2ras[1:3, 1:3]), 0)
     expect_no_error(check_mni152_grid(las))
+    expect_message(
+      from_guard <- check_mni152_grid(src),
+      class = "ggseg_extra_mni152_reoriented"
+    )
+    expect_lt(det(volume_grid(from_guard)$vox2ras[1:3, 1:3]), 0)
     expect_identical(
       table(as.vector(RNifti::readNifti(las))),
       table(as.vector(RNifti::readNifti(src)))

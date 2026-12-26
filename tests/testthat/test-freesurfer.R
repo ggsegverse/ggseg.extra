@@ -877,23 +877,53 @@ describe("check_mni152_grid", {
   mirrored <- grid_of(1, c(182, 218, 182), c(-90, -126, -72), ras_mdc)
   conformed <- grid_of(1, c(256, 256, 256), c(128, -128, -128), lia_mdc)
 
-  it("accepts the grid the transform was built for", {
+  it("accepts the grid the transform was built for, handing the path back", {
     local_mocked_bindings(volume_grid = function(...) reference)
-    expect_true(check_mni152_grid("volume.nii"))
+    expect_identical(check_mni152_grid("volume.nii"), "volume.nii")
   })
 
   it("accepts the 2 mm grayordinate grid in silence", {
     # The motivating case, which the old voxel-size test got backwards.
     local_mocked_bindings(volume_grid = function(...) grayordinate_2mm)
     expect_no_condition(
-      expect_true(check_mni152_grid("volume.nii")),
+      expect_identical(check_mni152_grid("volume.nii"), "volume.nii"),
       class = "ggseg_extra_mni152_displacement_warning"
     )
   })
 
-  it("refuses a right-handed volume, which reflects an anatomical axis", {
-    local_mocked_bindings(volume_grid = function(...) mirrored)
-    expect_error(check_mni152_grid("volume.nii"), "right-handed")
+  it("reorders a right-handed volume to LAS, checks that, and hands it back", {
+    # Applying the transform to a right-handed grid would reflect an
+    # anatomical axis. Reordering the voxel axes is lossless, so the guard
+    # does it instead of refusing, and the caller continues with the copy.
+    reoriented <- character()
+    local_mocked_bindings(
+      volume_grid = function(path, ...) {
+        if (identical(path, "las.nii")) reference else mirrored
+      },
+      reorient_volume = function(input_volume, output_file, ...) {
+        reoriented <<- c(reoriented, input_volume)
+        "las.nii"
+      }
+    )
+    expect_message(
+      result <- check_mni152_grid("volume.nii"),
+      class = "ggseg_extra_mni152_reoriented"
+    )
+    expect_identical(result, "las.nii")
+    expect_identical(reoriented, "volume.nii")
+  })
+
+  it("defers a right-handed volume, untouched, when told not to reorient", {
+    # validate_registration() only validates; the pipeline that follows does
+    # the reordering, so the check must not refuse what that pipeline fixes.
+    local_mocked_bindings(
+      volume_grid = function(...) mirrored,
+      reorient_volume = function(...) stop("must not be called")
+    )
+    expect_no_condition(
+      result <- check_mni152_grid("volume.nii", reorient = FALSE)
+    )
+    expect_identical(result, "volume.nii")
   })
 
   it("refuses a conformed volume, which a determinant test lets through", {
@@ -921,7 +951,7 @@ describe("check_mni152_grid", {
       result <- check_mni152_grid("volume.nii"),
       class = "ggseg_extra_mni152_displacement_warning"
     )
-    expect_true(result)
+    expect_identical(result, "volume.nii")
     local_mocked_bindings(volume_grid = function(...) nudged)
     expect_warning(check_mni152_grid("volume.nii"), "4 mm")
   })
@@ -948,7 +978,7 @@ describe("check_mni152_grid", {
       }
     )
     expect_no_condition(
-      expect_true(check_mni152_grid("volume.nii")),
+      expect_identical(check_mni152_grid("volume.nii"), "volume.nii"),
       class = "ggseg_extra_mni152_displacement_warning"
     )
   })
@@ -972,15 +1002,22 @@ describe("check_mni152_grid", {
     )
   })
 
-  it("reports the reflection, not the shift, when a volume is wrong in both", {
-    # Order matters: the reflection is categorical and the shift is not.
+  it("fixes the reflection first, then judges the shift on the LAS copy", {
+    # Order matters: the reflection is handled before any frame check, so a
+    # volume wrong in both is reordered and then refused for its shift alone.
     local_mocked_bindings(
-      volume_grid = function(...) grid_of(1, c(4, 4, 4), c(0, 0, 0), ras_mdc)
+      volume_grid = function(path, ...) {
+        if (identical(path, "las.nii")) {
+          grid_of(1, c(4, 4, 4), c(0, 0, 0), las_mdc)
+        } else {
+          grid_of(1, c(4, 4, 4), c(0, 0, 0), ras_mdc)
+        }
+      },
+      reorient_volume = function(...) "las.nii"
     )
-    # expect_error() is indifferent to a warning raised before the abort.
-    expect_no_warning(
-      expect_error(check_mni152_grid("volume.nii"), "right-handed"),
-      class = "ggseg_extra_mni152_displacement_warning"
+    expect_message(
+      expect_error(check_mni152_grid("volume.nii"), "neighbouring structures"),
+      class = "ggseg_extra_mni152_reoriented"
     )
   })
 
@@ -1001,7 +1038,7 @@ describe("check_mni152_grid", {
     RNifti::writeNifti(img, path)
 
     expect_no_condition(
-      expect_true(check_mni152_grid(path)),
+      expect_identical(check_mni152_grid(path), path),
       class = "ggseg_extra_mni152_displacement_warning"
     )
   })
@@ -1039,13 +1076,25 @@ describe("check_mni152_grid", {
     expect_error(check_mni152_grid("volume.nii"), "orientation is unknown")
   })
 
-  it("is reached by validate_registration for mni152 only", {
-    local_mocked_bindings(volume_grid = function(...) mirrored)
+  it("is reached by validate_registration for mni152 only, in deferring mode", {
+    local_mocked_bindings(volume_grid = function(...) conformed)
     expect_error(
       validate_registration("mni152", "fsaverage5", "volume.nii"),
       "does not apply"
     )
     expect_null(validate_registration("header", "fsaverage5", "volume.nii"))
+
+    # A right-handed grid is the pipeline's to reorder, not validation's to
+    # refuse.
+    local_mocked_bindings(
+      volume_grid = function(...) mirrored,
+      reorient_volume = function(...) stop("must not be called")
+    )
+    local_mocked_bindings(
+      have_fs = function(...) FALSE,
+      .package = "freesurfer"
+    )
+    expect_no_error(validate_registration("mni152", "fsaverage5", "volume.nii"))
   })
 })
 

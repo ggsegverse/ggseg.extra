@@ -57,18 +57,28 @@ describe("project_volume_anatomical validation", {
     tmp
   }
 
-  it("refuses mni152 registration on a right-handed volume", {
-    local_mocked_bindings(check_fs = function(...) TRUE)
-    # mni152.register.dat assumes an LAS grid.
+  it("reorders a right-handed volume to LAS before mni152 registration", {
+    # mni152.register.dat assumes an LAS grid; a right-handed volume is
+    # reordered (losslessly) rather than refused, and the pipeline goes on
+    # with the copy. An empty subjects dir stops it at the next step.
+    las <- local_nifti_volume()
+    local_mocked_bindings(
+      check_fs = function(...) TRUE,
+      reorient_volume = function(...) las
+    )
     vol_file <- right_handed_volume()
 
-    expect_error(
-      project_volume_anatomical(
-        vol_file,
-        registration = "mni152",
-        verbose = FALSE
+    expect_message(
+      expect_error(
+        project_volume_anatomical(
+          vol_file,
+          registration = "mni152",
+          subjects_dir = withr::local_tempdir(),
+          verbose = FALSE
+        ),
+        "aparc\\+aseg not found"
       ),
-      "right-handed"
+      class = "ggseg_extra_mni152_reoriented"
     )
   })
 

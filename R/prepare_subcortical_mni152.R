@@ -176,7 +176,7 @@ prepare_subcortical_mni152 <- function(
 
   in_path <- resolve_volume_path(input_volume)
   if (identical(registration, "mni152")) {
-    check_mni152_grid(in_path)
+    in_path <- check_mni152_grid(in_path)
   }
   resolve_registration(registration)
   aseg_mgz <- as.character(
