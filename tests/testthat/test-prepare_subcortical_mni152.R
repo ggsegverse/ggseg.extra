@@ -46,15 +46,36 @@ describe("prepare_subcortical_mni152 registration", {
     )
   })
 
-  it("refuses its default mni152 registration on a right-handed volume", {
-    local_mocked_bindings(check_fs = function(...) TRUE)
-    # The default registration = "mni152" assumes an LAS grid.
+  it("reorders a right-handed volume to LAS before its default registration", {
+    # registration = "mni152" assumes an LAS grid; a right-handed volume is
+    # reordered (losslessly) rather than refused, and the pipeline goes on
+    # with the copy. An empty subjects dir stops it at the next step.
+    las <- local_nifti_volume()
+    reoriented <- character()
+    local_mocked_bindings(
+      check_fs = function(...) TRUE,
+      # The registration file lives in a FreeSurfer install; the test is
+      # about the guard, so the lookup after it is a no-op here.
+      resolve_registration = function(...) invisible(NULL),
+      reorient_volume = function(input_volume, ...) {
+        reoriented <<- c(reoriented, input_volume)
+        las
+      }
+    )
     vol_file <- right_handed_volume()
 
-    expect_error(
-      prepare_subcortical_mni152(vol_file, verbose = FALSE),
-      "right-handed"
+    expect_message(
+      expect_error(
+        prepare_subcortical_mni152(
+          vol_file,
+          subjects_dir = withr::local_tempdir(),
+          verbose = FALSE
+        ),
+        "aseg not found"
+      ),
+      class = "ggseg_extra_mni152_reoriented"
     )
+    expect_identical(reoriented, vol_file)
   })
 })
 

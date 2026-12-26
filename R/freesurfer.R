@@ -534,12 +534,17 @@ check_mni152_subject <- function(subject) {
 #' tkregister frame it was built for. [tkreg_mismatch()] defines what sharing
 #' that frame means -- the axis order and the field-of-view centre, not the
 #' voxel size and not the extent. The three outcomes here follow
-#' from that split: a wrong axis order is categorical and refused, a shift is
+#' from that split: a right-handed order is reordered to LAS (losslessly) and
+#' checked again, a wrong axis order is categorical and refused, a shift is
 #' measured in millimetres and refused only once it exceeds
 #' [mni152_max_shift_mm()], and a shift under one voxel is indistinguishable
 #' from resampling and passes silently.
 #' @noRd
-check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
+check_mni152_grid <- function(
+  input_volume,
+  call = rlang::caller_env(),
+  reorient = TRUE
+) {
   grid <- volume_grid(input_volume)
 
   if (is.null(grid)) {
@@ -558,20 +563,25 @@ check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
   }
 
   if (det(grid$vox2ras[1:3, 1:3]) > 0) {
-    cli::cli_abort(
+    # mni152.register.dat assumes a left-handed (LAS) order; applied to a
+    # right-handed grid it reflects one anatomical axis, and the mirrored
+    # atlas still looks plausible. Reordering the voxel axes is lossless, so
+    # the pipeline does it rather than refuse. A pure validation call defers
+    # to the pipeline that will.
+    if (!reorient) {
+      return(invisible(input_volume))
+    }
+    las <- reorient_volume(input_volume, tempfile(fileext = ".nii.gz"))
+    cli::cli_inform(
       c(
-        "{.val mni152} registration does not apply to {.path {input_volume}}.",
-        "x" = "{.file mni152.register.dat} assumes a left-handed (LAS) voxel
-          order, and this volume's order is right-handed, which reflects one
-          anatomical axis: for an {.val RAS} volume that is left against
-          right.",
-        "i" = "A reflected atlas still looks plausible, so this is refused
-          rather than warned about.",
-        "i" = "Use {.code registration = \"header\"}, or convert the volume to
-          LAS order first."
+        "i" = "{.path {input_volume}} is right-handed, and
+          {.file mni152.register.dat} assumes a left-handed (LAS) grid, so its
+          voxel axes were reordered first. Every voxel keeps its world position
+          and label."
       ),
-      call = call
+      class = "ggseg_extra_mni152_reoriented"
     )
+    return(check_mni152_grid(las, call = call, reorient = FALSE))
   }
 
   mismatch <- tkreg_mismatch(grid)
@@ -629,7 +639,7 @@ check_mni152_grid <- function(input_volume, call = rlang::caller_env()) {
     )
   }
 
-  invisible(TRUE)
+  invisible(input_volume)
 }
 
 
@@ -680,7 +690,7 @@ validate_registration <- function(registration, subject, input_volume = NULL) {
   }
 
   if (!is.null(input_volume)) {
-    check_mni152_grid(input_volume)
+    check_mni152_grid(input_volume, reorient = FALSE)
   }
 
   if (freesurfer::have_fs()) {
