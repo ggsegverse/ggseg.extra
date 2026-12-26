@@ -286,6 +286,34 @@ describe("ribbon_interior_fraction", {
 })
 
 
+describe("grid_too_coarse_for_ribbon", {
+  write_grid <- function(mm) {
+    f <- withr::local_tempfile(
+      fileext = ".nii.gz",
+      .local_envir = parent.frame()
+    )
+    img <- RNifti::asNifti(array(1L, dim = c(4, 4, 4)))
+    RNifti::pixdim(img) <- rep(mm, 3)
+    RNifti::writeNifti(img, f)
+    f
+  }
+
+  it("calls a 4 mm grid coarse and a 2 mm grid fine", {
+    skip_if_not_installed("RNifti")
+    expect_true(grid_too_coarse_for_ribbon(write_grid(4), verbose = FALSE))
+    expect_false(grid_too_coarse_for_ribbon(write_grid(2), verbose = FALSE))
+  })
+
+  it("says so when verbose", {
+    skip_if_not_installed("RNifti")
+    expect_message(
+      grid_too_coarse_for_ribbon(write_grid(3), verbose = TRUE),
+      "too coarse"
+    )
+  })
+})
+
+
 describe("ribbon_is_resolved", {
   it("accepts a ribbon that is a voxel thick through itself", {
     aseg <- array(0L, dim = c(12, 5, 5))
