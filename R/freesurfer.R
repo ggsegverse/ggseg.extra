@@ -574,9 +574,10 @@ check_mni152_grid <- function(
     las <- reorient_volume(input_volume, tempfile(fileext = ".nii.gz"))
     cli::cli_inform(
       c(
-        "i" = "{.path {input_volume}} is right-handed; {.file mni152.register.dat}
-          assumes a left-handed (LAS) grid, so its voxel axes were reordered
-          first. Every voxel keeps its world position and label."
+        "i" = "{.path {input_volume}} is right-handed, and
+          {.file mni152.register.dat} assumes a left-handed (LAS) grid, so its
+          voxel axes were reordered first. Every voxel keeps its world position
+          and label."
       ),
       class = "ggseg_extra_mni152_reoriented"
     )
