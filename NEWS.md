@@ -1,7 +1,7 @@
 # ggseg.extra 1.9.9.9198
 
 - With `context_opts = list(silhouette = "aseg")`, a volume on a grid coarser
-  than 2 mm is regridded onto the `aseg` and takes its cortical ribbon
+  than 2 mm is resampled onto the `aseg` grid and takes its cortical ribbon
   outright; the mantle and ribbon-thickness tests no longer get a say on a
   grid that cannot carry a ribbon.
 
