@@ -5,6 +5,13 @@
   dropped: for the 2D polygons only it grows over neighbouring vertices, up
   to four rings, until a camera sees it. The vertex data and 3D rendering
   stay exact.
+  
+# ggseg.extra 1.9.9.9198
+
+- With `context_opts = list(silhouette = "aseg")`, a volume on a grid coarser
+  than 2 mm is resampled onto the `aseg` grid and takes its cortical ribbon
+  outright; the mantle and ribbon-thickness tests no longer get a say on a
+  grid that cannot carry a ribbon.
 
 # ggseg.extra 1.9.9.9197
 

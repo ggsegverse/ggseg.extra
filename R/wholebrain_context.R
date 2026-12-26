@@ -101,6 +101,33 @@ regrid_onto_aseg <- function(
 }
 
 
+#' Is the grid too coarse to carry a ribbon at all?
+#'
+#' The ribbon is about 2.5 mm thick, so a grid coarser than 2 mm cannot hold
+#' it however the resampling falls, and the atlas's own cortical mask on such
+#' a grid is blocks, not a ribbon. Settled from the header rather than from
+#' the two thickness tests, which a 4 mm grid can pass by luck (the Craddock
+#' parcellations scored 1.49 against the 1.5 mantle factor and 0.137 against
+#' the 0.1 interior floor, and drew as blocks either way).
+#' @noRd
+grid_too_coarse_for_ribbon <- function(
+  input_volume,
+  verbose = get_verbose(),
+  max_mm = 2
+) {
+  voxel <- read_voxel_size(input_volume)
+  coarse <- !is.null(voxel) && max(voxel) > max_mm
+  if (coarse && verbose) {
+    cli::cli_alert_info(
+      "Voxels are {max(voxel)} mm, too coarse to carry a ribbon;
+      the backdrop comes from the {.field aseg} instead.",
+      wrap = TRUE
+    )
+  }
+  coarse
+}
+
+
 #' Would a ribbon survive on this volume's grid?
 #'
 #' Asked before anything is written, because the answer decides which grid
