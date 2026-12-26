@@ -379,6 +379,17 @@ assemble_region_sf <- function(
 }
 
 
+#' The camera a hemisphere's view is drawn from, or `NULL` for an unknown view
+#' @noRd
+view_camera <- function(hemi, view) {
+  tryCatch(
+    ggseg3d::camera_preset_to_position(
+      paste(if (hemi == "lh") "left" else "right", view)
+    ),
+    error = function(cnd) NULL
+  )
+}
+
 #' Project mesh to 2D polygons for all hemispheres and views
 #'
 #' Replaces the screenshot pipeline (steps 2-5) with direct geometric
@@ -402,6 +413,18 @@ project_mesh_to_polygons <- function(
       n_verts,
       hemi
     )
+    cameras <- Filter(
+      Negate(is.null),
+      lapply(views, function(view) {
+        view_camera(hemi, view)
+      })
+    )
+    vertex_labels <- grow_hidden_labels(
+      mesh,
+      vertex_labels,
+      cameras,
+      verbose = verbose
+    )
     list(mesh = mesh, vertex_labels = vertex_labels)
   })
 
@@ -416,12 +439,7 @@ project_mesh_to_polygons <- function(
     view <- combos$view[idx]
     # ggseg3d owns the viewpoints and names hemispheres left/right; `hemi`
     # here is FreeSurfer's lh/rh.
-    cam <- tryCatch(
-      ggseg3d::camera_preset_to_position(
-        paste(if (hemi == "lh") "left" else "right", view)
-      ),
-      error = function(cnd) NULL
-    )
+    cam <- view_camera(hemi, view)
     if (is.null(cam)) {
       return(NULL)
     }
