@@ -54,6 +54,9 @@ describe("prepare_subcortical_mni152 registration", {
     reoriented <- character()
     local_mocked_bindings(
       check_fs = function(...) TRUE,
+      # The registration file lives in a FreeSurfer install; the test is
+      # about the guard, so the lookup after it is a no-op here.
+      resolve_registration = function(...) invisible(NULL),
       reorient_volume = function(input_volume, ...) {
         reoriented <<- c(reoriented, input_volume)
         las
