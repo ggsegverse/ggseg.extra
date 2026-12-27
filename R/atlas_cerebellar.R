@@ -1273,7 +1273,7 @@ build_deep_nuclei_meshes <- function(
 #' Returns a list with `rows` (list of tibbles) and the updated
 #' `seen_vertices` vector. Skipped files yield zero rows.
 #' @noRd
-read_suit_gifti_rows <- function(gifti_file, seen_vertices) {
+read_suit_gifti_rows <- function(gifti_file, seen_vertices, hemi = NULL) {
   gii <- gifti::readgii(gifti_file)
 
   data_arrays <- gii$data
@@ -1315,7 +1315,8 @@ read_suit_gifti_rows <- function(gifti_file, seen_vertices) {
     rows[[length(rows) + 1]] <- build_suit_region_row(
       pid,
       region_vertices,
-      label_table
+      label_table,
+      hemi = hemi
     )
   }
 
@@ -1344,7 +1345,12 @@ warn_vertex_overlap <- function(
 
 #' Build a single SUIT parcellation region row
 #' @noRd
-build_suit_region_row <- function(pid, region_vertices, label_table) {
+build_suit_region_row <- function(
+  pid,
+  region_vertices,
+  label_table,
+  hemi = NULL
+) {
   if (!is.null(label_table) && pid %in% label_table$id) {
     row <- label_table[label_table$id == pid, ]
     region_name <- row$name[1]
@@ -1354,7 +1360,7 @@ build_suit_region_row <- function(pid, region_vertices, label_table) {
     colour <- NA_character_
   }
 
-  hemi <- detect_cerebellar_hemi(region_name)
+  hemi <- hemi %||% detect_cerebellar_hemi(region_name)
   region <- label_to_region(region_name)
   label <- paste(hemi, sanitize_label(source_name(region_name)), sep = "_")
 

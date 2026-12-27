@@ -200,3 +200,22 @@ describe("fill_inter_region_gaps", {
     expect_identical(nrow(result), 2L)
   })
 })
+
+
+describe("fill_inter_region_gaps", {
+  it("returns a sheet that fills its own hull unchanged", {
+    # The HippUnfold sheet is a rectangle, so hull minus coverage is a
+    # zero-length set, which st_is_empty() answers with logical(0).
+    sf_data <- sf::st_sf(
+      label = c("a", "b"),
+      geometry = sf::st_sfc(
+        sf::st_polygon(list(square_ring(1))),
+        sf::st_polygon(list(square_ring(1, offset = c(1, 0))))
+      )
+    )
+
+    out <- fill_inter_region_gaps(sf_data, threshold = 1, verbose = FALSE)
+
+    expect_identical(out, sf_data)
+  })
+})

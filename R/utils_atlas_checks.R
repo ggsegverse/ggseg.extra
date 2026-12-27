@@ -22,6 +22,7 @@ vertex_space_size <- function(type) {
     type,
     cortical = nrow(ggseg.formats::get_brain_mesh("lh")$vertices),
     cerebellar = nrow(ggseg.formats::get_cerebellar_mesh()$vertices),
+    hippocampal = nrow(ggseg.formats::get_hippocampal_mesh("lh")$vertices),
     NULL
   )
 }

@@ -1,3 +1,12 @@
+# ggseg.extra 1.9.9.9203
+
+- `create_hippocampal_from_gifti()` builds a `hippocampal` atlas from
+  HippUnfold `.label.gii` files, projected onto the bundled HippUnfold
+  unfolded surface (`hippunfold_flatmap_path()`); needs ggseg.formats
+  0.0.4.9076.
+- The flatmap projection no longer errors on a sheet that fills its own
+  convex hull.
+
 # ggseg.extra 1.9.9.9202
 
 - New `atlas_hex_logo()` renders an atlas package's hex logo: the atlas in its

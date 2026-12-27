@@ -353,7 +353,8 @@ describe("setup_atlas_dirs", {
       subcortical = "meshes",
       tract = character(),
       cerebellar = character(),
-      white_matter = "meshes"
+      white_matter = "meshes",
+      hippocampal = character()
     )
 
     expect_setequal(names(extra), ggseg.formats::atlas_types())
