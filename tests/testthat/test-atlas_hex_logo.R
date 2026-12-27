@@ -48,7 +48,12 @@ describe("atlas_hex_logo", {
 
   it("renders a subcortical atlas with its first view", {
     out <- withr::local_tempfile(fileext = ".png")
-    expect_no_warning(atlas_hex_logo(ggseg.formats::aseg(), "ggsegAseg", out))
+    expect_no_warning(
+      withCallingHandlers(
+        atlas_hex_logo(ggseg.formats::aseg(), "ggsegAseg", out),
+        ggseg_extra_font_fallback = function(w) rlang::cnd_muffle(w)
+      )
+    )
     expect_gt(file.size(out), 0)
   })
 

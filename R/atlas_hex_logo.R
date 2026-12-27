@@ -222,10 +222,13 @@ hex_logo_font <- function(
     }
     if (!is.null(reason)) {
       fallback <- hex_logo_fallback_font()
-      cli::cli_warn(c(
-        paste0("Nelphim is unavailable: ", reason, "."),
-        i = "The name is set in {.val {fallback}} instead."
-      ))
+      cli::cli_warn(
+        c(
+          paste0("Nelphim is unavailable: ", reason, "."),
+          i = "The name is set in {.val {fallback}} instead."
+        ),
+        class = "ggseg_extra_font_fallback"
+      )
       return(fallback)
     }
     processx::run("woff2_decompress", woff2)
