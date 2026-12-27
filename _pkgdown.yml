@@ -134,6 +134,7 @@ reference:
     desc: Create and maintain a ggseg atlas package
     contents:
       - setup_atlas_repo
+      - atlas_hex_logo
       - use_atlas_github_actions
       - ggseg_atlas_github_actions
       - upgrade_atlas_package

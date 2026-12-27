@@ -69,6 +69,7 @@ Suggests:
     gifti,
     knitr,
     neuromapr,
+    png,
     rgl,
     rmarkdown,
     RNifti,
