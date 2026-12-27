@@ -181,6 +181,163 @@ describe("create_tract_from_volume", {
 })
 
 
+describe("create_tract_from_volume from a 4D probabilistic stack", {
+  # Two tubes crossing at the centre of the grid, one along x and one along
+  # y, with a Gaussian fall-off from the axis so the threshold bites.
+  # Bundle b peaks lower than bundle a, so a winner-takes-all label map would
+  # hand their shared voxels to a.
+  crossing_stack <- function() {
+    n <- 40L
+    arr <- array(0, dim = c(n, n, n, 2L))
+    g <- expand.grid(i = 1:n, j = 1:n, k = 1:n)
+    falloff <- function(d2) exp(-d2 / 2)
+    arr[,,, 1L] <- 0.8 * falloff((g$j - 20)^2 + (g$k - 20)^2)
+    arr[,,, 2L] <- 0.4 * falloff((g$i - 20)^2 + (g$k - 20)^2)
+    arr[arr < 0.05] <- 0
+    arr
+  }
+
+  write_stack <- function(arr) {
+    vol <- RNifti::asNifti(arr)
+    vpath <- withr::local_tempfile(
+      fileext = ".nii.gz",
+      .local_envir = parent.frame()
+    )
+    RNifti::writeNifti(vol, vpath)
+    vpath
+  }
+
+  capture_centerlines <- function(env) {
+    local_mocked_bindings(
+      create_tract_from_tractography = function(...) {
+        env$args <- list(...)
+        invisible(NULL)
+      },
+      .env = parent.frame()
+    )
+  }
+
+  lut <- data.frame(
+    idx = c(1L, 2L),
+    label = c("along_x", "along_y"),
+    R = c(255L, 0L),
+    G = c(0L, 255L),
+    B = c(0L, 0L)
+  )
+
+  it("fits one centerline per bundle although the bundles overlap", {
+    cap <- new.env()
+    capture_centerlines(cap)
+    vpath <- write_stack(crossing_stack())
+
+    create_tract_from_volume(
+      input_volume = vpath,
+      input_lut = lut,
+      steps = 1L,
+      verbose = FALSE
+    )
+
+    cl <- cap$args$input_tracts
+    expect_named(cl, c("along_x", "along_y"))
+    expect_gt(diff(range(cl$along_x[, 1])), 30)
+    expect_lt(diff(range(cl$along_x[, 2])), 3)
+    expect_gt(diff(range(cl$along_y[, 2])), 30)
+    expect_lt(diff(range(cl$along_y[, 1])), 3)
+    expect_identical(cap$args$input_lut$label, c("along_x", "along_y"))
+  })
+
+  it("thresholds each bundle against its own peak", {
+    cap <- new.env()
+    capture_centerlines(cap)
+    arr <- crossing_stack()
+    vpath <- write_stack(arr)
+
+    create_tract_from_volume(
+      input_volume = vpath,
+      input_lut = lut,
+      prob_threshold = 0.5,
+      steps = 1L,
+      verbose = FALSE
+    )
+
+    # an absolute 0.5 would leave bundle b (peak 0.4) with nothing
+    expect_named(cap$args$input_tracts, c("along_x", "along_y"))
+  })
+
+  it("leaves a 3D label volume untouched by prob_threshold", {
+    arr <- array(0L, dim = c(40L, 40L, 40L))
+    for (k in 5:35) {
+      arr[k, k, 20] <- 1L
+    }
+    vpath <- write_stack(arr)
+    lut3d <- data.frame(idx = 1L, label = "tract_a", R = 1L, G = 2L, B = 3L)
+
+    run <- function(...) {
+      cap <- new.env()
+      capture_centerlines(cap)
+      create_tract_from_volume(
+        input_volume = vpath,
+        input_lut = lut3d,
+        min_voxels = 10L,
+        steps = 1L,
+        verbose = FALSE,
+        ...
+      )
+      cap$args$input_tracts
+    }
+
+    expect_identical(run(), run(prob_threshold = 0.9))
+  })
+
+  it("rejects a prob_threshold outside (0, 1]", {
+    vpath <- write_stack(crossing_stack())
+    for (bad in list(0, 1.5, -0.1, NA_real_, c(0.2, 0.3), "0.25")) {
+      expect_error(
+        create_tract_from_volume(
+          input_volume = vpath,
+          input_lut = lut,
+          prob_threshold = bad,
+          steps = 1L
+        ),
+        "prob_threshold"
+      )
+    }
+  })
+
+  it("errors when a LUT idx exceeds the number of slices", {
+    vpath <- write_stack(crossing_stack())
+    expect_error(
+      create_tract_from_volume(
+        input_volume = vpath,
+        input_lut = data.frame(idx = 3L, label = "ghost"),
+        steps = 1L
+      ),
+      "has only 2 along"
+    )
+  })
+
+  it("warns and drops a bundle with too few voxels above threshold", {
+    cap <- new.env()
+    capture_centerlines(cap)
+    arr <- crossing_stack()
+    arr[,,, 2L] <- 0
+    arr[18:22, 20L, 20L, 2L] <- 1
+    vpath <- write_stack(arr)
+
+    expect_warning(
+      create_tract_from_volume(
+        input_volume = vpath,
+        input_lut = lut,
+        steps = 1L,
+        verbose = FALSE
+      ),
+      "along_y"
+    )
+    expect_named(cap$args$input_tracts, "along_x")
+  })
+})
+
+
 describe("thin_evenly", {
   it("leaves a vector at or under the cap untouched", {
     expect_identical(thin_evenly(1:10, 10L), 1:10)

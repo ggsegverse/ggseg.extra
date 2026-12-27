@@ -5,17 +5,28 @@
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Build a tract atlas from a volumetric white-matter tract *label map* — one
-#' integer label per tract — rather than from streamlines. Each tract's voxel
-#' cloud is reduced to an ordered centerline with a principal curve, and the
-#' centerlines are handed to [create_tract_from_tractography()], which builds
-#' the 3D tubes and 2D projection. This suits probabilistic tract atlases
-#' distributed as NIfTI label volumes (e.g. AtlasTrack).
+#' Build a tract atlas from a volumetric white-matter tract map rather than
+#' from streamlines: either a 3D *label map* (one integer label per tract,
+#' e.g. AtlasTrack) or a 4D *probabilistic stack* (one probability volume per
+#' tract along the fourth dimension, e.g. Pandora, TractSeg). Each tract's
+#' voxel cloud is reduced to an ordered centerline with a principal curve, and
+#' the centerlines are handed to [create_tract_from_tractography()], which
+#' builds the 3D tubes and 2D projection. A 4D stack keeps every tract intact
+#' where tracts overlap; collapsing it to a label map first would hand each
+#' shared voxel to one tract only.
 #'
-#' @param input_volume Path or `RNifti` image of the tract label volume.
+#' @param input_volume Path or `RNifti` image of the tract volume: a 3D
+#'   integer label map, or a 4D stack with one tract per slice along the
+#'   fourth dimension.
 #' @param input_lut Path to a colour lookup table, or a data.frame with `idx`,
 #'   `label` (or `region`) and colour columns (`R`, `G`, `B`). Supplies tract
-#'   names and colours; labels absent from the volume are ignored.
+#'   names and colours; labels absent from the volume are ignored. For a 4D
+#'   stack `idx` is the 1-based index of the tract's slice along the fourth
+#'   dimension.
+#' @param prob_threshold For a 4D stack only: a voxel belongs to a tract when
+#'   its value is at least this fraction of that tract's own peak value, in
+#'   `(0, 1]`. Relative to the peak so that stacks in absolute probabilities
+#'   and in arbitrary units threshold alike. Ignored for a 3D label map.
 #' @param input_aseg Path to a segmentation volume in the same space, used to
 #'   draw the grey-brain cortex outline in the 2D views. Required for the 2D
 #'   projection (see `steps`).
@@ -59,6 +70,7 @@ create_tract_from_volume <- function(
   n_points = 50L,
   min_voxels = 30L,
   smoother = "smooth_spline",
+  prob_threshold = 0.25,
   verbose = get_verbose(), # nolint: object_usage_linter.
   ...,
   input_aseg = NULL,
@@ -90,10 +102,44 @@ create_tract_from_volume <- function(
   keep <- !(as.integer(lut$idx) %in% as.integer(exclude_idx))
   lut <- lut[keep, , drop = FALSE]
 
-  # One pass for every label at once, not a sweep per label.
   label_ids <- as.integer(lut$idx)
-  hits <- which(arr %in% label_ids)
-  voxels_by_label <- split(hits, arr[hits])
+  if (length(dim(arr)) == 4L) {
+    if (
+      !is.numeric(prob_threshold) ||
+        length(prob_threshold) != 1L ||
+        is.na(prob_threshold) ||
+        prob_threshold <= 0 ||
+        prob_threshold > 1
+    ) {
+      cli::cli_abort(
+        "{.arg prob_threshold} must be a single number in (0, 1], not
+        {.val {prob_threshold}}."
+      )
+    }
+    n_slices <- dim(arr)[4]
+    beyond <- label_ids[label_ids < 1L | label_ids > n_slices]
+    if (length(beyond) > 0) {
+      cli::cli_abort(
+        c(
+          "{.arg input_lut} names {cli::qty(length(beyond))}slice{?s}
+          {.val {beyond}}, but {.arg input_volume} has only {n_slices} along
+          its fourth dimension.",
+          "i" = "For a 4D stack {.field idx} is the 1-based slice index."
+        ),
+        wrap = TRUE
+      )
+    }
+    voxels_by_label <- lapply(label_ids, function(k) {
+      slab <- arr[,,, k] # nolint: commas_linter.
+      which(slab > 0 & slab >= prob_threshold * max(slab))
+    })
+    names(voxels_by_label) <- label_ids
+  } else {
+    # One pass for every label at once, not a sweep per label.
+    hits <- which(arr %in% label_ids)
+    voxels_by_label <- split(hits, arr[hits])
+  }
+  dims <- dim(arr)[1:3]
 
   centerlines <- list()
   colours <- list()
@@ -106,7 +152,7 @@ create_tract_from_volume <- function(
       next
     }
 
-    world <- voxels_to_world(thin_evenly(linear, 4000L), dim(arr), xf)
+    world <- voxels_to_world(thin_evenly(linear, 4000L), dims, xf)
 
     cl <- tract_centerline_from_points(world, n_points, smoother)
     if (is.null(cl)) {
