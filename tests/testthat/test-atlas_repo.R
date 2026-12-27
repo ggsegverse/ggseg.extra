@@ -306,7 +306,8 @@ describe("setup_atlas_repo template files", {
     expect_identical(unname(desc[1, "Version"]), "0.0.0.9000")
 
     news <- readLines(file.path(tmp, "NEWS.md"))
-    expect_identical(news, "# ggsegTestatlas (development version)")
+    expect_identical(news[1], "# ggsegTestatlas (development version)")
+    expect_true(any(startsWith(news, "- ")))
   })
 
   it("says ggsegverse, with the atlas title-cased, never ggseg ecosystem", {
