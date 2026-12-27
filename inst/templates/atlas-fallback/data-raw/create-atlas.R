@@ -1,4 +1,4 @@
-# Create ATLASNAME atlas for the ggseg ecosystem
+# Create the ATLASNAME atlas for the ggsegverse
 #
 # This script scaffolds the atlas creation pipeline.
 # Uncomment the section matching your atlas type and follow the steps.
@@ -147,6 +147,21 @@ progressr::handlers(global = TRUE)
 # )
 
 # =============================================================================
+# TRACT ATLAS (from a label volume)
+# =============================================================================
+# Uncomment this section when the tracts come as a labelled NIfTI volume
+# rather than streamlines. Each label is reduced to a centerline.
+
+# ATLASNAME <- create_tract_from_volume(
+#   input_volume = here::here("data-raw", "ATLASNAME.nii.gz"),
+#   input_lut = here::here("data-raw", "ATLASNAME_LUT.txt"),
+#   input_aseg = here::here("data-raw", "aseg.mgz"),
+#   atlas_name = "ATLASNAME",
+#   output_dir = here::here("data-raw"),
+#   verbose = TRUE
+# )
+
+# =============================================================================
 # WHOLEBRAIN ATLAS (cortical + subcortical from a single volume)
 # =============================================================================
 # Uncomment this section for whole-brain volumetric parcellations that
@@ -164,11 +179,19 @@ progressr::handlers(global = TRUE)
 # )
 # write_lut(lut, here::here("data-raw", "ATLASNAME_LUT.txt"))
 
+# `silhouette = "aseg"` draws the subcortical backdrop from FreeSurfer's aseg
+# rather than from the atlas's own labels, which come out blocky. `steps` and
+# `skip_existing` let an interrupted build resume from its cached steps.
+
 # ATLASNAME <- create_wholebrain_from_volume(
 #   input_volume = here::here("data-raw", "ATLASNAME.nii.gz"),
 #   input_lut = here::here("data-raw", "ATLASNAME_LUT.txt"),
 #   atlas_name = "ATLASNAME",
 #   output_dir = here::here("data-raw"),
+#   context_opts = list(silhouette = "aseg"),
+#   projection_opts = list(registration = "header"),
+#   steps = NULL,
+#   skip_existing = FALSE,
 #   verbose = TRUE
 # )
 
