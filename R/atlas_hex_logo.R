@@ -238,7 +238,8 @@ hex_logo_font <- function(
 }
 
 hex_logo_fallback_font <- function() {
-  if (grepl("montserrat", systemfonts::match_fonts("Montserrat")$path, TRUE)) {
+  path <- tolower(systemfonts::match_fonts("Montserrat")$path)
+  if (grepl("montserrat", path, fixed = TRUE)) {
     "Montserrat"
   } else {
     "serif"
