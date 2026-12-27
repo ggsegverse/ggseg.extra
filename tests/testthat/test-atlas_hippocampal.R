@@ -1,10 +1,20 @@
 describe("hippunfold_flatmap_path", {
-  it("returns an existing unfolded surface at HippUnfold 0p5mm density", {
+  it("returns a surface that is flat, which the folded ones are not", {
+    # Asserted on the geometry rather than the file name: the bundled names
+    # are shortened from upstream, so a name is no evidence of what a file
+    # holds.
     path <- hippunfold_flatmap_path()
     expect_true(file.exists(path))
-    expect_match(path, "space-unfold_den-0p5mm")
 
-    flat <- read_flatmap_surface(path)
+    sheet <- gifti::readgii(path)$data$pointset
+    expect_length(unique(round(sheet[, 3], 6)), 1L)
+
+    folded <- gifti::readgii(hippunfold_surface_path("lh"))$data$pointset
+    expect_gt(length(unique(round(folded[, 3], 6))), 1L)
+  })
+
+  it("is at the density the bundled hippocampal mesh is", {
+    flat <- read_flatmap_surface(hippunfold_flatmap_path())
     expect_identical(flat$n_vertices, 7262L)
     expect_identical(
       flat$n_vertices,
@@ -170,6 +180,247 @@ describe("create_hippocampal_from_gifti", {
     expect_identical(
       nrow(ggseg.formats::atlas_vertices(atlas)),
       length(ggseg.formats::atlas_labels(atlas))
+    )
+  })
+})
+
+
+# Volume pipeline ----
+
+#' A labelled NIfTI covering both hippocampi on a 1 mm RAS grid
+#'
+#' `labeller` is given the world coordinates of every voxel centre and
+#' returns its label. The extent is the hippocampal bounding box of both
+#' bundled templates, with room to spare.
+local_hippocampal_volume <- function(labeller, env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".nii.gz", .local_envir = env)
+  dims <- c(81L, 41L, 41L)
+  origin <- c(-40, -45, -32)
+  grid <- expand.grid(
+    x = origin[1] + seq_len(dims[1]) - 1L,
+    y = origin[2] + seq_len(dims[2]) - 1L,
+    z = origin[3] + seq_len(dims[3]) - 1L
+  )
+  image <- RNifti::asNifti(
+    array(as.integer(labeller(grid$x, grid$y, grid$z)), dim = dims)
+  )
+  affine <- diag(4)
+  affine[1:3, 4] <- origin
+  affine <- structure(affine, code = 2L)
+  RNifti::sform(image) <- affine
+  RNifti::qform(image) <- affine
+  RNifti::writeNifti(image, path)
+  path
+}
+
+split_front_back <- function(x, y, z) ifelse(y > -25, 1L, 2L)
+
+two_region_lut <- function(label = c("anterior", "posterior")) {
+  data.frame(idx = 1:2, label = label, stringsAsFactors = FALSE)
+}
+
+
+describe("hippunfold_templates", {
+  it("names only templates whose surfaces are bundled", {
+    for (tpl in hippunfold_templates()) {
+      for (hemi in c("lh", "rh")) {
+        expect_true(file.exists(hippunfold_surface_path(hemi, tpl)))
+      }
+    }
+  })
+})
+
+
+describe("hippunfold_surface_path", {
+  it("gives every template the vertex order of the unfolded sheet", {
+    n_sheet <- read_flatmap_surface(hippunfold_flatmap_path())$n_vertices
+    for (tpl in hippunfold_templates()) {
+      for (hemi in c("lh", "rh")) {
+        surf <- read_flatmap_surface(hippunfold_surface_path(hemi, tpl))
+        expect_identical(surf$n_vertices, n_sheet)
+      }
+    }
+  })
+
+  it("places the hemispheres on their own sides of the midline", {
+    verts <- function(hemi) {
+      gifti::readgii(hippunfold_surface_path(hemi))$data$pointset
+    }
+    expect_lt(max(verts("lh")[, 1]), 0)
+    expect_gt(min(verts("rh")[, 1]), 0)
+  })
+
+  it("gives different templates different coordinates", {
+    read_x <- function(tpl) {
+      gifti::readgii(hippunfold_surface_path("lh", tpl))$data$pointset[, 1]
+    }
+    expect_false(isTRUE(all.equal(
+      read_x("MNI152NLin2009cAsym"),
+      read_x("MNI152NLin6Asym")
+    )))
+  })
+
+  it("rejects a hemisphere or template it has no surface for", {
+    expect_error(hippunfold_surface_path("both"), "should be one of")
+    expect_error(
+      hippunfold_surface_path("lh", "MNI305"),
+      "should be one of"
+    )
+  })
+})
+
+
+describe("read_hippunfold_volume", {
+  it("takes the hemisphere from the surface, not the label name", {
+    volume <- local_hippocampal_volume(split_front_back)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = two_region_lut()
+    )
+
+    expect_setequal(rows$hemi, c("left", "right"))
+    expect_setequal(
+      rows$label,
+      c(
+        "left_anterior",
+        "left_posterior",
+        "right_anterior",
+        "right_posterior"
+      )
+    )
+    expect_true(all(lengths(rows$vertices) > 0))
+  })
+
+  it("drops a label the opposite hemisphere's surface sampled", {
+    volume <- local_hippocampal_volume(function(x, y, z) 1L)
+
+    expect_warning(
+      rows <- read_hippunfold_volume(
+        volume,
+        template = "MNI152NLin2009cAsym",
+        input_lut = data.frame(idx = 1L, label = "Left-Thing")
+      ),
+      "opposite hemisphere"
+    )
+
+    expect_identical(rows$hemi, "left")
+    expect_identical(rows$label, "left_Thing")
+  })
+
+  it("keeps only the labels pattern matches", {
+    volume <- local_hippocampal_volume(split_front_back)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = two_region_lut(),
+      pattern = "^anterior$"
+    )
+
+    expect_setequal(rows$label, c("left_anterior", "right_anterior"))
+  })
+
+  it("names an index the lookup table does not", {
+    volume <- local_hippocampal_volume(function(x, y, z) 7L)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = two_region_lut()
+    )
+
+    expect_setequal(rows$label, c("left_region_7", "right_region_7"))
+  })
+
+  it("carries the lookup table's colours", {
+    volume <- local_hippocampal_volume(split_front_back)
+    lut <- two_region_lut()
+    lut$R <- c(255, 0)
+    lut$G <- c(0, 255)
+    lut$B <- c(0, 0)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = lut
+    )
+
+    expect_setequal(rows$colour, c("#FF0000", "#00FF00"))
+  })
+
+  it("errors when nothing falls on the hippocampal surfaces", {
+    volume <- local_hippocampal_volume(function(x, y, z) 0L)
+
+    expect_error(
+      read_hippunfold_volume(volume, template = "MNI152NLin2009cAsym"),
+      "No labels fall on the hippocampal surfaces"
+    )
+  })
+})
+
+
+describe("create_hippocampal_from_volume", {
+  it("errors on a volume that is not there", {
+    expect_error(
+      create_hippocampal_from_volume("nope.nii.gz"),
+      "must be one existing file"
+    )
+  })
+
+  it("rejects a template it has no surface for", {
+    expect_error(
+      create_hippocampal_from_volume("nope.nii.gz", template = "MNI305"),
+      "should be one of"
+    )
+  })
+
+  it("builds an atlas drawn on the unfolded sheet", {
+    volume <- local_hippocampal_volume(split_front_back)
+    out <- withr::local_tempdir()
+
+    atlas <- create_hippocampal_from_volume(
+      volume,
+      input_lut = two_region_lut(),
+      template = "MNI152NLin2009cAsym",
+      atlas_name = "test_volume_hippocampus",
+      output_dir = out,
+      verbose = FALSE
+    )
+
+    expect_s3_class(atlas, "hippocampal_atlas")
+    expect_identical(ggseg.formats::atlas_type(atlas), "hippocampal")
+    expect_identical(ggseg.formats::atlas_template(atlas), "hippunfold")
+    expect_setequal(ggseg.formats::atlas_hemi(atlas), c("left", "right"))
+    expect_true(all(ggseg.formats::atlas_sf(atlas)$view == "flatmap"))
+  })
+
+  it("draws the second template's volume on the same sheet", {
+    # The whole point of the template argument: a volume in another space is
+    # sampled on that space's surface and still lands on this sheet.
+    volume <- local_hippocampal_volume(split_front_back)
+    out <- withr::local_tempdir()
+
+    atlas <- create_hippocampal_from_volume(
+      volume,
+      input_lut = two_region_lut(),
+      template = "MNI152NLin6Asym",
+      atlas_name = "test_fsl_hippocampus",
+      output_dir = out,
+      verbose = FALSE
+    )
+
+    expect_identical(ggseg.formats::atlas_type(atlas), "hippocampal")
+    expect_setequal(ggseg.formats::atlas_hemi(atlas), c("left", "right"))
+    sheet <- sf::st_bbox(ggseg.formats::atlas_sf(atlas))
+    reference <- sf::st_bbox(
+      ggseg.formats::atlas_sf(ggseg.formats::hippunfold())
+    )
+    expect_equal(
+      as.numeric(sheet[c("ymin", "ymax")]),
+      as.numeric(reference[c("ymin", "ymax")]),
+      tolerance = 0.1
     )
   })
 })

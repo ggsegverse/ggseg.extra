@@ -167,9 +167,12 @@ reference:
       - transform_mni_to_suit
 
   - title: Hippocampal Helpers
-    desc: The HippUnfold unfolded surface hippocampal atlases are drawn on
+    desc: >
+      The HippUnfold surfaces hippocampal atlases are drawn on: the unfolded
+      sheet, and the folded surface of each template a volume can be
+      sampled in.
     contents:
-      - hippunfold_flatmap_path
+      - starts_with("hippunfold_")
       - read_suit_parcellation
 
   - title: Reading Parcellation Files

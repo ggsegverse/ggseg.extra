@@ -14,18 +14,72 @@
 #' @examples
 #' hippunfold_flatmap_path()
 hippunfold_flatmap_path <- function() {
-  # The directory is not named after the tool: R CMD build drops any
-  # directory whose name ends in "old", and "hippunfold" does.
-  path <- system.file(
-    "extdata",
-    "hippocampus",
-    "tpl-avg_space-unfold_den-0p5mm_midthickness.surf.gii",
-    package = "ggseg.extra"
-  )
+  hippunfold_extdata("unfold_midthickness.surf.gii")
+}
+
+
+#' Template spaces a hippocampal volume can be sampled in
+#'
+#' HippUnfold publishes its surfaces for several standard templates, every
+#' one in the same vertex order. A volume is therefore sampled on the surface
+#' belonging to *its own* template and still lands on the shared unfolded
+#' sheet, with no registration anywhere. These are the templates whose
+#' surfaces ggseg.extra bundles.
+#'
+#' @return A character vector of template names.
+#' @seealso [create_hippocampal_from_volume()], which takes one.
+#' @export
+#' @examples
+#' hippunfold_templates()
+hippunfold_templates <- function() {
+  c("MNI152NLin2009cAsym", "MNI152NLin6Asym")
+}
+
+
+#' Path to a bundled HippUnfold folded surface
+#'
+#' Returns the path to the HippUnfold midthickness surface of one hemisphere
+#' in one template space. Unlike [hippunfold_flatmap_path()], which is the
+#' flat sheet an atlas is drawn on, these carry the hippocampus where the
+#' template puts it, which is what a volume is sampled against.
+#'
+#' @param hemi `"lh"` or `"rh"`.
+#' @param template One of [hippunfold_templates()].
+#' @return File path to a `.surf.gii` file.
+#' @seealso [hippunfold_flatmap_path()] for the unfolded sheet.
+#' @export
+#' @examples
+#' hippunfold_surface_path("lh")
+hippunfold_surface_path <- function(
+  hemi = c("lh", "rh"),
+  template = hippunfold_templates()
+) {
+  hemi <- match.arg(hemi)
+  template <- match.arg(template)
+  hippunfold_extdata(sprintf(
+    "%s_%s_midthickness.surf.gii",
+    template,
+    c(lh = "L", rh = "R")[[hemi]]
+  ))
+}
+
+
+#' Locate a bundled HippUnfold surface
+#'
+#' Two naming constraints meet here, neither obvious. The directory is
+#' `hippocampus` rather than `hippunfold`, because R CMD build silently drops
+#' any directory whose name ends in "old". The files are shortened from their
+#' upstream BIDS names, because a tarball path over 100 bytes is a portability
+#' NOTE and the BIDS names reach 120. `inst/extdata/hippocampus/README.md`
+#' maps each file back to the one it came from.
+#' @noRd
+hippunfold_extdata <- function(file) {
+  path <- system.file("extdata", "hippocampus", file, package = "ggseg.extra")
   if (path == "") {
     # nocov start
     cli::cli_abort(
-      "HippUnfold unfolded surface not found in ggseg.extra installation"
+      "HippUnfold surface {.file {file}} not found in the ggseg.extra
+       installation"
     )
     # nocov end
   }
@@ -121,6 +175,27 @@ create_hippocampal_from_gifti <- function(
   }
 
   atlas_data <- read_hippunfold_labels(gifti_files, hemis)
+
+  hippocampal_build_atlas(atlas_data, atlas_name, config, dirs, start_time)
+}
+
+
+#' Project hippocampal atlas rows onto the sheet and assemble the atlas
+#'
+#' The tail both hippocampal pipelines share: the rows differ, what is done
+#' with them does not.
+#'
+#' @param atlas_data Tibble with hemi, region, label, colour, vertices.
+#' @inheritParams run_cerebellar_creation
+#' @return A finished `ggseg_atlas` of type `hippocampal`.
+#' @noRd
+hippocampal_build_atlas <- function(
+  atlas_data,
+  atlas_name,
+  config,
+  dirs,
+  start_time
+) {
   components <- build_atlas_components(atlas_data)
 
   if (config$verbose) {
@@ -260,4 +335,242 @@ hippocampal_build_sf_flatmap <- function(
 
   sf_data <- do.call(rbind, unname(sheets))
   sf::st_as_sf(sf_data)
+}
+
+
+# Hippocampal atlas creation from a volume ----
+
+#' Create hippocampal atlas from a labelled volume
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' Samples a labelled volume at the HippUnfold hippocampal surface and
+#' projects the result onto the unfolded hippocampus. This is how an atlas
+#' that was never built on the hippocampal surface -- a whole-brain
+#' parcellation, a subfield segmentation delineated in a volume -- is drawn
+#' on the same sheet as [create_hippocampal_from_gifti()] produces.
+#'
+#' No registration is performed, and none is needed: HippUnfold publishes its
+#' surface for several templates in one shared vertex order, so the volume is
+#' sampled on the surface belonging to its own template and the labels land on
+#' the shared sheet regardless. Give `template` the space the volume is in;
+#' sampling in the wrong one shifts every region by the difference between the
+#' two templates.
+#'
+#' Only the hippocampal ribbon is sampled, so a whole-brain volume contributes
+#' whatever it happens to put there -- commonly amygdala at the hippocampal
+#' head, and unlabelled filler where the source maps nothing. Use `pattern` to
+#' keep only the labels you mean, and read the rest as a coverage report on
+#' the source atlas.
+#'
+#' @param input_volume Path to a labelled NIfTI volume.
+#' @param input_lut Lookup table naming the volume's indices: a path to a
+#'   FreeSurfer-style LUT, or a data.frame with `idx` and `label` and
+#'   optionally `R`, `G`, `B`. `NULL` names each index `region_<idx>`.
+#' @param template The template space `input_volume` is in; one of
+#'   [hippunfold_templates()].
+#' @param pattern Optional regular expression matched against each label's
+#'   name in `input_lut`. Only matching labels become regions. `NULL`, the
+#'   default, keeps everything the surface samples.
+#' @template atlas_name
+#' @template output_dir
+#' @template min_coverage
+#' @template cleanup
+#' @template verbose
+#' @template skip_existing
+#'
+#' @return A `ggseg_atlas` object of type "hippocampal".
+#' @template dots_post_creation
+#' @family atlas creation
+#' @seealso [create_hippocampal_from_gifti()] when the parcellation is
+#'   already on the HippUnfold surface, and [atlas_polish()] to simplify the
+#'   result.
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' atlas <- create_hippocampal_from_volume(
+#'   input_volume = "julich_mpm.nii.gz",
+#'   input_lut = julich_lut,
+#'   template = "MNI152NLin2009cAsym",
+#'   pattern = "Hippocampus"
+#' )
+#' }
+# nolint next: object_length_linter.
+create_hippocampal_from_volume <- function(
+  input_volume,
+  input_lut = NULL,
+  template = hippunfold_templates(),
+  pattern = NULL,
+  verbose = get_verbose(),
+  ...,
+  atlas_name = NULL,
+  output_dir = NULL,
+  min_coverage = NULL,
+  cleanup = NULL,
+  skip_existing = NULL
+) {
+  rlang::check_dots_empty()
+  rlang::check_installed("RNifti", reason = "to read NIfTI volumes")
+  template <- match.arg(template)
+
+  if (length(input_volume) != 1L || !file.exists(input_volume)) {
+    cli::cli_abort(
+      "{.arg input_volume} must be one existing file, not
+       {.path {input_volume}}"
+    )
+  }
+
+  config <- validate_surface_config(
+    output_dir,
+    verbose,
+    cleanup,
+    skip_existing,
+    min_coverage
+  )
+
+  if (is.null(atlas_name)) {
+    atlas_name <- derive_atlas_name(input_volume)
+  }
+
+  start_time <- Sys.time()
+  dirs <- setup_atlas_dirs(
+    config$output_dir,
+    atlas_name = atlas_name,
+    type = "hippocampal",
+    cleanup = config$cleanup
+  )
+
+  if (config$verbose) {
+    cli::cli_h1("Creating hippocampal atlas {.val {atlas_name}}")
+    cli::cli_alert_info("Volume: {.path {input_volume}}")
+    cli::cli_alert_info("Sampling on the {.val {template}} surfaces")
+    cli::cli_progress_step("Sampling the volume at the hippocampal surfaces")
+  }
+
+  atlas_data <- read_hippunfold_volume(
+    input_volume,
+    template = template,
+    input_lut = input_lut,
+    pattern = pattern
+  )
+
+  hippocampal_build_atlas(atlas_data, atlas_name, config, dirs, start_time)
+}
+
+
+#' Sample a labelled volume at both hippocampal surfaces
+#'
+#' The hemisphere of a row comes from the surface that sampled it, never from
+#' the label's name: a volume is free to name a structure without saying
+#' which side it is on, and the surface always knows.
+#'
+#' @inheritParams create_hippocampal_from_volume
+#' @return A tibble with columns hemi, region, label, colour, vertices.
+#' @noRd
+read_hippunfold_volume <- function(
+  input_volume,
+  template,
+  input_lut = NULL,
+  pattern = NULL
+) {
+  vol <- read_volume(input_volume, reorient = FALSE)
+  n_sheet <- read_flatmap_surface(hippunfold_flatmap_path())$n_vertices
+
+  sampled <- lapply(c(left = "lh", right = "rh"), function(hemi) {
+    surface <- hippunfold_surface_path(hemi, template)
+    labels <- sample_volume_at_surface(vol, input_volume, surface)
+    if (length(labels) != n_sheet) {
+      # nocov start
+      cli::cli_abort(c(
+        "The {.val {template}} {.val {hemi}} surface does not match the
+         unfolded sheet.",
+        "x" = "It has {length(labels)} vertices, the sheet has {n_sheet}.",
+        "i" = "Both must be at HippUnfold's {.val 0p5mm} density."
+      ))
+      # nocov end
+    }
+    labels
+  })
+
+  lut <- resolve_cerebellar_lut(
+    vol,
+    unlist(sampled, use.names = FALSE),
+    input_lut
+  )
+
+  rows <- list()
+  mismatched <- character()
+
+  for (hemi in names(sampled)) {
+    labels <- sampled[[hemi]]
+    for (id in sort(unique(labels[labels > 0L]))) {
+      row <- lut[lut$idx == id, , drop = FALSE]
+      name <- if (nrow(row)) row$label[1] else paste0("region_", id)
+
+      if (!is.null(pattern) && !grepl(pattern, name)) {
+        next
+      }
+
+      declared <- detect_hemi(name)
+      if (!is.na(declared) && declared %in% c("left", "right")) {
+        if (!identical(declared, hemi)) {
+          mismatched <- c(mismatched, name)
+          next
+        }
+      }
+
+      rows[[length(rows) + 1L]] <- dplyr::tibble(
+        hemi = hemi,
+        region = label_to_region(name),
+        label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
+        colour = lut_colour(row),
+        vertices = list(which(labels == id) - 1L)
+      )
+    }
+  }
+
+  warn_hemisphere_mismatch(mismatched)
+
+  if (length(rows) == 0L) {
+    cli::cli_abort(c(
+      "No labels fall on the hippocampal surfaces.",
+      "i" = "Check that {.arg input_volume} is in {.val {template}} space,
+             and that {.arg pattern} matches labels the volume carries."
+    ))
+  }
+
+  dplyr::bind_rows(rows)
+}
+
+
+#' The colour a resolved lookup-table row gives, or none
+#' @noRd
+lut_colour <- function(row) {
+  if (nrow(row) && "color" %in% names(row) && !is.na(row$color[1])) {
+    return(row$color[1])
+  }
+  NA_character_
+}
+
+
+#' Report labels naming one hemisphere that the other's surface sampled
+#'
+#' Dropping them silently would hide the two cases that produce them: a
+#' volume in a different space from the one it was sampled in, and a left and
+#' right structure that genuinely touch. Both are worth seeing.
+#' @noRd
+warn_hemisphere_mismatch <- function(mismatched) {
+  if (length(mismatched) == 0L) {
+    return(invisible(NULL))
+  }
+  labels <- unique(mismatched) # nolint: object_usage_linter.
+  cli::cli_warn(c(
+    "Dropped {length(labels)} label{?s} sampled by the opposite
+     hemisphere's surface: {.val {labels}}.",
+    "i" = "A label naming one side has no business on the other's surface.",
+    "i" = "If many were dropped, check that {.arg template} is the space the
+           volume is actually in."
+  ))
 }

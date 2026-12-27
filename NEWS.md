@@ -1,4 +1,19 @@
+# ggseg.extra 1.9.9.9204
+
+
+- `create_hippocampal_from_volume()` builds a `hippocampal` atlas by sampling
+  a labelled volume at the HippUnfold surface, so a parcellation never drawn
+  on the hippocampus can be put on the unfolded sheet. `hippunfold_templates()`
+  names the template spaces it accepts and `hippunfold_surface_path()` gives
+  their surfaces; because HippUnfold publishes every template in one vertex
+  order, a volume is sampled in its own space and no registration is
+  performed.
+
+# ggseg.extra 1.9.9.9202
+
 # ggseg.extra 1.9.9.9203
+
+
 
 - `create_hippocampal_from_gifti()` builds a `hippocampal` atlas from
   HippUnfold `.label.gii` files, projected onto the bundled HippUnfold

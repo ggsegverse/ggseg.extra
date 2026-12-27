@@ -90,6 +90,9 @@ volume such as FreeSurfer's \code{aseg}.
 \item \strong{Cerebellar} — \code{\link[=create_cerebellar_from_gifti]{create_cerebellar_from_gifti()}},
 \code{\link[=create_cerebellar_from_annotation]{create_cerebellar_from_annotation()}} or
 \code{\link[=create_cerebellar_from_volume]{create_cerebellar_from_volume()}}, all onto the SUIT flatmap.
+\item \strong{Hippocampal} — \code{\link[=create_hippocampal_from_gifti]{create_hippocampal_from_gifti()}} for HippUnfold
+surface labels, or \code{\link[=create_hippocampal_from_volume]{create_hippocampal_from_volume()}} to sample a
+labelled volume onto the hippocampus, both onto the unfolded sheet.
 \item \strong{White-matter tract} — \code{\link[=create_tract_from_tractography]{create_tract_from_tractography()}} from
 streamlines, or \code{\link[=create_tract_from_volume]{create_tract_from_volume()}} from a tract label map.
 \item \strong{Whole brain at once} — \code{\link[=create_wholebrain_from_volume]{create_wholebrain_from_volume()}}, which splits
