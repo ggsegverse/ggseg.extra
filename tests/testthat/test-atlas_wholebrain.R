@@ -4971,3 +4971,258 @@ describe("wholebrain_run_cortical cache key", {
     expect_identical(seen$label, "lh_r")
   })
 })
+
+
+# Hippocampal step ----
+
+wholebrain_hipp_config <- function(steps, dir, volume = "wb.nii.gz") {
+  list(
+    steps = steps,
+    verbose = FALSE,
+    input_volume = volume,
+    atlas_name = "wb",
+    skip_existing = FALSE,
+    min_coverage = NULL,
+    context = list(silhouette = "atlas", subject = "fsaverage5"),
+    anatomical_space = NULL
+  )
+}
+
+wholebrain_hipp_colortable <- function() {
+  data.frame(
+    idx = 1:2,
+    label = c("CA1", "cortex"),
+    R = c(255L, 0L),
+    G = c(0L, 255L),
+    B = 0L,
+    A = 0L,
+    context = c(FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+}
+
+empty_split <- function() {
+  list(
+    cortical_labels = character(),
+    subcortical_labels = character(),
+    cerebellar_labels = character(),
+    white_matter_labels = character(),
+    context_labels = character()
+  )
+}
+
+
+describe("the wholebrain hippocampal step", {
+  it("is skipped when no template is named", {
+    dir <- withr::local_tempdir()
+    called <- FALSE
+    local_mocked_bindings(
+      wholebrain_run_hippocampal = function(...) {
+        called <<- TRUE
+        "sheet"
+      }
+    )
+
+    result <- wholebrain_build_atlases(
+      config = wholebrain_hipp_config(7L, dir),
+      dirs = list(base = dir),
+      projection = list(colortable = wholebrain_hipp_colortable()),
+      split = empty_split(),
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(),
+      hippocampal_opts = list()
+    )
+
+    expect_false(called)
+    expect_null(result$hippocampal)
+    expect_true("hippocampal" %in% names(result))
+  })
+
+  it("runs and returns the sheet when a template is named", {
+    dir <- withr::local_tempdir()
+    local_mocked_bindings(
+      wholebrain_run_hippocampal = function(...) "sheet"
+    )
+
+    result <- wholebrain_build_atlases(
+      config = wholebrain_hipp_config(7L, dir),
+      dirs = list(base = dir),
+      projection = list(colortable = wholebrain_hipp_colortable()),
+      split = empty_split(),
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(),
+      hippocampal_opts = list(template = "MNI152NLin6Asym")
+    )
+
+    expect_identical(result$hippocampal, "sheet")
+  })
+
+  it("is skipped when step 7 is not among the steps", {
+    dir <- withr::local_tempdir()
+    local_mocked_bindings(
+      wholebrain_run_hippocampal = function(...) "sheet"
+    )
+
+    result <- wholebrain_build_atlases(
+      config = wholebrain_hipp_config(1:6, dir),
+      dirs = list(base = dir),
+      projection = list(colortable = wholebrain_hipp_colortable()),
+      split = empty_split(),
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(),
+      hippocampal_opts = list(template = "MNI152NLin6Asym")
+    )
+
+    expect_null(result$hippocampal)
+  })
+})
+
+
+describe("wholebrain_run_hippocampal", {
+  it("reads the whole volume, not a filtered copy, and withholds context", {
+    dir <- withr::local_tempdir()
+    seen <- NULL
+    local_mocked_bindings(
+      create_hippocampal_from_volume = function(...) {
+        seen <<- list(...)
+        "sheet"
+      }
+    )
+
+    out <- wholebrain_run_hippocampal(
+      config = wholebrain_hipp_config(7L, dir),
+      dirs = list(base = dir),
+      colortable = wholebrain_hipp_colortable(),
+      opts = list(template = "MNI152NLin6Asym", pattern = "CA")
+    )
+
+    expect_identical(out, "sheet")
+    # The other sub-pipelines filter the volume down to their own labels;
+    # this one must not, because which labels reach the hippocampus is a
+    # question about geometry.
+    expect_identical(seen$input_volume, "wb.nii.gz")
+    expect_identical(seen$atlas_name, "wb_hippocampal")
+    expect_identical(seen$template, "MNI152NLin6Asym")
+    expect_identical(seen$pattern, "CA")
+    expect_identical(seen$input_lut$label, "CA1")
+  })
+})
+
+
+describe("hippocampal_opts validation", {
+  it("accepts the arguments the builder takes", {
+    opts <- validate_wholebrain_opts(
+      cortical_opts = list(),
+      subcortical_opts = list(),
+      cerebellar_opts = list(),
+      white_matter_opts = list(),
+      hippocampal_opts = list(template = "MNI152NLin6Asym", pattern = "CA")
+    )
+    expect_identical(opts$hippocampal$template, "MNI152NLin6Asym")
+  })
+
+  it("rejects an entry the builder does not take", {
+    expect_error(
+      validate_wholebrain_opts(
+        cortical_opts = list(),
+        subcortical_opts = list(),
+        cerebellar_opts = list(),
+        white_matter_opts = list(),
+        hippocampal_opts = list(nonsense = 1)
+      ),
+      "nonsense"
+    )
+  })
+
+  it("names the list a misplaced top-level option belongs in", {
+    expect_error(
+      redirect_sub_pipeline_args("template"),
+      "hippocampal_opts"
+    )
+  })
+})
+
+
+describe("the wholebrain step vocabulary", {
+  it("has grown to seven steps", {
+    expect_identical(validate_steps(NULL, 7L), 1:7)
+    expect_error(validate_steps(8L, 7L), "between 1 and 7")
+  })
+})
+
+
+describe("wholebrain_log_summary with a hippocampal sheet", {
+  it("names it only when one was built", {
+    quiet <- function(atlas) {
+      paste(
+        cli::cli_fmt(wholebrain_log_summary(
+          cortical_atlas = NULL,
+          subcortical_atlas = NULL,
+          cerebellar_atlas = NULL,
+          white_matter_atlas = NULL,
+          hippocampal_atlas = atlas,
+          start_time = Sys.time()
+        )),
+        collapse = " "
+      )
+    }
+    local_mocked_bindings(
+      n_atlas_regions = function(...) 5L,
+      log_elapsed = function(...) invisible(NULL)
+    )
+
+    expect_match(quiet(structure(list(), class = "x")), "5 hippocampal")
+    expect_no_match(quiet(NULL), "hippocampal")
+  })
+})
+
+
+describe("the hippocampal step end to end", {
+  it("hands the builder a lookup table it accepts", {
+    # The mocked tests above prove the wiring; this proves the seam. A
+    # colortable goes through sub_pipeline_lut() and must come out as
+    # something create_hippocampal_from_volume() can actually read, which
+    # no amount of mocking the builder would show.
+    dir <- withr::local_tempdir()
+    volume <- local_hippocampal_volume(split_front_back)
+    colortable <- data.frame(
+      idx = 1:2,
+      label = c("anterior", "posterior"),
+      R = c(255L, 0L),
+      G = c(0L, 255L),
+      B = 0L,
+      A = 0L,
+      stringsAsFactors = FALSE
+    )
+
+    atlas <- wholebrain_run_hippocampal(
+      config = wholebrain_hipp_config(7L, dir, volume = volume),
+      dirs = list(base = dir),
+      colortable = colortable,
+      opts = list(template = "MNI152NLin2009cAsym")
+    )
+
+    expect_s3_class(atlas, "hippocampal_atlas")
+    expect_identical(ggseg.formats::atlas_name(atlas), "wb_hippocampal")
+    expect_setequal(ggseg.formats::atlas_hemi(atlas), c("left", "right"))
+    expect_setequal(
+      ggseg.formats::atlas_labels(atlas),
+      c(
+        "left_anterior",
+        "left_posterior",
+        "right_anterior",
+        "right_posterior"
+      )
+    )
+    expect_setequal(
+      unname(ggseg.formats::atlas_palette(atlas)),
+      c("#FF0000", "#00FF00")
+    )
+  })
+})

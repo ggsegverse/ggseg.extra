@@ -185,6 +185,20 @@
 #'   here except those managed by the wholebrain pipeline (`input_volume`,
 #'   `input_lut`, `atlas_name`, `output_dir`, `verbose`, `cleanup`,
 #'   `skip_existing`, `min_coverage`, `anatomical_space`).
+#' @param hippocampal_opts Named list of extra arguments forwarded to
+#'   [create_hippocampal_from_volume()], which draws the hippocampus of this
+#'   volume on the HippUnfold unfolded sheet. It runs only when this list
+#'   names a `template`, because no header says which space a volume is in
+#'   and sampling in the wrong one slides the sheet off a structure about
+#'   ten millimetres thick. `pattern` may be set here too, and the managed
+#'   arguments listed above may not.
+#'
+#'   This is not a fifth share of the label split. The hippocampus keeps the
+#'   type the classifier gave it and still appears in that atlas; this draws
+#'   the same labels a second way, asking the geometry rather than the names
+#'   which of them reach the hippocampus. A whole-brain volume therefore
+#'   contributes whatever it happens to put there, commonly amygdala at the
+#'   hippocampal head, which `pattern` is for.
 #' @param anatomical_space Which anatomical space `input_volume` is in,
 #'   recorded on the subcortical and white matter atlases so `ggseg3d` can
 #'   tell whether two atlases may be drawn together. One volume is in one
@@ -244,13 +258,16 @@
 #'     \item 4: Run subcortical pipeline
 #'     \item 5: Run cerebellar pipeline
 #'     \item 6: Run white matter pipeline
+#'     \item 7: Draw the hippocampus on the unfolded sheet, when
+#'       `hippocampal_opts$template` names the space the volume is in
 #'   }
 #'   Use `steps = 1:2` to run projection and split only, and `steps = 1:5`
 #'   to build everything except the white matter, though a run that stops
 #'   before the last step keeps its working directory whatever `cleanup`
 #'   says, so the step it stopped before can reuse it. The cost-free way to
 #'   skip the white matter is to declare no label as `white_matter`: step 6
-#'   then finds nothing to build and cleanup still runs.
+#'   then finds nothing to build and cleanup still runs. Step 7 runs only
+#'   when asked, so leaving `hippocampal_opts` empty skips it at no cost.
 #'
 #' @section Registration:
 #' `fsaverage` lives in MNI305, so an MNI152 volume projected with
@@ -325,8 +342,9 @@
 #' is reported with `verbose = TRUE`.
 #'
 #' @return For a full run, a named list with elements `cortical`,
-#'   `subcortical`, `cerebellar` and `white_matter`, each a `ggseg_atlas`
-#'   object (or `NULL` if no regions of that type exist). A run that stops at
+#'   `subcortical`, `cerebellar`, `white_matter` and `hippocampal`, each a
+#'   `ggseg_atlas` object (or `NULL` if no regions of that type exist, and
+#'   `hippocampal` unless step 7 was asked for). A run that stops at
 #'   or before step 2 instead returns, invisibly, the label split to inspect:
 #'   `cortical_labels`, `subcortical_labels`, `cerebellar_labels`,
 #'   `white_matter_labels` and `vertex_counts`.
@@ -404,6 +422,7 @@ create_wholebrain_from_volume <- function(
   subcortical_opts = list(),
   cerebellar_opts = list(),
   white_matter_opts = list(),
+  hippocampal_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
   cerebellar_space = NULL,
@@ -446,7 +465,8 @@ create_wholebrain_from_volume <- function(
     cortical_opts = cortical_opts,
     subcortical_opts = subcortical_opts,
     cerebellar_opts = cerebellar$opts,
-    white_matter_opts = white_matter_opts
+    white_matter_opts = white_matter_opts,
+    hippocampal_opts = hippocampal_opts
   )
   setup <- wholebrain_setup(
     input_volume = input_volume,
@@ -524,6 +544,10 @@ redirect_sub_pipeline_args <- function(nms) {
     ),
     white_matter_opts = setdiff(
       names(formals(create_white_matter_atlas)),
+      c(SUB_PIPELINE_MANAGED_ARGS, "...")
+    ),
+    hippocampal_opts = setdiff(
+      names(formals(create_hippocampal_from_volume)),
       c(SUB_PIPELINE_MANAGED_ARGS, "...")
     )
   )
@@ -677,7 +701,8 @@ wholebrain_run_pipeline <- function(setup, opts, force_type, start_time) {
     cortical_opts = opts$cortical,
     subcortical_opts = opts$subcortical,
     cerebellar_opts = opts$cerebellar,
-    white_matter_opts = opts$white_matter
+    white_matter_opts = opts$white_matter,
+    hippocampal_opts = opts$hippocampal
   )
 
   wholebrain_finalize(config, dirs, result, start_time)
@@ -698,6 +723,7 @@ wholebrain_finalize <- function(config, dirs, result, start_time) {
       result$subcortical,
       result$cerebellar,
       result$white_matter,
+      result$hippocampal,
       start_time
     )
   }
@@ -715,7 +741,8 @@ wholebrain_build_atlases <- function(
   cortical_opts,
   subcortical_opts,
   cerebellar_opts,
-  white_matter_opts
+  white_matter_opts,
+  hippocampal_opts = list()
 ) {
   cortical_atlas <- NULL
   subcortical_atlas <- NULL
@@ -768,11 +795,26 @@ wholebrain_build_atlases <- function(
     )
   }
 
+  # Not a fifth bucket in the split: the hippocampus keeps whatever type it
+  # was classified as, and this draws the same labels a second way. So it
+  # reads the whole volume rather than a subset, and runs only when the
+  # caller names the template -- no header says which one a volume is in.
+  hippocampal_atlas <- NULL
+  if (7L %in% config$steps && !is.null(hippocampal_opts$template)) {
+    hippocampal_atlas <- wholebrain_run_hippocampal(
+      config,
+      dirs,
+      colortable = projection$colortable,
+      opts = hippocampal_opts
+    )
+  }
+
   list(
     cortical = cortical_atlas,
     subcortical = subcortical_atlas,
     cerebellar = cerebellar_atlas,
-    white_matter = white_matter_atlas
+    white_matter = white_matter_atlas,
+    hippocampal = hippocampal_atlas
   )
 }
 
@@ -818,6 +860,7 @@ wholebrain_log_summary <- function(
   subcortical_atlas,
   cerebellar_atlas,
   white_matter_atlas,
+  hippocampal_atlas = NULL,
   start_time
 ) {
   # nolint start: object_usage_linter.
@@ -825,10 +868,17 @@ wholebrain_log_summary <- function(
   n_sub <- n_atlas_regions(subcortical_atlas)
   n_cer <- n_atlas_regions(cerebellar_atlas)
   n_wm <- n_atlas_regions(white_matter_atlas)
+  # The hippocampal sheet is optional, so it is named only when it was built:
+  # a trailing "0 hippocampal" on every run reads as a failure.
+  hipp <- if (is.null(hippocampal_atlas)) {
+    ""
+  } else {
+    paste0(", ", n_atlas_regions(hippocampal_atlas), " hippocampal")
+  }
   # nolint end
   cli::cli_alert_success(
     "Whole-brain atlas created: {n_cort} cortical, {n_sub} subcortical,
-    {n_cer} cerebellar, {n_wm} white matter",
+    {n_cer} cerebellar, {n_wm} white matter{hipp}",
     wrap = TRUE
   )
   log_elapsed(start_time)

@@ -293,3 +293,43 @@ wholebrain_run_white_matter <- function(
   )
   do.call(create_white_matter_atlas, c(managed, opts))
 }
+
+
+#' Draw the hippocampus of a whole-brain volume on the unfolded sheet
+#'
+#' Unlike its four siblings this is not a share of the label split. The
+#' hippocampus keeps whatever type the classifier gave it and still appears
+#' in that atlas; this draws the same labels a second way, so it reads the
+#' whole volume rather than a filtered copy and asks the geometry, not the
+#' names, which labels reach the hippocampus.
+#'
+#' Labels the lookup table declares as context are withheld, exactly as the
+#' classifier withholds them: a backdrop covering the hippocampus would
+#' otherwise take the whole sheet.
+#'
+#' @inheritParams wholebrain_run_cerebellar
+#' @return A `ggseg_atlas` of type `hippocampal`.
+#' @noRd
+wholebrain_run_hippocampal <- function(config, dirs, colortable, opts) {
+  if (config$verbose) {
+    cli::cli_h2("Hippocampal pipeline")
+  }
+
+  hipp_ct <- colortable[
+    !colortable$label %in% declared_context_labels(colortable),
+  ]
+  hipp_ct <- fill_missing_rgb(hipp_ct, "hippocampal")
+  hipp_lut <- sub_pipeline_lut(hipp_ct)
+
+  managed <- list(
+    input_volume = config$input_volume,
+    input_lut = hipp_lut,
+    atlas_name = paste0(config$atlas_name, "_hippocampal"),
+    output_dir = dirs$base,
+    verbose = config$verbose,
+    cleanup = FALSE,
+    skip_existing = config$skip_existing,
+    min_coverage = config$min_coverage
+  )
+  do.call(create_hippocampal_from_volume, c(managed, opts))
+}

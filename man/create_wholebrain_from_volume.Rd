@@ -17,6 +17,7 @@ create_wholebrain_from_volume(
   subcortical_opts = list(),
   cerebellar_opts = list(),
   white_matter_opts = list(),
+  hippocampal_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
   cerebellar_space = NULL,
@@ -118,6 +119,21 @@ here except those managed by the wholebrain pipeline (\code{input_volume},
 \code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose}, \code{cleanup},
 \code{skip_existing}, \code{min_coverage}, \code{anatomical_space}).}
 
+\item{hippocampal_opts}{Named list of extra arguments forwarded to
+\code{\link[=create_hippocampal_from_volume]{create_hippocampal_from_volume()}}, which draws the hippocampus of this
+volume on the HippUnfold unfolded sheet. It runs only when this list
+names a \code{template}, because no header says which space a volume is in
+and sampling in the wrong one slides the sheet off a structure about
+ten millimetres thick. \code{pattern} may be set here too, and the managed
+arguments listed above may not.
+
+This is not a fifth share of the label split. The hippocampus keeps the
+type the classifier gave it and still appears in that atlas; this draws
+the same labels a second way, asking the geometry rather than the names
+which of them reach the hippocampus. A whole-brain volume therefore
+contributes whatever it happens to put there, commonly amygdala at the
+hippocampal head, which \code{pattern} is for.}
+
 \item{context_opts}{Named list controlling the grey backdrop the
 subcortical structures are drawn against, with these entries and
 defaults:
@@ -157,13 +173,16 @@ Steps are:
 \item 4: Run subcortical pipeline
 \item 5: Run cerebellar pipeline
 \item 6: Run white matter pipeline
+\item 7: Draw the hippocampus on the unfolded sheet, when
+\code{hippocampal_opts$template} names the space the volume is in
 }
 Use \code{steps = 1:2} to run projection and split only, and \code{steps = 1:5}
 to build everything except the white matter, though a run that stops
 before the last step keeps its working directory whatever \code{cleanup}
 says, so the step it stopped before can reuse it. The cost-free way to
 skip the white matter is to declare no label as \code{white_matter}: step 6
-then finds nothing to build and cleanup still runs.}
+then finds nothing to build and cleanup still runs. Step 7 runs only
+when asked, so leaving \code{hippocampal_opts} empty skips it at no cost.}
 
 \item{min_coverage}{Smallest share of \code{core} labels that must end up with
 2D geometry, between 0 and 1. A build that falls below it warns and names
@@ -197,8 +216,9 @@ steps out of \code{steps}.}
 }
 \value{
 For a full run, a named list with elements \code{cortical},
-\code{subcortical}, \code{cerebellar} and \code{white_matter}, each a \code{ggseg_atlas}
-object (or \code{NULL} if no regions of that type exist). A run that stops at
+\code{subcortical}, \code{cerebellar}, \code{white_matter} and \code{hippocampal}, each a
+\code{ggseg_atlas} object (or \code{NULL} if no regions of that type exist, and
+\code{hippocampal} unless step 7 was asked for). A run that stops at
 or before step 2 instead returns, invisibly, the label split to inspect:
 \code{cortical_labels}, \code{subcortical_labels}, \code{cerebellar_labels},
 \code{white_matter_labels} and \code{vertex_counts}.

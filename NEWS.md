@@ -1,4 +1,16 @@
+# ggseg.extra 1.9.9.9205
+
+- `create_wholebrain_from_volume()` gains `hippocampal_opts` and a seventh
+  step: naming a `template` there draws the volume's hippocampus on the
+  HippUnfold unfolded sheet and returns it as the `hippocampal` element.
+  It is not a fifth share of the label split -- the hippocampus keeps the
+  type the classifier gave it and is drawn a second way -- so the step reads
+  the whole volume and runs only when asked.
+
+# ggseg.extra 1.9.9.9203
+
 # ggseg.extra 1.9.9.9204
+
 
 
 - `create_hippocampal_from_volume()` builds a `hippocampal` atlas by sampling

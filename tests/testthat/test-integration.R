@@ -16,16 +16,25 @@ describe("integration tests", {
 
     expect_named(
       result,
-      c("cortical", "subcortical", "cerebellar", "white_matter")
+      c(
+        "cortical",
+        "subcortical",
+        "cerebellar",
+        "white_matter",
+        "hippocampal"
+      )
     )
     expect_s3_class(result$subcortical, "ggseg_atlas")
     expect_gt(length(atlas_labels(result$subcortical)), 0L)
 
-    # The fixture carries only subcortical labels, so the other three routes
-    # stay empty rather than returning an atlas with nothing in it.
+    # The fixture carries only subcortical labels, so the other routes stay
+    # empty rather than returning an atlas with nothing in it. The
+    # hippocampal sheet is empty for a different reason: it is opt-in, and
+    # this call named no template.
     expect_null(result$cortical)
     expect_null(result$cerebellar)
     expect_null(result$white_matter)
+    expect_null(result$hippocampal)
   })
 
   # Every step-6 unit test mocks create_white_matter_atlas(), so without this

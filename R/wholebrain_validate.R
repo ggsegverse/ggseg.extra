@@ -29,7 +29,8 @@ validate_wholebrain_opts <- function(
   cortical_opts,
   subcortical_opts,
   cerebellar_opts,
-  white_matter_opts
+  white_matter_opts,
+  hippocampal_opts = list()
 ) {
   allowed <- function(fn) {
     setdiff(names(formals(fn)), c(SUB_PIPELINE_MANAGED_ARGS, "..."))
@@ -55,6 +56,11 @@ validate_wholebrain_opts <- function(
       white_matter_opts,
       "white_matter_opts",
       allowed(create_white_matter_atlas)
+    ),
+    hippocampal = validate_pipeline_opts(
+      hippocampal_opts,
+      "hippocampal_opts",
+      allowed(create_hippocampal_from_volume)
     )
   )
 }
@@ -124,7 +130,7 @@ validate_wholebrain_config <- function(
     cleanup,
     skip_existing,
     steps,
-    max_step = 6L,
+    max_step = 7L,
     min_coverage = min_coverage
   )
 

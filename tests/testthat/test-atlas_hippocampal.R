@@ -187,34 +187,6 @@ describe("create_hippocampal_from_gifti", {
 
 # Volume pipeline ----
 
-#' A labelled NIfTI covering both hippocampi on a 1 mm RAS grid
-#'
-#' `labeller` is given the world coordinates of every voxel centre and
-#' returns its label. The extent is the hippocampal bounding box of both
-#' bundled templates, with room to spare.
-local_hippocampal_volume <- function(labeller, env = parent.frame()) {
-  path <- withr::local_tempfile(fileext = ".nii.gz", .local_envir = env)
-  dims <- c(81L, 41L, 41L)
-  origin <- c(-40, -45, -32)
-  grid <- expand.grid(
-    x = origin[1] + seq_len(dims[1]) - 1L,
-    y = origin[2] + seq_len(dims[2]) - 1L,
-    z = origin[3] + seq_len(dims[3]) - 1L
-  )
-  image <- RNifti::asNifti(
-    array(as.integer(labeller(grid$x, grid$y, grid$z)), dim = dims)
-  )
-  affine <- diag(4)
-  affine[1:3, 4] <- origin
-  affine <- structure(affine, code = 2L)
-  RNifti::sform(image) <- affine
-  RNifti::qform(image) <- affine
-  RNifti::writeNifti(image, path)
-  path
-}
-
-split_front_back <- function(x, y, z) ifelse(y > -25, 1L, 2L)
-
 two_region_lut <- function(label = c("anterior", "posterior")) {
   data.frame(idx = 1:2, label = label, stringsAsFactors = FALSE)
 }
