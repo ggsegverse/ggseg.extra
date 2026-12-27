@@ -14,6 +14,9 @@
   first `usethis.description` author as the LICENSE copyright holder, and
   offer `create_tract_from_volume()` and a tuned whole-brain recipe in
   `data-raw/create-atlas.R`.
+- New `atlas_hex_logo()` renders the ggsegverse hex logo for an atlas
+  package with ggplot2 alone; new scaffolds get a
+  `data-raw/create-hex-logo.R` calling it.
 
 # ggseg.extra 1.9.9.9199
 

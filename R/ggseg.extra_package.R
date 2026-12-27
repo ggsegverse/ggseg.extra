@@ -113,7 +113,9 @@ if (getRversion() >= "2.15.1") {
     "region",
     "val",
     "view",
+    "x",
     "X",
+    "y",
     "Y"
   ))
 }

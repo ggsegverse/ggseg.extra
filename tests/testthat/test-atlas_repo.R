@@ -191,6 +191,7 @@ describe("setup_atlas_repo template files", {
       ".lintr",
       "R/data.R",
       "data-raw/create-atlas.R",
+      "data-raw/create-hex-logo.R",
       "tests/testthat.R",
       "tests/testthat/test-data.R"
     )
