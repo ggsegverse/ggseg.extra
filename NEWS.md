@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9201
+
+- `create_tract_from_volume()` accepts a 4D probabilistic stack (one tract
+  per slice along the fourth dimension); the new `prob_threshold` selects
+  each tract's voxels relative to its own peak, so overlapping tracts are no
+  longer lost to a winner-takes-all label map. A 3D label map behaves as
+  before.
+  
 # ggseg.extra 1.9.9.9200
 
 - `setup_atlas_repo()` scaffolds say "ggsegverse" with a title-cased atlas

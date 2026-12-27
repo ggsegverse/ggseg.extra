@@ -10,6 +10,7 @@ create_tract_from_volume(
   n_points = 50L,
   min_voxels = 30L,
   smoother = "smooth_spline",
+  prob_threshold = 0.25,
   verbose = get_verbose(),
   ...,
   input_aseg = NULL,
@@ -20,11 +21,15 @@ create_tract_from_volume(
 )
 }
 \arguments{
-\item{input_volume}{Path or \code{RNifti} image of the tract label volume.}
+\item{input_volume}{Path or \code{RNifti} image of the tract volume: a 3D
+integer label map, or a 4D stack with one tract per slice along the
+fourth dimension.}
 
 \item{input_lut}{Path to a colour lookup table, or a data.frame with \code{idx},
 \code{label} (or \code{region}) and colour columns (\code{R}, \code{G}, \code{B}). Supplies tract
-names and colours; labels absent from the volume are ignored.}
+names and colours; labels absent from the volume are ignored. For a 4D
+stack \code{idx} is the 1-based index of the tract's slice along the fourth
+dimension.}
 
 \item{n_points}{Number of points along each tract centerline. Also sets
 the number of points the tube is built from, unless \code{tube_opts} names
@@ -34,6 +39,11 @@ the number of points the tube is built from, unless \code{tube_opts} names
 
 \item{smoother}{Principal-curve smoother, passed to
 \code{\link[princurve:principal_curve]{princurve::principal_curve()}}.}
+
+\item{prob_threshold}{For a 4D stack only: a voxel belongs to a tract when
+its value is at least this fraction of that tract's own peak value, in
+\verb{(0, 1]}. Relative to the peak so that stacks in absolute probabilities
+and in arbitrary units threshold alike. Ignored for a 3D label map.}
 
 \item{verbose}{How much to print: \code{0} silent, \code{1} progress (the default),
 \code{2} adds FreeSurfer's own output. \code{TRUE} and \code{FALSE} mean \code{1} and \code{0}.
@@ -76,12 +86,15 @@ A \code{ggseg_atlas} of type \code{"tract"}, as returned by
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Build a tract atlas from a volumetric white-matter tract \emph{label map} — one
-integer label per tract — rather than from streamlines. Each tract's voxel
-cloud is reduced to an ordered centerline with a principal curve, and the
-centerlines are handed to \code{\link[=create_tract_from_tractography]{create_tract_from_tractography()}}, which builds
-the 3D tubes and 2D projection. This suits probabilistic tract atlases
-distributed as NIfTI label volumes (e.g. AtlasTrack).
+Build a tract atlas from a volumetric white-matter tract map rather than
+from streamlines: either a 3D \emph{label map} (one integer label per tract,
+e.g. AtlasTrack) or a 4D \emph{probabilistic stack} (one probability volume per
+tract along the fourth dimension, e.g. Pandora, TractSeg). Each tract's
+voxel cloud is reduced to an ordered centerline with a principal curve, and
+the centerlines are handed to \code{\link[=create_tract_from_tractography]{create_tract_from_tractography()}}, which
+builds the 3D tubes and 2D projection. A 4D stack keeps every tract intact
+where tracts overlap; collapsing it to a label map first would hand each
+shared voxel to one tract only.
 }
 \examples{
 \dontrun{
