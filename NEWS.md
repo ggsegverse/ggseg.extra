@@ -5,6 +5,15 @@
   each tract's voxels relative to its own peak, so overlapping tracts are no
   longer lost to a winner-takes-all label map. A 3D label map behaves as
   before.
+  
+# ggseg.extra 1.9.9.9200
+
+- `setup_atlas_repo()` scaffolds say "ggsegverse" with a title-cased atlas
+  name, start at `0.0.0.9000` with a development-version NEWS entry, floor
+  `ggseg.formats`, `ggseg` and `ggseg3d` at the versions on main, name the
+  first `usethis.description` author as the LICENSE copyright holder, and
+  offer `create_tract_from_volume()` and a tuned whole-brain recipe in
+  `data-raw/create-atlas.R`.
 
 # ggseg.extra 1.9.9.9199
 

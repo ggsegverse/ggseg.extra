@@ -1,4 +1,3 @@
-# PKGNAME 1.0.0
+# PKGNAME 0.0.0.9000
 
-- Initial release with `ATLASNAME` atlas as a unified `ggseg_atlas` object
-  for the ggseg 2.0 ecosystem.
+- Scaffolded with `ggseg.extra::setup_atlas_repo()`

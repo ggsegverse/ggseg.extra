@@ -263,7 +263,7 @@ describe("setup_atlas_repo template files", {
     leftovers <- Filter(
       function(f) {
         any(grepl(
-          "ATLASNAME|PKGNAME|YEARNUM|\\{GGSEG\\}|\\{REPO\\}|\\{YEAR\\}",
+          "ATLASNAME|ATLASTITLE|PKGNAME|YEARNUM|\\{GGSEG\\}|\\{REPO\\}|\\{YEAR\\}",
           readLines(f, warn = FALSE)
         ))
       },
@@ -299,6 +299,46 @@ describe("setup_atlas_repo template files", {
     expect_true(any(grepl("^Package: ggsegTestatlas", desc)))
     expect_true(any(grepl("^License: MIT \\+ file LICENSE", desc)))
     expect_true(any(grepl("ggseg.formats", desc)))
+  })
+
+  it("starts at a dev version so a push to main does not publish", {
+    desc <- read.dcf(file.path(tmp, "DESCRIPTION"))
+    expect_identical(unname(desc[1, "Version"]), "0.0.0.9000")
+
+    news <- readLines(file.path(tmp, "NEWS.md"))
+    expect_identical(news[1], "# ggsegTestatlas 0.0.0.9000")
+    expect_true(any(startsWith(news, "- ")))
+  })
+
+  it("says ggsegverse, with the atlas title-cased, never ggseg ecosystem", {
+    desc <- read.dcf(file.path(tmp, "DESCRIPTION"))
+    expect_identical(
+      unname(desc[1, "Title"]),
+      "Testatlas Brain Atlas for the ggsegverse"
+    )
+
+    prose <- c(
+      readLines(file.path(tmp, "DESCRIPTION")),
+      readLines(file.path(tmp, "README.qmd")),
+      readLines(file.path(tmp, "data-raw", "create-atlas.R"))
+    )
+    expect_no_match(prose, "ecosystem")
+  })
+
+  it("floors every ggsegverse dependency", {
+    desc <- read.dcf(file.path(tmp, "DESCRIPTION"))
+    deps <- paste(desc[1, c("Imports", "Suggests")], collapse = ",")
+    for (pkg in c("ggseg.formats", "ggseg", "ggseg3d")) {
+      expect_match(deps, paste0("\\b", pkg, " \\(>= [0-9.]+\\)"))
+    }
+  })
+
+  it("lets the README workflow comment on pull requests", {
+    workflow <- readLines(
+      file.path(tmp, ".github", "workflows", "render-readme.yaml")
+    )
+    expect_match(workflow, "pull-requests: write", all = FALSE)
+    expect_match(workflow, "workflow_dispatch:", all = FALSE)
   })
 
   it("declares a LICENSE file that the template ships", {
@@ -738,8 +778,20 @@ describe("apply_usethis_description", {
       rstudio = FALSE,
       github_actions = FALSE
     ))
+    .cap$scaffold <- tmp
     read.dcf(file.path(tmp, "DESCRIPTION"))
   }
+
+  it("names the first author as the LICENSE copyright holder", {
+    local_scaffold(list(
+      "Authors@R" = c(
+        person("Jane", "Doe", role = c("aut", "cre")),
+        person("John", "Smith", role = "aut")
+      )
+    ))
+    license <- readLines(file.path(.cap$scaffold, "LICENSE"))
+    expect_true("COPYRIGHT HOLDER: Jane Doe" %in% license)
+  })
 
   it("takes the author from usethis.description", {
     desc <- local_scaffold(list(
