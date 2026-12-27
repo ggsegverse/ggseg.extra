@@ -10,10 +10,9 @@ atlas_hex_logo(
   out = "man/figures/logo.png",
   view = NULL,
   hemi = NULL,
-  font = "mono",
-  fill = "white",
-  border = "grey30",
-  text_colour = "grey30",
+  fill = "#f2f0ef",
+  border = "#29393e",
+  text_colour = "#29393e",
   width_in = 4,
   dpi = 300
 )
@@ -28,10 +27,9 @@ atlas_hex_logo(
 \item{view, hemi}{Passed to \code{\link[ggseg:geom_brain]{ggseg::geom_brain()}}; \code{NULL} picks the
 per-type default described above.}
 
-\item{font}{Font family of \code{name}.}
+\item{fill}{Hexagon ground colour.}
 
-\item{fill, border}{Hexagon fill and border colour; the border colour also
-outlines the regions.}
+\item{border}{Colour of the inset line and of the region outlines.}
 
 \item{text_colour}{Colour of \code{name}.}
 
@@ -41,18 +39,27 @@ outlines the regions.}
 }
 \value{
 \code{out}, invisibly, with the fitted text size in mm as the
-\code{text_size} attribute.
+\code{text_size} attribute and the font family used as the \code{font} attribute.
 }
 \description{
 Draws the atlas with \code{\link[ggseg:geom_brain]{ggseg::geom_brain()}} in its own palette inside the
-ggsegverse hex: a white hexagon with a grey border and the package name in
-a monospace font under the brain. The name is scaled to fill three
-quarters of the hex width, capped at the size that fits \code{"ggsegHammersmith"}
-so that every package name up to that length renders at the same size.
+ggsegverse brand hex: an off-white hexagon with one inset teal line, a
+faint honeycomb of the atlas palette tiled across the ground, and the
+package name in the brand font Nelphim under the brain. The name is set
+at one size for every package, the size at which \code{"ggsegHammersmith"}
+fills 85\% of the hex width, so names up to about fifteen characters reach
+the 77\% of the official wordmark; a name that would exceed 77\% shrinks.
 }
 \details{
 The view defaults by atlas type: a cortical atlas shows the left lateral
 surface, every other type shows its first view with all hemispheres.
+
+Nelphim is not bundled: its licence does not allow redistribution. The
+first call downloads the brand \code{woff2} from the ggsegverse website into
+\code{tools::R_user_dir("ggseg.extra", "cache")} and converts it with the
+\code{woff2_decompress} command-line tool. Without that tool or network access
+the name falls back to Montserrat or a serif font with a warning; the
+family used is the \code{font} attribute of the return value.
 }
 \examples{
 \donttest{

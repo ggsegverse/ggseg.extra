@@ -16,6 +16,10 @@
   `data-raw/create-atlas.R`.
 - New `atlas_hex_logo()` renders the ggsegverse hex logo for an atlas
   package with ggplot2 alone; new scaffolds get a
+- New `atlas_hex_logo()` renders the ggsegverse brand hex for an atlas
+  package: off-white ground, inset teal line, a faint honeycomb of the atlas
+  palette and the name in Nelphim (fetched into the user cache on first use,
+  falling back to a system font with a warning); new scaffolds get a
   `data-raw/create-hex-logo.R` calling it.
 
 # ggseg.extra 1.9.9.9199

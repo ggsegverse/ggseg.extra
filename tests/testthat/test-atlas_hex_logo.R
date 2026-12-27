@@ -1,35 +1,49 @@
 describe("atlas_hex_logo", {
   skip_on_cran()
   skip_if_not_installed("ggseg")
+  skip_if_not_installed("ragg")
   skip_if_not_installed("png")
 
-  it("writes a 1200x1369 transparent PNG for a cortical atlas", {
+  it("writes the brand hex as a 1200x1369 transparent PNG", {
     out <- withr::local_tempfile(fileext = ".png")
     logo <- atlas_hex_logo(ggseg.formats::dk(), "ggsegDK", out)
 
     expect_identical(as.character(logo), out)
+    expect_true(attr(logo, "font") %in% c("Nelphim", "Montserrat", "serif"))
     img <- png::readPNG(out)
     expect_identical(dim(img), c(1369L, 1200L, 4L))
     expect_identical(img[1, 1, 4], 0)
+    ground <- img[1304, 600, 1:3]
+    expect_equal(ground, c(0xf2, 0xf0, 0xef) / 255, tolerance = 0.02)
+    honeycomb <- img[1075:1140, 560:640, 1:3]
+    expect_gt(max(abs(sweep(honeycomb, 3, ground))), 0.02)
   })
 
-  it("caps the text size at the one fitting ggsegHammersmith", {
+  it("shares one text size up to ggsegHammersmith and shrinks past 77%", {
     out <- withr::local_tempfile(fileext = ".png")
-    short <- attr(
-      atlas_hex_logo(ggseg.formats::dk(), "ggsegHO", out),
-      "text_size"
-    )
-    long <- attr(
-      atlas_hex_logo(ggseg.formats::dk(), "ggsegHammersmith", out),
-      "text_size"
-    )
-    longer <- attr(
-      atlas_hex_logo(ggseg.formats::dk(), "ggsegHammersmithExtended", out),
-      "text_size"
-    )
+    fit <- function(name) {
+      logo <- atlas_hex_logo(ggseg.formats::dk(), name, out)
+      text_in <- systemfonts::string_width(
+        name,
+        family = attr(logo, "font"),
+        size = 12,
+        res = 72
+      ) /
+        72
+      size <- attr(logo, "text_size")
+      c(
+        size = size,
+        width = size * ggplot2::.pt * text_in / 12 / (4 * sqrt(3) / 1.84)
+      )
+    }
+    short <- fit("ggsegHO")
+    long <- fit("ggsegHammersmith")
+    longer <- fit("ggsegHammersmithExtended")
 
-    expect_equal(short, long)
-    expect_lt(longer, long)
+    expect_equal(short[["size"]] / long[["size"]], 0.85 / 0.77)
+    expect_equal(long[["width"]], 0.77)
+    expect_lt(longer[["width"]], 0.77)
+    expect_lt(longer[["size"]], long[["size"]])
   })
 
   it("renders a subcortical atlas with its first view", {
