@@ -174,6 +174,10 @@ honeycomb <- function(palette, radius = 0.075, clip_scale = 0.93) {
     })
   )
   frame <- hex_sf(radius = clip_scale)
+  centres$fill <- withr::with_seed(
+    1,
+    sample(colours, nrow(centres), replace = TRUE)
+  )
   cells <- lapply(seq_len(nrow(centres)), function(i) {
     cell <- sf::st_intersection(
       hex_sf(c(centres$cx[i], centres$cy[i]), radius),
@@ -187,7 +191,7 @@ honeycomb <- function(palette, radius = 0.075, clip_scale = 0.93) {
       x = xy[, "X"],
       y = xy[, "Y"],
       piece = paste(i, xy[, "L2"]),
-      fill = colours[(i - 1) %% length(colours) + 1]
+      fill = centres$fill[i]
     )
   })
   do.call(rbind, cells)
