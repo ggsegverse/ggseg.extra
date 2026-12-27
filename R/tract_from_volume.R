@@ -103,42 +103,7 @@ create_tract_from_volume <- function(
   lut <- lut[keep, , drop = FALSE]
 
   label_ids <- as.integer(lut$idx)
-  if (length(dim(arr)) == 4L) {
-    if (
-      !is.numeric(prob_threshold) ||
-        length(prob_threshold) != 1L ||
-        is.na(prob_threshold) ||
-        prob_threshold <= 0 ||
-        prob_threshold > 1
-    ) {
-      cli::cli_abort(
-        "{.arg prob_threshold} must be a single number in (0, 1], not
-        {.val {prob_threshold}}."
-      )
-    }
-    n_slices <- dim(arr)[4]
-    beyond <- label_ids[label_ids < 1L | label_ids > n_slices]
-    if (length(beyond) > 0) {
-      cli::cli_abort(
-        c(
-          "{.arg input_lut} names {cli::qty(length(beyond))}slice{?s}
-          {.val {beyond}}, but {.arg input_volume} has only {n_slices} along
-          its fourth dimension.",
-          "i" = "For a 4D stack {.field idx} is the 1-based slice index."
-        ),
-        wrap = TRUE
-      )
-    }
-    voxels_by_label <- lapply(label_ids, function(k) {
-      slab <- arr[,,, k] # nolint: commas_linter.
-      which(slab > 0 & slab >= prob_threshold * max(slab))
-    })
-    names(voxels_by_label) <- label_ids
-  } else {
-    # One pass for every label at once, not a sweep per label.
-    hits <- which(arr %in% label_ids)
-    voxels_by_label <- split(hits, arr[hits])
-  }
+  voxels_by_label <- tract_voxels_by_label(arr, label_ids, prob_threshold)
   dims <- dim(arr)[1:3]
 
   centerlines <- list()
@@ -204,6 +169,54 @@ create_tract_from_volume <- function(
       dots
     )
   )
+}
+
+
+#' Select each tract's voxels from a 3D label map or a 4D probabilistic stack
+#'
+#' @param arr 3D integer array (one label per voxel) or 4D array with one
+#'   tract per slice along the fourth dimension.
+#' @param label_ids Integer label ids (3D) or 1-based slice indices (4D).
+#' @param prob_threshold Fraction of a tract's own peak a voxel must reach
+#'   to belong to it; 4D only.
+#' @return A list of linear voxel indices, named by label id. A 3D label map
+#'   omits ids absent from the volume.
+#' @noRd
+tract_voxels_by_label <- function(arr, label_ids, prob_threshold) {
+  if (length(dim(arr)) == 4L) {
+    if (
+      !is.numeric(prob_threshold) ||
+        !isTRUE(prob_threshold > 0 & prob_threshold <= 1)
+    ) {
+      cli::cli_abort(
+        "{.arg prob_threshold} must be a single number in (0, 1], not
+        {.val {prob_threshold}}."
+      )
+    }
+    n_slices <- dim(arr)[4]
+    beyond <- label_ids[label_ids < 1L | label_ids > n_slices]
+    if (length(beyond) > 0) {
+      cli::cli_abort(
+        c(
+          "{.arg input_lut} names {cli::qty(length(beyond))}slice{?s}
+          {.val {beyond}}, but {.arg input_volume} has only {n_slices} along
+          its fourth dimension.",
+          "i" = "For a 4D stack {.field idx} is the 1-based slice index."
+        ),
+        wrap = TRUE
+      )
+    }
+    out <- lapply(label_ids, function(k) {
+      slab <- arr[,,, k] # nolint: commas_linter.
+      which(slab > 0 & slab >= prob_threshold * max(slab))
+    })
+    names(out) <- label_ids
+    out
+  } else {
+    # One pass for every label at once, not a sweep per label.
+    hits <- which(arr %in% label_ids)
+    split(hits, arr[hits])
+  }
 }
 
 
