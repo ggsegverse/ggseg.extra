@@ -326,7 +326,36 @@ apply_usethis_description <- function(path) {
     "Set {.field {result$applied}} in {.file DESCRIPTION} from
      {.code usethis.description}"
   )
+  if ("Authors@R" %in% result$applied) {
+    set_license_holder(path, defaults[["Authors@R"]])
+  }
   invisible(result$applied)
+}
+
+
+#' Name the first author as the LICENSE copyright holder
+#'
+#' The template's `PKGNAME authors` placeholder is what a package ships when
+#' nobody edits LICENSE; the author the scaffold already knows is the better
+#' default.
+#' @keywords internal
+#' @noRd
+set_license_holder <- function(path, authors) {
+  license_path <- as.character(fs::path(path, "LICENSE"))
+  if (!file.exists(license_path)) {
+    return(invisible(FALSE))
+  }
+  if (!inherits(authors, "person")) {
+    authors <- eval(parse(text = authors))
+  }
+  holder <- format(authors[1], include = c("given", "family"))
+  lines <- readLines(license_path, warn = FALSE)
+  lines[startsWith(lines, "COPYRIGHT HOLDER:")] <- paste(
+    "COPYRIGHT HOLDER:",
+    holder
+  )
+  writeLines(lines, license_path)
+  invisible(TRUE)
 }
 
 
@@ -607,6 +636,7 @@ template_tokens <- function(atlas_name, repo_name) {
   year <- format(Sys.Date(), "%Y")
   c(
     ATLASNAME = atlas_name,
+    ATLASTITLE = tools::toTitleCase(atlas_name),
     PKGNAME = repo_name,
     YEARNUM = year,
     "{GGSEG}" = atlas_name,
