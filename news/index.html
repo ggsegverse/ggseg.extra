@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9200</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9201</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,11 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9201" id="ggsegextra-1999201">ggseg.extra 1.9.9.9201<a class="anchor" aria-label="anchor" href="#ggsegextra-1999201"></a></h2>
+<ul><li>
+<code><a href="../reference/create_tract_from_volume.html">create_tract_from_volume()</a></code> accepts a 4D probabilistic stack (one tract per slice along the fourth dimension); the new <code>prob_threshold</code> selects each tract’s voxels relative to its own peak, so overlapping tracts are no longer lost to a winner-takes-all label map. A 3D label map behaves as before.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9200" id="ggsegextra-1999200">ggseg.extra 1.9.9.9200<a class="anchor" aria-label="anchor" href="#ggsegextra-1999200"></a></h2>
 <ul><li>

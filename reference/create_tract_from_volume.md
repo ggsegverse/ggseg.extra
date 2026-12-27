@@ -2,13 +2,16 @@
 
 **\[experimental\]**
 
-Build a tract atlas from a volumetric white-matter tract *label map* —
-one integer label per tract — rather than from streamlines. Each tract's
-voxel cloud is reduced to an ordered centerline with a principal curve,
-and the centerlines are handed to
+Build a tract atlas from a volumetric white-matter tract map rather than
+from streamlines: either a 3D *label map* (one integer label per tract,
+e.g. AtlasTrack) or a 4D *probabilistic stack* (one probability volume
+per tract along the fourth dimension, e.g. Pandora, TractSeg). Each
+tract's voxel cloud is reduced to an ordered centerline with a principal
+curve, and the centerlines are handed to
 [`create_tract_from_tractography()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_tractography.md),
-which builds the 3D tubes and 2D projection. This suits probabilistic
-tract atlases distributed as NIfTI label volumes (e.g. AtlasTrack).
+which builds the 3D tubes and 2D projection. A 4D stack keeps every
+tract intact where tracts overlap; collapsing it to a label map first
+would hand each shared voxel to one tract only.
 
 ## Usage
 
@@ -19,6 +22,7 @@ create_tract_from_volume(
   n_points = 50L,
   min_voxels = 30L,
   smoother = "smooth_spline",
+  prob_threshold = 0.25,
   verbose = get_verbose(),
   ...,
   input_aseg = NULL,
@@ -33,13 +37,16 @@ create_tract_from_volume(
 
 - input_volume:
 
-  Path or `RNifti` image of the tract label volume.
+  Path or `RNifti` image of the tract volume: a 3D integer label map, or
+  a 4D stack with one tract per slice along the fourth dimension.
 
 - input_lut:
 
   Path to a colour lookup table, or a data.frame with `idx`, `label` (or
   `region`) and colour columns (`R`, `G`, `B`). Supplies tract names and
-  colours; labels absent from the volume are ignored.
+  colours; labels absent from the volume are ignored. For a 4D stack
+  `idx` is the 1-based index of the tract's slice along the fourth
+  dimension.
 
 - n_points:
 
@@ -55,6 +62,13 @@ create_tract_from_volume(
 
   Principal-curve smoother, passed to
   [`princurve::principal_curve()`](https://rdrr.io/pkg/princurve/man/principal_curve.html).
+
+- prob_threshold:
+
+  For a 4D stack only: a voxel belongs to a tract when its value is at
+  least this fraction of that tract's own peak value, in `(0, 1]`.
+  Relative to the peak so that stacks in absolute probabilities and in
+  arbitrary units threshold alike. Ignored for a 3D label map.
 
 - verbose:
 
