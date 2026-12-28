@@ -201,7 +201,7 @@ A conspicuous absence: FreeSurfer's own hippocampal subfield segmentation, the m
 It is in fsaverage space, and `hippunfold_templates()` lists only MNI152 variants.
 
 The missing piece is not the transform.
-MNI152 to MNI305 is an affine the package already computes, and applying it to the surface before sampling works: it lifts the share of hippocampal vertices that receive a label from about 48% to about 74%, displacing the surface by the 2 mm the two spaces differ by.
+MNI152 to MNI305 is an affine the package already computes, and applying it to the surface before sampling works: it lifts the share of hippocampal vertices that receive a label from about 48% to about 75%, displacing the surface by the 2 mm the two spaces differ by.
 
 It was left out because the drawing that results misrepresents the atlas, for three reasons that have nothing to do with sampling.
 
