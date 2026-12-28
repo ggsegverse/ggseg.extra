@@ -11,7 +11,8 @@ describe("ggseg_atlas_github_actions", {
         "code-quality",
         "pkgdown",
         "render-readme",
-        "update-codemeta"
+        "update-codemeta",
+        "export-python-atlas"
       )
     )
   })

@@ -18,6 +18,8 @@
 #' * `pkgdown` — build and deploy the documentation site
 #' * `render-readme` — re-render `README.qmd` on change
 #' * `update-codemeta` — refresh `codemeta.json` when DESCRIPTION changes
+#' * `export-python-atlas` — attach the atlases, exported for ggsegpy, to
+#'   each release
 #'
 #' @param workflows Names of workflows to add. Defaults to all of the above.
 #' @param path Path to the package. Defaults to the working directory.
@@ -106,7 +108,8 @@ ggseg_atlas_github_actions <- function() {
     "code-quality",
     "pkgdown",
     "render-readme",
-    "update-codemeta"
+    "update-codemeta",
+    "export-python-atlas"
   )
 }
 
