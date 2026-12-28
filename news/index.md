@@ -1,5 +1,13 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9204
+
+- [`use_atlas_github_actions()`](https://ggsegverse.github.io/ggseg.extra/reference/use_atlas_github_actions.md)
+  also writes an `export-python-atlas` caller, which exports the
+  package’s atlases to the parquet tables ggsegpy reads and attaches
+  them to every release, so the Python data is built from exactly the R
+  version it is tagged with.
+
 ## ggseg.extra 1.9.9.9203
 
 - [`use_atlas_github_actions()`](https://ggsegverse.github.io/ggseg.extra/reference/use_atlas_github_actions.md)

@@ -56,6 +56,9 @@ The workflows written by default are:
 
 - `update-codemeta` — refresh `codemeta.json` when DESCRIPTION changes
 
+- `export-python-atlas` — attach the atlases, exported for ggsegpy, to
+  each release
+
 ## Examples
 
 ``` r

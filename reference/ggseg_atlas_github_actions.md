@@ -18,6 +18,7 @@ A character vector of workflow names.
 
 ``` r
 ggseg_atlas_github_actions()
-#> [1] "bootstrap"       "R-CMD-check"     "code-quality"    "pkgdown"        
-#> [5] "render-readme"   "update-codemeta"
+#> [1] "bootstrap"           "R-CMD-check"         "code-quality"       
+#> [4] "pkgdown"             "render-readme"       "update-codemeta"    
+#> [7] "export-python-atlas"
 ```
