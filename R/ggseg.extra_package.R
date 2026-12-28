@@ -110,7 +110,6 @@ if (getRversion() >= "2.15.1") {
     "key",
     "L2",
     "label",
-    "piece",
     "region",
     "val",
     "view",

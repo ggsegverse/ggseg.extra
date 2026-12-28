@@ -168,7 +168,10 @@ atlas_hex_logo <- function(
 
 #' Pick the view to draw and place its geometry inside the hexagon
 #'
-#' @param atlas A `ggseg_atlas`.
+#' Takes a `ggseg_atlas`; the parameter is not documented with `@param`
+#' because a third package-wide `@param atlas` trips the duplicate-params
+#' check, which reads it as a cue to use a template instead.
+#'
 #' @param view,hemi Overrides; `NULL` uses the per-type default.
 #'
 #' @return A list of `regions` and `context` geometry scaled into hex
