@@ -92,6 +92,9 @@ Create and maintain a ggseg atlas package
 - [`setup_atlas_repo()`](https://ggsegverse.github.io/ggseg.extra/reference/setup_atlas_repo.md)
   : Create a new ggseg atlas package
 
+- [`atlas_hex_logo()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_hex_logo.md)
+  : Render a hex logo for an atlas package
+
 - [`use_atlas_github_actions()`](https://ggsegverse.github.io/ggseg.extra/reference/use_atlas_github_actions.md)
   : Add ggsegverse GitHub Actions workflows to a package
 

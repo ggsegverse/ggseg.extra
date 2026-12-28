@@ -1,5 +1,15 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9202
+
+- New
+  [`atlas_hex_logo()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_hex_logo.md)
+  renders an atlas package’s hex logo: the atlas in its own palette
+  inside the ggsegverse brand hex, its contextual geometry drawn faintly
+  behind so that sparse atlases still read as a brain, and the package
+  name in Nelphim. New scaffolds get a `data-raw/create-hex-logo.R`
+  calling it.
+
 ## ggseg.extra 1.9.9.9201
 
 - [`create_tract_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_volume.md)
