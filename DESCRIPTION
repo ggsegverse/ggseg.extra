@@ -1,6 +1,6 @@
 Package: ggseg.extra
 Title: Create Brain Atlases for the 'ggsegverse' Plotting Ecosystem
-Version: 1.9.9.9201
+Version: 1.9.9.9202
 Authors@R: c(
     person(
         given = "Athanasia Mo",
@@ -63,10 +63,13 @@ Suggests:
     freesurferformats,
     future,
     ggseg (>= 2.2.1.9020),
+    ggplot2,
     ggseg.meshes (>= 0.0.1.9003),
     gifti,
     knitr,
     neuromapr,
+    png,
+    ragg,
     rgl,
     rmarkdown,
     RNifti,
@@ -75,6 +78,7 @@ Suggests:
     sfheaders,
     smoothr,
     spelling,
+    systemfonts,
     terra,
     testthat (>= 3.0.0),
     princurve
