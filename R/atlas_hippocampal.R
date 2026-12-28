@@ -17,7 +17,6 @@ hippunfold_flatmap_path <- function() {
   hippunfold_extdata("unfold_midthickness.surf.gii")
 }
 
-
 #' Template spaces a hippocampal volume can be sampled in
 #'
 #' HippUnfold publishes its surfaces for several standard templates, every
@@ -34,7 +33,6 @@ hippunfold_flatmap_path <- function() {
 hippunfold_templates <- function() {
   c("MNI152NLin2009cAsym", "MNI152NLin6Asym")
 }
-
 
 #' Path to a bundled HippUnfold folded surface
 #'
@@ -62,32 +60,6 @@ hippunfold_surface_path <- function(
     c(lh = "L", rh = "R")[[hemi]]
   ))
 }
-
-
-#' Locate a bundled HippUnfold surface
-#'
-#' Two naming constraints meet here, neither obvious. The directory is
-#' `hippocampus` rather than `hippunfold`, because R CMD build silently drops
-#' any directory whose name ends in "old". The files are shortened from their
-#' upstream BIDS names, because a tarball path over 100 bytes is a portability
-#' NOTE and the BIDS names reach 120. `inst/extdata/hippocampus/README.md`
-#' maps each file back to the one it came from.
-#' @noRd
-hippunfold_extdata <- function(file) {
-  path <- system.file("extdata", "hippocampus", file, package = "ggseg.extra")
-  if (path == "") {
-    # nocov start
-    cli::cli_abort(
-      "HippUnfold surface {.file {file}} not found in the ggseg.extra
-       installation"
-    )
-    # nocov end
-  }
-  path
-}
-
-
-# Hippocampal atlas creation ----
 
 #' Create hippocampal atlas from HippUnfold label files
 #'
@@ -178,189 +150,6 @@ create_hippocampal_from_gifti <- function(
 
   hippocampal_build_atlas(atlas_data, atlas_name, config, dirs, start_time)
 }
-
-
-#' Project hippocampal atlas rows onto the sheet and assemble the atlas
-#'
-#' The tail both hippocampal pipelines share: the rows differ, what is done
-#' with them does not.
-#'
-#' @param atlas_data Tibble with hemi, region, label, colour, vertices.
-#' @inheritParams run_cerebellar_creation
-#' @return A finished `ggseg_atlas` of type `hippocampal`.
-#' @noRd
-hippocampal_build_atlas <- function(
-  atlas_data,
-  atlas_name,
-  config,
-  dirs,
-  start_time
-) {
-  components <- build_atlas_components(atlas_data)
-
-  if (config$verbose) {
-    cli::cli_progress_step("Projecting labels onto the unfolded hippocampus")
-  }
-
-  sf_data <- hippocampal_build_sf_flatmap(components, verbose = config$verbose)
-  components <- drop_labels_without_geometry(components, sf_data)
-
-  atlas <- ggseg.formats::ggseg_atlas(
-    atlas = atlas_name,
-    type = "hippocampal",
-    palette = components$palette,
-    core = core_with_display(components$core),
-    data = ggseg.formats::ggseg_data_hippocampal(
-      geom = sf_data,
-      vertices = components$vertices_df
-    )
-  )
-
-  cortical_finalize(atlas, config, dirs, start_time)
-}
-
-
-#' Hemisphere of each HippUnfold label file
-#'
-#' The BIDS `hemi-` entity in the file name wins; the vector's names are the
-#' fallback for files named otherwise.
-#' @return Character vector of `"left"`/`"right"`, one per file.
-#' @noRd
-hippunfold_hemi_of <- function(gifti_files) {
-  from_name <- regmatches(
-    basename(gifti_files),
-    regexpr("(?<=hemi-)[LR]", basename(gifti_files), perl = TRUE)
-  )
-  entity <- grepl("hemi-[LR]", basename(gifti_files))
-  hemis <- rep(NA_character_, length(gifti_files))
-  hemis[entity] <- c(L = "left", R = "right")[from_name]
-  given <- names(gifti_files) %||% rep("", length(gifti_files))
-  hemis[!entity] <- vapply(given[!entity], normalise_hemi, character(1))
-
-  bad <- is.na(hemis) | !hemis %in% c("left", "right")
-  if (any(bad)) {
-    cli::cli_abort(c(
-      "Cannot tell the hemisphere of {.path {gifti_files[bad]}}.",
-      "i" = "Name the file with a BIDS {.code hemi-L}/{.code hemi-R} entity,
-             or name the vector element {.val lh}/{.val rh}."
-    ))
-  }
-  if (anyDuplicated(hemis)) {
-    cli::cli_abort("Each hemisphere may be given once in {.arg gifti_files}.")
-  }
-  hemis
-}
-
-
-#' Read HippUnfold label files into atlas rows
-#'
-#' Each hemisphere indexes the same unfolded template, so vertex overlap is
-#' checked within a file, not across the pair.
-#' @return A tibble with columns hemi, region, label, colour, vertices.
-#' @noRd
-read_hippunfold_labels <- function(gifti_files, hemis) {
-  rlang::check_installed("gifti", reason = "to read GIFTI label files")
-  missing <- gifti_files[!file.exists(gifti_files)]
-  if (length(missing)) {
-    cli::cli_abort("GIFTI file{?s} not found: {.path {missing}}")
-  }
-
-  n_sheet <- read_flatmap_surface(hippunfold_flatmap_path())$n_vertices
-  rows <- Map(
-    function(file, hemi) {
-      check_hippunfold_density(file, n_sheet)
-      read_suit_gifti_rows(file, integer(0), hemi = hemi)$rows
-    },
-    gifti_files,
-    hemis
-  )
-  rows <- unlist(rows, recursive = FALSE, use.names = FALSE)
-  if (length(rows) == 0) {
-    cli::cli_abort("No regions found in input files")
-  }
-  dplyr::bind_rows(rows)
-}
-
-
-#' Refuse a label file that is not at the sheet's density
-#'
-#' Every index in a coarser file is in range, so nothing downstream notices:
-#' the parcels are placed by raw index correspondence between two unrelated
-#' meshes and the atlas looks plausible.
-#' @noRd
-check_hippunfold_density <- function(file, n_sheet) {
-  gii <- gifti::readgii(file)
-  n <- length(unlist(gii$data[[1]], use.names = FALSE))
-  if (!identical(as.integer(n), as.integer(n_sheet))) {
-    cli::cli_abort(c(
-      "{.path {basename(file)}} is not at the unfolded sheet's density.",
-      "x" = "It carries {n} values; the sheet has {n_sheet} vertices.",
-      "i" = "Use HippUnfold's {.val 0p5mm} labels."
-    ))
-  }
-  invisible(n)
-}
-
-
-#' Horizontal gap between the left and right unfolded sheets, in sheet units
-#' @noRd
-hippunfold_sheet_gap <- 5
-
-#' Area below which a hole or gap in the unfolded sheet is filled
-#'
-#' The sheet is 40 by 20 units, so these are the SUIT thresholds scaled to it.
-#' @noRd
-hippunfold_hole_threshold <- 1
-hippunfold_gap_threshold <- 2
-
-
-#' Project a hippocampal parcellation onto the unfolded hippocampus
-#'
-#' One pass per hemisphere, because both index the same template. The right
-#' sheet is then translated to sit right of the left one, so the stored
-#' geometry is already laid out, as the cortical sf is.
-#' @noRd
-hippocampal_build_sf_flatmap <- function(
-  components,
-  surface_path = hippunfold_flatmap_path(),
-  verbose = FALSE
-) {
-  sheets <- lapply(c("left", "right"), function(hemi) {
-    labels <- components$core$label[components$core$hemi == hemi]
-    if (length(labels) == 0) {
-      return(NULL)
-    }
-    part <- components
-    part$vertices_df <- part$vertices_df[part$vertices_df$label %in% labels, ]
-    flatmap_build_sf(
-      part,
-      surface_path,
-      context = paste0(hemi, "_hippocampus"),
-      view = "flatmap",
-      hole_threshold = hippunfold_hole_threshold,
-      gap_threshold = hippunfold_gap_threshold,
-      verbose = verbose
-    )
-  })
-  names(sheets) <- c("left", "right")
-  sheets <- Filter(Negate(is.null), sheets)
-
-  if (length(sheets) == 2) {
-    left_bbox <- sf::st_bbox(sheets$left)
-    right_bbox <- sf::st_bbox(sheets$right)
-    shift <- c(
-      left_bbox[["xmax"]] - right_bbox[["xmin"]] + hippunfold_sheet_gap,
-      0
-    )
-    sf::st_geometry(sheets$right) <- sf::st_geometry(sheets$right) + shift
-  }
-
-  sf_data <- do.call(rbind, unname(sheets))
-  sf::st_as_sf(sf_data)
-}
-
-
-# Hippocampal atlas creation from a volume ----
 
 #' Create hippocampal atlas from a labelled volume
 #'
@@ -481,6 +270,259 @@ create_hippocampal_from_volume <- function(
   hippocampal_build_atlas(atlas_data, atlas_name, config, dirs, start_time)
 }
 
+#' Locate a bundled HippUnfold surface
+#'
+#' Two naming constraints meet here, neither obvious. The directory is
+#' `hippocampus` rather than `hippunfold`, because R CMD build silently drops
+#' any directory whose name ends in "old". The files are shortened from their
+#' upstream BIDS names, because a tarball path over 100 bytes is a portability
+#' NOTE and the BIDS names reach 120. `inst/extdata/hippocampus/README.md`
+#' maps each file back to the one it came from.
+#' @noRd
+hippunfold_extdata <- function(file) {
+  path <- system.file("extdata", "hippocampus", file, package = "ggseg.extra")
+  if (path == "") {
+    # nocov start
+    cli::cli_abort(
+      "HippUnfold surface {.file {file}} not found in the ggseg.extra
+       installation"
+    )
+    # nocov end
+  }
+  path
+}
+
+
+# Hippocampal atlas creation ----
+
+#' Project hippocampal atlas rows onto the sheet and assemble the atlas
+#'
+#' The tail both hippocampal pipelines share: the rows differ, what is done
+#' with them does not.
+#'
+#' @param atlas_data Tibble with hemi, region, label, colour, vertices.
+#' @inheritParams run_cerebellar_creation
+#' @return A finished `ggseg_atlas` of type `hippocampal`.
+#' @noRd
+hippocampal_build_atlas <- function(
+  atlas_data,
+  atlas_name,
+  config,
+  dirs,
+  start_time
+) {
+  components <- build_atlas_components(atlas_data)
+
+  if (config$verbose) {
+    cli::cli_progress_step("Projecting labels onto the unfolded hippocampus")
+  }
+
+  sf_data <- hippocampal_build_sf_flatmap(components, verbose = config$verbose)
+  components <- drop_labels_without_geometry(components, sf_data)
+
+  atlas <- ggseg.formats::ggseg_atlas(
+    atlas = atlas_name,
+    type = "hippocampal",
+    palette = components$palette,
+    core = core_with_display(components$core),
+    data = ggseg.formats::ggseg_data_hippocampal(
+      geom = sf_data,
+      vertices = components$vertices_df
+    )
+  )
+
+  cortical_finalize(atlas, config, dirs, start_time)
+}
+
+#' Hemisphere of each HippUnfold label file
+#'
+#' The BIDS `hemi-` entity in the file name wins; the vector's names are the
+#' fallback for files named otherwise.
+#' @return Character vector of `"left"`/`"right"`, one per file.
+#' @noRd
+hippunfold_hemi_of <- function(gifti_files) {
+  from_name <- regmatches(
+    basename(gifti_files),
+    regexpr("(?<=hemi-)[LR]", basename(gifti_files), perl = TRUE)
+  )
+  entity <- grepl("hemi-[LR]", basename(gifti_files))
+  hemis <- rep(NA_character_, length(gifti_files))
+  hemis[entity] <- c(L = "left", R = "right")[from_name]
+  given <- names(gifti_files) %||% rep("", length(gifti_files))
+  hemis[!entity] <- vapply(given[!entity], normalise_hemi, character(1))
+
+  bad <- is.na(hemis) | !hemis %in% c("left", "right")
+  if (any(bad)) {
+    cli::cli_abort(c(
+      "Cannot tell the hemisphere of {.path {gifti_files[bad]}}.",
+      "i" = "Name the file with a BIDS {.code hemi-L}/{.code hemi-R} entity,
+             or name the vector element {.val lh}/{.val rh}."
+    ))
+  }
+  if (anyDuplicated(hemis)) {
+    cli::cli_abort("Each hemisphere may be given once in {.arg gifti_files}.")
+  }
+  hemis
+}
+
+#' Read HippUnfold label files into atlas rows
+#'
+#' Each hemisphere indexes the same unfolded template, so vertex overlap is
+#' checked within a file, not across the pair.
+#' @return A tibble with columns hemi, region, label, colour, vertices.
+#' @noRd
+read_hippunfold_labels <- function(gifti_files, hemis) {
+  rlang::check_installed("gifti", reason = "to read GIFTI label files")
+  missing <- gifti_files[!file.exists(gifti_files)]
+  if (length(missing)) {
+    cli::cli_abort("GIFTI file{?s} not found: {.path {missing}}")
+  }
+
+  n_sheet <- read_flatmap_surface(hippunfold_flatmap_path())$n_vertices
+  rows <- Map(
+    function(file, hemi) {
+      check_hippunfold_density(file, n_sheet)
+      read_suit_gifti_rows(file, integer(0), hemi = hemi)$rows
+    },
+    gifti_files,
+    hemis
+  )
+  rows <- unlist(rows, recursive = FALSE, use.names = FALSE)
+  if (length(rows) == 0) {
+    cli::cli_abort("No regions found in input files")
+  }
+  dplyr::bind_rows(rows)
+}
+
+hippunfold_rows <- function(sampled, lut, pattern) {
+  rows <- list()
+  mismatched <- character()
+
+  for (hemi in names(sampled)) {
+    labels <- sampled[[hemi]]
+    for (id in sort(unique(labels[labels > 0L]))) {
+      decided <- hippunfold_label_row(id, hemi, labels, lut, pattern)
+      rows <- c(rows, decided$row)
+      mismatched <- c(mismatched, decided$mismatch)
+    }
+  }
+
+  list(rows = rows, mismatched = mismatched)
+}
+
+hippunfold_label_row <- function(id, hemi, labels, lut, pattern) {
+  nothing <- list(row = NULL, mismatch = NULL)
+
+  row <- lut[lut$idx == id, , drop = FALSE]
+  if (nrow(row) > 1L) {
+    cli::cli_warn(
+      "Lookup table gives index {id} {nrow(row)} rows; using the first."
+    )
+  }
+  if (nrow(row) && lut_is_context(row[1L, , drop = FALSE])) {
+    return(nothing)
+  }
+  name <- if (nrow(row)) row$label[1] else paste0("region_", id)
+
+  if (!is.null(pattern) && !grepl(pattern, name)) {
+    return(nothing)
+  }
+
+  declared <- detect_hemi(name)
+  if (declared %in% c("left", "right") && !identical(declared, hemi)) {
+    return(list(row = NULL, mismatch = name))
+  }
+
+  list(
+    row = list(dplyr::tibble(
+      hemi = hemi,
+      region = label_to_region(name),
+      label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
+      colour = lut_colour(row),
+      vertices = list(which(labels == id) - 1L)
+    )),
+    mismatch = NULL
+  )
+}
+
+#' Refuse a label file that is not at the sheet's density
+#'
+#' Every index in a coarser file is in range, so nothing downstream notices:
+#' the parcels are placed by raw index correspondence between two unrelated
+#' meshes and the atlas looks plausible.
+#' @noRd
+check_hippunfold_density <- function(file, n_sheet) {
+  gii <- gifti::readgii(file)
+  n <- length(unlist(gii$data[[1]], use.names = FALSE))
+  if (!identical(as.integer(n), as.integer(n_sheet))) {
+    cli::cli_abort(c(
+      "{.path {basename(file)}} is not at the unfolded sheet's density.",
+      "x" = "It carries {n} values; the sheet has {n_sheet} vertices.",
+      "i" = "Use HippUnfold's {.val 0p5mm} labels."
+    ))
+  }
+  invisible(n)
+}
+
+
+#' Horizontal gap between the left and right unfolded sheets, in sheet units
+#' @noRd
+hippunfold_sheet_gap <- 5
+
+#' Area below which a hole or gap in the unfolded sheet is filled
+#'
+#' The sheet is 40 by 20 units, so these are the SUIT thresholds scaled to it.
+#' @noRd
+hippunfold_hole_threshold <- 1
+hippunfold_gap_threshold <- 2
+
+#' Project a hippocampal parcellation onto the unfolded hippocampus
+#'
+#' One pass per hemisphere, because both index the same template. The right
+#' sheet is then translated to sit right of the left one, so the stored
+#' geometry is already laid out, as the cortical sf is.
+#' @noRd
+hippocampal_build_sf_flatmap <- function(
+  components,
+  surface_path = hippunfold_flatmap_path(),
+  verbose = FALSE
+) {
+  sheets <- lapply(c("left", "right"), function(hemi) {
+    labels <- components$core$label[components$core$hemi == hemi]
+    if (length(labels) == 0) {
+      return(NULL)
+    }
+    part <- components
+    part$vertices_df <- part$vertices_df[part$vertices_df$label %in% labels, ]
+    flatmap_build_sf(
+      part,
+      surface_path,
+      context = paste0(hemi, "_hippocampus"),
+      view = "flatmap",
+      hole_threshold = hippunfold_hole_threshold,
+      gap_threshold = hippunfold_gap_threshold,
+      verbose = verbose
+    )
+  })
+  names(sheets) <- c("left", "right")
+  sheets <- Filter(Negate(is.null), sheets)
+
+  if (length(sheets) == 2) {
+    left_bbox <- sf::st_bbox(sheets$left)
+    right_bbox <- sf::st_bbox(sheets$right)
+    shift <- c(
+      left_bbox[["xmax"]] - right_bbox[["xmin"]] + hippunfold_sheet_gap,
+      0
+    )
+    sf::st_geometry(sheets$right) <- sf::st_geometry(sheets$right) + shift
+  }
+
+  sf_data <- do.call(rbind, unname(sheets))
+  sf::st_as_sf(sf_data)
+}
+
+
+# Hippocampal atlas creation from a volume ----
 
 #' Sample a labelled volume at both hippocampal surfaces
 #'
@@ -530,48 +572,10 @@ read_hippunfold_volume <- function(
     input_lut
   )
 
-  rows <- list()
-  mismatched <- character()
+  built <- hippunfold_rows(sampled, lut, pattern)
+  warn_hemisphere_mismatch(built$mismatched)
 
-  for (hemi in names(sampled)) {
-    labels <- sampled[[hemi]]
-    for (id in sort(unique(labels[labels > 0L]))) {
-      row <- lut[lut$idx == id, , drop = FALSE]
-      if (nrow(row) > 1L) {
-        cli::cli_warn(
-          "Lookup table gives index {id} {nrow(row)} rows; using the first."
-        )
-      }
-      if (nrow(row) && lut_is_context(row[1L, , drop = FALSE])) {
-        next
-      }
-      name <- if (nrow(row)) row$label[1] else paste0("region_", id)
-
-      if (!is.null(pattern) && !grepl(pattern, name)) {
-        next
-      }
-
-      declared <- detect_hemi(name)
-      if (!is.na(declared) && declared %in% c("left", "right")) {
-        if (!identical(declared, hemi)) {
-          mismatched <- c(mismatched, name)
-          next
-        }
-      }
-
-      rows[[length(rows) + 1L]] <- dplyr::tibble(
-        hemi = hemi,
-        region = label_to_region(name),
-        label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
-        colour = lut_colour(row),
-        vertices = list(which(labels == id) - 1L)
-      )
-    }
-  }
-
-  warn_hemisphere_mismatch(mismatched)
-
-  if (length(rows) == 0L) {
+  if (length(built$rows) == 0L) {
     cli::cli_abort(c(
       "No labels fall on the hippocampal surfaces.",
       "i" = "Check that {.arg input_volume} is in {.val {template}} space,
@@ -579,9 +583,59 @@ read_hippunfold_volume <- function(
     ))
   }
 
-  dplyr::bind_rows(rows)
+  dplyr::bind_rows(built$rows)
 }
 
+hippunfold_rows <- function(sampled, lut, pattern) {
+  rows <- list()
+  mismatched <- character()
+
+  for (hemi in names(sampled)) {
+    labels <- sampled[[hemi]]
+    for (id in sort(unique(labels[labels > 0L]))) {
+      decided <- hippunfold_label_row(id, hemi, labels, lut, pattern)
+      rows <- c(rows, decided$row)
+      mismatched <- c(mismatched, decided$mismatch)
+    }
+  }
+
+  list(rows = rows, mismatched = mismatched)
+}
+
+hippunfold_label_row <- function(id, hemi, labels, lut, pattern) {
+  nothing <- list(row = NULL, mismatch = NULL)
+
+  row <- lut[lut$idx == id, , drop = FALSE]
+  if (nrow(row) > 1L) {
+    cli::cli_warn(
+      "Lookup table gives index {id} {nrow(row)} rows; using the first."
+    )
+  }
+  if (nrow(row) && lut_is_context(row[1L, , drop = FALSE])) {
+    return(nothing)
+  }
+  name <- if (nrow(row)) row$label[1] else paste0("region_", id)
+
+  if (!is.null(pattern) && !grepl(pattern, name)) {
+    return(nothing)
+  }
+
+  declared <- detect_hemi(name)
+  if (declared %in% c("left", "right") && !identical(declared, hemi)) {
+    return(list(row = NULL, mismatch = name))
+  }
+
+  list(
+    row = list(dplyr::tibble(
+      hemi = hemi,
+      region = label_to_region(name),
+      label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
+      colour = lut_colour(row),
+      vertices = list(which(labels == id) - 1L)
+    )),
+    mismatch = NULL
+  )
+}
 
 #' The colour a resolved lookup-table row gives, or none
 #' @noRd
@@ -591,7 +645,6 @@ lut_colour <- function(row) {
   }
   NA_character_
 }
-
 
 #' Report labels naming one hemisphere that the other's surface sampled
 #'
