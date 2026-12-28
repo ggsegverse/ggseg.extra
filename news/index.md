@@ -1,5 +1,13 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9203
+
+- [`use_atlas_github_actions()`](https://ggsegverse.github.io/ggseg.extra/reference/use_atlas_github_actions.md)
+  also writes a `bootstrap` caller, which turns on GitHub Pages and
+  fills in the repository’s About box. Settings do not copy when a
+  repository is created from a template, so these were being set by
+  hand.
+
 ## ggseg.extra 1.9.9.9202
 
 - New

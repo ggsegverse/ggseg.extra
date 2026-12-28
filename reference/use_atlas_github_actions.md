@@ -48,6 +48,8 @@ The workflows written by default are:
 
 - `code-quality` — air, lintr, and goodpractice
 
+- `bootstrap` — turn on Pages and fill in the About box
+
 - `pkgdown` — build and deploy the documentation site
 
 - `render-readme` — re-render `README.qmd` on change
