@@ -15,7 +15,7 @@ atlas’s coordinates.
 atlas_templates()
 ```
 
-    ## [1] "fsaverage5" "suit"
+    ## [1] "fsaverage5" "suit"       "hippunfold"
 
 ``` r
 
