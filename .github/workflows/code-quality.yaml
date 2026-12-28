@@ -16,6 +16,7 @@ jobs:
     uses: ggsegverse/.github/.github/workflows/code-quality.yaml@main
     secrets: inherit
     with:
+      max-tarball-mb: 5
       extra-repositories: https://ggsegverse.r-universe.dev
       install-spatial-deps: true
       extra-packages: any::freesurfer
