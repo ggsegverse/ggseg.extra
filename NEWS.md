@@ -1,5 +1,12 @@
 # ggseg.extra 1.9.9.9202
 
+- New `atlas_hex_logo()` renders an atlas package's hex logo: the atlas in its
+  own palette inside the ggsegverse brand hex, its contextual geometry drawn
+  faintly behind so that sparse atlases still read as a brain, and the package
+  name in Nelphim. New scaffolds get a `data-raw/create-hex-logo.R` calling it.
+
+# ggseg.extra 1.9.9.9201
+
 - `create_tract_from_volume()` accepts a 4D probabilistic stack (one tract
   per slice along the fourth dimension); the new `prob_threshold` selects
   each tract's voxels relative to its own peak, so overlapping tracts are no
@@ -14,13 +21,6 @@
   first `usethis.description` author as the LICENSE copyright holder, and
   offer `create_tract_from_volume()` and a tuned whole-brain recipe in
   `data-raw/create-atlas.R`.
-- New `atlas_hex_logo()` renders the ggsegverse hex logo for an atlas
-  package with ggplot2 alone; new scaffolds get a
-- New `atlas_hex_logo()` renders the ggsegverse brand hex for an atlas
-  package: off-white ground, inset teal line, a faint honeycomb of the atlas
-  palette and the name in Nelphim (fetched into the user cache on first use,
-  falling back to a system font with a warning); new scaffolds get a
-  `data-raw/create-hex-logo.R` calling it.
 
 # ggseg.extra 1.9.9.9199
 

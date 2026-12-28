@@ -1,15 +1,40 @@
+# Geometry of the ggsegverse brand hex, as fractions of the hexagon's width.
+# The hexagon is regular: width is sqrt(3) and height 2 for a radius of 1.
+hex_const <- list(
+  inset_line = 0.009,
+  inset_gap = 0.026,
+  region_line = 0.00186,
+  context_line = 0.00144,
+  context_alpha = 0.27,
+  fit = 0.97,
+  fit_width = 0.86,
+  fit_height = 0.54,
+  lift = 0.07,
+  text_width = 0.74,
+  text_y = 0.77,
+  text_margin = 0.84,
+  canvas_width = 1.84,
+  canvas_height = 2.1
+)
+
 #' Render a hex logo for an atlas package
 #'
-#' Draws the atlas with [ggseg::geom_brain()] in its own palette inside the
-#' ggsegverse brand hex: an off-white hexagon with one inset teal line, a
-#' faint honeycomb of the atlas palette tiled across the ground, and the
-#' package name in the brand font Nelphim under the brain. The name is set
-#' at one size for every package, the size at which `"ggsegHammersmith"`
-#' fills 85% of the hex width, so names up to about fifteen characters reach
-#' the 77% of the official wordmark; a name that would exceed 77% shrinks.
+#' Draws the atlas in its own palette inside the ggsegverse brand hex: an
+#' off-white hexagon with one inset teal line and the package name in the
+#' brand font Nelphim. Where the atlas carries contextual geometry - the
+#' polygons it draws behind its regions, such as a whole-brain slice - that
+#' silhouette is drawn faintly behind, so that an atlas of a few deep
+#' structures still reads as a brain rather than as specks on a blank ground.
 #'
-#' The view defaults by atlas type: a cortical atlas shows the left lateral
-#' surface, every other type shows its first view with all hemispheres.
+#' A cortical atlas is shown as the left lateral surface. Any other atlas is
+#' shown in whichever of its views draws the most regions, because a fixed
+#' default under-sells atlases whose structures fall outside one slice.
+#'
+#' The name is set at one size for every package, the size at which
+#' `"ggsegHammersmith"` fills the available width, so that names of ordinary
+#' length match across the family; a longer name shrinks to fit. The width
+#' available is measured at the name's own height, where the hexagon has
+#' already begun to narrow.
 #'
 #' Nelphim is not bundled: its licence does not allow redistribution. The
 #' first call downloads the brand `woff2` from the ggsegverse website into
@@ -21,22 +46,27 @@
 #' @param atlas A `ggseg_atlas` object.
 #' @param name Text under the brain, normally the package name.
 #' @param out Path of the PNG to write.
-#' @param view,hemi Passed to [ggseg::geom_brain()]; `NULL` picks the
-#'   per-type default described above.
+#' @param view,hemi Passed through to select the geometry drawn; `NULL` picks
+#'   the per-type default described above.
+#' @param context How to draw the atlas's contextual geometry behind its
+#'   regions: `"fill"` (the default) a faint silhouette, `"outline"` its
+#'   outline only, or `"none"`. Atlases carrying no context ignore this.
 #' @param fill Hexagon ground colour.
-#' @param border Colour of the inset line and of the region outlines.
+#' @param border Colour of the inset line, the region outlines and the
+#'   context silhouette.
 #' @param text_colour Colour of `name`.
 #' @param width_in Width of the PNG in inches; the height follows the hexagon.
 #' @param dpi Resolution of the PNG.
 #'
 #' @return `out`, invisibly, with the fitted text size in mm as the
-#'   `text_size` attribute and the font family used as the `font` attribute.
+#'   `text_size` attribute, the font family used as the `font` attribute and
+#'   the view drawn as the `view` attribute.
 #' @export
 #' @examples
 #' \donttest{
 #' out <- tempfile(fileext = ".png")
 #' logo <- atlas_hex_logo(ggseg.formats::dk(), "ggsegDK", out)
-#' attr(logo, "text_size")
+#' attr(logo, "view")
 #' }
 atlas_hex_logo <- function(
   atlas,
@@ -44,6 +74,7 @@ atlas_hex_logo <- function(
   out = "man/figures/logo.png",
   view = NULL,
   hemi = NULL,
+  context = c("fill", "outline", "none"),
   fill = "#f2f0ef",
   border = "#29393e",
   text_colour = "#29393e",
@@ -55,97 +86,247 @@ atlas_hex_logo <- function(
     cli::cli_abort("{.arg atlas} must be a {.cls ggseg_atlas}.")
   }
   rlang::check_required(name)
-  if (ggseg.formats::is_cortical_atlas(atlas)) {
-    view <- view %||% "lateral"
-    hemi <- hemi %||% "left"
-  } else {
-    view <- view %||% ggseg.formats::atlas_views(atlas)[[1]]
-  }
+  context <- rlang::arg_match(context)
+
+  parts <- hex_logo_geometry(atlas, view = view, hemi = hemi)
   font <- hex_logo_font()
-  palette <- ggseg.formats::atlas_plot_palette(atlas)
 
-  hex <- hex_polygon()
-  line_inset <- 0.0516
-  line_width <- 0.74
-  line_scale <- 1 - line_inset / (sqrt(3) / 2)
-  hex_width_in <- width_in * sqrt(3) / 1.84
-  text_width_in <- systemfonts::string_width(
-    c(name, "ggsegHammersmith"),
-    family = font,
-    size = 12,
-    res = 72
-  ) /
-    72
-  text_size <- min(
-    c(0.77, 0.85) * hex_width_in * 12 / (text_width_in * ggplot2::.pt)
-  )
+  hex_width_in <- width_in * sqrt(3) / hex_const$canvas_width
+  mm <- function(fraction) fraction * hex_width_in * 25.4
 
-  brain <- ggplot2::ggplot() +
-    ggseg::geom_brain(
-      ggplot2::aes(fill = label),
-      atlas = atlas,
-      hemi = hemi,
-      view = view,
-      show.legend = FALSE,
-      colour = border,
-      linewidth = 0.2
-    ) +
-    ggplot2::scale_fill_manual(values = palette, na.value = "grey80") +
-    ggplot2::theme_void()
+  inset <- hex_polygon(radius = 1 - hex_const$inset_gap * sqrt(3))
+  text_y <- 1 - 2 * hex_const$text_y
+  text_size <- hex_logo_text_size(name, font, text_y, hex_width_in)
+
   logo <- ggplot2::ggplot() +
     ggplot2::geom_polygon(
       ggplot2::aes(x, y),
-      data = hex,
+      data = hex_polygon(),
       fill = fill,
       colour = NA
-    ) +
-    ggplot2::geom_polygon(
-      ggplot2::aes(x, y, group = piece, fill = fill),
-      data = honeycomb(palette, clip_scale = line_scale - 0.008),
-      alpha = 0.14,
-      colour = fill,
-      linewidth = 0.3
+    )
+  if (context != "none" && length(parts$context)) {
+    logo <- logo +
+      ggplot2::geom_sf(
+        data = sf::st_sf(geometry = parts$context),
+        fill = if (context == "fill") border else NA,
+        alpha = if (context == "fill") hex_const$context_alpha else 1,
+        colour = border,
+        linewidth = mm(hex_const$context_line),
+        inherit.aes = FALSE
+      )
+  }
+  logo <- logo +
+    ggplot2::geom_sf(
+      data = sf::st_sf(fill = parts$fill, geometry = parts$regions),
+      ggplot2::aes(fill = fill),
+      colour = border,
+      linewidth = mm(hex_const$region_line),
+      inherit.aes = FALSE
     ) +
     ggplot2::scale_fill_identity() +
     ggplot2::geom_polygon(
       ggplot2::aes(x, y),
-      data = hex * line_scale,
+      data = inset,
       fill = NA,
       colour = border,
-      linewidth = line_width
-    ) +
-    ggplot2::annotation_custom(
-      ggplot2::ggplotGrob(brain),
-      xmin = -0.624,
-      xmax = 0.624,
-      ymin = -0.1625,
-      ymax = 0.8125
+      linewidth = mm(hex_const$inset_line)
     ) +
     ggplot2::annotate(
       "text",
       x = 0,
-      y = -0.42,
+      y = text_y,
       label = name,
       family = font,
       colour = text_colour,
       size = text_size
     ) +
-    ggplot2::coord_fixed(
-      xlim = c(-0.92, 0.92),
-      ylim = c(-1.05, 1.05),
-      expand = FALSE
+    ggplot2::coord_sf(
+      xlim = c(-1, 1) * hex_const$canvas_width / 2,
+      ylim = c(-1, 1) * hex_const$canvas_height / 2,
+      expand = FALSE,
+      datum = NA
     ) +
     ggplot2::theme_void()
+
   ggplot2::ggsave(
     out,
     logo,
     device = ragg::agg_png,
     width = width_in,
-    height = width_in / 1.84 * 2.1,
+    height = width_in / hex_const$canvas_width * hex_const$canvas_height,
     dpi = dpi,
     bg = "transparent"
   )
-  invisible(structure(out, text_size = text_size, font = font))
+  invisible(structure(
+    out,
+    text_size = text_size,
+    font = font,
+    view = parts$view
+  ))
+}
+
+#' Pick the view to draw and place its geometry inside the hexagon
+#'
+#' @param atlas A `ggseg_atlas`.
+#' @param view,hemi Overrides; `NULL` uses the per-type default.
+#'
+#' @return A list of `regions` and `context` geometry scaled into hex
+#'   coordinates, the region `fill` colours and the `view` drawn.
+#' @keywords internal
+#' @noRd
+hex_logo_geometry <- function(atlas, view = NULL, hemi = NULL) {
+  sfa <- ggseg.formats::atlas_sf(atlas)
+  sfa <- sfa[!sf::st_is_empty(sf::st_geometry(sfa)), ]
+  drawn <- !is.na(sfa$region)
+  if (!any(drawn)) {
+    cli::cli_abort("{.arg atlas} draws no regions.")
+  }
+  if (ggseg.formats::is_cortical_atlas(atlas)) {
+    views <- ggseg.formats::atlas_views(atlas)
+    view <- view %||% if ("lateral" %in% views) "lateral" else views[[1]]
+    hemi <- hemi %||% "left"
+  } else {
+    # A fixed view leaves some atlases nearly empty; take the fullest one.
+    view <- view %||% names(which.max(table(sfa$view[drawn])))
+  }
+  keep <- sfa$view == view
+  if (!is.null(hemi)) {
+    keep <- keep & !is.na(sfa$hemi) & sfa$hemi %in% hemi
+  }
+  regions <- sf::st_make_valid(sf::st_geometry(sfa[keep & drawn, ]))
+  if (!length(regions)) {
+    cli::cli_abort("The atlas draws no regions in view {.val {view}}.")
+  }
+  labels <- sfa$label[keep & drawn]
+  palette <- ggseg.formats::atlas_plot_palette(atlas)
+  fill <- unname(palette[labels])
+  fill[is.na(fill)] <- "#9aa7ab"
+
+  context <- sf::st_make_valid(sf::st_geometry(sfa[
+    sfa$view == view & !drawn,
+  ]))
+  context <- hex_logo_context(context, regions)
+
+  box <- sf::st_bbox(c(regions, context))
+  centre <- c(
+    (box[["xmin"]] + box[["xmax"]]) / 2,
+    (box[["ymin"]] + box[["ymax"]]) / 2
+  )
+  scale <- hex_const$fit *
+    min(
+      sqrt(3) * hex_const$fit_width / (box[["xmax"]] - box[["xmin"]]),
+      2 * hex_const$fit_height / (box[["ymax"]] - box[["ymin"]])
+    )
+  place <- function(g) {
+    if (!length(g)) {
+      return(g)
+    }
+    (g - centre) * scale + c(0, hex_const$lift * 2)
+  }
+  list(
+    regions = place(regions),
+    context = place(context),
+    fill = fill,
+    view = view
+  )
+}
+
+#' Drop context that is not a backdrop for this view
+#'
+#' Some atlases carry a thin strip spanning every view on the sheet. Scaled
+#' with the regions it would shrink them to nothing, so keep only context of
+#' a size comparable to what is drawn.
+#'
+#' @param context,regions Geometry for one view.
+#'
+#' @return The context geometry worth drawing.
+#' @keywords internal
+#' @noRd
+hex_logo_context <- function(context, regions) {
+  if (!length(context)) {
+    return(context)
+  }
+  box <- sf::st_bbox(regions)
+  width <- box[["xmax"]] - box[["xmin"]]
+  height <- box[["ymax"]] - box[["ymin"]]
+  keep <- vapply(
+    context,
+    function(g) {
+      b <- sf::st_bbox(g)
+      (b[["xmax"]] - b[["xmin"]]) >= 0.4 * width &&
+        (b[["ymax"]] - b[["ymin"]]) >= 0.4 * height
+    },
+    logical(1)
+  )
+  context[keep]
+}
+
+#' Half-width of the hexagon at a given height
+#'
+#' The wordmark sits low, where the hexagon has begun to narrow, so a name
+#' sized against the full width overhangs the frame.
+#'
+#' @param y Height, with 0 at the centre and 1 at the top vertex.
+#' @param radius Hexagon radius.
+#'
+#' @return Half the hexagon's width at `y`.
+#' @keywords internal
+#' @noRd
+hex_half_width <- function(y, radius = 1) {
+  dy <- abs(y)
+  if (dy >= radius) {
+    return(0)
+  }
+  if (dy <= radius / 2) {
+    sqrt(3) / 2 * radius
+  } else {
+    sqrt(3) * (radius - dy)
+  }
+}
+
+#' Fit the wordmark to the width available at its own height
+#'
+#' @param name Text to set.
+#' @param font Family to set it in.
+#' @param y Height of the baseline in hex coordinates.
+#' @param hex_width_in Width of the hexagon on the page, in inches.
+#'
+#' @return Text size in mm, for [ggplot2::annotate()].
+#' @keywords internal
+#' @noRd
+hex_logo_text_size <- function(name, font, y, hex_width_in) {
+  radius <- 1 - hex_const$inset_gap * sqrt(3)
+  available <- min(
+    hex_const$text_width * sqrt(3),
+    2 * hex_half_width(y, radius) * hex_const$text_margin
+  )
+  available_in <- available / sqrt(3) * hex_width_in
+  width_at <- function(txt, size) {
+    systemfonts::string_width(txt, family = font, size = size, res = 72) / 72
+  }
+  # Hinting makes width slightly non-linear in size, so a single ratio can
+  # still overhang; shrink until the text really fits.
+  converge <- function(txt, size) {
+    for (i in seq_len(8)) {
+      drawn <- width_at(txt, size)
+      if (drawn <= 0 || drawn <= available_in) {
+        break
+      }
+      size <- size * available_in / drawn
+    }
+    size
+  }
+  reference <- "ggsegHammersmith"
+  base <- converge(reference, 12 * available_in / width_at(reference, 12))
+  # Only a name wider than the reference shrinks; the reference itself must
+  # not be re-measured against the margin, or every name drifts a little.
+  size <- if (width_at(name, base) > width_at(reference, base)) {
+    converge(name, base)
+  } else {
+    base
+  }
+  size / ggplot2::.pt
 }
 
 hex_polygon <- function(centre = c(0, 0), radius = 1) {
@@ -153,48 +334,6 @@ hex_polygon <- function(centre = c(0, 0), radius = 1) {
     x = centre[1] + radius * sqrt(3) / 2 * c(-1, -1, 0, 1, 1, 0),
     y = centre[2] + radius * c(0.5, -0.5, -1, -0.5, 0.5, 1)
   )
-}
-
-hex_sf <- function(centre = c(0, 0), radius = 1) {
-  xy <- hex_polygon(centre, radius)[c(1:6, 1), ]
-  sf::st_polygon(list(as.matrix(xy)))
-}
-
-honeycomb <- function(palette, radius = 0.075, clip_scale = 0.93) {
-  colours <- unique(unname(palette))
-  if (length(colours) < 6) {
-    colours <- rep_len(colours, 6)
-  }
-  xs <- seq(-1, 1, by = sqrt(3) * radius)
-  ys <- seq(-1.1, 1.1, by = 1.5 * radius)
-  centres <- do.call(
-    rbind,
-    lapply(seq_along(ys), function(j) {
-      data.frame(cx = xs + (j %% 2) * sqrt(3) * radius / 2, cy = ys[j])
-    })
-  )
-  frame <- hex_sf(radius = clip_scale)
-  centres$fill <- withr::with_seed(
-    1,
-    sample(colours, nrow(centres), replace = TRUE)
-  )
-  cells <- lapply(seq_len(nrow(centres)), function(i) {
-    cell <- sf::st_intersection(
-      hex_sf(c(centres$cx[i], centres$cy[i]), radius),
-      frame
-    )
-    if (sf::st_is_empty(cell)) {
-      return(NULL)
-    }
-    xy <- sf::st_coordinates(sf::st_cast(sf::st_sfc(cell), "POLYGON"))
-    data.frame(
-      x = xy[, "X"],
-      y = xy[, "Y"],
-      piece = paste(i, xy[, "L2"]),
-      fill = centres$fill[i]
-    )
-  })
-  do.call(rbind, cells)
 }
 
 hex_logo_font <- function(

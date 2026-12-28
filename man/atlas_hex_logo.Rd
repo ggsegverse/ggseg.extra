@@ -10,6 +10,7 @@ atlas_hex_logo(
   out = "man/figures/logo.png",
   view = NULL,
   hemi = NULL,
+  context = c("fill", "outline", "none"),
   fill = "#f2f0ef",
   border = "#29393e",
   text_colour = "#29393e",
@@ -24,12 +25,17 @@ atlas_hex_logo(
 
 \item{out}{Path of the PNG to write.}
 
-\item{view, hemi}{Passed to \code{\link[ggseg:geom_brain]{ggseg::geom_brain()}}; \code{NULL} picks the
-per-type default described above.}
+\item{view, hemi}{Passed through to select the geometry drawn; \code{NULL} picks
+the per-type default described above.}
+
+\item{context}{How to draw the atlas's contextual geometry behind its
+regions: \code{"fill"} (the default) a faint silhouette, \code{"outline"} its
+outline only, or \code{"none"}. Atlases carrying no context ignore this.}
 
 \item{fill}{Hexagon ground colour.}
 
-\item{border}{Colour of the inset line and of the region outlines.}
+\item{border}{Colour of the inset line, the region outlines and the
+context silhouette.}
 
 \item{text_colour}{Colour of \code{name}.}
 
@@ -39,20 +45,27 @@ per-type default described above.}
 }
 \value{
 \code{out}, invisibly, with the fitted text size in mm as the
-\code{text_size} attribute and the font family used as the \code{font} attribute.
+\code{text_size} attribute, the font family used as the \code{font} attribute and
+the view drawn as the \code{view} attribute.
 }
 \description{
-Draws the atlas with \code{\link[ggseg:geom_brain]{ggseg::geom_brain()}} in its own palette inside the
-ggsegverse brand hex: an off-white hexagon with one inset teal line, a
-faint honeycomb of the atlas palette tiled across the ground, and the
-package name in the brand font Nelphim under the brain. The name is set
-at one size for every package, the size at which \code{"ggsegHammersmith"}
-fills 85\% of the hex width, so names up to about fifteen characters reach
-the 77\% of the official wordmark; a name that would exceed 77\% shrinks.
+Draws the atlas in its own palette inside the ggsegverse brand hex: an
+off-white hexagon with one inset teal line and the package name in the
+brand font Nelphim. Where the atlas carries contextual geometry - the
+polygons it draws behind its regions, such as a whole-brain slice - that
+silhouette is drawn faintly behind, so that an atlas of a few deep
+structures still reads as a brain rather than as specks on a blank ground.
 }
 \details{
-The view defaults by atlas type: a cortical atlas shows the left lateral
-surface, every other type shows its first view with all hemispheres.
+A cortical atlas is shown as the left lateral surface. Any other atlas is
+shown in whichever of its views draws the most regions, because a fixed
+default under-sells atlases whose structures fall outside one slice.
+
+The name is set at one size for every package, the size at which
+\code{"ggsegHammersmith"} fills the available width, so that names of ordinary
+length match across the family; a longer name shrinks to fit. The width
+available is measured at the name's own height, where the hexagon has
+already begun to narrow.
 
 Nelphim is not bundled: its licence does not allow redistribution. The
 first call downloads the brand \code{woff2} from the ggsegverse website into
@@ -65,6 +78,6 @@ family used is the \code{font} attribute of the return value.
 \donttest{
 out <- tempfile(fileext = ".png")
 logo <- atlas_hex_logo(ggseg.formats::dk(), "ggsegDK", out)
-attr(logo, "text_size")
+attr(logo, "view")
 }
 }
