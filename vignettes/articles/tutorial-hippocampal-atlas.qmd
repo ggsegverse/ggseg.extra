@@ -214,7 +214,17 @@ No single surface can produce a subfield map from a scheme built that way.
 FreeSurfer labels the whole hippocampal tail as a single structure, which takes a sixth of the sheet, where HippUnfold carries its subfields through to the end.
 
 **It is one brain.**
-The segmentation is a single subject carried to fsaverage by an affine, so about a quarter of the sheet falls outside any hippocampal label.
+The segmentation is a single subject, and about a quarter of the sheet falls outside any hippocampal label.
+Registration is not what costs that quarter.
+Warping the volume nonlinearly into two MNI152 templates, each fitted independently, lands within three points of the affine FreeSurfer ships with, and none of the three recovers more of the sheet:
+
+| Route into the sheet | Sheet labelled |
+|---|---|
+| FreeSurfer's own affine | 75.2% |
+| Nonlinear warp to MNI152NLin6Asym | 73.2% |
+| Nonlinear warp to MNI152NLin2009cAsym | 75.6% |
+
+Three routes agreeing puts the miss in the segmentation rather than in the space it is carried through.
 That alone is not damning: sampled the same way, Julich-Brain misses as much, and only the Melbourne atlas above does appreciably better at about eleven percent.
 It compounds the two problems above rather than standing on its own.
 
@@ -229,7 +239,8 @@ Added up, under a third of the sheet ends up carrying a label comparable to the 
 | No label | 27.0% |
 
 If you have an fsaverage-space volume that is *not* laminar and does subdivide the tail, the support is a small addition rather than a hard problem; open an issue.
-Resampling the volume into one of the MNI152 templates first works today.
+Resampling the volume into one of the MNI152 templates first works today,
+and the coverage in the table above is what to expect from it.
 
 ## What to check in a result
 
