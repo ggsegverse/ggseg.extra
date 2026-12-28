@@ -1,0 +1,29 @@
+# Exports the package's atlases to the parquet tables ggsegpy reads and
+# attaches them to the release, so the Python data is built from exactly the
+# R version it is tagged with. The exporter and its format are owned by
+# ggsegverse/ggsegpy-data; a schema change that breaks it fails here, where
+# the atlas maintainer sees it.
+#
+# Runs on every published release, and on demand against the latest one.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+name: export-python-atlas
+
+permissions:
+  contents: write
+
+jobs:
+  export-python-atlas:
+    # The template repo ships these callers too; they only make sense in a
+    # package created from it.
+    if: github.repository != 'ggsegverse/ggseg-atlas-template'
+    uses: ggsegverse/.github/.github/workflows/export-python-atlas.yaml@main
+    with:
+      # An atlas package's dependencies include ggseg, whose DESCRIPTION floor
+      # names a ggseg.formats newer than CRAN's. Resolution has to see the
+      # r-universe or it fails before the check starts. Remove this once
+      # ggseg.formats is on CRAN at the floor ggseg asks for.
+      extra-repositories: https://ggsegverse.r-universe.dev

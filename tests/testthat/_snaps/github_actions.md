@@ -3,13 +3,14 @@
     Code
       use_atlas_github_actions(path = tmp)
     Message
-      v Added 6 workflows to '.github/workflows/'
+      v Added 7 workflows to '.github/workflows/'
       * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
       * render-readme.yaml
       * update-codemeta.yaml
+      * export-python-atlas.yaml
 
 # use_atlas_github_actions / writes only the requested workflows and returns their paths
 

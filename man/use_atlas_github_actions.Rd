@@ -41,6 +41,8 @@ The workflows written by default are:
 \item \code{pkgdown} — build and deploy the documentation site
 \item \code{render-readme} — re-render \code{README.qmd} on change
 \item \code{update-codemeta} — refresh \code{codemeta.json} when DESCRIPTION changes
+\item \code{export-python-atlas} — attach the atlases, exported for ggsegpy, to
+each release
 }
 }
 \examples{
