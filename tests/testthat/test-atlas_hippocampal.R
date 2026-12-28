@@ -63,10 +63,12 @@ describe("hippunfold_hemi_of", {
 describe("read_hippunfold_labels", {
   it("prefixes every label with the hemisphere it was given", {
     lh <- create_mock_suit_labels(
+      n_vertices = 7262,
       file_name = "hemi-L_sub.label.gii",
       names = c("Subiculum", "CA1")
     )
     rh <- create_mock_suit_labels(
+      n_vertices = 7262,
       file_name = "hemi-R_sub.label.gii",
       names = c("Subiculum", "CA1")
     )
@@ -137,6 +139,21 @@ describe("hippocampal_build_sf_flatmap", {
 
 
 describe("create_hippocampal_from_gifti", {
+  it("refuses a label file at the wrong density", {
+    # Every index of a coarser file is in range, so nothing downstream
+    # notices: the parcels land by raw index correspondence between two
+    # unrelated meshes.
+    coarse <- create_mock_suit_labels(
+      n_vertices = 2000,
+      file_name = "hemi-L_coarse.label.gii"
+    )
+
+    expect_error(
+      create_hippocampal_from_gifti(coarse, verbose = FALSE),
+      "not at the unfolded sheet's density"
+    )
+  })
+
   it("errors on empty gifti_files", {
     expect_error(
       create_hippocampal_from_gifti(gifti_files = character()),
@@ -239,7 +256,76 @@ describe("hippunfold_surface_path", {
 
 
 describe("read_hippunfold_volume", {
-  it("takes the hemisphere from the surface, not the label name", {
+  it("gives a side-neutral label to both surfaces", {
+    # Nothing in the name says which side, so only the surface that sampled
+    # it can; a name-driven implementation would have to invent one.
+    volume <- local_hippocampal_volume(split_front_back)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = two_region_lut()
+    )
+
+    expect_setequal(rows$hemi, c("left", "right"))
+    expect_false(anyNA(rows$hemi))
+    expect_setequal(
+      rows$label,
+      c(
+        "left_anterior",
+        "left_posterior",
+        "right_anterior",
+        "right_posterior"
+      )
+    )
+  })
+
+  it("leaves a vertex the volume says nothing about unclaimed", {
+    # Growing a label into it would manufacture coverage, and the backdrop
+    # is what tells a reader where the source atlas stops.
+    volume <- local_hippocampal_volume(
+      function(x, y, z) ifelse(y > -25 & y < -20, 1L, 0L)
+    )
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = two_region_lut()
+    )
+
+    claimed <- sum(lengths(rows$vertices))
+    expect_gt(claimed, 0L)
+    expect_lt(claimed, 2L * 7262L * 0.5)
+  })
+
+  it("skips a label the lookup table declares as context", {
+    volume <- local_hippocampal_volume(split_front_back)
+    lut <- two_region_lut()
+    lut$context <- c(FALSE, TRUE)
+
+    rows <- read_hippunfold_volume(
+      volume,
+      template = "MNI152NLin2009cAsym",
+      input_lut = lut
+    )
+
+    expect_setequal(rows$label, c("left_anterior", "right_anterior"))
+  })
+
+  it("warns when the lookup table gives one index twice", {
+    volume <- local_hippocampal_volume(function(x, y, z) 1L)
+
+    expect_warning(
+      read_hippunfold_volume(
+        volume,
+        template = "MNI152NLin2009cAsym",
+        input_lut = data.frame(idx = c(1L, 1L), label = c("a", "b"))
+      ),
+      "using the first"
+    )
+  })
+
+  it("keeps the original hemisphere-free naming", {
     volume <- local_hippocampal_volume(split_front_back)
 
     rows <- read_hippunfold_volume(

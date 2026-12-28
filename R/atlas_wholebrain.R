@@ -189,9 +189,9 @@
 #'   [create_hippocampal_from_volume()], which draws the hippocampus of this
 #'   volume on the HippUnfold unfolded sheet. It runs only when this list
 #'   names a `template`, because no header says which space a volume is in
-#'   and sampling in the wrong one slides the sheet off a structure about
-#'   ten millimetres thick. `pattern` may be set here too, and the managed
-#'   arguments listed above may not.
+#'   and nothing downstream can tell that the wrong one was named.
+#'   `pattern` may be set here too, and the managed arguments listed above
+#'   may not.
 #'
 #'   This is not a fifth share of the label split. The hippocampus keeps the
 #'   type the classifier gave it and still appears in that atlas; this draws
@@ -258,16 +258,17 @@
 #'     \item 4: Run subcortical pipeline
 #'     \item 5: Run cerebellar pipeline
 #'     \item 6: Run white matter pipeline
-#'     \item 7: Draw the hippocampus on the unfolded sheet, when
-#'       `hippocampal_opts$template` names the space the volume is in
 #'   }
+#'
+#'   The hippocampal sheet is not one of them: it is drawn after step 6 when
+#'   `hippocampal_opts` names a template, and is skipped otherwise, so
+#'   `steps` means what it always did.
 #'   Use `steps = 1:2` to run projection and split only, and `steps = 1:5`
 #'   to build everything except the white matter, though a run that stops
 #'   before the last step keeps its working directory whatever `cleanup`
 #'   says, so the step it stopped before can reuse it. The cost-free way to
 #'   skip the white matter is to declare no label as `white_matter`: step 6
-#'   then finds nothing to build and cleanup still runs. Step 7 runs only
-#'   when asked, so leaving `hippocampal_opts` empty skips it at no cost.
+#'   then finds nothing to build and cleanup still runs.
 #'
 #' @section Registration:
 #' `fsaverage` lives in MNI305, so an MNI152 volume projected with
@@ -796,7 +797,7 @@ wholebrain_build_atlases <- function(
   }
 
   hippocampal_atlas <- NULL
-  if (7L %in% config$steps && !is.null(hippocampal_opts$template)) {
+  if (!is.null(hippocampal_opts$template)) {
     hippocampal_atlas <- wholebrain_run_hippocampal(
       config,
       dirs,

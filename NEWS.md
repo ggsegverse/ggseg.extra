@@ -1,3 +1,18 @@
+# ggseg.extra 1.9.9.9207
+
+- `create_hippocampal_from_volume()` no longer grows a sampled label into
+  the vertices around it, so a vertex the volume says nothing about stays
+  unclaimed and the backdrop reports where the source atlas stops. The
+  growth is still on for the cerebellar pipeline, which it was written for.
+- It skips labels the lookup table declares as context instead of renaming
+  them, which had let a backdrop take the whole sheet anonymously.
+- `create_hippocampal_from_gifti()` refuses a label file that is not at the
+  unfolded sheet's density; before, a coarser file built an atlas whose
+  parcels were placed by raw index correspondence between two meshes.
+- The hippocampal sheet is no longer a seventh pipeline step, so an existing
+  `steps = 1:6` means what it always did; it is drawn when
+  `hippocampal_opts` names a template.
+
 # ggseg.extra 1.9.9.9206
 
 

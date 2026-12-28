@@ -5060,26 +5060,46 @@ describe("the wholebrain hippocampal step", {
 
     expect_identical(result$hippocampal, "sheet")
   })
+})
 
-  it("is skipped when step 7 is not among the steps", {
+
+describe("the hippocampal step is reachable from the public entry point", {
+  it("forwards hippocampal_opts all the way from the creator", {
+    # Every other step-7 test enters at wholebrain_build_atlases(); nothing
+    # proved the creator forwards the option at all.
     dir <- withr::local_tempdir()
+    seen <- NULL
     local_mocked_bindings(
-      wholebrain_run_hippocampal = function(...) "sheet"
+      check_fs = function(...) TRUE,
+      wholebrain_setup = function(...) {
+        list(
+          config = wholebrain_hipp_config(1:6, dir),
+          dirs = list(base = dir)
+        )
+      },
+      wholebrain_resolve_projection = function(...) {
+        list(colortable = wholebrain_hipp_colortable())
+      },
+      wholebrain_resolve_split = function(...) empty_split(),
+      wholebrain_finalize = function(...) invisible(NULL),
+      wholebrain_run_hippocampal = function(config, dirs, colortable, opts) {
+        seen <<- opts
+        "sheet"
+      }
     )
 
-    result <- wholebrain_build_atlases(
-      config = wholebrain_hipp_config(1:6, dir),
-      dirs = list(base = dir),
-      projection = list(colortable = wholebrain_hipp_colortable()),
-      split = empty_split(),
-      cortical_opts = list(),
-      subcortical_opts = list(),
-      cerebellar_opts = list(),
-      white_matter_opts = list(),
-      hippocampal_opts = list(template = "MNI152NLin6Asym")
+    volume <- withr::local_tempfile(fileext = ".nii.gz")
+    file.create(volume)
+
+    result <- create_wholebrain_from_volume(
+      input_volume = volume,
+      hippocampal_opts = list(template = "MNI152NLin6Asym", pattern = "^HIP"),
+      verbose = FALSE
     )
 
-    expect_null(result$hippocampal)
+    expect_identical(result$hippocampal, "sheet")
+    expect_identical(seen$template, "MNI152NLin6Asym")
+    expect_identical(seen$pattern, "^HIP")
   })
 })
 
@@ -5107,7 +5127,9 @@ describe("wholebrain_run_hippocampal", {
     expect_identical(seen$atlas_name, "wb_hippocampal")
     expect_identical(seen$template, "MNI152NLin6Asym")
     expect_identical(seen$pattern, "CA")
-    expect_identical(seen$input_lut$label, "CA1")
+    # The context row stays in the table; the builder is what skips it, so
+    # dropping it here would only leave the backdrop unnamed.
+    expect_setequal(seen$input_lut$label, c("CA1", "cortex"))
   })
 })
 

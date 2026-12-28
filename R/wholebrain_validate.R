@@ -130,7 +130,7 @@ validate_wholebrain_config <- function(
     cleanup,
     skip_existing,
     steps,
-    max_step = 7L,
+    max_step = 6L,
     min_coverage = min_coverage
   )
 

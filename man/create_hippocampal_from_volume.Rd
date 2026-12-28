@@ -99,10 +99,10 @@ sampling in the wrong one shifts every region by the difference between the
 two templates.
 
 Only the hippocampal ribbon is sampled, so a whole-brain volume contributes
-whatever it happens to put there -- commonly amygdala at the hippocampal
-head, and unlabelled filler where the source maps nothing. Use \code{pattern} to
-keep only the labels you mean, and read the rest as a coverage report on
-the source atlas.
+whatever it happens to put there, commonly amygdala at the hippocampal
+head. Use \code{pattern} to keep only the labels you mean. A vertex the volume
+says nothing about is left unclaimed and becomes backdrop, so the grey on
+a finished sheet is a coverage report on the source atlas.
 }
 \examples{
 \dontrun{

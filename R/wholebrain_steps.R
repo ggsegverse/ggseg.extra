@@ -303,9 +303,9 @@ wholebrain_run_white_matter <- function(
 #' whole volume rather than a filtered copy and asks the geometry, not the
 #' names, which labels reach the hippocampus.
 #'
-#' Labels the lookup table declares as context are withheld, exactly as the
-#' classifier withholds them: a backdrop covering the hippocampus would
-#' otherwise take the whole sheet.
+#' Labels the lookup table declares as context are passed through and
+#' skipped by the builder, which is what keeps a backdrop covering the
+#' hippocampus from taking the whole sheet.
 #'
 #' @inheritParams wholebrain_run_cerebellar
 #' @return A `ggseg_atlas` of type `hippocampal`.
@@ -315,10 +315,10 @@ wholebrain_run_hippocampal <- function(config, dirs, colortable, opts) {
     cli::cli_h2("Hippocampal pipeline")
   }
 
-  hipp_ct <- colortable[
-    !colortable$label %in% declared_context_labels(colortable),
-  ]
-  hipp_ct <- fill_missing_rgb(hipp_ct, "hippocampal")
+  # The context rows stay in: dropping them does not drop the labels, it
+  # only leaves the builder unable to name them, and an unnamed backdrop
+  # takes the sheet as `region_<idx>`.
+  hipp_ct <- fill_missing_rgb(colortable, "hippocampal")
   hipp_lut <- sub_pipeline_lut(hipp_ct)
 
   managed <- list(

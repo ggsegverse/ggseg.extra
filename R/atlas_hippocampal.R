@@ -265,8 +265,10 @@ read_hippunfold_labels <- function(gifti_files, hemis) {
     cli::cli_abort("GIFTI file{?s} not found: {.path {missing}}")
   }
 
+  n_sheet <- read_flatmap_surface(hippunfold_flatmap_path())$n_vertices
   rows <- Map(
     function(file, hemi) {
+      check_hippunfold_density(file, n_sheet)
       read_suit_gifti_rows(file, integer(0), hemi = hemi)$rows
     },
     gifti_files,
@@ -277,6 +279,26 @@ read_hippunfold_labels <- function(gifti_files, hemis) {
     cli::cli_abort("No regions found in input files")
   }
   dplyr::bind_rows(rows)
+}
+
+
+#' Refuse a label file that is not at the sheet's density
+#'
+#' Every index in a coarser file is in range, so nothing downstream notices:
+#' the parcels are placed by raw index correspondence between two unrelated
+#' meshes and the atlas looks plausible.
+#' @noRd
+check_hippunfold_density <- function(file, n_sheet) {
+  gii <- gifti::readgii(file)
+  n <- length(unlist(gii$data[[1]], use.names = FALSE))
+  if (!identical(as.integer(n), as.integer(n_sheet))) {
+    cli::cli_abort(c(
+      "{.path {basename(file)}} is not at the unfolded sheet's density.",
+      "x" = "It carries {n} values; the sheet has {n_sheet} vertices.",
+      "i" = "Use HippUnfold's {.val 0p5mm} labels."
+    ))
+  }
+  invisible(n)
 }
 
 
@@ -359,10 +381,10 @@ hippocampal_build_sf_flatmap <- function(
 #' two templates.
 #'
 #' Only the hippocampal ribbon is sampled, so a whole-brain volume contributes
-#' whatever it happens to put there -- commonly amygdala at the hippocampal
-#' head, and unlabelled filler where the source maps nothing. Use `pattern` to
-#' keep only the labels you mean, and read the rest as a coverage report on
-#' the source atlas.
+#' whatever it happens to put there, commonly amygdala at the hippocampal
+#' head. Use `pattern` to keep only the labels you mean. A vertex the volume
+#' says nothing about is left unclaimed and becomes backdrop, so the grey on
+#' a finished sheet is a coverage report on the source atlas.
 #'
 #' @param input_volume Path to a labelled NIfTI volume.
 #' @param input_lut Lookup table naming the volume's indices: a path to a
@@ -480,7 +502,15 @@ read_hippunfold_volume <- function(
 
   sampled <- lapply(c(left = "lh", right = "rh"), function(hemi) {
     surface <- hippunfold_surface_path(hemi, template)
-    labels <- sample_volume_at_surface(vol, input_volume, surface)
+    # Not grown: the hippocampal ribbon is the whole subject here, so a
+    # vertex the volume says nothing about must stay unclaimed rather than
+    # borrow a label from three voxels away.
+    labels <- sample_volume_at_surface(
+      vol,
+      input_volume,
+      surface,
+      grow = FALSE
+    )
     if (length(labels) != n_sheet) {
       # nocov start
       cli::cli_abort(c(
@@ -507,6 +537,14 @@ read_hippunfold_volume <- function(
     labels <- sampled[[hemi]]
     for (id in sort(unique(labels[labels > 0L]))) {
       row <- lut[lut$idx == id, , drop = FALSE]
+      if (nrow(row) > 1L) {
+        cli::cli_warn(
+          "Lookup table gives index {id} {nrow(row)} rows; using the first."
+        )
+      }
+      if (nrow(row) && lut_is_context(row[1L, , drop = FALSE])) {
+        next
+      }
       name <- if (nrow(row)) row$label[1] else paste0("region_", id)
 
       if (!is.null(pattern) && !grepl(pattern, name)) {

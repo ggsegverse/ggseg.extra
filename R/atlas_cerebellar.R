@@ -1743,9 +1743,19 @@ fill_missing_region_colours <- function(result) {
 #' @param vol 3D array from `read_volume()`.
 #' @param volume_path Path to the volume file (for reading the affine).
 #' @param suit_3d_surface Path to SUIT 3D surface GIFTI.
+#' @param grow Fill vertices that sampled nothing from their neighbours,
+#'   first through expanding voxel shells and then across the mesh. Right
+#'   when the volume is meant to cover the whole structure; wrong when a
+#'   vertex sampling nothing is the answer the caller wants, because the
+#'   growth reaches three voxels and ten mesh rings.
 #' @return Integer vector of length n_vertices with volume label values.
 #' @noRd
-sample_volume_at_surface <- function(vol, volume_path, suit_3d_surface) {
+sample_volume_at_surface <- function(
+  vol,
+  volume_path,
+  suit_3d_surface,
+  grow = TRUE
+) {
   gii <- gifti::readgii(suit_3d_surface)
   verts_3d <- gii$data$pointset
 
@@ -1779,6 +1789,10 @@ sample_volume_at_surface <- function(vol, volume_path, suit_3d_surface) {
     (vox_round[idx, 2] - 1L) * dims[1] +
     (vox_round[idx, 3] - 1L) * dims[1] * dims[2]
   labels[idx] <- vol[lin_idx]
+
+  if (!grow) {
+    return(labels)
+  }
 
   labels <- fill_unlabelled_from_voxel_neighbors(labels, vox_coords, vol, dims)
   labels <- fill_unlabelled_from_mesh_neighbors(

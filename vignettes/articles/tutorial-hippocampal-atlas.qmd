@@ -162,7 +162,7 @@ identical(
 #> [1] TRUE
 ```
 
-Name the wrong template and nothing errors: the sheet simply slides off a structure roughly ten millimetres thick, and the result looks plausible.
+Name the wrong template and nothing errors: every region shifts by the difference between the two templates, a median of 1.3 mm here, and the result looks plausible.
 No NIfTI header says which space a volume is in, so this is the one thing you must get right yourself.
 
 `hippunfold_templates()` lists the spaces that are bundled.
@@ -215,7 +215,8 @@ FreeSurfer labels the whole hippocampal tail as a single structure, which takes 
 
 **It is one brain.**
 The segmentation is a single subject carried to fsaverage by an affine, so about a quarter of the sheet falls outside any hippocampal label.
-The Melbourne atlas above, built from a template, misses about five percent.
+That alone is not damning: sampled the same way, Julich-Brain misses as much, and only the Melbourne atlas above does appreciably better at about eleven percent.
+It compounds the two problems above rather than standing on its own.
 
 Added up, under a third of the sheet ends up carrying a label comparable to the subfields it is being compared against:
 
@@ -237,4 +238,5 @@ Resampling the volume into one of the MNI152 templates first works today.
 - **Hemispheres.** A label's hemisphere comes from the surface that sampled it, never from its name.
   A warning that labels were dropped because the opposite hemisphere's surface sampled them is the signature of the wrong template.
 - **The backdrop.** Grey is where the volume puts nothing hippocampal.
-  On a parcellation that covers the structure this is a thin rim; a large grey area is a finding about the atlas, not about the projection.
+  Nothing is grown into it, so a large grey area is a finding about the source atlas rather than about the projection.
+  Compare it against another atlas sampled the same way before reading much into it: a quarter of the sheet left grey is common.
