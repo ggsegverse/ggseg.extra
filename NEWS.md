@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9203
+
+- `use_atlas_github_actions()` also writes a `bootstrap` caller, which turns
+  on GitHub Pages and fills in the repository's About box. Settings do not
+  copy when a repository is created from a template, so these were being set
+  by hand.
+
 # ggseg.extra 1.9.9.9202
 
 - New `atlas_hex_logo()` renders an atlas package's hex logo: the atlas in its

@@ -37,6 +37,7 @@ The workflows written by default are:
 \itemize{
 \item \code{R-CMD-check} — multi-platform \verb{R CMD check}
 \item \code{code-quality} — air, lintr, and goodpractice
+\item \code{bootstrap} — turn on Pages and fill in the About box
 \item \code{pkgdown} — build and deploy the documentation site
 \item \code{render-readme} — re-render \code{README.qmd} on change
 \item \code{update-codemeta} — refresh \code{codemeta.json} when DESCRIPTION changes

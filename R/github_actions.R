@@ -14,6 +14,7 @@
 #'
 #' * `R-CMD-check` — multi-platform `R CMD check`
 #' * `code-quality` — air, lintr, and goodpractice
+#' * `bootstrap` — turn on Pages and fill in the About box
 #' * `pkgdown` — build and deploy the documentation site
 #' * `render-readme` — re-render `README.qmd` on change
 #' * `update-codemeta` — refresh `codemeta.json` when DESCRIPTION changes
@@ -100,6 +101,7 @@ use_atlas_github_actions <- function(
 #' ggseg_atlas_github_actions()
 ggseg_atlas_github_actions <- function() {
   c(
+    "bootstrap",
     "R-CMD-check",
     "code-quality",
     "pkgdown",
