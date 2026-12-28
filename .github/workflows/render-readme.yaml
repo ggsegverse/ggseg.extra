@@ -9,6 +9,7 @@ name: render-readme
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   render-readme:
