@@ -1,4 +1,15 @@
+# ggseg.extra 1.9.9.9206
+
+
+- A hippocampal atlas tutorial, covering both creators, the template
+  argument and why no transform is performed, the whole-brain step, and why
+  fsaverage-space volumes are not supported.
+
+# ggseg.extra 1.9.9.9204
+
 # ggseg.extra 1.9.9.9205
+
+
 
 - `create_wholebrain_from_volume()` gains `hippocampal_opts` and a seventh
   step: naming a `template` there draws the volume's hippocampus on the

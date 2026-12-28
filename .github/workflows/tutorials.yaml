@@ -177,6 +177,14 @@ jobs:
           if (is.null(tutorial_ho_volume())) {
             stop("could not fetch the Harvard-Oxford volume the wholebrain tutorial needs")
           }
+          if (is.null(tutorial_hippunfold_labels())) {
+            stop("could not fetch the HippUnfold labels the hippocampal tutorial needs")
+          }
+          if (is.null(tutorial_tian_volume("1mm")) ||
+                is.null(tutorial_tian_volume("2009cAsym")) ||
+                is.null(tutorial_tian_lut())) {
+            stop("could not fetch the Melbourne volumes the hippocampal tutorial needs")
+          }
 
           tutorials <- c(
             "vignettes/articles/tutorial-cerebellar-atlas.qmd.orig",
@@ -185,7 +193,8 @@ jobs:
             "vignettes/articles/tutorial-subcortical-atlas.qmd.orig",
             "vignettes/articles/tutorial-tract-atlas.qmd.orig",
             "vignettes/articles/tutorial-wholebrain-atlas.qmd.orig",
-            "vignettes/articles/tutorial-brain-meshes.qmd.orig"
+            "vignettes/articles/tutorial-brain-meshes.qmd.orig",
+            "vignettes/articles/tutorial-hippocampal-atlas.qmd.orig"
           )
 
           # Knitting writes the .qmd next to its source. The rendered output
@@ -207,7 +216,8 @@ jobs:
                    vignettes/articles/tutorial-subcortical-atlas.qmd \
                    vignettes/articles/tutorial-tract-atlas.qmd \
                    vignettes/articles/tutorial-wholebrain-atlas.qmd \
-                   vignettes/articles/tutorial-brain-meshes.qmd; do
+                   vignettes/articles/tutorial-brain-meshes.qmd \
+                   vignettes/articles/tutorial-hippocampal-atlas.qmd; do
             if grep -nE '^#> (Error|Quitting)' "$f"; then
               echo "::error file=$f::the tutorial rendered an error"
               status=1
