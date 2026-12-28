@@ -14,9 +14,12 @@
 #'
 #' * `R-CMD-check` — multi-platform `R CMD check`
 #' * `code-quality` — air, lintr, and goodpractice
+#' * `bootstrap` — turn on Pages and fill in the About box
 #' * `pkgdown` — build and deploy the documentation site
 #' * `render-readme` — re-render `README.qmd` on change
 #' * `update-codemeta` — refresh `codemeta.json` when DESCRIPTION changes
+#' * `export-python-atlas` — attach the atlases, exported for ggsegpy, to
+#'   each release
 #'
 #' @param workflows Names of workflows to add. Defaults to all of the above.
 #' @param path Path to the package. Defaults to the working directory.
@@ -100,11 +103,13 @@ use_atlas_github_actions <- function(
 #' ggseg_atlas_github_actions()
 ggseg_atlas_github_actions <- function() {
   c(
+    "bootstrap",
     "R-CMD-check",
     "code-quality",
     "pkgdown",
     "render-readme",
-    "update-codemeta"
+    "update-codemeta",
+    "export-python-atlas"
   )
 }
 

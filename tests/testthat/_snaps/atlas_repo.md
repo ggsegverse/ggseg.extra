@@ -8,12 +8,14 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 7 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
       * render-readme.yaml
       * update-codemeta.yaml
+      * export-python-atlas.yaml
       v Created 'ggsegSchaefer.Rproj'
       --------------------------------------------------------------------------------
       v Created atlas package ggsegSchaefer
@@ -36,12 +38,14 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 7 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
       * render-readme.yaml
       * update-codemeta.yaml
+      * export-python-atlas.yaml
       --------------------------------------------------------------------------------
       v Created atlas package ggsegTest
       i Location: '<repo>'
@@ -63,12 +67,14 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 7 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
       * render-readme.yaml
       * update-codemeta.yaml
+      * export-python-atlas.yaml
       v Created 'ggsegTestatlas.Rproj'
       --------------------------------------------------------------------------------
       v Created atlas package ggsegTestatlas
@@ -91,12 +97,14 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 7 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
       * render-readme.yaml
       * update-codemeta.yaml
+      * export-python-atlas.yaml
       --------------------------------------------------------------------------------
       v Created atlas package ggsegGha
       i Location: '<repo>'

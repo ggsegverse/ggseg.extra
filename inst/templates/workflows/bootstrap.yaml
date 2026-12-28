@@ -1,0 +1,31 @@
+# Turns on the repository settings that "Use this template" cannot carry:
+# GitHub Pages, and the About box's website and description. Files copy from a
+# template; settings do not.
+#
+# Runs after pkgdown rather than on every push, because Pages can only be
+# pointed at gh-pages once that branch exists, and pkgdown is what creates it.
+# Also runs when DESCRIPTION changes, so the About description follows the
+# package Title, and on demand.
+on:
+  workflow_run:
+    workflows: [pkgdown]
+    types: [completed]
+  push:
+    branches: [main, master]
+    paths:
+      - DESCRIPTION
+      - .github/workflows/bootstrap.yaml
+  workflow_dispatch:
+
+name: bootstrap
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    # The template repo ships these callers too; they only make sense in a
+    # package created from it.
+    if: github.repository != 'ggsegverse/ggseg-atlas-template'
+    uses: ggsegverse/.github/.github/workflows/bootstrap.yaml@main
+    secrets: inherit

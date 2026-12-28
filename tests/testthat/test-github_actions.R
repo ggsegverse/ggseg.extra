@@ -6,11 +6,13 @@ describe("ggseg_atlas_github_actions", {
     expect_setequal(
       available,
       c(
+        "bootstrap",
         "R-CMD-check",
         "code-quality",
         "pkgdown",
         "render-readme",
-        "update-codemeta"
+        "update-codemeta",
+        "export-python-atlas"
       )
     )
   })
@@ -49,6 +51,21 @@ describe("use_atlas_github_actions", {
       )
       expect_true(
         any(grepl("ggsegverse/.github/.github/workflows/", yaml, fixed = TRUE)),
+        info = workflow
+      )
+    }
+  })
+
+  it("guards every caller against running in the template repo", {
+    tmp <- local_pkg()
+    use_atlas_github_actions(path = tmp)
+
+    for (workflow in ggseg_atlas_github_actions()) {
+      yaml <- readLines(
+        file.path(tmp, ".github", "workflows", paste0(workflow, ".yaml"))
+      )
+      expect_true(
+        any(grepl("ggsegverse/ggseg-atlas-template", yaml, fixed = TRUE)),
         info = workflow
       )
     }
