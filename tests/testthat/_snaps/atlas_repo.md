@@ -8,7 +8,8 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 6 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
@@ -36,7 +37,8 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 6 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
@@ -63,7 +65,8 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 6 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
@@ -91,7 +94,8 @@
       
       v Created 'R/', 'tests/', 'data-raw/'
       v Replaced template placeholders
-      v Added 5 workflows to '.github/workflows/'
+      v Added 6 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml

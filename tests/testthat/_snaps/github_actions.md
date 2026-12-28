@@ -3,7 +3,8 @@
     Code
       use_atlas_github_actions(path = tmp)
     Message
-      v Added 5 workflows to '.github/workflows/'
+      v Added 6 workflows to '.github/workflows/'
+      * bootstrap.yaml
       * R-CMD-check.yaml
       * code-quality.yaml
       * pkgdown.yaml
