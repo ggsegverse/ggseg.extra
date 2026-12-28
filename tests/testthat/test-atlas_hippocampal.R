@@ -1,8 +1,5 @@
 describe("hippunfold_flatmap_path", {
   it("returns a surface that is flat, which the folded ones are not", {
-    # Asserted on the geometry rather than the file name: the bundled names
-    # are shortened from upstream, so a name is no evidence of what a file
-    # holds.
     path <- hippunfold_flatmap_path()
     expect_true(file.exists(path))
 
@@ -81,7 +78,6 @@ describe("read_hippunfold_labels", {
       c("left_Subiculum", "left_CA1", "right_Subiculum", "right_CA1")
     )
     expect_identical(rows$hemi, rep(c("left", "right"), each = 2))
-    # Both hemispheres index the same template, so the indices repeat.
     expect_identical(rows$vertices[[1]], rows$vertices[[3]])
   })
 
@@ -369,8 +365,6 @@ describe("create_hippocampal_from_volume", {
   })
 
   it("draws the second template's volume on the same sheet", {
-    # The whole point of the template argument: a volume in another space is
-    # sampled on that space's surface and still lands on this sheet.
     volume <- local_hippocampal_volume(split_front_back)
     out <- withr::local_tempdir()
 

@@ -39,7 +39,7 @@ URL: https://ggsegverse.github.io/ggseg.extra/,
 BugReports: https://github.com/ggsegverse/ggseg.extra/issues
 Depends:
     R (>= 4.2.0),
-    ggseg.formats (>= 0.0.4.9074)
+    ggseg.formats (>= 0.0.4.9076)
 Imports:
     cli,
     dplyr,

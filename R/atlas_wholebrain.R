@@ -795,10 +795,6 @@ wholebrain_build_atlases <- function(
     )
   }
 
-  # Not a fifth bucket in the split: the hippocampus keeps whatever type it
-  # was classified as, and this draws the same labels a second way. So it
-  # reads the whole volume rather than a subset, and runs only when the
-  # caller names the template -- no header says which one a volume is in.
   hippocampal_atlas <- NULL
   if (7L %in% config$steps && !is.null(hippocampal_opts$template)) {
     hippocampal_atlas <- wholebrain_run_hippocampal(
@@ -868,8 +864,6 @@ wholebrain_log_summary <- function(
   n_sub <- n_atlas_regions(subcortical_atlas)
   n_cer <- n_atlas_regions(cerebellar_atlas)
   n_wm <- n_atlas_regions(white_matter_atlas)
-  # The hippocampal sheet is optional, so it is named only when it was built:
-  # a trailing "0 hippocampal" on every run reads as a failure.
   hipp <- if (is.null(hippocampal_atlas)) {
     ""
   } else {

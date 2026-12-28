@@ -5103,9 +5103,6 @@ describe("wholebrain_run_hippocampal", {
     )
 
     expect_identical(out, "sheet")
-    # The other sub-pipelines filter the volume down to their own labels;
-    # this one must not, because which labels reach the hippocampus is a
-    # question about geometry.
     expect_identical(seen$input_volume, "wb.nii.gz")
     expect_identical(seen$atlas_name, "wb_hippocampal")
     expect_identical(seen$template, "MNI152NLin6Asym")
@@ -5185,10 +5182,6 @@ describe("wholebrain_log_summary with a hippocampal sheet", {
 
 describe("the hippocampal step end to end", {
   it("hands the builder a lookup table it accepts", {
-    # The mocked tests above prove the wiring; this proves the seam. A
-    # colortable goes through sub_pipeline_lut() and must come out as
-    # something create_hippocampal_from_volume() can actually read, which
-    # no amount of mocking the builder would show.
     dir <- withr::local_tempdir()
     volume <- local_hippocampal_volume(split_front_back)
     colortable <- data.frame(
