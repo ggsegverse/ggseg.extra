@@ -770,6 +770,7 @@ describe("atlas_vertex_budget", {
     # The types differ about sevenfold in how many vertices a region needs,
     # so one allowance for all of them fired on 76 of 109 shipped atlases.
     expect_identical(atlas_vertex_budget("cerebellar"), 500L)
+    expect_identical(atlas_vertex_budget("hippocampal"), 500L)
     expect_identical(atlas_vertex_budget("cortical"), 1000L)
     expect_identical(atlas_vertex_budget("subcortical"), 1600L)
     expect_identical(atlas_vertex_budget("tract"), 2000L)

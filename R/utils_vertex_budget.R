@@ -65,6 +65,7 @@ warn_if_large_atlas <- function(
 atlas_vertex_budget <- function(type) {
   budgets <- c(
     cerebellar = 500L,
+    hippocampal = 500L,
     cortical = 1000L,
     subcortical = 1600L,
     tract = 2000L

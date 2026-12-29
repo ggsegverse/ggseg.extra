@@ -373,10 +373,10 @@ fill_inter_region_gaps <- function(sf_data, threshold, verbose) {
   hull <- sf::st_convex_hull(all_union)
   uncovered <- sf::st_difference(hull, all_union)
 
-  if (sf::st_is_empty(uncovered)) {
-    # nocov start
+  # A sheet that fills its own hull leaves a zero-length difference, which
+  # st_is_empty() answers with logical(0).
+  if (length(uncovered) == 0 || all(sf::st_is_empty(uncovered))) {
     return(sf_data)
-    # nocov end
   }
 
   gap_polys <- sf::st_cast(sf::st_make_valid(uncovered), "POLYGON")

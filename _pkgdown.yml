@@ -46,6 +46,8 @@ navbar:
           href: articles/tutorial-wholebrain-atlas.html
         - text: Cerebellar Atlas
           href: articles/tutorial-cerebellar-atlas.html
+        - text: Hippocampal Atlas
+          href: articles/tutorial-hippocampal-atlas.html
         - text: Tract Atlas
           href: articles/tutorial-tract-atlas.html
         - text: Label Atlas
@@ -82,6 +84,7 @@ articles:
       - articles/tutorial-subcortical-atlas
       - articles/tutorial-wholebrain-atlas
       - articles/tutorial-cerebellar-atlas
+      - articles/tutorial-hippocampal-atlas
       - articles/tutorial-tract-atlas
       - articles/tutorial-label-atlas
       - articles/tutorial-brain-meshes
@@ -165,6 +168,14 @@ reference:
     contents:
       - starts_with("suit_")
       - transform_mni_to_suit
+
+  - title: Hippocampal Helpers
+    desc: >
+      The HippUnfold surfaces hippocampal atlases are drawn on: the unfolded
+      sheet, and the folded surface of each template a volume can be
+      sampled in.
+    contents:
+      - starts_with("hippunfold_")
       - read_suit_parcellation
 
   - title: Reading Parcellation Files

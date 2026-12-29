@@ -73,6 +73,9 @@
 #' * **Cerebellar** — [create_cerebellar_from_gifti()],
 #'   [create_cerebellar_from_annotation()] or
 #'   [create_cerebellar_from_volume()], all onto the SUIT flatmap.
+#' * **Hippocampal** — [create_hippocampal_from_gifti()] for HippUnfold
+#'   surface labels, or [create_hippocampal_from_volume()] to sample a
+#'   labelled volume onto the hippocampus, both onto the unfolded sheet.
 #' * **White-matter tract** — [create_tract_from_tractography()] from
 #'   streamlines, or [create_tract_from_volume()] from a tract label map.
 #' * **Whole brain at once** — [create_wholebrain_from_volume()], which splits
@@ -89,6 +92,7 @@
 #' @importFrom ggseg.formats atlas_region_contextual atlas_region_op
 #' @importFrom ggseg.formats atlas_region_remove atlas_view_remove ggseg_atlas
 #' @importFrom ggseg.formats ggseg_data_cerebellar ggseg_data_cortical
+#' @importFrom ggseg.formats ggseg_data_hippocampal
 #' @importFrom ggseg.formats ggseg_data_subcortical ggseg_data_tract
 #' @keywords internal
 "_PACKAGE"

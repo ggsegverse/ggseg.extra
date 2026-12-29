@@ -209,6 +209,8 @@ Other atlas creation:
 \code{\link[=create_cortical_from_gifti]{create_cortical_from_gifti()}},
 \code{\link[=create_cortical_from_labels]{create_cortical_from_labels()}},
 \code{\link[=create_cortical_from_neuromaps]{create_cortical_from_neuromaps()}},
+\code{\link[=create_hippocampal_from_gifti]{create_hippocampal_from_gifti()}},
+\code{\link[=create_hippocampal_from_volume]{create_hippocampal_from_volume()}},
 \code{\link[=create_subcortical_from_volume]{create_subcortical_from_volume()}},
 \code{\link[=create_tract_from_volume]{create_tract_from_volume()}},
 \code{\link[=create_white_matter_atlas]{create_white_matter_atlas()}},

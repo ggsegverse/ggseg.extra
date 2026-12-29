@@ -76,6 +76,9 @@ stub_atlas_data <- function(type, labels) {
     cortical = ggseg.formats::ggseg_data_cortical(
       vertices = stub_vertices(labels)
     ),
+    hippocampal = ggseg.formats::ggseg_data_hippocampal(
+      vertices = stub_vertices(labels)
+    ),
     cerebellar = ggseg.formats::ggseg_data_cerebellar(
       meshes = stub_meshes(labels)
     ),

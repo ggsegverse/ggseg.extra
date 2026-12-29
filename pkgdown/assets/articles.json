@@ -46,6 +46,13 @@
       "section_desc": "Step-by-step atlas creation with full pipelines"
     },
     {
+      "slug": "articles/tutorial-hippocampal-atlas",
+      "title": "Tutorial: Creating a hippocampal atlas",
+      "href": "articles/tutorial-hippocampal-atlas.html",
+      "section": "Tutorials: Creating Atlases",
+      "section_desc": "Step-by-step atlas creation with full pipelines"
+    },
+    {
       "slug": "articles/tutorial-tract-atlas",
       "title": "Tutorial: Creating a tract atlas",
       "href": "articles/tutorial-tract-atlas.html",

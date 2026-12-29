@@ -1273,7 +1273,7 @@ build_deep_nuclei_meshes <- function(
 #' Returns a list with `rows` (list of tibbles) and the updated
 #' `seen_vertices` vector. Skipped files yield zero rows.
 #' @noRd
-read_suit_gifti_rows <- function(gifti_file, seen_vertices) {
+read_suit_gifti_rows <- function(gifti_file, seen_vertices, hemi = NULL) {
   gii <- gifti::readgii(gifti_file)
 
   data_arrays <- gii$data
@@ -1315,7 +1315,8 @@ read_suit_gifti_rows <- function(gifti_file, seen_vertices) {
     rows[[length(rows) + 1]] <- build_suit_region_row(
       pid,
       region_vertices,
-      label_table
+      label_table,
+      hemi = hemi
     )
   }
 
@@ -1344,7 +1345,12 @@ warn_vertex_overlap <- function(
 
 #' Build a single SUIT parcellation region row
 #' @noRd
-build_suit_region_row <- function(pid, region_vertices, label_table) {
+build_suit_region_row <- function(
+  pid,
+  region_vertices,
+  label_table,
+  hemi = NULL
+) {
   if (!is.null(label_table) && pid %in% label_table$id) {
     row <- label_table[label_table$id == pid, ]
     region_name <- row$name[1]
@@ -1354,7 +1360,7 @@ build_suit_region_row <- function(pid, region_vertices, label_table) {
     colour <- NA_character_
   }
 
-  hemi <- detect_cerebellar_hemi(region_name)
+  hemi <- hemi %||% detect_cerebellar_hemi(region_name)
   region <- label_to_region(region_name)
   label <- paste(hemi, sanitize_label(source_name(region_name)), sep = "_")
 
@@ -1737,9 +1743,19 @@ fill_missing_region_colours <- function(result) {
 #' @param vol 3D array from `read_volume()`.
 #' @param volume_path Path to the volume file (for reading the affine).
 #' @param suit_3d_surface Path to SUIT 3D surface GIFTI.
+#' @param grow Fill vertices that sampled nothing from their neighbours,
+#'   first through expanding voxel shells and then across the mesh. Right
+#'   when the volume is meant to cover the whole structure; wrong when a
+#'   vertex sampling nothing is the answer the caller wants, because the
+#'   growth reaches three voxels and ten mesh rings.
 #' @return Integer vector of length n_vertices with volume label values.
 #' @noRd
-sample_volume_at_surface <- function(vol, volume_path, suit_3d_surface) {
+sample_volume_at_surface <- function(
+  vol,
+  volume_path,
+  suit_3d_surface,
+  grow = TRUE
+) {
   gii <- gifti::readgii(suit_3d_surface)
   verts_3d <- gii$data$pointset
 
@@ -1773,6 +1789,10 @@ sample_volume_at_surface <- function(vol, volume_path, suit_3d_surface) {
     (vox_round[idx, 2] - 1L) * dims[1] +
     (vox_round[idx, 3] - 1L) * dims[1] * dims[2]
   labels[idx] <- vol[lin_idx]
+
+  if (!grow) {
+    return(labels)
+  }
 
   labels <- fill_unlabelled_from_voxel_neighbors(labels, vox_coords, vol, dims)
   labels <- fill_unlabelled_from_mesh_neighbors(
