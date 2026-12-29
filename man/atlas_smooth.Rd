@@ -139,8 +139,10 @@ Other atlas geometry:
 \code{\link[=atlas_dilate]{atlas_dilate()}},
 \code{\link[=atlas_polish]{atlas_polish()}},
 \code{\link[=atlas_simplify]{atlas_simplify()}},
+\code{\link[=atlas_view_best_regions]{atlas_view_best_regions()}},
 \code{\link[=atlas_view_region_counts]{atlas_view_region_counts()}},
 \code{\link[=atlas_view_remove_empty]{atlas_view_remove_empty()}},
+\code{\link[=atlas_view_remove_redundant]{atlas_view_remove_redundant()}},
 \code{\link[=atlas_view_remove_sparse]{atlas_view_remove_sparse()}},
 \code{\link[=count_vertices]{count_vertices()}}
 }
