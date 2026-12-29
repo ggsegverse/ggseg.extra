@@ -1,3 +1,10 @@
+# ggseg.extra 1.9.9.9209
+
+- `atlas_hex_logo()` no longer scales the brain down to fit context from
+  another hemisphere. A view selects one hemisphere's regions, but context
+  carries no hemisphere of its own, so a backdrop a whole view away was
+  entering the bounding box.
+
 # ggseg.extra 1.9.9.9208
 
 - `create_hippocampal_from_volume()` no longer grows a sampled label into
