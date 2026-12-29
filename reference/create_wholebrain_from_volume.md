@@ -26,6 +26,7 @@ create_wholebrain_from_volume(
   subcortical_opts = list(),
   cerebellar_opts = list(),
   white_matter_opts = list(),
+  hippocampal_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
   cerebellar_space = NULL,
@@ -159,6 +160,23 @@ create_wholebrain_from_volume(
   `output_dir`, `verbose`, `cleanup`, `skip_existing`, `min_coverage`,
   `anatomical_space`).
 
+- hippocampal_opts:
+
+  Named list of extra arguments forwarded to
+  [`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md),
+  which draws the hippocampus of this volume on the HippUnfold unfolded
+  sheet. It runs only when this list names a `template`, because no
+  header says which space a volume is in and nothing downstream can tell
+  that the wrong one was named. `pattern` may be set here too, and the
+  managed arguments listed above may not.
+
+  This is not a fifth share of the label split. The hippocampus keeps
+  the type the classifier gave it and still appears in that atlas; this
+  draws the same labels a second way, asking the geometry rather than
+  the names which of them reach the hippocampus. A whole-brain volume
+  therefore contributes whatever it happens to put there, commonly
+  amygdala at the hippocampal head, which `pattern` is for.
+
 - context_opts:
 
   Named list controlling the grey backdrop the subcortical structures
@@ -213,12 +231,15 @@ create_wholebrain_from_volume(
 
   - 6: Run white matter pipeline
 
-  Use `steps = 1:2` to run projection and split only, and `steps = 1:5`
-  to build everything except the white matter, though a run that stops
-  before the last step keeps its working directory whatever `cleanup`
-  says, so the step it stopped before can reuse it. The cost-free way to
-  skip the white matter is to declare no label as `white_matter`: step 6
-  then finds nothing to build and cleanup still runs.
+  The hippocampal sheet is not one of them: it is drawn after step 6
+  when `hippocampal_opts` names a template, and is skipped otherwise, so
+  `steps` means what it always did. Use `steps = 1:2` to run projection
+  and split only, and `steps = 1:5` to build everything except the white
+  matter, though a run that stops before the last step keeps its working
+  directory whatever `cleanup` says, so the step it stopped before can
+  reuse it. The cost-free way to skip the white matter is to declare no
+  label as `white_matter`: step 6 then finds nothing to build and
+  cleanup still runs.
 
 - min_coverage:
 
@@ -261,8 +282,9 @@ create_wholebrain_from_volume(
 ## Value
 
 For a full run, a named list with elements `cortical`, `subcortical`,
-`cerebellar` and `white_matter`, each a `ggseg_atlas` object (or `NULL`
-if no regions of that type exist). A run that stops at or before step 2
+`cerebellar`, `white_matter` and `hippocampal`, each a `ggseg_atlas`
+object (or `NULL` if no regions of that type exist, and `hippocampal`
+unless step 7 was asked for). A run that stops at or before step 2
 instead returns, invisibly, the label split to inspect:
 `cortical_labels`, `subcortical_labels`, `cerebellar_labels`,
 `white_matter_labels` and `vertex_counts`.
@@ -494,6 +516,8 @@ Other atlas creation:
 [`create_cortical_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cortical_from_gifti.md),
 [`create_cortical_from_labels()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cortical_from_labels.md),
 [`create_cortical_from_neuromaps()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cortical_from_neuromaps.md),
+[`create_hippocampal_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_gifti.md),
+[`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md),
 [`create_subcortical_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_subcortical_from_volume.md),
 [`create_tract_from_tractography()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_tractography.md),
 [`create_tract_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_volume.md),

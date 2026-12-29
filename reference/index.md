@@ -24,6 +24,11 @@ Turn a parcellation into a `ggseg_atlas` you can plot
 - [`create_cortical_from_neuromaps()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cortical_from_neuromaps.md)
   **\[experimental\]** : Create cortical atlas from a neuromaps
   annotation
+- [`create_hippocampal_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_gifti.md)
+  **\[experimental\]** : Create hippocampal atlas from HippUnfold label
+  files
+- [`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md)
+  **\[experimental\]** : Create hippocampal atlas from a labelled volume
 - [`create_subcortical_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_subcortical_from_volume.md)
   **\[experimental\]** : Create brain atlas from subcortical
   segmentation
@@ -188,6 +193,19 @@ SUIT surfaces and MNI-to-SUIT transforms for cerebellar atlases
 - [`transform_mni_to_suit()`](https://ggsegverse.github.io/ggseg.extra/reference/transform_mni_to_suit.md)
   **\[experimental\]** : Transform a volume from MNI space to SUIT
   cerebellar space
+
+## Hippocampal Helpers
+
+The HippUnfold surfaces hippocampal atlases are drawn on: the unfolded
+sheet, and the folded surface of each template a volume can be sampled
+in.
+
+- [`hippunfold_flatmap_path()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_flatmap_path.md)
+  : Path to the bundled HippUnfold unfolded surface
+- [`hippunfold_surface_path()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_surface_path.md)
+  : Path to a bundled HippUnfold folded surface
+- [`hippunfold_templates()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_templates.md)
+  : Template spaces a hippocampal volume can be sampled in
 - [`read_suit_parcellation()`](https://ggsegverse.github.io/ggseg.extra/reference/read_suit_parcellation.md)
   **\[experimental\]** : Read SUIT cerebellar parcellation from GIFTI
 

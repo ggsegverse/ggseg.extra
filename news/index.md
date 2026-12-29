@@ -1,5 +1,59 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9208
+
+- [`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md)
+  no longer grows a sampled label into the vertices around it, so a
+  vertex the volume says nothing about stays unclaimed and the backdrop
+  reports where the source atlas stops. The growth is still on for the
+  cerebellar pipeline, which it was written for.
+- It skips labels the lookup table declares as context instead of
+  renaming them, which had let a backdrop take the whole sheet
+  anonymously.
+- [`create_hippocampal_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_gifti.md)
+  refuses a label file that is not at the unfolded sheet’s density;
+  before, a coarser file built an atlas whose parcels were placed by raw
+  index correspondence between two meshes.
+- The hippocampal sheet is no longer a seventh pipeline step, so an
+  existing `steps = 1:6` means what it always did; it is drawn when
+  `hippocampal_opts` names a template.
+
+## ggseg.extra 1.9.9.9207
+
+- A hippocampal atlas tutorial, covering both creators, the template
+  argument and why no transform is performed, the whole-brain step, and
+  why fsaverage-space volumes are not supported.
+
+## ggseg.extra 1.9.9.9206
+
+- [`create_wholebrain_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.md)
+  gains `hippocampal_opts`: naming a `template` there draws the volume’s
+  hippocampus on the HippUnfold unfolded sheet and returns it as the
+  `hippocampal` element. It is not a fifth share of the label split –
+  the hippocampus keeps the type the classifier gave it and is drawn a
+  second way – so the step reads the whole volume and runs only when
+  asked.
+
+## ggseg.extra 1.9.9.9205
+
+- [`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md)
+  builds a `hippocampal` atlas by sampling a labelled volume at the
+  HippUnfold surface, so a parcellation never drawn on the hippocampus
+  can be put on the unfolded sheet.
+  [`hippunfold_templates()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_templates.md)
+  names the template spaces it accepts and
+  [`hippunfold_surface_path()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_surface_path.md)
+  gives their surfaces; because HippUnfold publishes every template in
+  one vertex order, a volume is sampled in its own space and no
+  registration is performed.
+- [`create_hippocampal_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_gifti.md)
+  builds a `hippocampal` atlas from HippUnfold `.label.gii` files,
+  projected onto the bundled HippUnfold unfolded surface
+  ([`hippunfold_flatmap_path()`](https://ggsegverse.github.io/ggseg.extra/reference/hippunfold_flatmap_path.md));
+  needs ggseg.formats 0.0.4.9076.
+- The flatmap projection no longer errors on a sheet that fills its own
+  convex hull.
+
 ## ggseg.extra 1.9.9.9204
 
 - [`use_atlas_github_actions()`](https://ggsegverse.github.io/ggseg.extra/reference/use_atlas_github_actions.md)

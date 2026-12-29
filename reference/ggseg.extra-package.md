@@ -2,12 +2,12 @@
 
 Create brain atlas data sets compatible with the 'ggsegverse' plotting
 packages. Provides pipelines for building cortical, subcortical,
-white-matter tract, and cerebellar atlases from 'FreeSurfer' annotation
-files, 'GIFTI' and 'CIFTI' surface formats, 'neuromaps', cerebellar
-flatmaps, and volumetric 'NIfTI' images. The atlases it builds are
-intended for visualising results as general anatomical guidance, not as
-a source of precision geometry for analysis. Mowinckel & Vidal-Piñeiro
-(2020)
+white-matter tract, cerebellar, and hippocampal atlases from
+'FreeSurfer' annotation files, 'GIFTI' and 'CIFTI' surface formats,
+'neuromaps', cerebellar and hippocampal flatmaps, and volumetric 'NIfTI'
+images. The atlases it builds are intended for visualising results as
+general anatomical guidance, not as a source of precision geometry for
+analysis. Mowinckel & Vidal-Piñeiro (2020)
 [doi:10.1177/2515245920928009](https://doi.org/10.1177/2515245920928009)
 .
 
@@ -95,6 +95,13 @@ Pick the creator that matches the input you have:
   or
   [`create_cerebellar_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_cerebellar_from_volume.md),
   all onto the SUIT flatmap.
+
+- **Hippocampal** —
+  [`create_hippocampal_from_gifti()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_gifti.md)
+  for HippUnfold surface labels, or
+  [`create_hippocampal_from_volume()`](https://ggsegverse.github.io/ggseg.extra/reference/create_hippocampal_from_volume.md)
+  to sample a labelled volume onto the hippocampus, both onto the
+  unfolded sheet.
 
 - **White-matter tract** —
   [`create_tract_from_tractography()`](https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_tractography.md)
