@@ -86,7 +86,7 @@ ggplot() +
 
 <div class="figure">
 <img src="figures/tutorial-hippocampal-atlas-gifti-plot-1.png" alt="Two rectangular sheets side by side, each divided into horizontal bands: subiculum along the bottom, then CA1, CA2, CA3 and a thin CA4 strip at the top." width="864" />
-<p class="caption">plot of chunk gifti-plot</p>
+<p class="caption">HippUnfold's own BigBrain subfields on the unfolded sheet. The subfield axis runs bottom to top, so the bands are horizontal.</p>
 </div>
 
 The bands run bottom to top in the order the subfields follow across the sheet: subiculum, CA1, CA2, CA3, CA4.
@@ -129,7 +129,7 @@ ggplot() +
 
 <div class="figure">
 <img src="figures/tutorial-hippocampal-atlas-volume-plot-1.png" alt="The same two sheets, now divided into vertical bands running left to right: tail, body, lateral head and medial head." width="864" />
-<p class="caption">plot of chunk volume-plot</p>
+<p class="caption">The Melbourne subcortex atlas sampled onto the same sheet. It divides the hippocampus along its length rather than by subfield, so the bands run the other way.</p>
 </div>
 
 Compare this with the subfield plot above.

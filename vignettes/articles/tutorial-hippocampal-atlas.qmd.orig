@@ -73,6 +73,7 @@ Both hemispheres share one unfolded template, so the two sheets are stored side 
 #| fig-width: 9
 #| fig-height: 3
 #| fig-alt: "Two rectangular sheets side by side, each divided into horizontal bands: subiculum along the bottom, then CA1, CA2, CA3 and a thin CA4 strip at the top."
+#| fig-cap: "HippUnfold's own BigBrain subfields on the unfolded sheet. The subfield axis runs bottom to top, so the bands are horizontal."
 ggplot() +
   geom_brain(atlas = hippo) +
   theme_brain()
@@ -111,6 +112,7 @@ unique(ggseg.formats::atlas_regions(melbourne))
 #| fig-width: 9
 #| fig-height: 3
 #| fig-alt: "The same two sheets, now divided into vertical bands running left to right: tail, body, lateral head and medial head."
+#| fig-cap: "The Melbourne subcortex atlas sampled onto the same sheet. It divides the hippocampus along its length rather than by subfield, so the bands run the other way."
 ggplot() +
   geom_brain(atlas = melbourne) +
   theme_brain()
