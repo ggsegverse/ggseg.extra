@@ -32,6 +32,18 @@ describe("hex_logo_context", {
     expect_length(hex_logo_context(ctx, regions), 0)
   })
 
+  it("drops a same-size backdrop that sits in another view", {
+    # The views share a sheet, so the other hemisphere's unsided context is
+    # the same size as this one's and only its position gives it away.
+    ctx <- sf::st_sfc(square(1000, -2, 1012, 12))
+    expect_length(hex_logo_context(ctx, regions), 0)
+  })
+
+  it("keeps a backdrop larger than the regions when it covers them", {
+    ctx <- sf::st_sfc(square(-20, -20, 30, 30))
+    expect_length(hex_logo_context(ctx, regions), 1)
+  })
+
   it("passes empty context through", {
     expect_length(hex_logo_context(sf::st_sfc(), regions), 0)
   })

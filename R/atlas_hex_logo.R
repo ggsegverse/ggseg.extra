@@ -237,9 +237,11 @@ hex_logo_geometry <- function(atlas, view = NULL, hemi = NULL) {
 
 #' Drop context that is not a backdrop for this view
 #'
-#' Some atlases carry a thin strip spanning every view on the sheet. Scaled
-#' with the regions it would shrink them to nothing, so keep only context of
-#' a size comparable to what is drawn.
+#' Context has to be both the right size and in the right place. Some atlases
+#' carry a thin strip spanning every view on the sheet, and a view that
+#' selects one hemisphere still sees the other hemisphere's context, because
+#' context carries no hemisphere of its own. Either would shrink the regions
+#' to nothing once everything is scaled to fit.
 #'
 #' @param context,regions Geometry for one view.
 #'
@@ -262,7 +264,8 @@ hex_logo_context <- function(context, regions) {
     },
     logical(1)
   )
-  context[keep]
+  covers <- lengths(sf::st_intersects(context, sf::st_as_sfc(box))) > 0
+  context[keep & covers]
 }
 
 #' Half-width of the hexagon at a given height
