@@ -201,3 +201,164 @@ check_min_regions <- function(min_regions, call = rlang::caller_env()) {
   }
   invisible(min_regions)
 }
+
+
+#' Keep only the views that show some region better than any other
+#'
+#' A slab layout produces more panels than an atlas needs. This keeps a view
+#' when it is the largest drawing of at least one region, and drops the rest.
+#'
+#' @details
+#' Coverage is the point, and it falls out rather than being asked for. Every
+#' drawn region is largest in exactly one view, that view is kept, so every
+#' region survives somewhere. There is no separate coverage pass to keep in
+#' step with the rule.
+#'
+#' This is what [atlas_view_remove_sparse()] approximates and sometimes gets
+#' wrong. Counting regions per view measures how busy a panel is, not whether
+#' it earns its place: on `aseg` it drops the only view in which the right
+#' cerebellar cortex is legible, because that view holds few other structures,
+#' while keeping a dense panel that shows nothing better than its neighbours.
+#'
+#' A view may survive on a single region. That is the intent -- it is the only
+#' good look at that structure -- and it leaves the reader a choice of panel
+#' depending on which structures they care about. An atlas that ends up with
+#' many one-region views is telling you its structures do not share a plane,
+#' which is worth seeing rather than smoothing away.
+#'
+#' Size is read as drawn area, summed per region per view, so a region split
+#' into pieces by a slab is judged on the whole of what that view shows.
+#'
+#' Run this after the regions have been removed, for the reason given in
+#' [atlas_view_remove_sparse()]: a slab full of ventricles looks well
+#' populated until the ventricles are taken out.
+#'
+#' @inheritParams atlas_dilate
+#'
+#' @return The `ggseg_atlas`, in the representation it arrived in.
+#' @family atlas geometry
+#' @seealso [atlas_view_remove_sparse()] for the region-count rule this
+#'   replaces, and [atlas_view_best_regions()] to see which regions each view
+#'   wins before dropping anything.
+#' @export
+#' @examples
+#' aseg <- ggseg.formats::aseg()
+#'
+#' # Which regions each view shows better than any other view does
+#' atlas_view_best_regions(aseg)
+#'
+#' atlas_view_remove_redundant(aseg)
+atlas_view_remove_redundant <- function(atlas) {
+  atlas <- ggseg.formats::as_ggseg_atlas(atlas)
+
+  if (is.null(ggseg.formats::atlas_geom(atlas))) {
+    cli::cli_warn("Atlas has no 2D geometry, nothing to drop.")
+    return(atlas)
+  }
+
+  best <- atlas_view_best_regions(atlas)
+  keep <- names(best)[lengths(best) > 0]
+  views <- ggseg.formats::atlas_views(atlas)
+  redundant <- setdiff(views, keep)
+
+  if (length(redundant) == 0) {
+    return(atlas)
+  }
+
+  # Every drawn region wins a view, so a full sweep means nothing was drawn.
+  # Fail rather than hand back an atlas with no geometry left.
+  if (length(keep) == 0) {
+    cli::cli_abort(c(
+      "No view draws a region, so every view looks redundant.",
+      "i" = "Check that the regions survived the build: an atlas whose
+             labels are all context has nothing to compare.",
+      "i" = "{.fun atlas_view_best_regions} shows what each view holds."
+    ))
+  }
+
+  cli::cli_alert_info(
+    "Dropping {length(redundant)} redundant view{?s}: {.val {redundant}}"
+  )
+  ggseg.formats::atlas_view_remove(atlas, redundant)
+}
+
+
+#' The regions each view shows better than any other view does
+#'
+#' A region belongs to whichever view draws it largest. Views that win nothing
+#' show only what their neighbours already show.
+#'
+#' @inheritParams atlas_dilate
+#'
+#' @return A named list, one element per view, holding the labels that view
+#'   draws larger than any other view does. Views winning nothing are kept in
+#'   the list as empty elements, so the result always names every view.
+#' @family atlas geometry
+#' @seealso [atlas_view_remove_redundant()], which drops the views this
+#'   function finds nothing for.
+#' @export
+#' @examples
+#' lengths(atlas_view_best_regions(ggseg.formats::aseg()))
+atlas_view_best_regions <- function(atlas) {
+  atlas <- ggseg.formats::as_ggseg_atlas(atlas)
+  views <- ggseg.formats::atlas_views(atlas)
+  empty <- stats::setNames(vector("list", length(views)), views)
+
+  if (is.null(ggseg.formats::atlas_geom(atlas))) {
+    cli::cli_warn("Atlas has no 2D geometry, nothing to compare.")
+    return(empty)
+  }
+
+  sf_data <- ggseg.formats::atlas_sf(atlas)
+  geometry <- sf::st_geometry(sf_data)
+  drawn <- !sf::st_is_empty(geometry) &
+    !sf_data$label %in% ggseg.formats::atlas_context(atlas)
+  sf_data <- sf_data[drawn, , drop = FALSE]
+
+  if (nrow(sf_data) == 0) {
+    return(empty)
+  }
+
+  area <- as.numeric(sf::st_area(sf::st_geometry(sf_data)))
+  won <- best_view_per_label(
+    sf_data$label,
+    as.character(sf_data$view),
+    area,
+    views
+  )
+  empty[names(won)] <- lapply(won, sort)
+  empty
+}
+
+
+#' Give every label to the view that draws it largest
+#'
+#' The rule behind [atlas_view_best_regions()], kept separate from the atlas
+#' so it can be checked on its own.
+#'
+#' @param label,view,area Equal-length vectors, one element per drawn piece.
+#' @param views All view names, so a view that wins nothing still appears.
+#'
+#' @return A list, named by view, of the labels that view draws largest.
+#' @keywords internal
+#' @noRd
+best_view_per_label <- function(label, view, area, views = unique(view)) {
+  if (length(label) == 0) {
+    return(list())
+  }
+  # Summed, because a slab can cut one label into several polygons and the
+  # view should be judged on all of what it draws.
+  per <- stats::aggregate(
+    list(area = area),
+    by = list(label = as.character(label), view = as.character(view)),
+    FUN = sum
+  )
+  # Ties go to the first view in `views`, so the result cannot depend on row
+  # order; which.max already takes the first maximum.
+  per <- per[order(match(per$view, views)), , drop = FALSE]
+  winner <- do.call(
+    rbind,
+    lapply(split(per, per$label), function(d) d[which.max(d$area), ])
+  )
+  split(winner$label, factor(winner$view, levels = views))
+}
