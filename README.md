@@ -1,4 +1,5 @@
 
+
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 # ggseg.extra <img src="man/figures/logo.png" align="right" alt="" width="120" />
@@ -88,8 +89,8 @@ it first if a pipeline will not start.
 Step-by-step tutorials, one per input format, are under *Tutorials* on
 the [package documentation
 page](https://ggsegverse.github.io/ggseg.extra/). There are pipelines
-for cortical, subcortical, cerebellar, white-matter tract and
-whole-brain atlases.
+for cortical, subcortical, cerebellar, hippocampal, white-matter tract
+and whole-brain atlases.
 
 The cortical pipeline projects inflated mesh triangles directly to 2D
 polygons — atlas creation takes seconds, with no rendering step and no
