@@ -18,8 +18,8 @@ They plot with `ggplot() + geom_brain()` like any other atlas, and render in 3D 
 
 ## What you need
 
-Nothing beyond the package.
-Unlike the cortical and subcortical pipelines, neither hippocampal route needs FreeSurfer: the surfaces are bundled and the geometry is read directly.
+Nothing beyond the package itself.
+Unlike the cortical and subcortical pipelines, neither hippocampal route needs FreeSurfer — the surfaces are bundled, and the geometry is read straight from them.
 
 
 ``` r
@@ -29,6 +29,8 @@ library(ggplot2)
 ```
 
 ## Two ways in
+
+Which one you use depends on the format your parcellation is already in.
 
 - **HippUnfold label files** (`.label.gii`) already on the HippUnfold surface.
   Use `create_hippocampal_from_gifti()`.
@@ -94,7 +96,8 @@ This atlas is bundled with ggseg.formats as `hippunfold()`, built by exactly thi
 
 ## From a volume
 
-Most parcellations are not drawn on the hippocampal surface; they are labelled volumes.
+Most parcellations you will want to draw are not on the hippocampal surface at all.
+They are labelled volumes.
 `create_hippocampal_from_volume()` samples one at the surface, which puts a parcellation that knows nothing about HippUnfold onto the same sheet.
 
 The example here is the [Melbourne subcortex atlas](https://github.com/yetianmed/subcortex), whose finest scale divides each hippocampus into five parts along its long axis.
@@ -132,8 +135,9 @@ ggplot() +
 <p class="caption">The Melbourne subcortex atlas sampled onto the same sheet. It divides the hippocampus along its length rather than by subfield, so the bands run the other way.</p>
 </div>
 
-Compare this with the subfield plot above.
-The two atlases cut the same sheet along perpendicular axes, because they are measuring different things: HippUnfold's subfields vary across the sheet, and Melbourne's connectivity-derived parcels vary along it.
+Put this next to the subfield plot above, and you will see the two atlases cutting the same sheet along perpendicular axes.
+That is not a coincidence — they measure different things.
+HippUnfold's subfields vary across the sheet, and Melbourne's connectivity-derived parcels vary along it.
 Seeing that at a glance is what the flat sheet is for.
 
 ## Templates, and why nothing is registered
@@ -142,7 +146,7 @@ Seeing that at a glance is what the flat sheet is for.
 HippUnfold publishes its surface for several template spaces in one shared vertex order, so a volume is sampled on the surface belonging to *its own* space and the labels still land on the shared sheet.
 No transform is computed anywhere.
 
-The Melbourne atlas is published in both spaces the pipeline bundles, which makes the point checkable rather than merely stated.
+The Melbourne atlas is published in both spaces the pipeline bundles, so you can check that rather than take it on trust.
 
 
 ``` r
@@ -165,7 +169,7 @@ identical(
 Name the wrong template and nothing errors: every region shifts by the difference between the two templates, a median of 1.3 mm here, and the result looks plausible.
 No NIfTI header says which space a volume is in, so this is the one thing you must get right yourself.
 
-`hippunfold_templates()` lists the spaces that are bundled.
+`hippunfold_templates()` tells you which spaces are bundled.
 
 
 ``` r
@@ -191,19 +195,22 @@ atlases$hippocampal
 
 This is deliberately not a fifth share of the label split.
 The hippocampus keeps whatever type the classifier gave it and still appears in that atlas; the sheet draws the same labels a second way.
-So the step reads the whole volume rather than a filtered copy, and asks the geometry rather than the label names which parcels reach the hippocampus.
+So the step reads the whole volume rather than a filtered copy.
+It asks the geometry, not the label names, which parcels reach the hippocampus.
 
 That also means a whole-brain volume contributes whatever it happens to put there, commonly amygdala at the hippocampal head, which is what `pattern` is for.
 
 ## There is no MNI305 or fsaverage support
 
-A conspicuous absence: FreeSurfer's own hippocampal subfield segmentation, the most widely used of them all, cannot be passed to `create_hippocampal_from_volume()`.
+One atlas is conspicuously missing.
+FreeSurfer's own hippocampal subfield segmentation is the most widely used of them all, and you cannot pass it to `create_hippocampal_from_volume()`.
 It is in fsaverage space, and `hippunfold_templates()` lists only MNI152 variants.
 
 The missing piece is not the transform.
 MNI152 to MNI305 is an affine the package already computes, and applying it to the surface before sampling works: it lifts the share of hippocampal vertices that receive a label from about 48% to about 75%, displacing the surface by the 2 mm the two spaces differ by.
 
-It was left out because the drawing that results misrepresents the atlas, for three reasons that have nothing to do with sampling.
+It was left out because the drawing you would get misrepresents the atlas.
+Three reasons, none of them about sampling.
 
 **FreeSurfer mixes subfields with layers.**
 The molecular layer and the dentate granule cell layer are labels of their own, so a surface passing through the ribbon cuts them wherever it happens to fall.
@@ -216,7 +223,8 @@ FreeSurfer labels the whole hippocampal tail as a single structure, which takes 
 **It is one brain.**
 The segmentation is a single subject, and about a quarter of the sheet falls outside any hippocampal label.
 Registration is not what costs that quarter.
-Warping the volume nonlinearly into two MNI152 templates, each fitted independently, lands within three points of the affine FreeSurfer ships with, and none of the three recovers more of the sheet:
+We warped the volume nonlinearly into two MNI152 templates, fitting each one independently.
+Both land within three points of the affine FreeSurfer ships with, and none of the three recovers more of the sheet:
 
 | Route into the sheet | Sheet labelled |
 |---|---|
@@ -224,11 +232,11 @@ Warping the volume nonlinearly into two MNI152 templates, each fitted independen
 | Nonlinear warp to MNI152NLin6Asym | 73.2% |
 | Nonlinear warp to MNI152NLin2009cAsym | 75.6% |
 
-Three routes agreeing puts the miss in the segmentation rather than in the space it is carried through.
-That alone is not damning: sampled the same way, Julich-Brain misses as much, and only the Melbourne atlas above does appreciably better at about eleven percent.
+When three routes agree, the miss belongs to the segmentation rather than to the space it is carried through.
+That on its own is not a verdict: sampled the same way, Julich-Brain misses as much, and only the Melbourne atlas above does appreciably better at about eleven percent.
 It compounds the two problems above rather than standing on its own.
 
-Added up, under a third of the sheet ends up carrying a label comparable to the subfields it is being compared against:
+Added up, under a third of the sheet carries a label you could fairly set against subfields:
 
 | Share of the sheet | |
 |---|---|
