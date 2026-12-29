@@ -56,6 +56,21 @@ describe("use_atlas_github_actions", {
     }
   })
 
+  it("re-renders the README when the atlas changes, not just its source", {
+    # A README draws its figures from the atlas. Watching only README.qmd is
+    # what let ggseg's README show a seven-panel aseg for ten months after
+    # the pipeline settled on three.
+    tmp <- local_pkg()
+    use_atlas_github_actions("render-readme", path = tmp)
+
+    yaml <- readLines(
+      file.path(tmp, ".github", "workflows", "render-readme.yaml")
+    )
+    for (watched in c("data/", "R/", "DESCRIPTION")) {
+      expect_true(any(grepl(watched, yaml, fixed = TRUE)), info = watched)
+    }
+  })
+
   it("guards every caller against running in the template repo", {
     tmp <- local_pkg()
     use_atlas_github_actions(path = tmp)
