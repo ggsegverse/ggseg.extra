@@ -1,10 +1,22 @@
+# Watching only README.qmd is what lets a README go stale: the figures are
+# drawn from the atlas and the plotting code, so a rebuilt atlas changes the
+# picture without touching the source. ggseg's README spent ten months showing
+# an aseg with seven panels after the pipeline settled on three.
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths: ["README.qmd"]
+    paths:
+      - README.qmd
+      - data/**
+      - R/**
+      - DESCRIPTION
   pull_request:
-    paths: ["README.qmd"]
+    paths:
+      - README.qmd
+      - data/**
+      - R/**
+      - DESCRIPTION
 
 name: render-readme
 
