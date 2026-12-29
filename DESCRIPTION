@@ -1,6 +1,6 @@
 Package: ggseg.extra
 Title: Create Brain Atlases for the 'ggsegverse' Plotting Ecosystem
-Version: 1.9.9.9204
+Version: 1.9.9.9208
 Authors@R: c(
     person(
         given = "Athanasia Mo",
@@ -26,9 +26,10 @@ Authors@R: c(
            role = "cph")
   )
 Description: Create brain atlas data sets compatible with the 'ggsegverse' plotting packages. Provides pipelines for building
-    cortical, subcortical, white-matter tract, and cerebellar atlases from
-    'FreeSurfer' annotation files, 'GIFTI' and 'CIFTI' surface formats,
-    'neuromaps', cerebellar flatmaps, and volumetric 'NIfTI' images.
+    cortical, subcortical, white-matter tract, cerebellar, and hippocampal
+    atlases from 'FreeSurfer' annotation files, 'GIFTI' and 'CIFTI' surface
+    formats, 'neuromaps', cerebellar and hippocampal flatmaps, and volumetric
+    'NIfTI' images.
     The atlases it builds are intended for visualising results as general
     anatomical guidance, not as a source of precision geometry for analysis.
     Mowinckel & Vidal-Piñeiro (2020) <doi:10.1177/2515245920928009>.
@@ -38,7 +39,7 @@ URL: https://ggsegverse.github.io/ggseg.extra/,
 BugReports: https://github.com/ggsegverse/ggseg.extra/issues
 Depends:
     R (>= 4.2.0),
-    ggseg.formats (>= 0.0.4.9061)
+    ggseg.formats (>= 0.0.4.9076)
 Imports:
     cli,
     dplyr,

@@ -353,7 +353,8 @@ describe("setup_atlas_dirs", {
       subcortical = "meshes",
       tract = character(),
       cerebellar = character(),
-      white_matter = "meshes"
+      white_matter = "meshes",
+      hippocampal = character()
     )
 
     expect_setequal(names(extra), ggseg.formats::atlas_types())
@@ -1471,6 +1472,14 @@ describe("check_vertex_space()", {
   it("has nothing to say about a type that stores no vertices", {
     expect_null(vertex_space_size("subcortical"))
     expect_no_warning(check_vertex_space(ggseg.formats::aseg()))
+  })
+
+  it("knows the size of every vertex-indexed type's space", {
+    expect_identical(vertex_space_size("hippocampal"), 7262L)
+    expect_identical(
+      vertex_space_size("cortical"),
+      nrow(ggseg.formats::get_brain_mesh("lh")$vertices)
+    )
   })
 
   it("tolerates the stubs the pipeline tests hand the finalizers", {

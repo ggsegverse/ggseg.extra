@@ -23,6 +23,8 @@ export(create_cortical_from_cifti)
 export(create_cortical_from_gifti)
 export(create_cortical_from_labels)
 export(create_cortical_from_neuromaps)
+export(create_hippocampal_from_gifti)
+export(create_hippocampal_from_volume)
 export(create_subcortical_from_volume)
 export(create_tract_from_tractography)
 export(create_tract_from_volume)
@@ -32,6 +34,9 @@ export(create_wm_from_volume)
 export(get_lut)
 export(get_verbose)
 export(ggseg_atlas_github_actions)
+export(hippunfold_flatmap_path)
+export(hippunfold_surface_path)
+export(hippunfold_templates)
 export(is_lut)
 export(label_to_region)
 export(lut_add)
@@ -100,6 +105,7 @@ importFrom(ggseg.formats,
   ggseg_atlas,
   ggseg_data_cerebellar,
   ggseg_data_cortical,
+  ggseg_data_hippocampal,
   ggseg_data_subcortical,
   ggseg_data_tract
 )

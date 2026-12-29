@@ -220,3 +220,106 @@ tutorial_ho_volume <- function() {
   }
   cached
 }
+
+
+# The hippocampal tutorial needs HippUnfold's own subfield labels, which are
+# not bundled: ggseg.extra ships the surfaces, not a parcellation on them.
+# They come from the repository the bundled surfaces were taken from, pinned
+# to the same commit, so the labels and the surface they index cannot drift
+# apart. Two files of five kilobytes each.
+#
+# Returns NULL rather than failing when there is no network, so the tutorial
+# degrades to its unevaluated form instead of taking the build down.
+tutorial_hippunfold_labels <- function() {
+  commit <- "88c96348233b3264383fac9d76a3606819216a07"
+  files <- sprintf(
+    "hemi-%s_den-0p5mm_label-hipp_subfields.label.gii",
+    c("L", "R")
+  )
+  cached <- file.path(tempdir(), files)
+  if (all(file.exists(cached))) {
+    return(cached)
+  }
+
+  urls <- paste0(
+    "https://raw.githubusercontent.com/khanlab/hippunfold-templateflow/",
+    commit,
+    "/",
+    files
+  )
+  ok <- all(vapply(
+    seq_along(urls),
+    function(i) tutorial_download(urls[i], cached[i]),
+    logical(1)
+  ))
+
+  if (!ok) {
+    unlink(cached)
+    return(NULL)
+  }
+  cached
+}
+
+
+# The hippocampal tutorial's volume example. The Melbourne subcortex atlas is
+# published in both MNI152 variants the pipeline samples in, which is what
+# makes it the one to use here: the same parcellation, in two template
+# spaces, has to land on the same sheet.
+#
+# `variant` is "1mm" for the FSL MNI152NLin6Asym grid or "2009cAsym" for the
+# other. Returns NULL rather than failing when there is no network.
+tutorial_tian_volume <- function(variant = c("1mm", "2009cAsym")) {
+  variant <- match.arg(variant)
+  filename <- paste0("Tian_Subcortex_S4_3T_", variant, ".nii.gz")
+  cached <- file.path(tempdir(), filename)
+  if (file.exists(cached)) {
+    return(cached)
+  }
+  url <- paste0(
+    "https://raw.githubusercontent.com/yetianmed/subcortex/master/",
+    "Group-Parcellation/3T/Subcortex-Only/",
+    filename
+  )
+  if (!tutorial_download(url, cached)) {
+    unlink(cached)
+    return(NULL)
+  }
+  cached
+}
+
+
+# The names of the Melbourne parcels, one per line in index order, which is
+# the lookup table the pipeline wants with the line number as `idx`.
+tutorial_tian_lut <- function() {
+  cached <- file.path(tempdir(), "Tian_Subcortex_S4_3T_label.txt")
+  if (!file.exists(cached)) {
+    url <- paste0(
+      "https://raw.githubusercontent.com/yetianmed/subcortex/master/",
+      "Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_label.txt"
+    )
+    if (!tutorial_download(url, cached)) {
+      unlink(cached)
+      return(NULL)
+    }
+  }
+  labels <- readLines(cached, warn = FALSE)
+  labels <- labels[nzchar(labels)]
+  data.frame(
+    idx = seq_along(labels),
+    label = labels,
+    stringsAsFactors = FALSE
+  )
+}
+
+
+# One download, quiet, FALSE on any failure.
+tutorial_download <- function(url, destination) {
+  tryCatch(
+    {
+      utils::download.file(url, destination, mode = "wb", quiet = TRUE)
+      file.exists(destination) && file.size(destination) > 0
+    },
+    error = function(e) FALSE,
+    warning = function(w) FALSE
+  )
+}

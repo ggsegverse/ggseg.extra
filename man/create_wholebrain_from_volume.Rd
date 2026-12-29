@@ -17,6 +17,7 @@ create_wholebrain_from_volume(
   subcortical_opts = list(),
   cerebellar_opts = list(),
   white_matter_opts = list(),
+  hippocampal_opts = list(),
   context_opts = list(),
   anatomical_space = NULL,
   cerebellar_space = NULL,
@@ -118,6 +119,21 @@ here except those managed by the wholebrain pipeline (\code{input_volume},
 \code{input_lut}, \code{atlas_name}, \code{output_dir}, \code{verbose}, \code{cleanup},
 \code{skip_existing}, \code{min_coverage}, \code{anatomical_space}).}
 
+\item{hippocampal_opts}{Named list of extra arguments forwarded to
+\code{\link[=create_hippocampal_from_volume]{create_hippocampal_from_volume()}}, which draws the hippocampus of this
+volume on the HippUnfold unfolded sheet. It runs only when this list
+names a \code{template}, because no header says which space a volume is in
+and nothing downstream can tell that the wrong one was named.
+\code{pattern} may be set here too, and the managed arguments listed above
+may not.
+
+This is not a fifth share of the label split. The hippocampus keeps the
+type the classifier gave it and still appears in that atlas; this draws
+the same labels a second way, asking the geometry rather than the names
+which of them reach the hippocampus. A whole-brain volume therefore
+contributes whatever it happens to put there, commonly amygdala at the
+hippocampal head, which \code{pattern} is for.}
+
 \item{context_opts}{Named list controlling the grey backdrop the
 subcortical structures are drawn against, with these entries and
 defaults:
@@ -158,6 +174,10 @@ Steps are:
 \item 5: Run cerebellar pipeline
 \item 6: Run white matter pipeline
 }
+
+The hippocampal sheet is not one of them: it is drawn after step 6 when
+\code{hippocampal_opts} names a template, and is skipped otherwise, so
+\code{steps} means what it always did.
 Use \code{steps = 1:2} to run projection and split only, and \code{steps = 1:5}
 to build everything except the white matter, though a run that stops
 before the last step keeps its working directory whatever \code{cleanup}
@@ -197,8 +217,9 @@ steps out of \code{steps}.}
 }
 \value{
 For a full run, a named list with elements \code{cortical},
-\code{subcortical}, \code{cerebellar} and \code{white_matter}, each a \code{ggseg_atlas}
-object (or \code{NULL} if no regions of that type exist). A run that stops at
+\code{subcortical}, \code{cerebellar}, \code{white_matter} and \code{hippocampal}, each a
+\code{ggseg_atlas} object (or \code{NULL} if no regions of that type exist, and
+\code{hippocampal} unless step 7 was asked for). A run that stops at
 or before step 2 instead returns, invisibly, the label split to inspect:
 \code{cortical_labels}, \code{subcortical_labels}, \code{cerebellar_labels},
 \code{white_matter_labels} and \code{vertex_counts}.
@@ -487,6 +508,8 @@ Other atlas creation:
 \code{\link[=create_cortical_from_gifti]{create_cortical_from_gifti()}},
 \code{\link[=create_cortical_from_labels]{create_cortical_from_labels()}},
 \code{\link[=create_cortical_from_neuromaps]{create_cortical_from_neuromaps()}},
+\code{\link[=create_hippocampal_from_gifti]{create_hippocampal_from_gifti()}},
+\code{\link[=create_hippocampal_from_volume]{create_hippocampal_from_volume()}},
 \code{\link[=create_subcortical_from_volume]{create_subcortical_from_volume()}},
 \code{\link[=create_tract_from_tractography]{create_tract_from_tractography()}},
 \code{\link[=create_tract_from_volume]{create_tract_from_volume()}},
