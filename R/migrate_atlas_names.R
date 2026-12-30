@@ -21,7 +21,7 @@
 #' Both rules are idempotent, so running this on a current atlas returns it
 #' unchanged.
 #'
-#' @param atlas A `ggseg_atlas`.
+#' @param atlas The atlas whose derived name columns to bring up to date.
 #' @param verbose Report how many names changed.
 #' @return The atlas, with `region` and `display` rewritten.
 #' @seealso [label_to_region()] and [derive_display()] for the rules.
