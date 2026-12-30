@@ -156,7 +156,7 @@ describe("read_neuromaps_annotation", {
     writeLines("mock", tmp)
 
     result <- read_neuromaps_annotation(tmp)
-    parcel_one <- result[result$region == "parcel 1", ]
+    parcel_one <- result[result$region == "1", ]
 
     expect_identical(parcel_one$vertices[[1]], c(0L, 1L, 2L))
   })

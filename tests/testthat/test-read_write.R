@@ -1055,7 +1055,7 @@ describe("read_cifti_annotation", {
           meta = list(
             cifti = list(
               labels = list(mock_cifti_label_table(
-                names = c("region_a", "region_b", "ghost"),
+                names = c("area_a", "area_b", "ghost"),
                 keys = c(1, 2, 999),
                 red = c(1, 0, 0.5),
                 green = c(0, 1, 0.5),
@@ -1074,8 +1074,8 @@ describe("read_cifti_annotation", {
     result <- read_cifti_annotation(tmp)
 
     expect_false("ghost" %in% result$region)
-    expect_true("region a" %in% result$region)
-    expect_true("region b" %in% result$region)
+    expect_true("area a" %in% result$region)
+    expect_true("area b" %in% result$region)
   })
 
   it("creates unknown region for unlabeled vertices", {
@@ -1119,8 +1119,8 @@ describe("parse_parcellation_values", {
     values <- c(1, 1, 2, 2, 0)
     result <- parse_parcellation_values(values, "left", "lh", NULL)
     regions <- vapply(result, function(x) x$region[1], character(1))
-    expect_true("parcel 1" %in% regions)
-    expect_true("parcel 2" %in% regions)
+    expect_true("1" %in% regions)
+    expect_true("2" %in% regions)
   })
 })
 

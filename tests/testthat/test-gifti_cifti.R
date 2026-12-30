@@ -198,7 +198,7 @@ describe("read_cifti_annotation", {
         cifti = list(
           labels = list(
             mock_cifti_label_table(
-              names = "test_region",
+              names = "test_area",
               keys = 1,
               red = 1.0,
               green = 0.0,
@@ -218,7 +218,7 @@ describe("read_cifti_annotation", {
     writeLines("mock", tmp)
 
     result <- read_cifti_annotation(tmp)
-    expect_identical(result$colour[result$region == "test region"], "#FF0000")
+    expect_identical(result$colour[result$region == "test area"], "#FF0000")
   })
 
   it("errors when vertex count does not match fsaverage5", {
@@ -333,8 +333,10 @@ describe("parse_parcellation_values", {
     )
 
     region_names <- vapply(result, function(r) r$region[1], character(1))
-    expect_true("parcel 1" %in% region_names)
-    expect_true("parcel 2" %in% region_names)
+    # `parcel` names the container, not the structure, so the fallback
+    # `parcel_1` reduces to the id that distinguishes it.
+    expect_true("1" %in% region_names)
+    expect_true("2" %in% region_names)
     expect_true("unknown" %in% region_names)
   })
 
@@ -419,7 +421,7 @@ describe("read_neuromaps_annotation", {
 
     result <- read_neuromaps_annotation(lh)
 
-    parcel_regions <- result[grepl("^parcel ", result$region), ]
+    parcel_regions <- result[grepl("^[0-9]+$", result$region), ]
     expect_identical(nrow(parcel_regions), 2L)
     expect_true("unknown" %in% result$region)
   })

@@ -271,7 +271,7 @@ describe("build_suit_region_row label spelling", {
     )
 
     expect_identical(row$label, "midline_17Networks_1")
-    expect_identical(row$region, "17networks 1")
+    expect_identical(row$region, "1")
   })
 
   it("does not repeat a hemisphere the source name already carried", {
@@ -304,7 +304,7 @@ describe("build_suit_region_row missing label names", {
     )
 
     expect_identical(row$hemi, "midline")
-    expect_identical(row$region, "region 28")
+    expect_identical(row$region, "28")
     expect_identical(row$label, "midline_region_28")
     expect_true(is.na(row$colour))
 
@@ -332,8 +332,8 @@ describe("build_suit_region_row missing label names", {
       data = ggseg.formats::ggseg_data_cerebellar(geom = geom)
     )
 
-    expect_identical(unique(atlas_regions(atlas)), "region 28")
-    expect_identical(unique(ggseg.formats::atlas_sf(atlas)$region), "region 28")
+    expect_identical(unique(atlas_regions(atlas)), "28")
+    expect_identical(unique(ggseg.formats::atlas_sf(atlas)$region), "28")
   })
 })
 
@@ -638,7 +638,7 @@ describe("read_suit_parcellation edge cases", {
     result <- read_suit_parcellation(label_file)
 
     expect_gt(nrow(result), 0)
-    expect_true(all(grepl("^region ", result$region)))
+    expect_true(all(grepl("^[0-9]+$", result$region)))
     expect_false(anyNA(result$colour))
   })
 
