@@ -7,7 +7,7 @@
 migrate_atlas_names(atlas, verbose = get_verbose())
 }
 \arguments{
-\item{atlas}{A \code{ggseg_atlas}.}
+\item{atlas}{The atlas whose derived name columns to bring up to date.}
 
 \item{verbose}{Report how many names changed.}
 }

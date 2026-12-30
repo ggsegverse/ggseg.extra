@@ -94,6 +94,58 @@ label_to_region <- function(
   region
 }
 
+#' Derive a human-readable `display` from a source name
+#'
+#' The rule the pipelines use to fill `display` when the lookup table offers
+#' no name of its own. `display` is the column a legend or an axis shows, so
+#' it is the most readable of the three: separators become spaces and the
+#' result is title-cased.
+#'
+#' A token that already carries a capital or a digit is left exactly as the
+#' source wrote it. Those are acronyms and designations -- `ROI`, `BA`,
+#' `CA1`, `SNc`, `VentralDC` -- and title-casing them produces `Roi` and
+#' `Ca1`, which is wrong rather than merely ugly. Everything else is
+#' title-cased, so small words stay down: `fornix (column and body)` gives
+#' `Fornix (Column and Body)`.
+#'
+#' Nothing here invents words. An abbreviation the source chose stays
+#' abbreviated; pass a `display` column in the lookup table to publish a
+#' fuller name, and the pipelines use it instead.
+#'
+#' @param source_name Character vector of source names, hemisphere already
+#'   removed.
+#' @return A character vector of display names.
+#' @seealso [label_to_region()] for the grouping key derived alongside it.
+#' @export
+#' @examples
+#' derive_display("7Networks_LH_Vis_1")
+#' derive_display("L_V1_ROI")
+#' derive_display("hippocampus_head_med")
+derive_display <- function(source_name) {
+  spaced <- gsub("[-_/]", " ", source_name)
+  spaced <- gsub("\\s+", " ", trimws(spaced))
+  titled <- tools::toTitleCase(spaced)
+
+  vapply(
+    seq_along(spaced),
+    function(i) {
+      if (is.na(spaced[i])) {
+        return(NA_character_)
+      }
+      original <- strsplit(spaced[i], " ", fixed = TRUE)[[1]]
+      cased <- strsplit(titled[i], " ", fixed = TRUE)[[1]]
+      if (length(original) != length(cased)) {
+        return(titled[i])
+      }
+      keep <- grepl("[A-Z0-9]", original)
+      cased[keep] <- original[keep]
+      paste(cased, collapse = " ")
+    },
+    character(1)
+  )
+}
+
+
 #' Hemisphere and filler tokens that say nothing about which structure a
 #' region is
 #' @noRd
@@ -245,55 +297,4 @@ prune_component_labels <- function(components, drop) {
   }
 
   components
-}
-
-#' Derive a human-readable `display` from a source name
-#'
-#' The rule the pipelines use to fill `display` when the lookup table offers
-#' no name of its own. `display` is the column a legend or an axis shows, so
-#' it is the most readable of the three: separators become spaces and the
-#' result is title-cased.
-#'
-#' A token that already carries a capital or a digit is left exactly as the
-#' source wrote it. Those are acronyms and designations -- `ROI`, `BA`,
-#' `CA1`, `SNc`, `VentralDC` -- and title-casing them produces `Roi` and
-#' `Ca1`, which is wrong rather than merely ugly. Everything else is
-#' title-cased, so small words stay down: `fornix (column and body)` gives
-#' `Fornix (Column and Body)`.
-#'
-#' Nothing here invents words. An abbreviation the source chose stays
-#' abbreviated; pass a `display` column in the lookup table to publish a
-#' fuller name, and the pipelines use it instead.
-#'
-#' @param source_name Character vector of source names, hemisphere already
-#'   removed.
-#' @return A character vector of display names.
-#' @seealso [label_to_region()] for the grouping key derived alongside it.
-#' @export
-#' @examples
-#' derive_display("7Networks_LH_Vis_1")
-#' derive_display("L_V1_ROI")
-#' derive_display("hippocampus_head_med")
-derive_display <- function(source_name) {
-  spaced <- gsub("[-_/]", " ", source_name)
-  spaced <- gsub("\\s+", " ", trimws(spaced))
-  titled <- tools::toTitleCase(spaced)
-
-  vapply(
-    seq_along(spaced),
-    function(i) {
-      if (is.na(spaced[i])) {
-        return(NA_character_)
-      }
-      original <- strsplit(spaced[i], " ", fixed = TRUE)[[1]]
-      cased <- strsplit(titled[i], " ", fixed = TRUE)[[1]]
-      if (length(original) != length(cased)) {
-        return(titled[i])
-      }
-      keep <- grepl("[A-Z0-9]", original)
-      cased[keep] <- original[keep]
-      paste(cased, collapse = " ")
-    },
-    character(1)
-  )
 }

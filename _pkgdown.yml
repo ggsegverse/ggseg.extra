@@ -132,6 +132,7 @@ reference:
       each group is documented.
     contents:
       - atlas-verbs
+      - migrate_atlas_names
 
   - title: Atlas Repository
     desc: Create and maintain a ggseg atlas package
@@ -194,6 +195,7 @@ reference:
     contents:
       - mri_surf2surf_rereg
       - label_to_region
+      - derive_display
       - get_verbose
       - as_verbosity
 
