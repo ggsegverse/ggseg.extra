@@ -1,5 +1,17 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9212
+
+- New
+  [`atlas_view_remove_redundant()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_view_remove_redundant.md)
+  keeps a view only when it is the largest drawing of some region, so
+  every region survives somewhere and no panel is kept for being busy.
+  [`atlas_view_best_regions()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_view_best_regions.md)
+  reports what each view wins without changing anything. The
+  region-count rule it replaces drops the only legible view of a
+  structure, and on a tract atlas, where no single view holds half the
+  tracts, it drops every view.
+
 ## ggseg.extra 1.9.9.9211
 
 - The scaffolded `render-readme` caller also watches `data/`, `R/` and
