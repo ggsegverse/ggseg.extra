@@ -1,6 +1,6 @@
 
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- README.md is generated from README.qmd. Please edit that file -->
 
 # ggseg.extra <img src="man/figures/logo.png" align="right" alt="" width="120" />
 
