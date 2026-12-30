@@ -133,7 +133,7 @@ subcort_decimate_meshes <- function(meshes_list, decimate, verbose) {
 subcort_build_components <- function(colortable, meshes_list) {
   all_data <- lapply(names(meshes_list), function(label_name) {
     ct_row <- colortable[colortable$label == label_name, ]
-    region <- label_to_region(label_name)
+    region <- lut_region(ct_row, label_name)
     tibble(
       hemi = lut_hemi(ct_row, label_name),
       region = region,

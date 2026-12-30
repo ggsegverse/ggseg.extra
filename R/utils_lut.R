@@ -149,15 +149,39 @@ check_lut_label_collisions <- function(lut) {
 #' latter makes `display` a copy of `region`, losing what it exists to keep.
 #' @param lut_row One row of a lookup table.
 #' @param fallback The source's name for that label, from [source_name()].
+#'   Used through [derive_display()], so an auto-derived `display` is
+#'   readable rather than the raw source spelling.
 #' @return A single string.
 #' @noRd
 lut_display <- function(lut_row, fallback) {
   if (!"display" %in% names(lut_row) || nrow(lut_row) == 0) {
-    return(fallback)
+    return(derive_display(fallback))
   }
   given <- trimws(as.character(lut_row$display[1]))
   if (is.na(given) || !nzchar(given)) {
-    return(fallback)
+    return(derive_display(fallback))
+  }
+  given
+}
+
+#' The region a lookup table gives a label, or the derived one
+#'
+#' Whatever the lookup table declares always wins. A `region` column is the
+#' atlas author saying how these structures group, which is editorial
+#' knowledge no derivation recovers -- the same reason a declared `display`
+#' is used verbatim. [label_to_region()] fills in only where the table is
+#' silent.
+#' @param lut_row One row of a lookup table.
+#' @param fallback The source's name for that label.
+#' @return A single string.
+#' @noRd
+lut_region <- function(lut_row, fallback) {
+  if (!"region" %in% names(lut_row) || nrow(lut_row) == 0) {
+    return(label_to_region(fallback))
+  }
+  given <- trimws(as.character(lut_row$region[1]))
+  if (is.na(given) || !nzchar(given)) {
+    return(label_to_region(fallback))
   }
   given
 }
