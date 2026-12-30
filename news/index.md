@@ -1,5 +1,12 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9211
+
+- The scaffolded `render-readme` caller also watches `data/`, `R/` and
+  `DESCRIPTION`, not just the README source. A README draws its figures
+  from the atlas, so rebuilding the atlas changed the picture without
+  touching the source and the workflow never fired.
+
 ## ggseg.extra 1.9.9.9209
 
 - [`atlas_hex_logo()`](https://ggsegverse.github.io/ggseg.extra/reference/atlas_hex_logo.md)
