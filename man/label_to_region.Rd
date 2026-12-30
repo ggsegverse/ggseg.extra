@@ -2,14 +2,15 @@
 % Please edit documentation in R/utils_labels.R
 \name{label_to_region}
 \alias{label_to_region}
-\title{Derive an atlas \code{region} from a label}
+\title{Derive an atlas \code{region} from a source name}
 \usage{
 label_to_region(label_name, remove_hemi = TRUE, normalize = TRUE)
 }
 \arguments{
-\item{label_name}{Character vector of labels.}
+\item{label_name}{Character vector of source names.}
 
-\item{remove_hemi}{Strip hemisphere affixes (default \code{TRUE}).}
+\item{remove_hemi}{Strip hemisphere affixes, hemisphere tokens and filler
+(default \code{TRUE}).}
 
 \item{normalize}{Lower-case and convert separators to spaces
 (default \code{TRUE}).}
@@ -18,11 +19,22 @@ label_to_region(label_name, remove_hemi = TRUE, normalize = TRUE)
 A character vector of region names.
 }
 \description{
-The rule every atlas pipeline here uses to fill the \code{region} column: strip
-the hemisphere affix, turn brackets, hyphens, underscores and slashes into
-spaces, lower-case the result and squeeze runs of whitespace.
+The rule every atlas pipeline here uses to fill the \code{region} column.
+\code{region} sits between \code{label} and \code{display}: more legible than the
+machine-safe \code{label}, less spelled out than \code{display}, and carrying no
+information that another column already holds.
 }
 \details{
+So it strips the hemisphere affix, turns brackets, hyphens, underscores
+and slashes into spaces, lower-cases, squeezes whitespace -- and then
+drops two kinds of token that say nothing about which structure this is:
+a hemisphere left \emph{inside} the name, and generic filler.
+
+The input is the source's own name for the structure, not the finished
+\code{label}: by the time a label exists the pipeline has usually added its own
+hemisphere prefix, and a name like \code{lh_L_V1_ROI} carries the hemisphere
+twice.
+
 Exported because atlas build scripts need to reproduce it exactly. A script
 that adds a \code{name} column keyed on \code{region}, for instance, has to key on
 what the pipeline will actually derive; re-implementing the rule by hand is
@@ -31,11 +43,29 @@ and one region joins to \code{NA}).
 
 The affixes recognised are \code{Left}/\code{Right}, \code{left}/\code{right}, \code{lh}/\code{rh} and
 \code{L}/\code{R}, as a prefix or a suffix, separated by \code{-}, \verb{_}, \code{.} or a space.
-A label is never stripped to nothing, so a structure genuinely named
+A name is never stripped to nothing, so a structure genuinely named
 "left" keeps its name.
 }
+\section{Tokens dropped as redundant}{
+After normalising, any remaining whole token that is a hemisphere
+(\code{left}, \code{right}, \code{lh}, \code{rh}, \code{l}, \code{r}) is dropped: \code{hemi} already carries
+it, and leaving it in stops \code{region} grouping the two sides -- the one job
+it has. \verb{7Networks_LH_Vis_1} gives \verb{vis 1}, not \verb{7networks lh vis 1}.
+
+Generic filler is dropped too, but only from a fixed list --
+\code{region}, \code{parcel}, \code{network}, \verb{7networks}, \verb{17networks}, \code{roi} and their
+plurals. These name the container, never the structure, so \code{Region_134}
+gives \code{134}. The list is fixed rather than computed as "whatever every
+name shares", because a shared token is often the most meaningful one:
+every Mars parcel says \code{ba} and every CIT168 one says \code{amy}, and those
+are nomenclature, not filler.
+}
+
 \examples{
 label_to_region("Left-Thalamus")
 label_to_region("Central_Lateral-Lateral_Posterior_Left")
 label_to_region(c("Pu_Left", "SNc_PBP_VTA_Right"))
+# hemisphere and filler inside the name go too
+label_to_region("7Networks_LH_Vis_1")
+label_to_region("Region_134")
 }

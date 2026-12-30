@@ -1,3 +1,20 @@
+# ggseg.extra 1.9.9.9213
+
+- New `migrate_atlas_region()` rewrites an atlas's `region` with the current
+  derivation, for atlases built before the rule below. Only `region` moves:
+  `label` and `display` are untouched and the geometry is renamed in step, so
+  `core` and the `sf` table cannot disagree
+
+- `label_to_region()` now drops tokens that say nothing about which structure
+  a region is: a hemisphere left inside the name, and generic filler from a
+  fixed list (`region`, `parcel`, `network`, `7networks`, `17networks`,
+  `roi`). `7Networks_LH_Vis_1` gives `vis 1` rather than
+  `7networks lh vis 1`, and `Region_134` gives `134`. Anatomy and
+  nomenclature are untouched, so Mars keeps `ba` and CIT168 keeps `amy`.
+  This restores `region`'s one job on the atlases whose names carried the
+  hemisphere twice -- it was grouping nothing there, because the two sides
+  had different `region` values
+
 # ggseg.extra 1.9.9.9212
 
 - New `atlas_view_remove_redundant()` keeps a view only when it is the largest
