@@ -147,7 +147,7 @@ overlay_label_row <- function(
     NA_character_
   }
 
-  region <- label_to_region(label_name)
+  region <- lut_region(ct_row, label_name)
   tibble(
     hemi = hemi,
     region = region,

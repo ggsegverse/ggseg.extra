@@ -436,7 +436,7 @@ hippunfold_label_row <- function(id, hemi, labels, lut, pattern) {
   list(
     row = list(dplyr::tibble(
       hemi = hemi,
-      region = label_to_region(name),
+      region = lut_region(row, name),
       label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
       colour = lut_colour(row),
       vertices = list(which(labels == id) - 1L)
@@ -628,7 +628,7 @@ hippunfold_label_row <- function(id, hemi, labels, lut, pattern) {
   list(
     row = list(dplyr::tibble(
       hemi = hemi,
-      region = label_to_region(name),
+      region = lut_region(row, name),
       label = paste(hemi, sanitize_label(source_name(name)), sep = "_"),
       colour = lut_colour(row),
       vertices = list(which(labels == id) - 1L)

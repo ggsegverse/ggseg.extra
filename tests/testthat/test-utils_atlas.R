@@ -740,6 +740,43 @@ describe("finalize_atlas", {
 })
 
 
+describe("lut_region", {
+  it("uses the region the table declares, verbatim", {
+    # Whatever the lookup table says always wins: a declared `region` is the
+    # atlas author saying how these structures group.
+    lut <- data.frame(
+      idx = 10L,
+      label = "Left-Thalamus",
+      region = "Thalamus (whole)"
+    )
+    expect_identical(lut_region(lut, "Left-Thalamus"), "Thalamus (whole)")
+  })
+
+  it("does not normalise what the table declares", {
+    lut <- data.frame(idx = 1L, label = "x", region = "7Networks_LH_Vis_1")
+    expect_identical(lut_region(lut, "x"), "7Networks_LH_Vis_1")
+  })
+
+  it("derives when the table has no region column", {
+    expect_identical(
+      lut_region(data.frame(idx = 1L, label = "x"), "7Networks_LH_Vis_1"),
+      "vis 1"
+    )
+  })
+
+  it("derives when the declared region is blank or missing", {
+    blank <- data.frame(idx = 1L, label = "x", region = " ")
+    missing <- data.frame(idx = 1L, label = "x", region = NA_character_)
+    expect_identical(lut_region(blank, "Left-Thalamus"), "thalamus")
+    expect_identical(lut_region(missing, "Left-Thalamus"), "thalamus")
+  })
+
+  it("derives when no row matched", {
+    lut <- data.frame(idx = 1L, label = "x", region = "declared")
+    expect_identical(lut_region(lut[0, ], "Left-Thalamus"), "thalamus")
+  })
+})
+
 describe("lut_display", {
   it("uses the display name the lookup table gives", {
     row <- data.frame(idx = 10L, label = "Left-Thalamus", display = "Thalamus")
@@ -747,15 +784,17 @@ describe("lut_display", {
     expect_identical(lut_display(row, "thalamus"), "Thalamus")
   })
 
-  it("falls back to the region when the table gives none", {
+  it("derives a display when the table gives none", {
     blank <- data.frame(idx = 10L, label = "Left-Thalamus", display = " ")
     missing <- data.frame(idx = 10L, label = "Left-Thalamus", display = NA)
     no_column <- data.frame(idx = 10L, label = "Left-Thalamus")
 
-    expect_identical(lut_display(blank, "thalamus"), "thalamus")
-    expect_identical(lut_display(missing, "thalamus"), "thalamus")
-    expect_identical(lut_display(no_column, "thalamus"), "thalamus")
-    expect_identical(lut_display(no_column[0, ], "thalamus"), "thalamus")
+    # The fallback goes through derive_display(), so an auto-derived name is
+    # readable rather than the raw source spelling.
+    expect_identical(lut_display(blank, "thalamus"), "Thalamus")
+    expect_identical(lut_display(missing, "thalamus"), "Thalamus")
+    expect_identical(lut_display(no_column, "thalamus"), "Thalamus")
+    expect_identical(lut_display(no_column[0, ], "thalamus"), "Thalamus")
   })
 })
 
@@ -1373,10 +1412,10 @@ describe("core_with_display", {
 
 
 describe("lut_display", {
-  it("returns the fallback when the table has no display column", {
+  it("derives from the fallback when the table has no display column", {
     expect_identical(
       lut_display(data.frame(label = "x"), "17Networks_1"),
-      "17Networks_1"
+      "17Networks 1"
     )
   })
 

@@ -1,9 +1,20 @@
 # ggseg.extra 1.9.9.9213
 
-- New `migrate_atlas_region()` rewrites an atlas's `region` with the current
-  derivation, for atlases built before the rule below. Only `region` moves:
-  `label` and `display` are untouched and the geometry is renamed in step, so
-  `core` and the `sf` table cannot disagree
+- A `region` declared in the lookup table is now used verbatim by every
+  pipeline, as a declared `display` already was. Only the cortical pipeline
+  honoured it before; the subcortical, whole-brain and hippocampal ones
+  derived their own and discarded what the author wrote
+- New `derive_display()` fills `display` when the lookup table offers none:
+  separators become spaces and the result is title-cased, so
+  `7Networks_LH_Vis_1` reads `7Networks LH Vis 1`. A token already carrying a
+  capital or a digit is left as the source wrote it, because title-casing
+  `ROI` and `CA1` gives `Roi` and `Ca1`. A `display` given in the lookup
+  table is still used verbatim, so an author's own name always wins
+- New `migrate_atlas_names()` rewrites `region` and an auto-derived `display`
+  with the current derivations, for atlases built before them. `label` is
+  never touched and the geometry is renamed in step, so `core` and the `sf`
+  table cannot disagree. A curated `display` is left alone -- `dk` keeps
+  `banks of superior temporal sulcus`, which no derivation would produce
 
 - `label_to_region()` now drops tokens that say nothing about which structure
   a region is: a hemisphere left inside the name, and generic filler from a

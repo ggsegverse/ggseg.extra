@@ -4008,10 +4008,10 @@ describe("sub_pipeline_lut", {
     )
   })
 
-  it("still falls back when the author declared no display", {
+  it("still derives a display when the author declared none", {
     expect_identical(
       lut_display(sub_pipeline_lut(miccai_style())[1, ], "fallback"),
-      "fallback"
+      "Fallback"
     )
   })
 
