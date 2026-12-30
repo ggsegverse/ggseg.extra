@@ -162,47 +162,6 @@ atlas_view_region_counts <- function(atlas) {
 }
 
 
-#' Every label/view pair in an atlas's 2D geometry
-#'
-#' Polygon geometry keeps `view` inside its list-column and sf geometry keeps
-#' it in a column, so read whichever the atlas arrived in rather than
-#' converting it: counting views should not cost an sf round trip.
-#'
-#' @inheritParams atlas_dilate
-#' @return A data.frame with one row per label and view it appears in.
-#' @noRd
-view_label_pairs <- function(atlas) {
-  geom <- ggseg.formats::atlas_geom(atlas)
-
-  if (!ggseg.formats::is_atlas_polygon(atlas)) {
-    return(data.frame(label = geom$label, view = geom$view))
-  }
-
-  views <- lapply(geom$geometry, function(g) unique(g$view))
-  data.frame(
-    label = rep(geom$label, lengths(views)),
-    view = unlist(views)
-  )
-}
-
-
-#' @noRd
-check_min_regions <- function(min_regions, call = rlang::caller_env()) {
-  if (
-    !is.numeric(min_regions) ||
-      length(min_regions) != 1L ||
-      is.na(min_regions) ||
-      min_regions < 0
-  ) {
-    cli::cli_abort(
-      "{.arg min_regions} must be a single non-negative number.",
-      call = call
-    )
-  }
-  invisible(min_regions)
-}
-
-
 #' Keep only the views that show some region better than any other
 #'
 #' A slab layout produces more panels than an atlas needs. This keeps a view
@@ -328,6 +287,47 @@ atlas_view_best_regions <- function(atlas) {
   )
   empty[names(won)] <- lapply(won, sort)
   empty
+}
+
+
+#' Every label/view pair in an atlas's 2D geometry
+#'
+#' Polygon geometry keeps `view` inside its list-column and sf geometry keeps
+#' it in a column, so read whichever the atlas arrived in rather than
+#' converting it: counting views should not cost an sf round trip.
+#'
+#' @inheritParams atlas_dilate
+#' @return A data.frame with one row per label and view it appears in.
+#' @noRd
+view_label_pairs <- function(atlas) {
+  geom <- ggseg.formats::atlas_geom(atlas)
+
+  if (!ggseg.formats::is_atlas_polygon(atlas)) {
+    return(data.frame(label = geom$label, view = geom$view))
+  }
+
+  views <- lapply(geom$geometry, function(g) unique(g$view))
+  data.frame(
+    label = rep(geom$label, lengths(views)),
+    view = unlist(views)
+  )
+}
+
+
+#' @noRd
+check_min_regions <- function(min_regions, call = rlang::caller_env()) {
+  if (
+    !is.numeric(min_regions) ||
+      length(min_regions) != 1L ||
+      is.na(min_regions) ||
+      min_regions < 0
+  ) {
+    cli::cli_abort(
+      "{.arg min_regions} must be a single non-negative number.",
+      call = call
+    )
+  }
+  invisible(min_regions)
 }
 
 
