@@ -94,6 +94,11 @@ each group is documented.
 - [`atlas-verbs`](https://ggsegverse.github.io/ggseg.extra/reference/atlas-verbs.md)
   : Atlas manipulation verbs, from ggseg.formats
 
+- [`migrate_atlas_names()`](https://ggsegverse.github.io/ggseg.extra/reference/migrate_atlas_names.md)
+  **\[experimental\]** :
+
+  Bring an atlas's `region` and `display` up to the current derivations
+
 ## Atlas Repository
 
 Create and maintain a ggseg atlas package
@@ -242,7 +247,12 @@ Read the formats the creation pipelines accept
 - [`label_to_region()`](https://ggsegverse.github.io/ggseg.extra/reference/label_to_region.md)
   :
 
-  Derive an atlas `region` from a label
+  Derive an atlas `region` from a source name
+
+- [`derive_display()`](https://ggsegverse.github.io/ggseg.extra/reference/derive_display.md)
+  :
+
+  Derive a human-readable `display` from a source name
 
 - [`get_verbose()`](https://ggsegverse.github.io/ggseg.extra/reference/get_verbose.md)
   : Get verbose setting

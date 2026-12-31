@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9212</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9213</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,13 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9213" id="ggsegextra-1999213">ggseg.extra 1.9.9.9213<a class="anchor" aria-label="anchor" href="#ggsegextra-1999213"></a></h2>
+<ul><li><p>A <code>region</code> declared in the lookup table is now used verbatim by every pipeline, as a declared <code>display</code> already was. Only the cortical pipeline honoured it before; the subcortical, whole-brain and hippocampal ones derived their own and discarded what the author wrote</p></li>
+<li><p>New <code><a href="../reference/derive_display.html">derive_display()</a></code> fills <code>display</code> when the lookup table offers none: separators become spaces and the result is title-cased, so <code>7Networks_LH_Vis_1</code> reads <code>7Networks LH Vis 1</code>. A token already carrying a capital or a digit is left as the source wrote it, because title-casing <code>ROI</code> and <code>CA1</code> gives <code>Roi</code> and <code>Ca1</code>. A <code>display</code> given in the lookup table is still used verbatim, so an author’s own name always wins</p></li>
+<li><p>New <code><a href="../reference/migrate_atlas_names.html">migrate_atlas_names()</a></code> rewrites <code>region</code> and an auto-derived <code>display</code> with the current derivations, for atlases built before them. <code>label</code> is never touched and the geometry is renamed in step, so <code>core</code> and the <code>sf</code> table cannot disagree. A curated <code>display</code> is left alone – <code>dk</code> keeps <code>banks of superior temporal sulcus</code>, which no derivation would produce</p></li>
+<li><p><code><a href="../reference/label_to_region.html">label_to_region()</a></code> now drops tokens that say nothing about which structure a region is: a hemisphere left inside the name, and generic filler from a fixed list (<code>region</code>, <code>parcel</code>, <code>network</code>, <code>7networks</code>, <code>17networks</code>, <code>roi</code>). <code>7Networks_LH_Vis_1</code> gives <code>vis 1</code> rather than <code>7networks lh vis 1</code>, and <code>Region_134</code> gives <code>134</code>. Anatomy and nomenclature are untouched, so Mars keeps <code>ba</code> and CIT168 keeps <code>amy</code>. This restores <code>region</code>’s one job on the atlases whose names carried the hemisphere twice – it was grouping nothing there, because the two sides had different <code>region</code> values</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9212" id="ggsegextra-1999212">ggseg.extra 1.9.9.9212<a class="anchor" aria-label="anchor" href="#ggsegextra-1999212"></a></h2>
 <ul><li>New <code><a href="../reference/atlas_view_remove_redundant.html">atlas_view_remove_redundant()</a></code> keeps a view only when it is the largest drawing of some region, so every region survives somewhere and no panel is kept for being busy. <code><a href="../reference/atlas_view_best_regions.html">atlas_view_best_regions()</a></code> reports what each view wins without changing anything. The region-count rule it replaces drops the only legible view of a structure, and on a tract atlas, where no single view holds half the tracts, it drops every view.</li>

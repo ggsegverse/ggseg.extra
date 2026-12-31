@@ -311,7 +311,7 @@ set, and FreeSurfer’s `ctx-lh-` convention is not among them:
 ``` r
 
 label_to_region(c("ctx-lh-superiorfrontal", "ctx-rh-superiorfrontal"))
-#> [1] "ctx lh superiorfrontal" "ctx rh superiorfrontal"
+#> [1] "ctx superiorfrontal" "ctx superiorfrontal"
 ```
 
 Both hemispheres kept their prefix, so one structure now looks like two

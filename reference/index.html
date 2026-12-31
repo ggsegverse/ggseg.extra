@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9212</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9213</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -301,6 +301,13 @@
 
         </dt>
         <dd>Atlas manipulation verbs, from ggseg.formats</dd>
+
+        <dt>
+
+          <code><a href="migrate_atlas_names.html">migrate_atlas_names()</a></code>
+          <span class="badge lifecycle lifecycle-experimental">experimental</span>
+        </dt>
+        <dd>Bring an atlas's <code>region</code> and <code>display</code> up to the current derivations</dd>
       </dl></div><div class="section level2">
       <h2 id="atlas-repository">Atlas Repository<a class="anchor" aria-label="anchor" href="#atlas-repository"></a></h2>
 
@@ -659,7 +666,14 @@
           <code><a href="label_to_region.html">label_to_region()</a></code>
 
         </dt>
-        <dd>Derive an atlas <code>region</code> from a label</dd>
+        <dd>Derive an atlas <code>region</code> from a source name</dd>
+
+        <dt>
+
+          <code><a href="derive_display.html">derive_display()</a></code>
+
+        </dt>
+        <dd>Derive a human-readable <code>display</code> from a source name</dd>
 
         <dt>
 

@@ -59,6 +59,7 @@
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/create_tract_from_volume.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/create_white_matter_atlas.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/create_wholebrain_from_volume.html</loc></url>
+<url><loc>https://ggsegverse.github.io/ggseg.extra/reference/derive_display.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/get_lut.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/get_verbose.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/ggseg.extra-package.html</loc></url>
@@ -74,6 +75,7 @@
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/lut_combine.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/lut_generate_colors.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/lut_types.html</loc></url>
+<url><loc>https://ggsegverse.github.io/ggseg.extra/reference/migrate_atlas_names.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/mri_surf2surf_rereg.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/new_project_setup_atlas_repo.html</loc></url>
 <url><loc>https://ggsegverse.github.io/ggseg.extra/reference/prepare_subcortical_anatomical.html</loc></url>
