@@ -15,7 +15,7 @@ each one actually holds rather than naming the views to remove."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9213</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9214</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,8 +145,8 @@ rather than the view itself.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># How many regions each view is carrying</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="atlas_view_region_counts.html">atlas_view_region_counts</a></span><span class="op">(</span><span class="va">aseg</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       axial_2     coronal_2 sagittal_left </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            29            26            20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       axial_1       axial_2     coronal_2 sagittal_left </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             7            29            26            20 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">atlas_view_remove_sparse</span><span class="op">(</span><span class="va">aseg</span>, min_regions <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -154,22 +154,22 @@ rather than the view itself.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Type: subcortical</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regions:</span> 18</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Hemispheres:</span> left, midline, right</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Views:</span> axial_2, coronal_2, sagittal_left</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Views:</span> axial_1, axial_2, coronal_2, sagittal_left</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Palette:</span> <span style="color: #00BB00;">✔</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Rendering:</span> <span style="color: #00BB00;">✔</span> ggseg</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> ggseg3d (meshes)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       hemi            region                  label              display</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     left cerebellum cortex Left-Cerebellum-Cortex    cerebellum cortex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     left          thalamus          Left-Thalamus             thalamus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     left           caudate           Left-Caudate              caudate</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     left           putamen           Left-Putamen              putamen</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     left          pallidum          Left-Pallidum             pallidum</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  midline        brain stem             Brain-Stem           brain stem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     left       hippocampus       Left-Hippocampus          hippocampus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     left          amygdala          Left-Amygdala             amygdala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     left    accumbens area    Left-Accumbens-area            accumbens</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10    left         ventraldc         Left-VentralDC ventral diencephalon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     left cerebellum cortex Left-Cerebellum-Cortex    Cerebellum Cortex</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     left          thalamus          Left-Thalamus             Thalamus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     left           caudate           Left-Caudate              Caudate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     left           putamen           Left-Putamen              Putamen</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     left          pallidum          Left-Pallidum             Pallidum</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  midline        brain stem             Brain-Stem           Brain Stem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     left       hippocampus       Left-Hippocampus          Hippocampus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     left          amygdala          Left-Amygdala             Amygdala</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     left    accumbens area    Left-Accumbens-area            Accumbens</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    left         ventraldc         Left-VentralDC Ventral Diencephalon</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        structure</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     cerebellum</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  basal ganglia</span>

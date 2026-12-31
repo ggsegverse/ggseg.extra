@@ -41,6 +41,6 @@ Other atlas geometry:
 
 ``` r
 lengths(atlas_view_best_regions(ggseg.formats::aseg()))
-#>       axial_2     coronal_2 sagittal_left 
-#>            11             6            12 
+#>       axial_1       axial_2     coronal_2 sagittal_left 
+#>             1            10             6            12 
 ```

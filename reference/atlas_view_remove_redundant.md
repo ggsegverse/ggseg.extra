@@ -75,13 +75,14 @@ aseg <- ggseg.formats::aseg()
 
 # Which regions each view shows better than any other view does
 atlas_view_best_regions(aseg)
+#> $axial_1
+#> [1] "Right-Cerebellum-Cortex"
+#> 
 #> $axial_2
-#>  [1] "Left-VentralDC"          "Left-vessel"            
-#>  [3] "Right-Accumbens-area"    "Right-Caudate"          
-#>  [5] "Right-Cerebellum-Cortex" "Right-Pallidum"         
-#>  [7] "Right-Putamen"           "Right-Thalamus"         
-#>  [9] "Right-VentralDC"         "Right-choroid-plexus"   
-#> [11] "Right-vessel"           
+#>  [1] "Left-VentralDC"       "Left-vessel"          "Right-Accumbens-area"
+#>  [4] "Right-Caudate"        "Right-Pallidum"       "Right-Putamen"       
+#>  [7] "Right-Thalamus"       "Right-VentralDC"      "Right-choroid-plexus"
+#> [10] "Right-vessel"        
 #> 
 #> $coronal_2
 #> [1] "Brain-Stem"        "Left-Amygdala"     "Left-Hippocampus" 
@@ -100,22 +101,22 @@ atlas_view_remove_redundant(aseg)
 #> Type: subcortical
 #> Regions: 18
 #> Hemispheres: left, midline, right
-#> Views: axial_2, coronal_2, sagittal_left
+#> Views: axial_1, axial_2, coronal_2, sagittal_left
 #> Palette: ✔
 #> Rendering: ✔ ggseg
 #> ✔ ggseg3d (meshes)
 #> ────────────────────────────────────────────────────────────────────────────────
 #>       hemi            region                  label              display
-#> 1     left cerebellum cortex Left-Cerebellum-Cortex    cerebellum cortex
-#> 2     left          thalamus          Left-Thalamus             thalamus
-#> 3     left           caudate           Left-Caudate              caudate
-#> 4     left           putamen           Left-Putamen              putamen
-#> 5     left          pallidum          Left-Pallidum             pallidum
-#> 6  midline        brain stem             Brain-Stem           brain stem
-#> 7     left       hippocampus       Left-Hippocampus          hippocampus
-#> 8     left          amygdala          Left-Amygdala             amygdala
-#> 9     left    accumbens area    Left-Accumbens-area            accumbens
-#> 10    left         ventraldc         Left-VentralDC ventral diencephalon
+#> 1     left cerebellum cortex Left-Cerebellum-Cortex    Cerebellum Cortex
+#> 2     left          thalamus          Left-Thalamus             Thalamus
+#> 3     left           caudate           Left-Caudate              Caudate
+#> 4     left           putamen           Left-Putamen              Putamen
+#> 5     left          pallidum          Left-Pallidum             Pallidum
+#> 6  midline        brain stem             Brain-Stem           Brain Stem
+#> 7     left       hippocampus       Left-Hippocampus          Hippocampus
+#> 8     left          amygdala          Left-Amygdala             Amygdala
+#> 9     left    accumbens area    Left-Accumbens-area            Accumbens
+#> 10    left         ventraldc         Left-VentralDC Ventral Diencephalon
 #>        structure
 #> 1     cerebellum
 #> 2  basal ganglia

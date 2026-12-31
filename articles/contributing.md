@@ -102,7 +102,7 @@ to pick the vermis out, add a column that says so.
 
 `display` is the long-form name, spelled to read well in a legend:
 `region` `"bankssts"` has `display`
-`"banks of superior temporal sulcus"`. It is what lets `region` stay
+`"Banks of Superior Temporal Sulcus"`. It is what lets `region` stay
 terse without the figure becoming unreadable.
 
 If you leave it out you get a message once per session telling you so.

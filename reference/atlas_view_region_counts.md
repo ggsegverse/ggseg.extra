@@ -36,6 +36,6 @@ Other atlas geometry:
 
 ``` r
 atlas_view_region_counts(ggseg.formats::aseg())
-#>       axial_2     coronal_2 sagittal_left 
-#>            29            26            20 
+#>       axial_1       axial_2     coronal_2 sagittal_left 
+#>             7            29            26            20 
 ```

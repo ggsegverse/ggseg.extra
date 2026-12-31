@@ -1,5 +1,12 @@
 # Changelog
 
+## ggseg.extra 1.9.9.9214
+
+- The test covering a curated `display` no longer pins ggseg.formats’
+  spelling of one. It asserts that the migration left the value where it
+  found it, which is the property it was written for, so it holds
+  whatever the bundled atlases publish
+
 ## ggseg.extra 1.9.9.9213
 
 - A `region` declared in the lookup table is now used verbatim by every

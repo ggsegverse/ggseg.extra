@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggseg.extra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9213</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.9.9214</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,10 @@
       <small>Source: <a href="https://github.com/ggsegverse/ggseg.extra/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.9.9214" id="ggsegextra-1999214">ggseg.extra 1.9.9.9214<a class="anchor" aria-label="anchor" href="#ggsegextra-1999214"></a></h2>
+<ul><li>The test covering a curated <code>display</code> no longer pins ggseg.formats’ spelling of one. It asserts that the migration left the value where it found it, which is the property it was written for, so it holds whatever the bundled atlases publish</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.9.9213" id="ggsegextra-1999213">ggseg.extra 1.9.9.9213<a class="anchor" aria-label="anchor" href="#ggsegextra-1999213"></a></h2>
 <ul><li><p>A <code>region</code> declared in the lookup table is now used verbatim by every pipeline, as a declared <code>display</code> already was. Only the cortical pipeline honoured it before; the subcortical, whole-brain and hippocampal ones derived their own and discarded what the author wrote</p></li>
