@@ -28,7 +28,7 @@ renamed in step with \code{core} so the \code{sf} table and \code{core} cannot d
 
 A \code{display} that someone curated is left alone. The test is whether it
 still reads as the source's own spelling of the label: \code{dk} publishes
-\verb{banks of superior temporal sulcus} for \code{lh_bankssts}, which no
+\verb{Banks of Superior Temporal Sulcus} for \code{lh_bankssts}, which no
 derivation would produce, so it is kept. the Glasser \code{L_V1_ROI} is the raw
 source name, so it becomes \verb{L V1 ROI}.
 

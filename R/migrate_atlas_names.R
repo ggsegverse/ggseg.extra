@@ -14,7 +14,7 @@
 #'
 #' A `display` that someone curated is left alone. The test is whether it
 #' still reads as the source's own spelling of the label: `dk` publishes
-#' `banks of superior temporal sulcus` for `lh_bankssts`, which no
+#' `Banks of Superior Temporal Sulcus` for `lh_bankssts`, which no
 #' derivation would produce, so it is kept. the Glasser `L_V1_ROI` is the raw
 #' source name, so it becomes `L V1 ROI`.
 #'

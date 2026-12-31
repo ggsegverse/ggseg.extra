@@ -140,15 +140,19 @@ describe("migrate_atlas_names() on display", {
   skip_if_not_installed("ggseg.formats")
 
   it("leaves a curated display alone", {
-    # dk publishes `banks of superior temporal sulcus` for `lh_bankssts`:
-    # editorial knowledge no derivation would recover.
+    # dk's display for `lh_bankssts` spells out the sulcus, which no
+    # derivation would recover from the label. Asserted as "the migration
+    # did not move it" rather than against the string itself, because the
+    # string is ggseg.formats' to change and this test is not about its
+    # spelling.
     atlas <- ggseg.formats::dk()
+    core_before <- ggseg.formats::atlas_core(atlas)
+    curated <- core_before$display[core_before$label == "lh_bankssts"]
+    expect_false(identical(curated, ggseg.extra::derive_display("bankssts")))
+
     out <- migrate_atlas_names(atlas, verbose = FALSE)
     core <- ggseg.formats::atlas_core(out)
-    expect_identical(
-      core$display[core$label == "lh_bankssts"],
-      "banks of superior temporal sulcus"
-    )
+    expect_identical(core$display[core$label == "lh_bankssts"], curated)
   })
 
   it("rewrites a display that is just the source spelling", {
