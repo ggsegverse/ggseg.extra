@@ -115,6 +115,13 @@ relabel_schematic_svg(
 )
 ```
 
+The drawing also has the caudate, pallidum, accumbens and subthalamic nucleus,
+which this table does not name,
+so the call tells you so:
+they keep their structure names and will not become regions.
+Several rows may share a label,
+to draw several structures as one region.
+
 That is enough for an atlas of whole structures,
 like the FreeSurfer aseg.
 An atlas that divides structures into subregions,

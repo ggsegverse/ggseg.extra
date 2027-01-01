@@ -1,10 +1,11 @@
 skip_if_not_installed("xml2")
 
-square_path <- function(id, structure, x0, x1, extra = "") {
+square_path <- function(id, structure, x0, x1, extra = "", hemisphere = "any") {
   sprintf(
-    '<path id="%s" data-structure="%s" fill-rule="evenodd" d="M%d,-100 L%d,-100 L%d,0 L%d,0 Z%s"/>',
+    '<path id="%s" data-structure="%s" data-hemisphere="%s" fill-rule="evenodd" d="M%d,-100 L%d,-100 L%d,0 L%d,0 Z%s"/>',
     id,
     structure,
+    hemisphere,
     x0,
     x1,
     x1,
@@ -32,8 +33,8 @@ local_template <- function(
   dir.create(file.path(dir, "with-context", "filled"), recursive = TRUE)
   writeLines(
     c(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">',
-      '<g id="context"><path id="context_brain" data-structure="brain" d="M-400,-400 L400,-400 L400,400 L-400,400 Z"/></g>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" data-viewed-from="lateral">',
+      '<g id="context"><path id="context_brain" data-structure="brain" data-hemisphere="any" d="M-400,-400 L400,-400 L400,400 L-400,400 Z"/></g>',
       paths,
       "</svg>"
     ),
@@ -133,18 +134,10 @@ describe("check_schematic_templates()", {
   })
 
   it("reports a data-hemisphere that differs from regions.csv", {
-    with_hemisphere <- function(path, hemisphere) {
-      sub(
-        "data-structure=",
-        sprintf('data-hemisphere="%s" data-structure=', hemisphere),
-        path,
-        fixed = TRUE
-      )
-    }
     dir <- local_template(
       paths = c(
-        with_hemisphere(square_path("Alpha-front", "alpha", 0, 50), "left"),
-        with_hemisphere(square_path("Alpha-back", "alpha", 50, 100), "any"),
+        square_path("Alpha-front", "alpha", 0, 50, hemisphere = "left"),
+        square_path("Alpha-back", "alpha", 50, 100),
         square_path("Beta", "beta", 200, 300)
       )
     )
@@ -152,6 +145,28 @@ describe("check_schematic_templates()", {
     expect_identical(
       result$geometry$problem,
       "Alpha-front: data-hemisphere differs"
+    )
+  })
+
+  it("requires the side attributes a template carries", {
+    dir <- local_template(
+      paths = c(
+        sub(
+          ' data-hemisphere="any"',
+          "",
+          square_path("Alpha-front", "alpha", 0, 50)
+        ),
+        square_path("Alpha-back", "alpha", 50, 100),
+        square_path("Beta", "beta", 200, 300)
+      )
+    )
+    svg <- file.path(dir, "with-context", "filled", "box_lateral.svg")
+    writeLines(sub(' data-viewed-from="lateral"', "", readLines(svg)), svg)
+
+    expect_message(result <- check_schematic_templates(dir), "problem")
+    expect_setequal(
+      result$geometry$problem,
+      c("<svg> has no data-viewed-from", "Alpha-front: no data-hemisphere")
     )
   })
 

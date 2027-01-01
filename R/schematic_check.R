@@ -7,9 +7,10 @@
 #' its structure, hemisphere, role and the structures drawn in front of it).
 #'
 #' The geometry check needs nothing else. Every path must be listed in
-#' `regions.csv` and the other way round, a path's `data-structure` and, if
-#' it has one, `data-hemisphere` must match its listed structure and
-#' hemisphere, coloured parts must not overlap, and the
+#' `regions.csv` and the other way round, a path's `data-structure` and
+#' `data-hemisphere` must match its listed structure and hemisphere, the
+#' `<svg>` element's `data-viewed-from` must match the side listed in
+#' `slices.csv`, coloured parts must not overlap, and the
 #' parts of one structure must join without slivers between them.
 #'
 #' Given a `segmentation`, each drawn structure is also compared with the
@@ -55,7 +56,8 @@ check_schematic_templates <- function(
       check_drawing_geometry(
         drawings[[d]],
         regions[regions$drawing == d, ],
-        slices$svg_units_per_mm[slices$drawing == d]
+        slices$svg_units_per_mm[slices$drawing == d],
+        slices$viewed_from[slices$drawing == d]
       )
     })
   )
@@ -89,16 +91,27 @@ read_template_drawing <- function(drawing, dir) {
   svg <- file.path(dir, "with-context", "filled", paste0(drawing, ".svg"))
   doc <- xml2::xml_ns_strip(xml2::read_xml(svg))
   paths <- xml2::xml_find_all(doc, "//path")
-  data.frame(
+  drawing <- data.frame(
     id = xml2::xml_attr(paths, "id"),
     structure = xml2::xml_attr(paths, "data-structure"),
     hemisphere = xml2::xml_attr(paths, "data-hemisphere"),
     geometry = I(lapply(paths, svg_shape_geometry))
   )
+  attr(drawing, "viewed_from") <- xml2::xml_attr(
+    xml2::xml_root(doc),
+    "data-viewed-from"
+  )
+  drawing
 }
 
-check_drawing_geometry <- function(paths, listed, units_per_mm) {
+check_drawing_geometry <- function(paths, listed, units_per_mm, viewed_from) {
   problems <- character()
+  drawn_from <- attr(paths, "viewed_from")
+  if (is.null(drawn_from) || is.na(drawn_from)) {
+    problems <- "<svg> has no data-viewed-from"
+  } else if (!identical(drawn_from, viewed_from)) {
+    problems <- "<svg> data-viewed-from differs from slices.csv"
+  }
   unlisted <- setdiff(paths$id, listed$id)
   undrawn <- setdiff(listed$id, paths$id)
   if (length(unlisted) || length(undrawn)) {
@@ -114,11 +127,13 @@ check_drawing_geometry <- function(paths, listed, units_per_mm) {
   drawn <- paths[match(both, paths$id), ]
   expected <- listed[match(both, listed$id), ]
   structure_differs <- drawn$structure != expected$structure
-  hemisphere_differs <- !is.na(drawn$hemisphere) &
+  hemisphere_missing <- is.na(drawn$hemisphere)
+  hemisphere_differs <- !hemisphere_missing &
     drawn$hemisphere != expected$hemisphere
   problems <- c(
     problems,
     sprintf("%s: data-structure differs", both[structure_differs]),
+    sprintf("%s: no data-hemisphere", both[hemisphere_missing]),
     sprintf("%s: data-hemisphere differs", both[hemisphere_differs])
   )
 

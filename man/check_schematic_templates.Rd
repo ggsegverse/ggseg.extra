@@ -38,9 +38,10 @@ its structure, hemisphere, role and the structures drawn in front of it).
 }
 \details{
 The geometry check needs nothing else. Every path must be listed in
-\code{regions.csv} and the other way round, a path's \code{data-structure} and, if
-it has one, \code{data-hemisphere} must match its listed structure and
-hemisphere, coloured parts must not overlap, and the
+\code{regions.csv} and the other way round, a path's \code{data-structure} and
+\code{data-hemisphere} must match its listed structure and hemisphere, the
+\verb{<svg>} element's \code{data-viewed-from} must match the side listed in
+\code{slices.csv}, coloured parts must not overlap, and the
 parts of one structure must join without slivers between them.
 
 Given a \code{segmentation}, each drawn structure is also compared with the

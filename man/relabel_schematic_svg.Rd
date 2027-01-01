@@ -31,8 +31,11 @@ group named after the label.
 Shapes are found by their \code{data-structure} attribute and, when \code{labels}
 gives a hemisphere, their \code{data-hemisphere} attribute, as schematic
 templates carry them. Each keeps its shape and fill; its own \code{id} moves
-to \code{data-part}, so only the group names a region. Structures that
-\code{labels} does not mention, and the grey context, are left as they are.
+to \code{data-part}, so only the group names a region. Several rows may give
+the same label, to draw several structures as one region. Structures that
+\code{labels} does not mention, and the grey context, are left as they are;
+a message lists the coloured ones, since they name no region and
+\code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}} leaves them out.
 }
 \examples{
 \dontshow{if (rlang::is_installed("xml2")) withAutoprint(\{ # examplesIf}

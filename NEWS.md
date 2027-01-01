@@ -8,12 +8,15 @@
   from templates, existing atlases and hand drawings.
 - New `write_schematic_svg()` writes an atlas view as an editable SVG.
 - New `relabel_schematic_svg()` renames a template drawing's structures with
-  an atlas's labels, joining a structure drawn in parts into one region.
+  an atlas's labels, joining a structure drawn in parts into one region,
+  and names the coloured structures it left unlabelled.
 - New `mirror_schematic_svg()` flips a drawing to the other hemisphere.
 - New `combine_schematic_svg()` stacks drawings of one view into a single
-  drawing, keeping one drawing's grey context.
+  drawing, keeping one drawing's grey context minus the structures another
+  drawing colours in.
 - New `check_schematic_templates()` checks a set of schematic template
-  drawings: paths against their `regions.csv`, overlaps and slivers, and,
+  drawings: paths and their side attributes against `regions.csv` and
+  `slices.csv`, overlaps and slivers, and,
   given a segmentation, each drawn structure's size and position in mm.
 
 # ggseg.extra 1.9.9.9214

@@ -10,8 +10,11 @@
 #' Shapes are found by their `data-structure` attribute and, when `labels`
 #' gives a hemisphere, their `data-hemisphere` attribute, as schematic
 #' templates carry them. Each keeps its shape and fill; its own `id` moves
-#' to `data-part`, so only the group names a region. Structures that
-#' `labels` does not mention, and the grey context, are left as they are.
+#' to `data-part`, so only the group names a region. Several rows may give
+#' the same label, to draw several structures as one region. Structures that
+#' `labels` does not mention, and the grey context, are left as they are;
+#' a message lists the coloured ones, since they name no region and
+#' [create_schematic_from_svg()] leaves them out.
 #'
 #' @param svg Path to an SVG drawing.
 #' @param path Where to write the relabelled SVG.
@@ -88,13 +91,35 @@ relabel_schematic_svg <- function(svg, path, labels) {
     ))
   }
 
-  for (i in which(lengths(matched) > 0L)) {
-    members <- parts[matched[[i]]]
+  unclaimed <- setdiff(seq_along(parts), claimed)
+  if (length(unclaimed)) {
+    sides <- part_hemisphere[unclaimed]
+    # nolint start: object_usage_linter. Used in the cli message below.
+    shapes <- unique(ifelse(
+      is.na(sides),
+      part_structure[unclaimed],
+      paste0(part_structure[unclaimed], " (", sides, ")")
+    ))
+    # nolint end
+    cli::cli_inform(c(
+      "i" = "{length(shapes)} structure{?s} in {.path {basename(svg)}}
+        {?has/have} no label and will not be {?a region/regions}:
+        {.val {shapes}}."
+    ))
+  }
+
+  drawn_labels <- unique(labels$label[lengths(matched) > 0L])
+  for (label in drawn_labels) {
+    rows <- which(labels$label == label)
+    members <- parts[unlist(matched[rows])]
     group <- xml2::xml_add_sibling(
       members[[1]],
       "g",
-      id = labels$label[i],
-      `data-structure` = labels$structure[i],
+      id = label,
+      `data-structure` = paste(
+        unique(labels$structure[rows][lengths(matched[rows]) > 0L]),
+        collapse = ";"
+      ),
       .where = "before"
     )
     for (member in members) {

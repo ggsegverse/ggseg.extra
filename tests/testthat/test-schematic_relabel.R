@@ -75,7 +75,10 @@ describe("relabel_schematic_svg()", {
       shape("claustrum_right", "claustrum", "right", 20)
     )
     path <- withr::local_tempfile(fileext = ".svg")
-    relabel_schematic_svg(svg, path, aseg_like)
+    expect_message(
+      relabel_schematic_svg(svg, path, aseg_like),
+      "claustrum \\(right\\)"
+    )
 
     ids <- xml2::xml_attr(
       xml2::xml_find_all(xml2::read_xml(path), "//*[@id]"),
@@ -85,6 +88,28 @@ describe("relabel_schematic_svg()", {
       ids,
       c("context", "context_brain", "Right-Putamen", "claustrum_right")
     )
+  })
+
+  it("makes one region of several structures given one label", {
+    svg <- local_structures(
+      shape("hypothalamus_right", "hypothalamus", "right", 0),
+      shape("substantia-nigra_right", "substantia-nigra", "right", 20)
+    )
+    path <- withr::local_tempfile(fileext = ".svg")
+    relabel_schematic_svg(
+      svg,
+      path,
+      data.frame(
+        structure = c("hypothalamus", "substantia-nigra"),
+        label = "Right-VentralDC"
+      )
+    )
+    group <- xml2::xml_find_all(
+      xml2::read_xml(path),
+      "//*[@id = 'Right-VentralDC']"
+    )
+    expect_length(group, 1L)
+    expect_length(xml2::xml_children(group[[1]]), 2L)
   })
 
   it("matches any side when no hemisphere is given", {
