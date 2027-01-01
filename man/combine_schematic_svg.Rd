@@ -35,12 +35,13 @@ the others' context is dropped, since each outline is drawn for its own
 drawing and they rarely match.
 
 The drawings must share a frame: the same plane, the same side viewed
-from and the same scale. They are read from the \code{data-plane},
-\code{data-viewed-from} and \code{data-units-per-mm} attributes of each drawing's
-\verb{<svg>} element, as schematic templates carry them; a drawing without
-them is trusted. Stacking a slice onto a projection is allowed: a
-midline slice of the corpus callosum over a projection of the brainstem
-is still one view from the side.
+from and the same scale, and either all or none mirrored by
+\code{\link[=mirror_schematic_svg]{mirror_schematic_svg()}}. They are read from the \code{data-plane},
+\code{data-viewed-from}, \code{data-units-per-mm} and \code{data-mirrored} attributes of
+each drawing's \verb{<svg>} element, as schematic templates carry them; a
+drawing without the first three is trusted. Stacking a slice onto a
+projection is allowed: a midline slice of the corpus callosum over a
+projection of the brainstem is still one view from the side.
 }
 \examples{
 \dontshow{if (rlang::is_installed("xml2")) withAutoprint(\{ # examplesIf}
@@ -69,6 +70,8 @@ create_schematic_from_svg(combined)
 Other schematic atlases:
 \code{\link[=check_schematic_templates]{check_schematic_templates()}},
 \code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}},
+\code{\link[=mirror_schematic_svg]{mirror_schematic_svg()}},
+\code{\link[=relabel_schematic_svg]{relabel_schematic_svg()}},
 \code{\link[=write_schematic_svg]{write_schematic_svg()}}
 }
 \concept{schematic atlases}

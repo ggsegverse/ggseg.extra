@@ -14,12 +14,13 @@
 #' drawing and they rarely match.
 #'
 #' The drawings must share a frame: the same plane, the same side viewed
-#' from and the same scale. They are read from the `data-plane`,
-#' `data-viewed-from` and `data-units-per-mm` attributes of each drawing's
-#' `<svg>` element, as schematic templates carry them; a drawing without
-#' them is trusted. Stacking a slice onto a projection is allowed: a
-#' midline slice of the corpus callosum over a projection of the brainstem
-#' is still one view from the side.
+#' from and the same scale, and either all or none mirrored by
+#' [mirror_schematic_svg()]. They are read from the `data-plane`,
+#' `data-viewed-from`, `data-units-per-mm` and `data-mirrored` attributes of
+#' each drawing's `<svg>` element, as schematic templates carry them; a
+#' drawing without the first three is trusted. Stacking a slice onto a
+#' projection is allowed: a midline slice of the corpus callosum over a
+#' projection of the brainstem is still one view from the side.
 #'
 #' @param svg Paths to two or more SVG drawings, back to front. Names, if
 #'   given, identify the drawings in `context` and in messages; otherwise
@@ -128,7 +129,12 @@ combine_context_index <- function(context, drawings) {
 #' The shared frame of the drawings, as root attributes for the result
 #' @noRd
 combine_check_frame <- function(docs, drawings) {
-  frame_attrs <- c("data-plane", "data-viewed-from", "data-units-per-mm")
+  frame_attrs <- c(
+    "data-plane",
+    "data-viewed-from",
+    "data-units-per-mm",
+    "data-mirrored"
+  )
   roots <- lapply(docs, xml2::xml_root)
   values <- vapply(
     frame_attrs,
@@ -136,6 +142,8 @@ combine_check_frame <- function(docs, drawings) {
     character(length(roots))
   )
   values <- t(matrix(values, nrow = length(roots)))
+  unmirrored <- is.na(values[4L, ])
+  values[4L, unmirrored] <- "false"
   shared <- apply(
     values,
     1L,
@@ -162,7 +170,8 @@ combine_check_frame <- function(docs, drawings) {
         can be stacked."
     ))
   }
-  known <- lengths(shared) == 1L
+  known <- lengths(shared) == 1L &
+    !vapply(shared, identical, logical(1), "false")
   stats::setNames(unlist(shared[known]), frame_attrs[known])
 }
 
@@ -216,4 +225,82 @@ combine_outside_context <- function(layer) {
 #' @noRd
 combine_context_groups <- function(layer) {
   xml2::xml_find_all(layer, paste0(".//", context_group_xpath))
+}
+
+#' Mirror a schematic drawing to the other hemisphere
+#'
+#' Flips a drawing left to right and swaps every shape's hemisphere, so a
+#' drawing of one hemisphere shows the other. Template drawings that show
+#' one side show the right hemisphere; mirroring one gives the left, as
+#' left and right are drawn as mirror images.
+#'
+#' Each shape's `data-hemisphere` swaps `left` and `right`, as does an id
+#' ending in `_left` or `_right`, so the mirrored drawing can be relabelled
+#' with [relabel_schematic_svg()] and used alongside the original. The
+#' drawing is marked as mirrored, and [combine_schematic_svg()] will not
+#' stack it with drawings that are not.
+#'
+#' @param svg Path to an SVG drawing with a `viewBox`.
+#' @param path Where to write the mirrored SVG.
+#'
+#' @return `path`, invisibly.
+#' @export
+#' @family schematic atlases
+#' @examplesIf rlang::is_installed("xml2")
+#' svg <- tempfile(fileext = ".svg")
+#' writeLines(c(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">',
+#'   '  <path id="putamen_right" data-structure="putamen"',
+#'   '    data-hemisphere="right" d="M10,10 h30 v40 h-30 z"/>',
+#'   "</svg>"
+#' ), svg)
+#'
+#' left <- mirror_schematic_svg(svg, tempfile(fileext = ".svg"))
+#' create_schematic_from_svg(left)
+mirror_schematic_svg <- function(svg, path) {
+  rlang::check_installed("xml2", reason = "to mirror SVG drawings")
+  if (!file.exists(svg)) {
+    cli::cli_abort("Cannot find {.path {svg}}.")
+  }
+  doc <- xml2::read_xml(svg)
+  root <- xml2::xml_root(doc)
+  box <- xml2::xml_attr(root, "viewBox")
+  if (is.na(box)) {
+    cli::cli_abort("{.path {svg}} needs a {.field viewBox} to be mirrored.")
+  }
+  box <- as.numeric(strsplit(trimws(box), "[[:space:],]+")[[1]])
+  box[1] <- -(box[1] + box[3])
+
+  flipped <- xml2::xml_add_child(root, "g", transform = "scale(-1,1)")
+  for (child in xml2::xml_children(root)[-length(xml2::xml_children(root))]) {
+    xml2::xml_add_child(flipped, child)
+    xml2::xml_remove(child)
+  }
+
+  sided <- xml2::xml_find_all(flipped, ".//*[@data-hemisphere]")
+  xml2::xml_set_attr(
+    sided,
+    "data-hemisphere",
+    swap_sides(xml2::xml_attr(sided, "data-hemisphere"))
+  )
+  named <- xml2::xml_find_all(flipped, ".//*[@id]")
+  ids <- xml2::xml_attr(named, "id")
+  sided_id <- grepl("_(left|right)$", ids)
+  ids[sided_id] <- paste0(
+    sub("(left|right)$", "", ids[sided_id]),
+    swap_sides(sub(".*_", "", ids[sided_id]))
+  )
+  xml2::xml_set_attr(named, "id", ids)
+
+  xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
+  mirrored <- identical(xml2::xml_attr(root, "data-mirrored"), "true")
+  xml2::xml_set_attr(root, "data-mirrored", if (!mirrored) "true")
+  xml2::write_xml(doc, path)
+  invisible(path)
+}
+
+#' @noRd
+swap_sides <- function(side) {
+  swapped <- unname(c(left = "right", right = "left")[side])
+  ifelse(is.na(swapped), side, swapped)
 }

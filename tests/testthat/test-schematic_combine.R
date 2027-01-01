@@ -177,3 +177,61 @@ describe("combine_schematic_svg()", {
     )
   })
 })
+
+describe("mirror_schematic_svg()", {
+  it("flips the drawing and swaps its sides", {
+    svg <- local_drawing(
+      '<path id="putamen_right" data-structure="putamen" data-hemisphere="right" d="M10,10 h30 v40 h-30 z"/>',
+      '<path id="brainstem_midline" data-structure="brainstem" data-hemisphere="midline" d="M60,10 h10 v10 h-10 z"/>'
+    )
+    path <- withr::local_tempfile(fileext = ".svg")
+    expect_identical(mirror_schematic_svg(svg, path), path)
+
+    root <- xml2::xml_root(xml2::read_xml(path))
+    expect_identical(xml2::xml_attr(root, "viewBox"), "-100 0 100 100")
+    expect_identical(xml2::xml_attr(root, "data-mirrored"), "true")
+    expect_setequal(shape_ids(path), c("putamen_left", "brainstem_midline"))
+
+    atlas <- create_schematic_from_svg(path)
+    geom <- ggseg.formats::atlas_sf(atlas)
+    putamen <- sf::st_bbox(geom[geom$label == "putamen_left", ])
+    expect_equal(unname(putamen[c("xmin", "xmax")]), c(-40, -10))
+    expect_identical(
+      ggseg.formats::atlas_core(atlas)$hemi[
+        ggseg.formats::atlas_core(atlas)$label == "putamen_left"
+      ],
+      "left"
+    )
+  })
+
+  it("restores the original when mirrored twice", {
+    svg <- local_drawing(
+      '<path id="putamen_right" data-structure="putamen" data-hemisphere="right" d="M10,10 h30 v40 h-30 z"/>'
+    )
+    once <- mirror_schematic_svg(svg, withr::local_tempfile(fileext = ".svg"))
+    twice <- mirror_schematic_svg(once, withr::local_tempfile(fileext = ".svg"))
+    root <- xml2::xml_root(xml2::read_xml(twice))
+    expect_true(is.na(xml2::xml_attr(root, "data-mirrored")))
+    expect_identical(xml2::xml_attr(root, "viewBox"), "0 0 100 100")
+    expect_identical(shape_ids(twice), "putamen_right")
+  })
+
+  it("is not stacked with drawings that are not mirrored", {
+    svg <- local_drawing()
+    mirrored <- mirror_schematic_svg(
+      svg,
+      withr::local_tempfile(fileext = ".svg")
+    )
+    expect_error(
+      combine_schematic_svg(c(svg, mirrored), tempfile()),
+      "data-mirrored"
+    )
+  })
+
+  it("needs a drawing with a viewBox", {
+    expect_error(mirror_schematic_svg(tempfile(), tempfile()), "Cannot find")
+    boxless <- withr::local_tempfile(fileext = ".svg")
+    writeLines('<svg xmlns="http://www.w3.org/2000/svg"></svg>', boxless)
+    expect_error(mirror_schematic_svg(boxless, tempfile()), "viewBox")
+  })
+})

@@ -7,8 +7,9 @@
 #' its structure, hemisphere, role and the structures drawn in front of it).
 #'
 #' The geometry check needs nothing else. Every path must be listed in
-#' `regions.csv` and the other way round, a path's `data-structure` must
-#' match its listed structure, coloured parts must not overlap, and the
+#' `regions.csv` and the other way round, a path's `data-structure` and, if
+#' it has one, `data-hemisphere` must match its listed structure and
+#' hemisphere, coloured parts must not overlap, and the
 #' parts of one structure must join without slivers between them.
 #'
 #' Given a `segmentation`, each drawn structure is also compared with the
@@ -91,6 +92,7 @@ read_template_drawing <- function(drawing, dir) {
   data.frame(
     id = xml2::xml_attr(paths, "id"),
     structure = xml2::xml_attr(paths, "data-structure"),
+    hemisphere = xml2::xml_attr(paths, "data-hemisphere"),
     geometry = I(lapply(paths, svg_shape_geometry))
   )
 }
@@ -109,13 +111,15 @@ check_drawing_geometry <- function(paths, listed, units_per_mm) {
     )
   }
   both <- intersect(paths$id, listed$id)
-  mismatched <- both[
-    paths$structure[match(both, paths$id)] !=
-      listed$structure[match(both, listed$id)]
-  ]
+  drawn <- paths[match(both, paths$id), ]
+  expected <- listed[match(both, listed$id), ]
+  structure_differs <- drawn$structure != expected$structure
+  hemisphere_differs <- !is.na(drawn$hemisphere) &
+    drawn$hemisphere != expected$hemisphere
   problems <- c(
     problems,
-    sprintf("%s: data-structure differs", mismatched)
+    sprintf("%s: data-structure differs", both[structure_differs]),
+    sprintf("%s: data-hemisphere differs", both[hemisphere_differs])
   )
 
   parts <- paths[!grepl("^context_", paths$id), ]

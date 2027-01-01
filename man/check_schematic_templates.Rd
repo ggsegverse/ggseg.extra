@@ -38,8 +38,9 @@ its structure, hemisphere, role and the structures drawn in front of it).
 }
 \details{
 The geometry check needs nothing else. Every path must be listed in
-\code{regions.csv} and the other way round, a path's \code{data-structure} must
-match its listed structure, coloured parts must not overlap, and the
+\code{regions.csv} and the other way round, a path's \code{data-structure} and, if
+it has one, \code{data-hemisphere} must match its listed structure and
+hemisphere, coloured parts must not overlap, and the
 parts of one structure must join without slivers between them.
 
 Given a \code{segmentation}, each drawn structure is also compared with the
@@ -52,6 +53,8 @@ images, so the right hemisphere is compared.
 Other schematic atlases:
 \code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
 \code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}},
+\code{\link[=mirror_schematic_svg]{mirror_schematic_svg()}},
+\code{\link[=relabel_schematic_svg]{relabel_schematic_svg()}},
 \code{\link[=write_schematic_svg]{write_schematic_svg()}}
 }
 \concept{schematic atlases}

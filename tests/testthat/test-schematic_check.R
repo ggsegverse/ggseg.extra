@@ -132,6 +132,29 @@ describe("check_schematic_templates()", {
     )
   })
 
+  it("reports a data-hemisphere that differs from regions.csv", {
+    with_hemisphere <- function(path, hemisphere) {
+      sub(
+        "data-structure=",
+        sprintf('data-hemisphere="%s" data-structure=', hemisphere),
+        path,
+        fixed = TRUE
+      )
+    }
+    dir <- local_template(
+      paths = c(
+        with_hemisphere(square_path("Alpha-front", "alpha", 0, 50), "left"),
+        with_hemisphere(square_path("Alpha-back", "alpha", 50, 100), "any"),
+        square_path("Beta", "beta", 200, 300)
+      )
+    )
+    expect_message(result <- check_schematic_templates(dir), "problem")
+    expect_identical(
+      result$geometry$problem,
+      "Alpha-front: data-hemisphere differs"
+    )
+  })
+
   it("reports slivers inside a structure", {
     dir <- local_template(
       paths = c(

@@ -37,6 +37,8 @@ write_schematic_svg(atlas, svg, view = ggseg.formats::atlas_views(atlas)[1])
 Other schematic atlases:
 \code{\link[=check_schematic_templates]{check_schematic_templates()}},
 \code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
-\code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}}
+\code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}},
+\code{\link[=mirror_schematic_svg]{mirror_schematic_svg()}},
+\code{\link[=relabel_schematic_svg]{relabel_schematic_svg()}}
 }
 \concept{schematic atlases}

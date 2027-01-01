@@ -51,11 +51,12 @@ or draw your own.
 
 Drawing anatomy well is hard,
 and drawing it consistently across a dozen views is harder.
-The ggsegSchematics package ships a set of template drawings of the classical views:
+The ggseg.schematics package ships a set of template drawings of the classical views:
 the basal ganglia from the lateral and medial sides,
 the thalamus and hippocampus from above,
 coronal slices through the amygdala, accumbens and hippocampus,
 the corpus callosum at the midline,
+white matter lobes in axial, coronal and sagittal slices,
 and more.
 
 Every template is drawn to the same rules,
@@ -70,7 +71,7 @@ which is what makes them worth starting from:
   `slices.csv` gives each drawing's plane, the side it is viewed from, and where the slice or projection is.
   `regions.csv` gives each shape's structure, hemisphere, and whether it is a region or grey context.
 - **They are clean.**
-  The parts of one structure share exact borders,
+  Each structure is one outline per side,
   regions never overlap,
   and the drawings carry no text,
   so each shape becomes one region without any editing.
@@ -81,7 +82,7 @@ and `schematic_template()` gives the path to one:
 ```{r}
 #| label: template-list
 #| eval: false
-library(ggsegSchematics)
+library(ggseg.schematics)
 head(schematic_drawings()[, c("drawing", "plane", "viewed_from")], 4)
 #>                 drawing    plane viewed_from
 #> 1 basal-ganglia_lateral sagittal     lateral
@@ -90,20 +91,52 @@ head(schematic_drawings()[, c("drawing", "plane", "viewed_from")], 4)
 #> 4      amygdala_coronal  coronal   posterior
 ```
 
+### Naming the structures
+
+Each template shape is a whole structure,
+named after the structure and its side:
+`putamen_right`, `thalamus_left`, `brainstem_midline`.
+To plot an atlas's data on a template,
+the shapes need the atlas's labels instead.
+`relabel_schematic_svg()` renames them from a table of structure, hemisphere and label:
+
+```{r}
+#| label: template-relabel
+#| eval: false
+labels <- data.frame(
+  structure = c("putamen", "putamen", "brainstem"),
+  hemisphere = c("left", "right", "midline"),
+  label = c("Left-Putamen", "Right-Putamen", "Brain-Stem")
+)
+relabel_schematic_svg(
+  schematic_template("basal-ganglia_medial"),
+  "basal-ganglia.svg",
+  labels
+)
+```
+
+That is enough for an atlas of whole structures,
+like the FreeSurfer aseg.
+An atlas that divides structures into subregions,
+like the thalamic nuclei,
+needs them fitted into the outlines instead,
+which is not yet part of this package.
+
 ### Checking a template set
 
 If you edit a template, or draw a new one in the same format,
 `check_schematic_templates()` checks the whole set against its two tables:
 every shape listed and every listed shape drawn,
 no overlapping parts,
-and no slivers left between the parts of one structure.
+no shape claiming the wrong structure or side,
+and no slivers between the parts of a structure drawn in several.
 
 ```{r}
 #| label: template-check
 #| eval: false
-templates <- system.file("templates", package = "ggsegSchematics")
+templates <- system.file("templates", package = "ggseg.schematics")
 check_schematic_templates(templates)
-#> ✔ Geometry: 19 of 19 drawings OK, 0 problems.
+#> ✔ Geometry: 26 of 26 drawings OK, 0 problems.
 ```
 
 Give it a segmentation and a table mapping its labels to the template structures,

@@ -122,6 +122,7 @@ furrr
 GDAL
 ggplot
 ggseg
+ggseg.schematics
 ggsegExtra
 ggsegHammersmith
 ggsegHO
@@ -131,7 +132,6 @@ ggsegMars
 ggsegMiccai
 ggsegMiccai's
 ggsegpy
-ggsegSchematics
 ggsegShen
 ggsegverse
 ggsegverse's
@@ -289,6 +289,7 @@ recognised
 recognises
 reflows
 reindexing
+relabelled
 renderers
 repositions
 reticulate
