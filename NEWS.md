@@ -4,6 +4,8 @@
   atlas, read in R with no extra software. Shapes in a `<g id="context">`
   group become grey context; `inkscape = TRUE` converts text and clones
   first. Several drawings make one atlas with a view per drawing.
+- New vignette `vignette("schematic-atlases")` on building schematic atlases
+  from templates, existing atlases and hand drawings.
 - New `write_schematic_svg()` writes an atlas view as an editable SVG.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths against their `regions.csv`, overlaps and slivers, and,
