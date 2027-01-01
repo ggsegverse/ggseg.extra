@@ -162,6 +162,66 @@ describe("create_schematic_from_svg()", {
     )
   })
 
+  it("makes each drawing a view, in the order given", {
+    lateral <- local_svg(
+      '<path id="Caudate" d="M0,0 h10 v10 h-10 z" fill="#7ABDE6"/>',
+      '<path id="Putamen" d="M20,0 h10 v10 h-10 z" fill="#EC0DB0"/>'
+    )
+    medial <- local_svg(
+      '<path id="Caudate" d="M0,0 h10 v20 h-10 z" fill="#7ABDE6"/>',
+      '<path id="Pallidum" d="M20,0 h10 v10 h-10 z" fill="#0CB030"/>'
+    )
+    atlas <- create_schematic_from_svg(
+      c(medial = medial, lateral = lateral),
+      atlas_name = "basal_ganglia"
+    )
+    expect_identical(ggseg.formats::atlas_views(atlas), c("medial", "lateral"))
+    expect_identical(
+      ggseg.formats::atlas_labels(atlas),
+      c("Caudate", "Pallidum", "Putamen")
+    )
+    geom <- ggseg.formats::atlas_sf(atlas)
+    expect_identical(
+      sort(geom$view[geom$label == "Caudate"]),
+      c("lateral", "medial")
+    )
+    medial_box <- sf::st_bbox(geom[geom$view == "medial", ])
+    lateral_box <- sf::st_bbox(geom[geom$view == "lateral", ])
+    expect_lt(medial_box[["xmax"]], lateral_box[["xmin"]])
+  })
+
+  it("names unnamed views after their files", {
+    first <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    second <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    atlas <- create_schematic_from_svg(c(first, second), atlas_name = "two")
+    expect_identical(
+      ggseg.formats::atlas_views(atlas),
+      tools::file_path_sans_ext(basename(c(first, second)))
+    )
+  })
+
+  it("needs a name for an atlas of several drawings", {
+    first <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    second <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    expect_error(create_schematic_from_svg(c(first, second)), "atlas_name")
+  })
+
+  it("rejects view names with spaces", {
+    first <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    expect_error(
+      create_schematic_from_svg(c("basal ganglia" = first), atlas_name = "x"),
+      "cannot contain spaces"
+    )
+  })
+
+  it("rejects repeated view names", {
+    first <- local_svg('<path id="a" d="M0,0 h10 v10 h-10 z"/>')
+    expect_error(
+      create_schematic_from_svg(c(a = first, a = first), atlas_name = "x"),
+      "own view name"
+    )
+  })
+
   it("aborts when no shape names a region", {
     svg <- local_svg('<path d="M0,0 h10 v10 h-10 z"/>')
     expect_error(create_schematic_from_svg(svg), "No shape")

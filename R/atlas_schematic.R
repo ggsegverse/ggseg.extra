@@ -20,7 +20,13 @@
 #' with *Path > Object to Path*, or pass `inkscape = TRUE` to have Inkscape
 #' do it for you.
 #'
-#' @param svg Path to an SVG file.
+#' @param svg Path to an SVG file, or several: each drawing becomes one view
+#'   of the atlas, in the order given. Name them to name the views
+#'   (`c(lateral = "lateral.svg", medial = "medial.svg")`), without spaces,
+#'   as ggseg layouts read a space as a separator; unnamed, several
+#'   drawings take their file names and a single one is called
+#'   `"schematic"`. A region drawn in more than one view has one row in the
+#'   atlas and a shape in each view.
 #' @param template An optional `ggseg_atlas` whose regions the drawing
 #'   shows. Its labels are the names looked for, and the new atlas copies its
 #'   hemispheres, region and display names and colours, so data for the
@@ -31,15 +37,15 @@
 #'   from the drawing's fills, and hemispheres, regions and display names
 #'   are derived from the labels.
 #' @param atlas_name Name of the new atlas. Defaults to the template's name
-#'   with `_schematic` appended, or the file name.
+#'   with `_schematic` appended, or the file name of a single drawing.
 #' @param inkscape If `TRUE`, Inkscape first converts every object to a
 #'   path. Needed only for text and clones; requires Inkscape on the
 #'   system.
 #' @param segments Points each curve segment is drawn with.
 #' @template min_coverage
 #'
-#' @return A subcortical `ggseg_atlas` with 2D geometry only, in a single
-#'   view called `"schematic"`.
+#' @return A subcortical `ggseg_atlas` with 2D geometry only, one view per
+#'   drawing.
 #' @export
 #' @family schematic atlases
 #' @examplesIf rlang::is_installed("xml2")
@@ -63,25 +69,35 @@ create_schematic_from_svg <- function(
 ) {
   min_coverage <- get_min_coverage(min_coverage)
   rlang::check_installed("xml2", reason = "to read SVG drawings")
-  if (!file.exists(svg)) {
-    cli::cli_abort("Cannot find {.path {svg}}.")
+  missing_files <- svg[!file.exists(svg)]
+  if (length(missing_files)) {
+    cli::cli_abort("Cannot find {.path {missing_files}}.")
   }
+  views <- schematic_view_names(svg)
   if (!is.null(template)) {
     ggseg.formats::assert_ggseg_atlas(template)
     labels <- ggseg.formats::atlas_labels(template)
   }
-  if (isTRUE(inkscape)) {
-    svg <- inkscape_objects_to_paths(svg)
+  if (is.null(atlas_name) && is.null(template) && length(svg) > 1L) {
+    cli::cli_abort(
+      "{.arg atlas_name} is needed to name an atlas of several drawings."
+    )
   }
 
-  regions <- read_svg_regions(svg, labels, segments)
-  if (!nrow(regions)) {
-    cli::cli_abort(c(
-      "No shape in {.path {svg}} names a region.",
-      "i" = "Give each region's shape an {.field id} or Inkscape label
-        matching its atlas label."
-    ))
-  }
+  regions <- lapply(seq_along(svg), function(i) {
+    file <- if (isTRUE(inkscape)) inkscape_objects_to_paths(svg[i]) else svg[i]
+    drawn <- read_svg_regions(file, labels, segments)
+    if (!nrow(drawn)) {
+      cli::cli_abort(c(
+        "No shape in {.path {svg[i]}} names a region.",
+        "i" = "Give each region's shape an {.field id} or Inkscape label
+          matching its atlas label."
+      ))
+    }
+    drawn$view <- views[i]
+    drawn
+  })
+  regions <- do.call(rbind, regions)
   if (!is.null(labels)) {
     undrawn <- setdiff(labels, regions$label)
     coverage <- 1 - length(undrawn) / length(labels)
@@ -101,7 +117,36 @@ create_schematic_from_svg <- function(
       tools::file_path_sans_ext(basename(svg))
     }
 
-  schematic_atlas(regions, template, atlas_name)
+  schematic_atlas(regions, template, atlas_name, views)
+}
+
+#' View names for the drawings: their names, else file names, else
+#' "schematic" for a single unnamed drawing
+#' @noRd
+schematic_view_names <- function(svg) {
+  views <- names(svg)
+  if (is.null(views) || !all(nzchar(views))) {
+    views <- if (length(svg) == 1L) {
+      "schematic"
+    } else {
+      tools::file_path_sans_ext(basename(svg))
+    }
+  }
+  spaced <- views[grepl("[[:space:]]", views)]
+  if (length(spaced)) {
+    cli::cli_abort(c(
+      "View names cannot contain spaces: {.val {spaced}}.",
+      "i" = "{.fn ggseg::position_brain} reads a space as a separator; use
+        underscores, as in {.val basal-ganglia_lateral}."
+    ))
+  }
+  if (anyDuplicated(views)) {
+    cli::cli_abort(c(
+      "Each drawing needs its own view name.",
+      "i" = "Repeated: {.val {unique(views[duplicated(views)])}}."
+    ))
+  }
+  views
 }
 
 
@@ -836,13 +881,13 @@ paint_in_order <- function(geometries) {
 
 # Building ---------------------------------------------------------------------
 
-schematic_atlas <- function(regions, template, atlas_name) {
+schematic_atlas <- function(regions, template, atlas_name, views) {
   geom <- sf::st_sf(
     label = regions$label,
-    view = "schematic",
+    view = regions$view,
     geometry = sf::st_geometry(regions)
   )
-  regions <- regions[!regions$context, ]
+  regions <- regions[!regions$context & !duplicated(regions$label), ]
   if (!is.null(template)) {
     template_core <- ggseg.formats::atlas_core(template)
     core <- template_core[match(regions$label, template_core$label), ]
@@ -872,6 +917,9 @@ schematic_atlas <- function(regions, template, atlas_name) {
     data = ggseg.formats::ggseg_data_subcortical(geom = geom),
     palette = if (length(palette)) palette
   )
+  if (length(views) > 1L) {
+    atlas <- ggseg.formats::atlas_view_reorder(atlas, views)
+  }
   ggseg.formats::as_polygon_atlas(atlas)
 }
 

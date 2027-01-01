@@ -15,7 +15,13 @@ create_schematic_from_svg(
 )
 }
 \arguments{
-\item{svg}{Path to an SVG file.}
+\item{svg}{Path to an SVG file, or several: each drawing becomes one view
+of the atlas, in the order given. Name them to name the views
+(\code{c(lateral = "lateral.svg", medial = "medial.svg")}), without spaces,
+as ggseg layouts read a space as a separator; unnamed, several
+drawings take their file names and a single one is called
+\code{"schematic"}. A region drawn in more than one view has one row in the
+atlas and a shape in each view.}
 
 \item{template}{An optional \code{ggseg_atlas} whose regions the drawing
 shows. Its labels are the names looked for, and the new atlas copies its
@@ -29,7 +35,7 @@ from the drawing's fills, and hemispheres, regions and display names
 are derived from the labels.}
 
 \item{atlas_name}{Name of the new atlas. Defaults to the template's name
-with \verb{_schematic} appended, or the file name.}
+with \verb{_schematic} appended, or the file name of a single drawing.}
 
 \item{inkscape}{If \code{TRUE}, Inkscape first converts every object to a
 path. Needed only for text and clones; requires Inkscape on the
@@ -47,8 +53,8 @@ Defaults to \code{0.8}, or to \code{options("ggseg.extra.min_coverage")}, then
 \code{GGSEG_EXTRA_MIN_COVERAGE}.}
 }
 \value{
-A subcortical \code{ggseg_atlas} with 2D geometry only, in a single
-view called \code{"schematic"}.
+A subcortical \code{ggseg_atlas} with 2D geometry only, one view per
+drawing.
 }
 \description{
 Turns a drawing into a 2D-only atlas: every shape whose \code{id} or Inkscape

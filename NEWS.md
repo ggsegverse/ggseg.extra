@@ -3,7 +3,7 @@
 - New `create_schematic_from_svg()` turns an SVG drawing into a 2D-only
   atlas, read in R with no extra software. Shapes in a `<g id="context">`
   group become grey context; `inkscape = TRUE` converts text and clones
-  first.
+  first. Several drawings make one atlas with a view per drawing.
 - New `write_schematic_svg()` writes an atlas view as an editable SVG.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths against their `regions.csv`, overlaps and slivers, and,
