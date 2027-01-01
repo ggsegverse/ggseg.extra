@@ -5,6 +5,9 @@
   group become grey context; `inkscape = TRUE` converts text and clones
   first.
 - New `write_schematic_svg()` writes an atlas view as an editable SVG.
+- New `check_schematic_templates()` checks a set of schematic template
+  drawings: paths against their `regions.csv`, overlaps and slivers, and,
+  given a segmentation, each drawn structure's size and position in mm.
 
 # ggseg.extra 1.9.9.9214
 

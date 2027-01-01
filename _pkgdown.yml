@@ -106,6 +106,7 @@ reference:
     contents:
       - starts_with("create_")
       - write_schematic_svg
+      - check_schematic_templates
 
   - title: Read Surface Meshes
     desc: >
