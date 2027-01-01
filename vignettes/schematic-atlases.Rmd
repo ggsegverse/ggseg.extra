@@ -178,6 +178,50 @@ The drawings share the MNI origin,
 so their views are laid side by side,
 at the same millimetre scale.
 
+### Several drawings in one view
+
+Each template draws one group of structures,
+so that it can be zoomed in on alone.
+An atlas of whole structures,
+like the FreeSurfer aseg,
+is better shown with many structures in each view.
+`combine_schematic_svg()` stacks drawings of the same view into one drawing:
+
+```{r}
+#| label: template-combine
+#| eval: false
+midline <- combine_schematic_svg(
+  c(
+    callosum = schematic_template("callosum_sagittal"),
+    brainstem = schematic_template("brainstem_sagittal")
+  ),
+  "midline.svg"
+)
+```
+
+The drawings are stacked back to front,
+in the order given,
+so the structure nearest the viewer goes last.
+Nearest last is not always clearest, though:
+a structure that covers most of another can hide it entirely,
+and it may be better stacked behind,
+or left out.
+Only one drawing's grey backdrop is kept,
+the first one's unless `context` names another,
+because each backdrop is drawn for its own drawing and they rarely line up.
+The result is an ordinary drawing:
+open it in Inkscape to tidy up,
+or pass it straight to `create_schematic_from_svg()`.
+
+Only drawings of the same view can be stacked.
+`combine_schematic_svg()` reads the plane, viewing side and scale from each template and stops if they differ.
+A lateral and a medial view of the same hemisphere are mirror images,
+with the front of the brain on opposite sides.
+A slice can go on a projection seen from the same side,
+like the corpus callosum at the midline over the brainstem,
+but coronal slices at different positions cannot be stacked,
+however alike they look.
+
 View names cannot contain spaces:
 `position_brain()` reads a space as the separator between views,
 so `create_schematic_from_svg()` stops if a name has one.

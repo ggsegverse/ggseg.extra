@@ -7,6 +7,8 @@
 - New vignette `vignette("schematic-atlases")` on building schematic atlases
   from templates, existing atlases and hand drawings.
 - New `write_schematic_svg()` writes an atlas view as an editable SVG.
+- New `combine_schematic_svg()` stacks drawings of one view into a single
+  drawing, keeping one drawing's grey context.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths against their `regions.csv`, overlaps and slivers, and,
   given a segmentation, each drawn structure's size and position in mm.

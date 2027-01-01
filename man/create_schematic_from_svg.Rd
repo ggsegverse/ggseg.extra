@@ -94,6 +94,7 @@ atlas
 \seealso{
 Other schematic atlases:
 \code{\link[=check_schematic_templates]{check_schematic_templates()}},
+\code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
 \code{\link[=write_schematic_svg]{write_schematic_svg()}}
 }
 \concept{schematic atlases}

@@ -50,6 +50,7 @@ images, so the right hemisphere is compared.
 }
 \seealso{
 Other schematic atlases:
+\code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
 \code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}},
 \code{\link[=write_schematic_svg]{write_schematic_svg()}}
 }
