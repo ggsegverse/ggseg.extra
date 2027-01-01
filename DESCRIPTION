@@ -1,6 +1,6 @@
 Package: ggseg.extra
 Title: Create Brain Atlases for the 'ggsegverse' Plotting Ecosystem
-Version: 1.9.9.9214
+Version: 1.9.9.9215
 Authors@R: c(
     person(
         given = "Athanasia Mo",
@@ -82,7 +82,8 @@ Suggests:
     systemfonts,
     terra,
     testthat (>= 3.0.0),
-    princurve
+    princurve,
+    xml2
 VignetteBuilder:
     knitr,
     rmarkdown

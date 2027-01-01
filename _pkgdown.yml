@@ -105,6 +105,7 @@ reference:
     desc: Turn a parcellation into a `ggseg_atlas` you can plot
     contents:
       - starts_with("create_")
+      - write_schematic_svg
 
   - title: Read Surface Meshes
     desc: >

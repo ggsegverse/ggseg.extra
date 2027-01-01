@@ -1,3 +1,11 @@
+# ggseg.extra 1.9.9.9215
+
+- New `create_schematic_from_svg()` turns an SVG drawing into a 2D-only
+  atlas, read in R with no extra software. Shapes in a `<g id="context">`
+  group become grey context; `inkscape = TRUE` converts text and clones
+  first.
+- New `write_schematic_svg()` writes an atlas view as an editable SVG.
+
 # ggseg.extra 1.9.9.9214
 
 - The test covering a curated `display` no longer pins ggseg.formats'

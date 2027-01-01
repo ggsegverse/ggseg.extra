@@ -27,6 +27,7 @@ export(create_cortical_from_labels)
 export(create_cortical_from_neuromaps)
 export(create_hippocampal_from_gifti)
 export(create_hippocampal_from_volume)
+export(create_schematic_from_svg)
 export(create_subcortical_from_volume)
 export(create_tract_from_tractography)
 export(create_tract_from_volume)
@@ -76,6 +77,7 @@ export(transform_mni_to_suit)
 export(upgrade_atlas_package)
 export(use_atlas_github_actions)
 export(write_lut)
+export(write_schematic_svg)
 importFrom(dplyr,
   arrange,
   as_tibble,
