@@ -81,6 +81,35 @@ describe("combine_schematic_svg()", {
     expect_false(any(grepl("^context", shape_ids(path))))
   })
 
+  it("drops grey shapes of structures another drawing colours in", {
+    callosum <- local_drawing(
+      paste0(
+        '<g id="context">',
+        '<path id="context_cortex" data-structure="cerebral-cortex"',
+        ' d="M0,0 h100 v100 h-100 z"/>',
+        '<path id="context_brainstem" data-structure="brainstem"',
+        ' d="M40,60 h20 v40 h-20 z"/>',
+        "</g>"
+      ),
+      paste0(
+        '<path id="Callosum" data-structure="corpus-callosum"',
+        ' d="M20,20 h60 v10 h-60 z"/>'
+      )
+    )
+    brainstem <- local_drawing(
+      outline("context_other"),
+      paste0(
+        '<path id="Brainstem" data-structure="brainstem"',
+        ' d="M42,62 h16 v36 h-16 z"/>'
+      )
+    )
+    path <- withr::local_tempfile(fileext = ".svg")
+    combine_schematic_svg(c(callosum = callosum, brainstem = brainstem), path)
+
+    expect_contains(shape_ids(path), c("context_cortex", "Brainstem"))
+    expect_false("context_brainstem" %in% shape_ids(path))
+  })
+
   it("rejects a context that names no drawing", {
     first <- local_drawing(outline("context_first"))
     second <- local_drawing(outline("context_second"))

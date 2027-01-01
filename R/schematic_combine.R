@@ -11,7 +11,9 @@
 #' the nearer structure is in a projection. Only one drawing's grey context
 #' (the shapes in its `context` group) is kept, behind everything else;
 #' the others' context is dropped, since each outline is drawn for its own
-#' drawing and they rarely match.
+#' drawing and they rarely match. A grey shape of a structure that another
+#' drawing colours in is dropped too, read from the shapes'
+#' `data-structure` attributes, so the structure is not drawn twice.
 #'
 #' The drawings must share a frame: the same plane, the same side viewed
 #' from and the same scale, and either all or none mirrored by
@@ -84,14 +86,22 @@ combine_schematic_svg <- function(svg, path, context = 1L) {
     backdrop <- xml2::xml_add_child(root, "g", `data-layer` = "context")
     combine_copy_children(docs[[keep_context]], backdrop)
     xml2::xml_remove(combine_outside_context(backdrop))
-    if (!length(xml2::xml_children(backdrop))) {
-      xml2::xml_remove(backdrop)
-    }
   }
   for (i in seq_along(docs)) {
     layer <- xml2::xml_add_child(root, "g", `data-layer` = drawings[i])
     combine_copy_children(docs[[i]], layer)
     xml2::xml_remove(combine_context_groups(layer))
+  }
+  if (!is.na(keep_context)) {
+    xml2::xml_remove(combine_coloured_in_context(root, backdrop))
+    if (
+      !length(xml2::xml_find_all(
+        backdrop,
+        ".//*[not(self::*[local-name() = 'g'])]"
+      ))
+    ) {
+      xml2::xml_remove(backdrop)
+    }
   }
 
   ids <- xml2::xml_attr(xml2::xml_find_all(root, ".//*[@id]"), "id")
@@ -220,6 +230,20 @@ combine_outside_context <- function(layer) {
       context_group_xpath
     )
   )
+}
+
+#' Backdrop shapes of structures that a stacked drawing colours in
+#' @noRd
+combine_coloured_in_context <- function(root, backdrop) {
+  coloured <- xml2::xml_attr(
+    xml2::xml_find_all(
+      root,
+      "./*[not(@data-layer = 'context')]//*[@data-structure]"
+    ),
+    "data-structure"
+  )
+  grey <- xml2::xml_find_all(backdrop, ".//*[@data-structure]")
+  grey[xml2::xml_attr(grey, "data-structure") %in% coloured]
 }
 
 #' @noRd

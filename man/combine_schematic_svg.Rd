@@ -32,7 +32,9 @@ structures overlap, the one later in \code{svg} is drawn over the other, as
 the nearer structure is in a projection. Only one drawing's grey context
 (the shapes in its \code{context} group) is kept, behind everything else;
 the others' context is dropped, since each outline is drawn for its own
-drawing and they rarely match.
+drawing and they rarely match. A grey shape of a structure that another
+drawing colours in is dropped too, read from the shapes'
+\code{data-structure} attributes, so the structure is not drawn twice.
 
 The drawings must share a frame: the same plane, the same side viewed
 from and the same scale, and either all or none mirrored by
