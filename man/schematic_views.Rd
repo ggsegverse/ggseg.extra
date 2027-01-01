@@ -39,6 +39,16 @@ putamen of every drawing that has one. A FreeSurfer colour table needs no
 each structure they draw, and labels are matched on that. Labels drawn in
 no view are left without 2D geometry.
 
+An atlas that subdivides a structure the templates draw whole, such as
+one with several thalamic nuclei all marked \code{schematic = "thalamus"}, is
+fitted into the drawn outline. The volume's voxels are projected (or
+sliced) as the template is drawn, each part of the outline goes to the
+nearest region, and the borders between regions are smoothed. This
+needs the volume's \code{anatomical_space}, to place it in the templates'
+MNI152 frame; without it such a structure is left unlabelled. A region
+that is hidden in every drawing, such as a nucleus beneath another in a
+view from above, is drawn in none.
+
 Templates of one hemisphere show the right; give a view
 \code{hemisphere = "left"} to draw it mirrored, as the left. Several drawings
 in one view are stacked back to front, keeping the first one's grey

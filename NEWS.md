@@ -20,6 +20,10 @@
   `schematic` column names the structure each label is drawn as; FreeSurfer
   colour tables match by label number without it.
   `views` also takes a list of tables, to mix projections and schematics.
+  An atlas that subdivides a template structure is fitted into its outline,
+  given the volume's `anatomical_space`.
+- SVG files written by `write_schematic_svg()` no longer pad every
+  coordinate with spaces.
 - LUT fields written by `write_lut()` may contain hyphens.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths and their side attributes against `regions.csv` and

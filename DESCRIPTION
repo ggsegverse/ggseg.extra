@@ -53,6 +53,7 @@ Imports:
     rlang,
     rmapshaper,
     sf,
+    splines,
     stats,
     tools,
     utils,

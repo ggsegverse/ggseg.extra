@@ -15,6 +15,16 @@
 #' each structure they draw, and labels are matched on that. Labels drawn in
 #' no view are left without 2D geometry.
 #'
+#' An atlas that subdivides a structure the templates draw whole, such as
+#' one with several thalamic nuclei all marked `schematic = "thalamus"`, is
+#' fitted into the drawn outline. The volume's voxels are projected (or
+#' sliced) as the template is drawn, each part of the outline goes to the
+#' nearest region, and the borders between regions are smoothed. This
+#' needs the volume's `anatomical_space`, to place it in the templates'
+#' MNI152 frame; without it such a structure is left unlabelled. A region
+#' that is hidden in every drawing, such as a nucleus beneath another in a
+#' view from above, is drawn in none.
+#'
 #' Templates of one hemisphere show the right; give a view
 #' `hemisphere = "left"` to draw it mirrored, as the left. Several drawings
 #' in one view are stacked back to front, keeping the first one's grey
@@ -142,7 +152,13 @@ order_views_as_given <- function(atlas, given) {
 #' @param core The atlas core, with `label` and `hemi`.
 #' @return An sf with `label`, `view` and geometry.
 #' @noRd
-schematic_view_geometry <- function(views, colortable, core, verbose) {
+schematic_view_geometry <- function(
+  views,
+  colortable,
+  core,
+  verbose,
+  voxels = NULL
+) {
   rlang::check_installed("xml2", reason = "to draw schematic views")
   labels <- schematic_label_table(colortable, core)
 
@@ -162,7 +178,8 @@ schematic_view_geometry <- function(views, colortable, core, verbose) {
         schematic_relabel_for_atlas,
         character(1),
         labels = labels,
-        verbose = verbose
+        verbose = verbose,
+        voxels = voxels
       )
       if (length(relabelled) == 1L) {
         return(relabelled[[1]])
@@ -195,7 +212,7 @@ schematic_view_geometry <- function(views, colortable, core, verbose) {
 #' subdivided the atlas's way; the other labels name the structures they
 #' are drawn as.
 #' @noRd
-schematic_relabel_for_atlas <- function(svg, labels, verbose) {
+schematic_relabel_for_atlas <- function(svg, labels, verbose, voxels = NULL) {
   doc <- xml2::read_xml(svg)
   coloured <- xml2::xml_find_all(
     doc,
@@ -216,23 +233,132 @@ schematic_relabel_for_atlas <- function(svg, labels, verbose) {
   }
   side <- paste(todo$structure, todo$hemisphere)
   shared <- unique(side[duplicated(side)])
-  if (length(shared)) {
+  fitted <- fit_shared_structures(
+    doc,
+    todo[side %in% shared, ],
+    labels,
+    voxels
+  )
+  unfitted <- setdiff(shared, names(fitted))
+  if (length(unfitted)) {
     cli::cli_inform(c(
       "i" = "Several labels are drawn as the same structure and side in
-        {.path {basename(svg)}}, so it is left unlabelled there:
-        {.val {shared}}.",
-      " " = "Fitting subdivided structures into an outline is not supported
-        yet; draw the subdivision with shapes named after the labels."
+        {.path {basename(svg)}}, and it cannot be fitted, so it is left
+        unlabelled there: {.val {unfitted}}.",
+      " " = "Fitting needs a template drawing and the volume's
+        {.arg anatomical_space}; or draw the subdivision with shapes named
+        after the labels."
     ))
-    todo <- todo[!side %in% shared, ]
-    if (!nrow(todo)) {
-      return(svg)
-    }
+  }
+  placeholders <- fitted_placeholders(names(fitted))
+  todo <- rbind(
+    todo[!side %in% shared, c("structure", "label", "hemisphere")],
+    placeholders
+  )
+  if (!nrow(todo)) {
+    return(svg)
   }
   relabel <- function() {
     relabel_schematic_svg(svg, tempfile(fileext = ".svg"), todo)
   }
-  if (isTRUE(verbose)) relabel() else suppressMessages(relabel())
+  out <- if (isTRUE(verbose)) relabel() else suppressMessages(relabel())
+  if (!length(fitted)) {
+    return(out)
+  }
+  doc <- xml2::read_xml(out)
+  for (i in seq_along(fitted)) {
+    group <- xml2::xml_find_first(
+      doc,
+      sprintf("//*[@id = '%s']", placeholders$label[i])
+    )
+    replace_with_fitted(
+      group,
+      fitted[[i]],
+      placeholders$structure[i],
+      placeholders$hemisphere[i]
+    )
+  }
+  xml2::write_xml(doc, out)
+  out
+}
+
+
+#' Placeholder labels that claim a fitted outline during relabelling, so it
+#' can be found and replaced afterwards
+#' @noRd
+fitted_placeholders <- function(sides) {
+  parts <- strsplit(as.character(sides), " ", fixed = TRUE)
+  structure <- vapply(parts, `[`, character(1), 1L)
+  hemisphere <- vapply(parts, `[`, character(1), 2L)
+  data.frame(
+    structure = structure,
+    label = paste0("fit-", structure, "-", hemisphere, recycle0 = TRUE),
+    hemisphere = hemisphere
+  )
+}
+
+
+#' Fit each structure several labels share into its outline
+#'
+#' @return A list of fitted sf tables named by "structure hemisphere"; a
+#'   structure that cannot be fitted is left out.
+#' @noRd
+fit_shared_structures <- function(doc, rows, labels, voxels) {
+  if (!nrow(rows) || is.null(voxels)) {
+    return(list())
+  }
+  slice <- schematic_drawing_metadata(doc)
+  if (is.null(slice)) {
+    return(list())
+  }
+  doc <- xml2::xml_ns_strip(doc)
+  root <- xml2::xml_root(doc)
+  mirrored <- identical(xml2::xml_attr(root, "data-mirrored"), "true")
+  coloured <- xml2::xml_find_all(
+    doc,
+    paste0(
+      "//*[@data-structure and not(ancestor-or-self::",
+      context_group_xpath,
+      ")]"
+    )
+  )
+  node_side <- paste(
+    xml2::xml_attr(coloured, "data-structure"),
+    xml2::xml_attr(coloured, "data-hemisphere")
+  )
+  sides <- unique(paste(rows$structure, rows$hemisphere))
+  fitted <- lapply(sides, function(side) {
+    group <- rows[paste(rows$structure, rows$hemisphere) == side, ]
+    members <- coloured[node_side == side]
+    outline <- polygonal_shape(sf::st_union(sf::st_sfc(lapply(
+      members,
+      svg_shape_geometry
+    )))[[1]])
+    fit_schematic_structure(
+      outline,
+      voxels,
+      group,
+      schematic_occluder_idx(slice, group, labels),
+      slice,
+      group$hemisphere[1],
+      mirrored
+    )
+  })
+  names(fitted) <- sides
+  fitted[!vapply(fitted, is.null, logical(1))]
+}
+
+
+#' Ids of the atlas labels drawn in front of a structure, on its side
+#' @noRd
+schematic_occluder_idx <- function(slice, group, rows) {
+  structure <- group$structure[1]
+  regions <- slice$regions
+  behind <- as.character(regions$behind[regions$structure == structure])
+  in_front <- unlist(strsplit(behind[!is.na(behind)], ";", fixed = TRUE))
+  in_front <- setdiff(in_front[nzchar(in_front)], structure)
+  rows <- rows[rows$structure %in% in_front, ]
+  rows$idx[rows$hemisphere == group$hemisphere[1]]
 }
 
 #' The label, template structure and side of every label with one
@@ -243,7 +369,8 @@ schematic_label_table <- function(colortable, core) {
   structure[is.na(structure)] <- from_id[is.na(structure)]
   labels <- data.frame(
     structure = structure,
-    label = colortable$label
+    label = colortable$label,
+    idx = colortable$idx
   )
   labels$hemisphere <- core$hemi[match(labels$label, core$label)]
   labels <- labels[!is.na(labels$structure) & !is.na(labels$hemisphere), ]

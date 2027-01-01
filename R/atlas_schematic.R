@@ -1038,5 +1038,5 @@ svg_path_data <- function(geometry, origin) {
 }
 
 format_svg_number <- function(x) {
-  formatC(round(x, 3), format = "fg", digits = 10)
+  trimws(formatC(round(x, 3), format = "fg", digits = 10))
 }

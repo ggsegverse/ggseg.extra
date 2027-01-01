@@ -395,7 +395,12 @@ subcort_run_pipeline <- function(
           views$schematic,
           labels$colortable,
           components$core,
-          config$verbose
+          config$verbose,
+          schematic_volume_voxels(
+            config$input_volume,
+            labels$colortable$idx,
+            config$anatomical_space
+          )
         ),
         config$type,
         space
@@ -430,7 +435,12 @@ subcort_run_pipeline <- function(
         views$schematic,
         labels$colortable,
         components$core,
-        config$verbose
+        config$verbose,
+        schematic_volume_voxels(
+          config$input_volume,
+          labels$colortable$idx,
+          config$anatomical_space
+        )
       )
     }
     atlas <- subcort_build_2d_atlas(

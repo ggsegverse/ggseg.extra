@@ -151,6 +151,55 @@ describe("schematic_relabel_for_atlas()", {
   })
 })
 
+describe("schematic_relabel_for_atlas() fitting", {
+  it("fits several labels of one structure into its outline", {
+    local_mocked_bindings(
+      schematic_drawing_metadata = function(doc) {
+        list(
+          plane = "sagittal",
+          structure_type = "projection",
+          viewed_from = "medial",
+          svg_units_per_mm = 10,
+          horizontal_axis = "mni_y",
+          h_scale = 10,
+          h_offset = 0,
+          vertical_axis = "mni_z",
+          v_scale = -10,
+          v_offset = 0,
+          regions = data.frame(structure = "putamen", behind = NA)
+        )
+      }
+    )
+    svg <- local_side_drawing(part("putamen_right", "putamen", "right", 0))
+    grid <- expand.grid(
+      x = 10,
+      y = seq(0.2, 1.8, by = 0.4),
+      z = seq(0.2, 1.8, by = 0.4)
+    )
+    voxels <- structure(
+      data.frame(idx = ifelse(grid$y < 1, 1L, 2L), grid),
+      voxel_mm = 0.4
+    )
+    labels <- data.frame(
+      structure = "putamen",
+      label = c("Putamen-back", "Putamen-front"),
+      hemisphere = "right",
+      idx = 1:2
+    )
+
+    out <- schematic_relabel_for_atlas(svg, labels, FALSE, voxels)
+    regions <- read_svg_regions(out, labels$label)
+    regions <- regions[!regions$context, ]
+    expect_setequal(regions$label, labels$label)
+    expect_equal(sum(as.numeric(sf::st_area(regions))), 400)
+    ids <- xml2::xml_attr(
+      xml2::xml_find_all(xml2::read_xml(out), "//*[@id]"),
+      "id"
+    )
+    expect_false(any(c("putamen_right", "fit-putamen-right") %in% ids))
+  })
+})
+
 describe("schematic_view_geometry()", {
   it("draws each view, mirroring and stacking its drawings", {
     putamen <- local_side_drawing(part("putamen_right", "putamen", "right", 0))
