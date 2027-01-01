@@ -200,8 +200,17 @@ describe("create_subcortical_from_volume slab specs", {
     expect_null(resolve_subcort_slabs_spec(NULL, NULL))
   })
 
+  it("combines a list of views tables", {
+    df <- data.frame(name = "a", type = "axial", start = 1, end = 2)
+    out <- resolve_subcort_slabs_spec(
+      list(df, schematic_views("b", "x")),
+      NULL
+    )
+    expect_identical(out$name, c("a", "b"))
+  })
+
   it("errors on a non-list, non-data.frame slabs value", {
-    expect_error(resolve_subcort_slabs_spec(42, NULL), "data.frame or a list")
+    expect_error(resolve_subcort_slabs_spec(42, NULL), "a data.frame")
   })
 })
 

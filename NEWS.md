@@ -14,6 +14,13 @@
 - New `combine_schematic_svg()` stacks drawings of one view into a single
   drawing, keeping one drawing's grey context minus the structures another
   drawing colours in.
+- New `schematic_views()` makes views that `create_subcortical_from_volume()`
+  draws from template drawings rather than slab projections, so an atlas's
+  schematic 2D and its meshes come from one run. A colour table's new
+  `schematic` column names the structure each label is drawn as; FreeSurfer
+  colour tables match by label number without it.
+  `views` also takes a list of tables, to mix projections and schematics.
+- LUT fields written by `write_lut()` may contain hyphens.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths and their side attributes against `regions.csv` and
   `slices.csv`, overlaps and slivers, and,

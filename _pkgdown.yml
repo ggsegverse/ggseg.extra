@@ -112,6 +112,7 @@ reference:
       - check_schematic_templates
       - combine_schematic_svg
       - relabel_schematic_svg
+      - schematic_views
       - mirror_schematic_svg
 
   - title: Read Surface Meshes

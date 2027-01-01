@@ -146,6 +146,7 @@ create_tract_from_tractography <- function(
     slabs,
     "create_tract_from_tractography"
   )
+  reject_schematic_views(views, "create_tract_from_tractography")
   slabs <- views
   tube <- resolve_opts(tube_opts, "tube_opts", TRACT_TUBE_DEFAULTS)
 

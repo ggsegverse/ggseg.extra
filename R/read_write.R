@@ -67,7 +67,8 @@ read_annotation_data <- function(annot_files) {
 #'
 #' @param path Path to the LUT file.
 #' @return A data.frame with columns: idx, label, R, G, B, A, and
-#'   optionally type, hemi and context when the file carries them.
+#'   optionally type, hemi, context and schematic when the file carries
+#'   them.
 #' @seealso [get_lut()] to read and add hex colours, [write_lut()] to write,
 #'   [lut_add()] and [lut_combine()] to build one up
 #' @export
@@ -86,7 +87,7 @@ read_lut <- function(path) {
   extras <- declared %||% "type"
   lut_pattern <- paste0(
     "^\\s*(\\d+)\\s+(\\S+)\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)",
-    strrep("(?:\\s+(\\w+))?", length(extras)),
+    strrep("(?:\\s+([[:alnum:]_-]+))?", length(extras)),
     "\\s*$"
   )
   parsed <- regmatches(lines, regexec(lut_pattern, lines))
@@ -131,18 +132,21 @@ read_lut <- function(path) {
 #'
 #' Write a LUT to file in FreeSurfer format.
 #'
-#' The declared columns `type`, `hemi` and `context` are written after the
+#' The declared columns `type`, `hemi`, `context` and `schematic` are
+#' written after the
 #' colours, so that [read_lut()] reads them back. FreeSurfer reads only the
 #' first six fields of a line and skips comments, so the file stays a valid
 #' colour table for it.
 #'
 #' A table with `type` alone gets it as a 7th field, left off rows that have
-#' none. A table with `hemi` or `context` gets a comment line naming the
+#' none. A table with any other declared column gets a comment line naming the
 #' fields, and every row then carries each one, written as `NA` where it
 #' declares nothing. Other columns are not written.
 #'
 #' @param x A data.frame with columns: idx, label, R, G, B, A, and
-#'   optionally type, hemi and context. Their values must be single words.
+#'   optionally type, hemi, context and schematic, the template structure
+#'   a label is drawn as in [schematic_views()]. Their values must be single
+#'   words; hyphens are allowed.
 #' @param path Path to write to.
 #' @return Invisibly returns the lines written.
 #' @seealso [read_lut()], [is_lut()], [lut_classify_anatomy()] to fill in
@@ -1491,7 +1495,7 @@ lut_line <- function(idx, name, red, green, blue, alpha) {
 #' In the order they are written. These are the columns a pipeline reads a
 #' declaration from; anything else in the table stays out of the file.
 #' @noRd
-lut_declared_columns <- c("type", "hemi", "context")
+lut_declared_columns <- c("type", "hemi", "context", "schematic")
 
 
 #' The comment line naming a LUT file's fields
@@ -1561,20 +1565,21 @@ lut_extra_fields <- function(x) {
 
 #' A declared column as a writable character vector
 #'
-#' `read_lut()` matches each declared field with `\\w+`, and its pattern is
+#' `read_lut()` matches each declared field with `[[:alnum:]_-]+`, and its
+#' pattern is
 #' anchored, so a value carrying anything else does not make that field
 #' unreadable - it makes the whole line unreadable, silently losing the
 #' label and its colours too. Refuse to write one.
 #' @noRd
 check_writable_field <- function(x, column) {
   value <- as.character(x[[column]])
-  bad <- !is.na(value) & !grepl("^\\w+$", value)
+  bad <- !is.na(value) & !grepl("^[[:alnum:]_-]+$", value)
   if (any(bad)) {
     cli::cli_abort(c(
       "{.field {column}} must be a single word, or {.fn read_lut} cannot read
       the line back",
       "x" = "Not a single word: {.val {unique(value[bad])}}",
-      "i" = "Allowed: letters, digits and underscores."
+      "i" = "Allowed: letters, digits, underscores and hyphens."
     ))
   }
   value

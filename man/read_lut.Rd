@@ -11,7 +11,8 @@ read_lut(path)
 }
 \value{
 A data.frame with columns: idx, label, R, G, B, A, and
-optionally type, hemi and context when the file carries them.
+optionally type, hemi, context and schematic when the file carries
+them.
 }
 \description{
 Read a FreeSurfer color lookup table file (e.g., \code{FreeSurferColorLUT.txt}

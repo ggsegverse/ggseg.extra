@@ -64,6 +64,7 @@ Other schematic atlases:
 \code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
 \code{\link[=create_schematic_from_svg]{create_schematic_from_svg()}},
 \code{\link[=mirror_schematic_svg]{mirror_schematic_svg()}},
+\code{\link[=schematic_views]{schematic_views()}},
 \code{\link[=write_schematic_svg]{write_schematic_svg()}}
 }
 \concept{schematic atlases}
