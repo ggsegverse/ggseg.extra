@@ -151,9 +151,128 @@ schematic_voxel_cells <- function(
     row = floor(y / size),
     idx = shown$idx
   )
-  cells <- cells[!duplicated(cells[c("col", "row")], fromLast = TRUE), ]
-  cells <- cells[cells$idx %in% idx, ]
-  structure(cells, size = size)
+  won <- cells[!duplicated(cells[c("col", "row")], fromLast = TRUE), ]
+  won <- won[won$idx %in% idx, ]
+  if (identical(slice$structure_type, "projection")) {
+    won <- show_occluded_labels(won, cells[cells$idx %in% idx, ])
+  }
+  structure(won, size = size)
+}
+
+
+#' Give a region hidden by its own neighbours a patch of its own
+#'
+#' In a projection the painter's algorithm hands each cell to whichever voxel
+#' is nearest the viewer, so a region lying under its neighbours wins nothing
+#' and is drawn in no view at all: the ventral posterior nuclei sit beneath
+#' the lateral and pulvinar nuclei and vanish from a thalamus seen from
+#' above.
+#'
+#' A projection has already given up on depth -- it flattens the structure by
+#' definition and claims nothing about what is on top -- so a region may be
+#' carved out of whoever covers it. The patch grows out from its centre of
+#' mass through the cells it actually occupies, taking the thickest first and
+#' stopping at the size its share of the structure's volume warrants, so it
+#' lands in the right place relative to its neighbours and keeps a shape of
+#' its own rather than coming out a disc.
+#'
+#' Sizing the patch by volume rather than by who is thicker in the column is
+#' deliberate: a deep thick region would otherwise outbid a thin superficial
+#' one everywhere and turn the painter's algorithm inside out.
+#'
+#' Only regions hidden by their own siblings are given a patch. A region
+#' behind a structure the drawing lists in `behind` wins no cell the group
+#' holds, so it is not reached here and stays hidden, as the drawing says.
+#'
+#' This is only for projections. On a slice a region off the plane is
+#' genuinely not there, and drawing it would make the cut a lie.
+#' @noRd
+show_occluded_labels <- function(won, all_cells) {
+  missing <- setdiff(unique(all_cells$idx), won$idx)
+  if (!length(missing) || !nrow(won)) {
+    return(won)
+  }
+  share <- table(all_cells$idx)
+  budget <- stats::setNames(
+    pmax(1L, as.integer(round(nrow(won) * as.numeric(share) / sum(share)))),
+    names(share)
+  )
+  cell_of <- function(d) paste(d$col, d$row)
+  key_won <- cell_of(won)
+  # Sequential on purpose: each patch carved out changes what is left for the
+  # next, and no region may be emptied to make room for another.
+  for (m in missing) {
+    voxels <- all_cells[all_cells$idx == m, c("col", "row")]
+    mine <- stats::aggregate(list(n = rep(1L, nrow(voxels))), voxels, sum)
+    here <- match(cell_of(mine), key_won)
+    mine <- mine[!is.na(here), , drop = FALSE]
+    here <- here[!is.na(here)]
+    if (!nrow(mine)) {
+      next
+    }
+    want <- min(budget[[as.character(m)]], nrow(mine))
+    take <- grow_patch(mine, want)
+    remaining <- table(won$idx)
+    keep <- vapply(
+      take,
+      function(i) {
+        held <- as.character(won$idx[here[i]])
+        if (remaining[[held]] <= 1L) {
+          return(FALSE)
+        }
+        remaining[[held]] <<- remaining[[held]] - 1L
+        TRUE
+      },
+      logical(1)
+    )
+    take <- take[keep]
+    if (!length(take)) {
+      next
+    }
+    won$idx[here[take]] <- m
+  }
+  won
+}
+
+
+#' Grow a patch of `want` cells from a region's centre through its own cells
+#'
+#' Taking the nearest `want` cells by radius would draw every patch as a
+#' disc. Growing instead from the centre into whichever neighbouring cell the
+#' region is thickest in follows the footprint it really has, so the patch
+#' looks like the parcels around it.
+#' @param cells Candidate cells with `col`, `row` and voxel count `n`.
+#' @noRd
+grow_patch <- function(cells, want) {
+  key <- paste(cells$col, cells$row)
+  chosen <- logical(nrow(cells))
+  seed <- which.min(
+    (cells$col - mean(cells$col))^2 + (cells$row - mean(cells$row))^2
+  )
+  neighbours <- function(i) {
+    nb <- match(
+      paste(
+        cells$col[i] + c(1L, -1L, 0L, 0L),
+        cells$row[i] + c(0L, 0L, 1L, -1L)
+      ),
+      key
+    )
+    nb[!is.na(nb)]
+  }
+  chosen[seed] <- TRUE
+  frontier <- neighbours(seed)
+  # Region growing is a walk: which cell comes next depends on what has been
+  # taken already, so there is nothing to vectorise here.
+  while (sum(chosen) < want && length(frontier)) {
+    frontier <- unique(frontier[!chosen[frontier]])
+    if (!length(frontier)) {
+      break
+    }
+    best <- frontier[which.max(cells$n[frontier])]
+    chosen[best] <- TRUE
+    frontier <- c(frontier, neighbours(best))
+  }
+  which(chosen)
 }
 
 

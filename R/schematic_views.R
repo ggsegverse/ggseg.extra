@@ -23,9 +23,17 @@
 #' sliced) as the template is drawn, each part of the outline goes to the
 #' nearest region, and the borders between regions are smoothed. This
 #' needs the volume's `anatomical_space`, to place it in the templates'
-#' MNI152 frame; without it such a structure is left unlabelled. A region
-#' that is hidden in every drawing, such as a nucleus beneath another in a
-#' view from above, is drawn in none and has only its mesh.
+#' MNI152 frame; without it such a structure is left unlabelled.
+#'
+#' In a projection, a region its own neighbours cover -- a ventral nucleus
+#' under the ones above it, in a thalamus seen from above -- is given a patch
+#' at its centre of mass, as large as its share of the structure's volume
+#' warrants, so that every region is drawn somewhere and in the right place
+#' relative to the others. A projection flattens depth by definition and says
+#' nothing about what lies on top, so this takes nothing away from it. On a
+#' slice nothing of the kind happens: a region off the plane is genuinely not
+#' there. A region behind a structure the drawing lists as in front of it
+#' stays hidden either way, and has only its mesh.
 #'
 #' Schematic views are scaled to millimetres, so they sit at the same size
 #' as projected views in one atlas.
@@ -184,8 +192,10 @@ check_schematic_drawings <- function(views) {
 
 #' Keep labels no schematic view draws, saying which
 #'
-#' A structure hidden in every drawing, such as a nucleus beneath another
-#' in a view from above, is expected in a schematic atlas; it keeps its mesh.
+#' A structure drawn in no view is expected in a schematic atlas; it keeps
+#' its mesh. In a projection this is now only the structures a drawing lists
+#' as being in front of them, since `show_occluded_labels()` patches in the
+#' ones their own neighbours cover.
 #' @noRd
 report_undrawn_labels <- function(components, sf_data) {
   undrawn <- setdiff(stats::na.omit(components$core$label), sf_data$label)

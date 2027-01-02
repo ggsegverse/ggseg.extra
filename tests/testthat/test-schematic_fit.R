@@ -51,11 +51,36 @@ describe("schematic_voxel_cells()", {
   it("keeps the voxel nearest the viewer in each cell", {
     voxels <- block_voxels()
     voxels$idx[voxels$x == 10] <- 3L
-    cells <- schematic_voxel_cells(voxels, 1:3, 0L, side_slice, "right", FALSE)
+    cells <- schematic_voxel_cells(voxels, 3L, 0L, side_slice, "right", FALSE)
     expect_identical(unique(cells$idx), 3L)
     expect_identical(attr(cells, "size"), 10)
     expect_identical(range(cells$col), c(-5, 4))
     expect_identical(range(cells$row), c(-3, 3))
+  })
+
+  it("gives a region its siblings hide a patch of a projection", {
+    voxels <- block_voxels()
+    voxels$idx[voxels$x == 10] <- 3L
+    cells <- schematic_voxel_cells(voxels, 1:3, 0L, side_slice, "right", FALSE)
+    expect_setequal(unique(cells$idx), 1:3)
+    # 70 cells and three regions of equal volume: a third each, bar rounding
+    expect_identical(sum(cells$idx == 1L), 23L)
+    expect_identical(sum(cells$idx == 2L), 23L)
+    expect_identical(sum(cells$idx == 3L), 24L)
+    # and the patches sit where the hidden regions are, not anywhere
+    expect_lt(max(cells$col[cells$idx == 1L]), 0)
+    expect_gt(min(cells$col[cells$idx == 2L]), -1)
+  })
+
+  it("leaves a slice alone, where a region off the plane is not there", {
+    voxels <- block_voxels()
+    voxels$idx[voxels$x == 10] <- 3L
+    slice <- utils::modifyList(
+      side_slice,
+      list(structure_type = "slice", structure_at_mm = "x=10")
+    )
+    cells <- schematic_voxel_cells(voxels, 1:3, 0L, slice, "right", FALSE)
+    expect_identical(unique(cells$idx), 3L)
   })
 
   it("hides cells a structure in front wins", {
@@ -125,6 +150,75 @@ describe("schematic_voxel_cells()", {
     voxels <- block_voxels()
     voxels$x <- voxels$x * 10
     expect_null(schematic_voxel_cells(voxels, 1:2, 0L, slice, "right", FALSE))
+  })
+})
+
+describe("grow_patch()", {
+  it("grows a connected patch through the thickest cells, not a disc", {
+    cells <- data.frame(
+      col = c(1L, 2L, 3L, 4L, 5L, 3L, 3L),
+      row = c(1L, 1L, 1L, 1L, 1L, 2L, 3L),
+      n = c(1L, 1L, 5L, 1L, 1L, 4L, 3L)
+    )
+    got <- cells[grow_patch(cells, 3L), ]
+    expect_identical(nrow(got), 3L)
+    # it walks up the thick arm rather than taking the nearest cells by radius
+    expect_setequal(paste(got$col, got$row), c("3 1", "3 2", "3 3"))
+    touching <- as.matrix(stats::dist(
+      got[c("col", "row")],
+      method = "manhattan"
+    ))
+    diag(touching) <- Inf
+    expect_true(all(apply(touching, 1, min) == 1))
+  })
+
+  it("stops when the footprint runs out", {
+    cells <- data.frame(col = 1:2, row = 1L, n = 1L)
+    expect_identical(grow_patch(cells, 10L), 1:2)
+  })
+})
+
+describe("show_occluded_labels()", {
+  it("sizes a patch by the region's share of the voxels", {
+    all_cells <- data.frame(
+      col = c(rep(1:10, 2), rep(1:10, each = 1)),
+      row = 1L,
+      idx = c(rep(1L, 10), rep(2L, 10), rep(2L, 10))
+    )
+    won <- data.frame(col = 1:10, row = 1L, idx = 1L)
+    out <- show_occluded_labels(won, all_cells)
+    # region 2 has twice the voxels of region 1, so two thirds of 10 cells
+    expect_identical(sum(out$idx == 2L), 7L)
+    expect_identical(sum(out$idx == 1L), 3L)
+  })
+
+  it("places the patch at the hidden region's centre of mass", {
+    all_cells <- rbind(
+      data.frame(col = 1:10, row = 1L, idx = 1L),
+      data.frame(col = 8:9, row = 1L, idx = 2L)
+    )
+    won <- data.frame(col = 1:10, row = 1L, idx = 1L)
+    out <- show_occluded_labels(won, all_cells)
+    expect_true(all(out$col[out$idx == 2L] %in% 8:9))
+  })
+
+  it("never empties the region it carves the patch out of", {
+    all_cells <- rbind(
+      data.frame(col = 1:2, row = 1L, idx = 1L),
+      data.frame(col = rep(1:2, 20), row = 1L, idx = 2L)
+    )
+    won <- data.frame(col = 1:2, row = 1L, idx = 1L)
+    out <- show_occluded_labels(won, all_cells)
+    expect_gte(sum(out$idx == 1L), 1L)
+  })
+
+  it("leaves a region no cell of the group covers alone", {
+    all_cells <- rbind(
+      data.frame(col = 1:5, row = 1L, idx = 1L),
+      data.frame(col = 90:95, row = 1L, idx = 2L)
+    )
+    won <- data.frame(col = 1:5, row = 1L, idx = 1L)
+    expect_identical(show_occluded_labels(won, all_cells), won)
   })
 })
 

@@ -1,5 +1,7 @@
 # ggseg.extra 1.9.9.9215
 
+- In a schematic projection, a region covered by its own neighbours is given
+  a patch at its centre of mass rather than being drawn in no view at all.
 - New `create_schematic_from_svg()` turns an SVG drawing into a 2D-only
   atlas, read in R with no extra software. Shapes in a `<g id="context">`
   group become grey context; `inkscape = TRUE` converts text and clones
