@@ -1,6 +1,16 @@
 .cap <- new.env()
 
 describe("create_tract_from_tractography", {
+  it("refuses schematic views", {
+    expect_error(
+      create_tract_from_tractography(
+        input_tracts = "tract.trk",
+        views = schematic_views("a", "x")
+      ),
+      "cannot draw schematic views"
+    )
+  })
+
   it("creates atlas from coordinate matrices", {
     tracts <- list(
       cst_left = matrix(c(-(1:20), rep(0, 40)), ncol = 3),
