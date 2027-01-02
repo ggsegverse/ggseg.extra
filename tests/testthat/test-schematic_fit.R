@@ -153,6 +153,20 @@ describe("schematic_voxel_cells()", {
   })
 })
 
+describe("keep_without_emptying()", {
+  it("refuses the cell that would leave a region with none", {
+    owner <- c(1L, 1L, 2L)
+    # both of region 1's cells wanted, then region 2's only one
+    expect_identical(keep_without_emptying(owner, c(1L, 2L)), c(TRUE, FALSE))
+    expect_identical(keep_without_emptying(owner, 3L), FALSE)
+  })
+
+  it("allows every cell when the holders can spare them", {
+    owner <- c(1L, 1L, 1L, 2L, 2L)
+    expect_identical(keep_without_emptying(owner, c(1L, 2L)), c(TRUE, TRUE))
+  })
+})
+
 describe("grow_patch()", {
   it("grows a connected patch through the thickest cells, not a disc", {
     cells <- data.frame(

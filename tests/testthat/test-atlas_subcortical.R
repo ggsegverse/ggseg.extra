@@ -1460,7 +1460,10 @@ describe("create_subcortical_from_volume() schematic views", {
 
   it("fails on an unknown drawing before building anything", {
     skip_if_not_installed("ggseg.schematics")
+    # FreeSurfer is part of "anything": a misspelt drawing has to be caught
+    # without it, which is what CI has and a FreeSurfer machine hides.
     local_mocked_bindings(
+      check_fs = function(...) stop("looked for FreeSurfer"),
       subcort_resolve_labels = function(...) stop("built labels")
     )
     expect_error(

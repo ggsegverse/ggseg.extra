@@ -212,26 +212,35 @@ show_occluded_labels <- function(won, all_cells) {
     }
     want <- min(budget[[as.character(m)]], nrow(mine))
     take <- grow_patch(mine, want)
-    remaining <- table(won$idx)
-    keep <- vapply(
-      take,
-      function(i) {
-        held <- as.character(won$idx[here[i]])
-        if (remaining[[held]] <= 1L) {
-          return(FALSE)
-        }
-        remaining[[held]] <<- remaining[[held]] - 1L
-        TRUE
-      },
-      logical(1)
-    )
-    take <- take[keep]
+    take <- take[keep_without_emptying(won$idx, here[take])]
     if (!length(take)) {
       next
     }
     won$idx[here[take]] <- m
   }
   won
+}
+
+
+#' Which of these cells can be taken without leaving a region with none
+#'
+#' A running tally, not a vectorised one: whether a cell can be taken depends
+#' on how many its holder still has after the earlier ones went.
+#' @param owner The label holding each cell.
+#' @param at Positions in `owner` of the cells being taken, in priority order.
+#' @return A logical along `at`.
+#' @noRd
+keep_without_emptying <- function(owner, at) {
+  remaining <- table(owner)
+  keep <- logical(length(at))
+  for (i in seq_along(at)) {
+    held <- as.character(owner[at[i]])
+    if (remaining[[held]] > 1L) {
+      remaining[[held]] <- remaining[[held]] - 1L
+      keep[i] <- TRUE
+    }
+  }
+  keep
 }
 
 

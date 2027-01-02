@@ -163,6 +163,12 @@ create_subcortical_from_volume <- function(
   type <- migrate_atlas_type_arg(type)
   type <- rlang::arg_match0(type, c("subcortical", "white_matter"))
   slabs <- views
+  # Before anything else, including looking for FreeSurfer: resolving a
+  # drawing name needs no volume and no tools, so a misspelt one should fail
+  # in seconds rather than after the meshes are built.
+  check_schematic_drawings(
+    split_schematic_views(declared_views(views))$schematic
+  )
   unpacked <- unpack_anatomical_input(input_volume, input_lut)
 
   start_time <- Sys.time()
@@ -365,8 +371,6 @@ subcort_run_pipeline <- function(
   views <- split_schematic_views(
     resolve_subcort_slabs_spec(slabs, config$input_volume)
   )
-  check_schematic_drawings(views$schematic)
-
   labels <- subcort_resolve_labels(config, dirs)
   if (!is.null(views$schematic)) {
     schematic_structures(labels$colortable)
@@ -536,6 +540,23 @@ unpack_anatomical_input <- function(input_volume, input_lut) {
 #' Passes a data.frame through unchanged; expands a list spec into a slab
 #' table via [subcortical_views()], defaulting `volume` to the atlas volume.
 #' @noRd
+#' The views as the caller declared them, with no volume needed
+#'
+#' Only the `subcortical_views()` spec form needs the volume to resolve, and
+#' that form makes slabs, never schematic views, so the declared views are
+#' enough to check the drawings against.
+#' @noRd
+declared_views <- function(views) {
+  if (is_views_list(views)) {
+    return(bind_views(views))
+  }
+  if (is.data.frame(views)) {
+    return(views)
+  }
+  NULL
+}
+
+
 resolve_subcort_slabs_spec <- function(slabs, input_volume) {
   if (is.null(slabs) || is.data.frame(slabs)) {
     return(slabs)
