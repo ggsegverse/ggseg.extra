@@ -290,7 +290,7 @@ schematic_structure_for_id <- function(idx) {
 schematic_drawing_paths <- function(drawing) {
   is_file <- file.exists(drawing)
   paths <- drawing
-  if (any(!is_file)) {
+  if (!all(is_file)) {
     rlang::check_installed(
       "ggseg.schematics",
       reason = "to draw schematic views from its templates"
