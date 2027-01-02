@@ -362,8 +362,15 @@ subcort_run_pipeline <- function(
     config$anatomical_space,
     config$input_volume
   )
+  views <- split_schematic_views(
+    resolve_subcort_slabs_spec(slabs, config$input_volume)
+  )
+  check_schematic_drawings(views$schematic)
 
   labels <- subcort_resolve_labels(config, dirs)
+  if (!is.null(views$schematic)) {
+    schematic_structures(labels$colortable)
+  }
   meshes_list <- subcort_resolve_meshes(config, dirs, labels$colortable)
   components <- subcort_resolve_components(
     config,
@@ -382,28 +389,29 @@ subcort_run_pipeline <- function(
     return(subcort_finalize(atlas, config, dirs, start_time))
   }
 
-  views <- split_schematic_views(
-    resolve_subcort_slabs_spec(slabs, config$input_volume)
-  )
+  draw_schematics <- function() {
+    schematic_view_geometry(
+      views$schematic,
+      labels$colortable,
+      components$core,
+      config$verbose,
+      schematic_volume_voxels(
+        config$input_volume,
+        labels$colortable$idx,
+        config$anatomical_space
+      )
+    )
+  }
   if (!is.null(views$schematic) && is.null(views$projection)) {
     atlas <- NULL
     if (subcort_total_steps() %in% config$steps) {
       atlas <- subcort_assemble_geometry(
         config$atlas_name,
         components,
-        schematic_view_geometry(
-          views$schematic,
-          labels$colortable,
-          components$core,
-          config$verbose,
-          schematic_volume_voxels(
-            config$input_volume,
-            labels$colortable$idx,
-            config$anatomical_space
-          )
-        ),
+        draw_schematics(),
         config$type,
-        space
+        space,
+        keep_undrawn = TRUE
       )
       atlas <- order_views_as_given(atlas, views$schematic$name)
     }
@@ -430,19 +438,7 @@ subcort_run_pipeline <- function(
   subcort_extract_contours(config, dirs, vertex_size_limits)
 
   if (subcort_total_steps() %in% config$steps) {
-    schematic_geom <- if (!is.null(views$schematic)) {
-      schematic_view_geometry(
-        views$schematic,
-        labels$colortable,
-        components$core,
-        config$verbose,
-        schematic_volume_voxels(
-          config$input_volume,
-          labels$colortable$idx,
-          config$anatomical_space
-        )
-      )
-    }
+    schematic_geom <- if (!is.null(views$schematic)) draw_schematics()
     atlas <- subcort_build_2d_atlas(
       config,
       components,
@@ -544,11 +540,7 @@ resolve_subcort_slabs_spec <- function(slabs, input_volume) {
   if (is.null(slabs) || is.data.frame(slabs)) {
     return(slabs)
   }
-  if (
-    is.list(slabs) &&
-      length(slabs) &&
-      all(vapply(slabs, is.data.frame, logical(1)))
-  ) {
+  if (is_views_list(slabs)) {
     return(bind_views(slabs))
   }
   if (!is.list(slabs)) {
@@ -1020,7 +1012,14 @@ subcort_assemble_full <- function(
   if (!is.null(schematic_geom)) {
     sf_data <- rbind(sf_data, schematic_geom)
   }
-  subcort_assemble_geometry(atlas_name, components, sf_data, type, space)
+  subcort_assemble_geometry(
+    atlas_name,
+    components,
+    sf_data,
+    type,
+    space,
+    keep_undrawn = !is.null(schematic_geom)
+  )
 }
 
 #' Build the atlas from its components and 2D geometry
@@ -1030,9 +1029,14 @@ subcort_assemble_geometry <- function(
   components,
   sf_data,
   type = "subcortical",
-  space = list()
+  space = list(),
+  keep_undrawn = FALSE
 ) {
-  components <- drop_labels_without_geometry(components, sf_data)
+  components <- if (keep_undrawn) {
+    report_undrawn_labels(components, sf_data)
+  } else {
+    drop_labels_without_geometry(components, sf_data)
+  }
   check_mesh_hemispheres(
     components$meshes_df,
     hemi = hemi_for_labels(components$core, components$meshes_df$label)

@@ -1347,3 +1347,125 @@ describe("the pre-0.1.0 `wm` spelling", {
     expect_false(inherits(plain, "ggseg_data_white_matter"))
   })
 })
+
+
+describe("create_subcortical_from_volume() schematic views", {
+  shape <- function(structure, side, x, y) {
+    sprintf(
+      paste0(
+        '<path id="%s_%s" data-structure="%s" data-hemisphere="%s"',
+        ' fill="#123456" d="M%d,%d h30 v30 h-30 z"/>'
+      ),
+      structure,
+      side,
+      structure,
+      side,
+      x,
+      y
+    )
+  }
+
+  local_drawing <- function(structures, env = parent.frame()) {
+    path <- withr::local_tempfile(fileext = ".svg", .local_envir = env)
+    shapes <- c(
+      thalamus = paste0(
+        shape("thalamus", "left", -40, -40),
+        shape("thalamus", "right", 10, -40)
+      ),
+      amygdala = paste0(
+        shape("amygdala", "left", -40, 10),
+        shape("amygdala", "right", 10, 10)
+      )
+    )
+    writeLines(
+      c(
+        paste0(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"',
+          ' data-viewed-from="superior">'
+        ),
+        paste0(
+          '<g id="context"><path id="context_brain" data-structure="brain"',
+          ' data-hemisphere="any" d="M-90,-90 h180 v180 h-180 z"/></g>'
+        ),
+        shapes[structures],
+        "</svg>"
+      ),
+      path
+    )
+    path
+  }
+
+  schematic_lut <- function() {
+    lut <- read_lut(test_path("testdata", "volumetric", "lut.txt"))
+    lut$schematic <- c(NA, "thalamus", "amygdala", "thalamus", "amygdala")[
+      match(lut$idx, c(0L, 10L, 18L, 49L, 54L))
+    ]
+    lut
+  }
+
+  build <- function(views) {
+    create_subcortical_from_volume(
+      input_volume = test_path("testdata", "volumetric", "aseg.mgz"),
+      input_lut = schematic_lut(),
+      atlas_name = "schematic",
+      views = views,
+      output_dir = withr::local_tempdir(.local_envir = parent.frame(2)),
+      verbose = FALSE
+    )
+  }
+
+  it("draws schematic views alone, in millimetres", {
+    skip_if_no_freesurfer()
+    atlas <- build(
+      schematic_views("superior", local_drawing(c("thalamus", "amygdala")))
+    )
+    expect_identical(atlas_views(atlas), "superior")
+    drawn <- atlas_sf(atlas)
+    expect_setequal(
+      drawn$label[!grepl("^context", drawn$label)],
+      atlas_labels(atlas)
+    )
+    box <- sf::st_bbox(drawn)
+    expect_equal(box[["xmax"]] - box[["xmin"]], 18)
+  })
+
+  it("keeps the meshes of labels no schematic view draws", {
+    skip_if_no_freesurfer()
+    withr::local_options(ggseg.extra.min_coverage = 0)
+    expect_warning(
+      expect_message(
+        atlas <- build(schematic_views("superior", local_drawing("thalamus"))),
+        "drawn in no view"
+      ),
+      "covers only 50%"
+    )
+    expect_contains(
+      atlas_meshes(atlas)$label,
+      c("Left-Amygdala", "Right-Amygdala")
+    )
+  })
+
+  it("mixes schematic and projected views in the order given", {
+    skip_if_no_freesurfer()
+    volume <- test_path("testdata", "volumetric", "aseg.mgz")
+    projection <- subcortical_views(volume, idx = c(10L, 49L), axial = 1)
+    atlas <- build(list(
+      schematic_views("superior", local_drawing(c("thalamus", "amygdala"))),
+      projection
+    ))
+    expect_identical(atlas_views(atlas)[1:2], c("superior", projection$name))
+    drawn <- atlas_sf(atlas)
+    expect_contains(drawn$label[drawn$view == "superior"], "Left-Thalamus")
+  })
+
+  it("fails on an unknown drawing before building anything", {
+    skip_if_not_installed("ggseg.schematics")
+    local_mocked_bindings(
+      subcort_resolve_labels = function(...) stop("built labels")
+    )
+    expect_error(
+      build(schematic_views("x", "no-such-drawing")),
+      "Unknown"
+    )
+  })
+})

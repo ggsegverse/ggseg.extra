@@ -117,6 +117,13 @@ schematic_voxel_cells <- function(
   hemisphere,
   mirrored
 ) {
+  if (mirrored) {
+    # A mirrored drawing shows the other hemisphere as if it were the one
+    # drawn: reflect the voxels into the drawn side, fit them there, and
+    # flip the page back below.
+    voxels$x <- -voxels$x
+    hemisphere <- swap_sides(hemisphere)
+  }
   axis <- c(mni_x = "x", mni_y = "y", mni_z = "z")
   depth_axis <- c(sagittal = "x", coronal = "y", axial = "z")[[slice$plane]]
   voxel_mm <- attr(voxels, "voxel_mm")
@@ -173,7 +180,8 @@ nearest_is_high <- function(viewed_from, hemisphere) {
 #' Give each cell the label most of its 3x3 neighbourhood has
 #'
 #' Removes the single-voxel speckle a projection leaves, which would
-#' otherwise become regions of their own.
+#' otherwise become regions of their own. A region too thin to win any vote
+#' keeps its own cells rather than vanish.
 #' @noRd
 smooth_voxel_cells <- function(cells) {
   ids <- unique(cells$idx)
@@ -189,7 +197,10 @@ smooth_voxel_cells <- function(cells) {
     numeric(nrow(cells))
   )
   counts <- matrix(counts, nrow(cells))
-  cells$idx <- ids[max.col(counts, ties.method = "first")]
+  smoothed <- ids[max.col(counts, ties.method = "first")]
+  erased <- cells$idx %in% setdiff(ids, smoothed)
+  smoothed[erased] <- cells$idx[erased]
+  cells$idx <- smoothed
   cells
 }
 
@@ -475,12 +486,8 @@ extend_ends <- function(xy, by) {
 #' @noRd
 fit_arc <- function(xy, spacing, tolerance = 0.5) {
   curve <- sf::st_linestring(fit_arc_curve(xy, spacing))
-  sf::st_coordinates(sf::st_simplify(
-    sf::st_sfc(curve),
-    dTolerance = tolerance
-  ))[,
-    1:2
-  ]
+  thinned <- sf::st_simplify(sf::st_sfc(curve), dTolerance = tolerance)
+  sf::st_coordinates(thinned)[, 1:2]
 }
 
 

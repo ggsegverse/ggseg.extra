@@ -34,10 +34,12 @@ drawings, so the 2D and 3D of the atlas come from the same run.
 Each label is drawn as the template structure named in the colour
 table's \code{schematic} column, on the side in its \code{hemi} column: a label
 with \code{schematic = "putamen"} and \code{hemi = "left"} is drawn as the left
-putamen of every drawing that has one. A FreeSurfer colour table needs no
-\code{schematic} column: the templates record the FreeSurfer label number of
-each structure they draw, and labels are matched on that. Labels drawn in
-no view are left without 2D geometry.
+putamen of every drawing that has one; a label with no side is drawn on
+the midline. A FreeSurfer colour table needs no \code{schematic} column: the
+templates record the FreeSurfer label number of each structure they draw,
+and a label FreeSurfer's own name for its number, such as
+\code{Left-Putamen} for 12, is matched on that. A label drawn in no view keeps
+its 3D mesh, with a message naming it.
 
 An atlas that subdivides a structure the templates draw whole, such as
 one with several thalamic nuclei all marked \code{schematic = "thalamus"}, is
@@ -47,7 +49,10 @@ nearest region, and the borders between regions are smoothed. This
 needs the volume's \code{anatomical_space}, to place it in the templates'
 MNI152 frame; without it such a structure is left unlabelled. A region
 that is hidden in every drawing, such as a nucleus beneath another in a
-view from above, is drawn in none.
+view from above, is drawn in none and has only its mesh.
+
+Schematic views are scaled to millimetres, so they sit at the same size
+as projected views in one atlas.
 
 Templates of one hemisphere show the right; give a view
 \code{hemisphere = "left"} to draw it mirrored, as the left. Several drawings

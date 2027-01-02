@@ -78,6 +78,45 @@ describe("schematic_voxel_cells()", {
     expect_true(all(cells$idx[cells$col > 0] == 1L))
   })
 
+  it("fits the other side into a mirrored slice", {
+    slice <- utils::modifyList(
+      side_slice,
+      list(structure_type = "slice", structure_at_mm = "x=11")
+    )
+    left <- block_voxels()
+    left$x <- -left$x
+    cells <- schematic_voxel_cells(left, 1:2, 0L, slice, "left", TRUE)
+    expect_false(is.null(cells))
+    expect_identical(range(cells$col), c(-4, 5))
+  })
+
+  it("places the other side on its own half of a mirrored left-right view", {
+    slice <- utils::modifyList(
+      side_slice,
+      list(plane = "axial", viewed_from = "superior", horizontal_axis = "mni_x")
+    )
+    right <- block_voxels()
+    left <- right
+    left$x <- -left$x
+    drawn <- schematic_voxel_cells(right, 1:2, 0L, slice, "right", FALSE)
+    mirrored <- schematic_voxel_cells(left, 1:2, 0L, slice, "left", TRUE)
+    expect_true(all(drawn$col > 0))
+    expect_true(all(mirrored$col < 0))
+  })
+
+  it("looks at the midline from the mirrored side", {
+    slice <- utils::modifyList(side_slice, list(viewed_from = "lateral"))
+    voxels <- structure(
+      data.frame(idx = 1:2, x = c(1, -1), y = 0, z = 0),
+      voxel_mm = 1
+    )
+    seen <- function(mirrored) {
+      schematic_voxel_cells(voxels, 1:2, 0L, slice, "midline", mirrored)$idx
+    }
+    expect_identical(seen(FALSE), 1L)
+    expect_identical(seen(TRUE), 2L)
+  })
+
   it("keeps only the voxels near a slice's plane", {
     slice <- utils::modifyList(
       side_slice,
@@ -90,11 +129,22 @@ describe("schematic_voxel_cells()", {
 })
 
 describe("smooth_voxel_cells()", {
-  it("gives a lone cell its neighbours' label", {
-    cells <- expand.grid(col = 1:3, row = 1:3)
+  it("gives a stray cell its neighbours' label", {
+    cells <- expand.grid(col = 1:8, row = 1:3)
+    cells$idx <- ifelse(cells$col > 5, 2L, 1L)
+    stray <- cells$col == 2 & cells$row == 2
+    cells$idx[stray] <- 2L
+    smoothed <- smooth_voxel_cells(cells)
+    expect_identical(smoothed$idx[stray], 1L)
+    expect_true(all(smoothed$idx[cells$col > 6] == 2L))
+  })
+
+  it("keeps a region too thin to win any vote", {
+    cells <- expand.grid(col = 1:8, row = 1:8)
     cells$idx <- 1L
-    cells$idx[5] <- 2L
-    expect_identical(unique(smooth_voxel_cells(cells)$idx), 1L)
+    thin <- cells$col %in% 4:5 & cells$row %in% 4:5
+    cells$idx[thin] <- 2L
+    expect_identical(smooth_voxel_cells(cells)$idx[thin], rep(2L, 4))
   })
 })
 
@@ -147,6 +197,42 @@ describe("fit_schematic_structure()", {
   })
 })
 
+describe("partition_outline()", {
+  it("keeps a region outbid on every face", {
+    outline <- square(60, 40)
+    regions <- sf::st_sf(
+      label = c("big", "small"),
+      geometry = sf::st_sfc(square(60, 40), square(5, 5))
+    )
+    parted <- partition_outline(outline, regions, 100, 6)
+    expect_setequal(parted$label, c("big", "small"))
+  })
+})
+
+describe("extend_ends()", {
+  it("continues a line straight on at both ends", {
+    line <- rbind(c(0, 0), c(1, 0), c(2, 0))
+    expect_equal(extend_ends(line, 3), rbind(c(-3, 0), line, c(5, 0)))
+  })
+})
+
+describe("split_closed_arc()", {
+  it("halves a closed line and keeps an open one whole", {
+    ring <- sf::st_linestring(rbind(
+      c(0, 0),
+      c(1, 0),
+      c(1, 1),
+      c(0, 1),
+      c(0, 0)
+    ))
+    halves <- split_closed_arc(ring)
+    expect_length(halves, 2)
+    expect_equal(halves[[1]][1, ], c(X = 0, Y = 0))
+    open <- sf::st_linestring(rbind(c(0, 0), c(1, 0)))
+    expect_length(split_closed_arc(open), 1)
+  })
+})
+
 describe("fit_arc()", {
   it("smooths a staircase and keeps its ends", {
     steps <- cbind(rep(0:20, each = 2)[-1], rep(0:20, each = 2)[-42])
@@ -183,7 +269,7 @@ describe("fitted_placeholders()", {
     ))
     expect_identical(
       placeholders$label,
-      c("fit-putamen-right", "fit-corpus-callosum-midline")
+      c("fit:putamen:right", "fit:corpus-callosum:midline")
     )
     expect_identical(nrow(fitted_placeholders(NULL)), 0L)
   })

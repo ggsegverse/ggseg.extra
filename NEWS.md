@@ -24,7 +24,8 @@
   given the volume's `anatomical_space`.
 - SVG files written by `write_schematic_svg()` no longer pad every
   coordinate with spaces.
-- LUT fields written by `write_lut()` may contain hyphens.
+- LUT fields written by `write_lut()` may contain hyphens; older versions
+  of `read_lut()` skip such lines.
 - New `check_schematic_templates()` checks a set of schematic template
   drawings: paths and their side attributes against `regions.csv` and
   `slices.csv`, overlaps and slivers, and,

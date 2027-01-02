@@ -10,10 +10,12 @@
 #' Each label is drawn as the template structure named in the colour
 #' table's `schematic` column, on the side in its `hemi` column: a label
 #' with `schematic = "putamen"` and `hemi = "left"` is drawn as the left
-#' putamen of every drawing that has one. A FreeSurfer colour table needs no
-#' `schematic` column: the templates record the FreeSurfer label number of
-#' each structure they draw, and labels are matched on that. Labels drawn in
-#' no view are left without 2D geometry.
+#' putamen of every drawing that has one; a label with no side is drawn on
+#' the midline. A FreeSurfer colour table needs no `schematic` column: the
+#' templates record the FreeSurfer label number of each structure they draw,
+#' and a label FreeSurfer's own name for its number, such as
+#' `Left-Putamen` for 12, is matched on that. A label drawn in no view keeps
+#' its 3D mesh, with a message naming it.
 #'
 #' An atlas that subdivides a structure the templates draw whole, such as
 #' one with several thalamic nuclei all marked `schematic = "thalamus"`, is
@@ -23,7 +25,10 @@
 #' needs the volume's `anatomical_space`, to place it in the templates'
 #' MNI152 frame; without it such a structure is left unlabelled. A region
 #' that is hidden in every drawing, such as a nucleus beneath another in a
-#' view from above, is drawn in none.
+#' view from above, is drawn in none and has only its mesh.
+#'
+#' Schematic views are scaled to millimetres, so they sit at the same size
+#' as projected views in one atlas.
 #'
 #' Templates of one hemisphere show the right; give a view
 #' `hemisphere = "left"` to draw it mirrored, as the left. Several drawings
@@ -83,8 +88,17 @@ schematic_views <- function(name, drawing, hemisphere = NA_character_) {
 #' Split a views table into projection and schematic rows
 #' @noRd
 split_schematic_views <- function(views) {
+  if (is_views_list(views)) {
+    views <- bind_views(views)
+  }
   if (!is.data.frame(views) || !"type" %in% names(views)) {
     return(list(projection = views, schematic = NULL))
+  }
+  repeated <- unique(views$name[duplicated(views$name)])
+  if (length(repeated)) {
+    cli::cli_abort(
+      "Each view needs its own name; repeated: {.val {repeated}}."
+    )
   }
   is_schematic <- views$type %in% "schematic"
   schematic <- views[is_schematic, , drop = FALSE]
@@ -98,6 +112,16 @@ split_schematic_views <- function(views) {
     schematic = if (nrow(schematic)) schematic,
     given = views$name
   )
+}
+
+#' Whether `views` is a list of views tables, rather than one table or a
+#' list of `subcortical_views()` arguments
+#' @noRd
+is_views_list <- function(views) {
+  is.list(views) &&
+    !is.data.frame(views) &&
+    length(views) > 0 &&
+    all(vapply(views, is.data.frame, logical(1)))
 }
 
 #' Stack views tables whose columns differ, as projection and schematic
@@ -142,6 +166,36 @@ order_views_as_given <- function(atlas, given) {
     atlas,
     c(intersect(given, views), setdiff(views, given))
   )
+}
+
+#' Check a views table's drawings before anything is built
+#'
+#' Resolving them needs no volume, so a misspelt drawing or a missing
+#' package fails in seconds rather than after the meshes.
+#' @noRd
+check_schematic_drawings <- function(views) {
+  if (is.null(views)) {
+    return(invisible(NULL))
+  }
+  rlang::check_installed("xml2", reason = "to draw schematic views")
+  lapply(views$drawing, schematic_drawing_paths)
+  invisible(views)
+}
+
+#' Keep labels no schematic view draws, saying which
+#'
+#' A structure hidden in every drawing, such as a nucleus beneath another
+#' in a view from above, is expected in a schematic atlas; it keeps its mesh.
+#' @noRd
+report_undrawn_labels <- function(components, sf_data) {
+  undrawn <- setdiff(stats::na.omit(components$core$label), sf_data$label)
+  if (length(undrawn)) {
+    cli::cli_inform(c(
+      "i" = "{length(undrawn)} label{?s} {?is/are} drawn in no view and
+        {?has/have} only a 3D mesh: {.val {undrawn}}."
+    ))
+  }
+  components
 }
 
 #' Draw the schematic views of an atlas under construction
@@ -195,15 +249,22 @@ schematic_view_geometry <- function(
 
   regions <- lapply(seq_along(svgs), function(i) {
     drawn <- read_svg_regions(svgs[[i]], labels$label, 16L)
-    drawn$view <- views$name[i]
-    drawn
+    sf::st_sf(
+      label = drawn$label,
+      view = views$name[i],
+      geometry = sf::st_geometry(drawn) / svg_units_per_mm(svgs[[i]])
+    )
   })
-  regions <- do.call(rbind, regions)
-  sf::st_sf(
-    label = regions$label,
-    view = regions$view,
-    geometry = sf::st_geometry(regions)
-  )
+  do.call(rbind, regions)
+}
+
+#' A drawing's SVG units per millimetre, which puts its views on the
+#' millimetre scale of projected views; templates are drawn at 10
+#' @noRd
+svg_units_per_mm <- function(svg) {
+  root <- xml2::xml_root(xml2::read_xml(svg))
+  units <- as.numeric(xml2::xml_attr(root, "data-units-per-mm"))
+  if (is.na(units)) 10 else units
 }
 
 #' Relabel one drawing with the atlas's labels
@@ -241,10 +302,12 @@ schematic_relabel_for_atlas <- function(svg, labels, verbose, voxels = NULL) {
   )
   unfitted <- setdiff(shared, names(fitted))
   if (length(unfitted)) {
+    drawing <- xml2::xml_attr(xml2::xml_root(doc), "data-drawing")
+    drawing <- if (is.na(drawing)) basename(svg) else drawing
     cli::cli_inform(c(
       "i" = "Several labels are drawn as the same structure and side in
-        {.path {basename(svg)}}, and it cannot be fitted, so it is left
-        unlabelled there: {.val {unfitted}}.",
+        {.val {drawing}}, and it cannot be fitted, so it is left unlabelled
+        there: {.val {unfitted}}.",
       " " = "Fitting needs a template drawing and the volume's
         {.arg anatomical_space}; or draw the subdivision with shapes named
         after the labels."
@@ -287,12 +350,14 @@ schematic_relabel_for_atlas <- function(svg, labels, verbose, voxels = NULL) {
 #' can be found and replaced afterwards
 #' @noRd
 fitted_placeholders <- function(sides) {
-  parts <- strsplit(as.character(sides), " ", fixed = TRUE)
-  structure <- vapply(parts, `[`, character(1), 1L)
-  hemisphere <- vapply(parts, `[`, character(1), 2L)
+  sides <- as.character(sides)
+  structure <- sub(" .*", "", sides)
+  hemisphere <- sub(".* ", "", sides)
+  # Structure names are single words, so the space splits cleanly; the
+  # colons keep placeholders apart from FreeSurfer-style labels.
   data.frame(
     structure = structure,
-    label = paste0("fit-", structure, "-", hemisphere, recycle0 = TRUE),
+    label = paste0("fit:", structure, ":", hemisphere, recycle0 = TRUE),
     hemisphere = hemisphere
   )
 }
@@ -362,28 +427,109 @@ schematic_occluder_idx <- function(slice, group, rows) {
 }
 
 #' The label, template structure and side of every label with one
+#'
+#' A label with no side in the core is on the midline, as the templates
+#' draw such structures.
 #' @noRd
 schematic_label_table <- function(colortable, core) {
-  structure <- colortable$schematic %||% rep(NA_character_, nrow(colortable))
-  from_id <- schematic_structure_for_id(colortable$idx)
-  structure[is.na(structure)] <- from_id[is.na(structure)]
   labels <- data.frame(
-    structure = structure,
+    structure = schematic_structures(colortable),
     label = colortable$label,
     idx = colortable$idx
   )
+  labels <- labels[!is.na(labels$structure) & labels$label %in% core$label, ]
   labels$hemisphere <- core$hemi[match(labels$label, core$label)]
-  labels <- labels[!is.na(labels$structure) & !is.na(labels$hemisphere), ]
-  if (!nrow(labels)) {
+  labels$hemisphere[is.na(labels$hemisphere)] <- "midline"
+  rownames(labels) <- NULL
+  labels
+}
+
+#' The template structure each colour table row is drawn as
+#'
+#' From the `schematic` column; a row it leaves empty is matched on its
+#' FreeSurfer label number, but only when its label is FreeSurfer's name for
+#' that number, so an atlas numbered its own way is never mistaken for aseg.
+#' @noRd
+schematic_structures <- function(colortable) {
+  structure <- if ("schematic" %in% names(colortable)) {
+    as.character(colortable$schematic)
+  } else {
+    rep(NA_character_, nrow(colortable))
+  }
+  bad <- !is.na(structure) & !grepl("^[[:alnum:]_-]+$", structure)
+  if (any(bad)) {
+    cli::cli_abort(c(
+      "The {.field schematic} column must name template structures as
+        single words.",
+      "x" = "Not a single word: {.val {unique(structure[bad])}}",
+      "i" = "Allowed: letters, digits, underscores and hyphens."
+    ))
+  }
+  freesurfer <- is.na(structure) &
+    is_freesurfer_label(colortable$idx, colortable$label)
+  structure[freesurfer] <- schematic_structure_for_id(
+    colortable$idx[freesurfer]
+  )
+  if (all(is.na(structure))) {
     cli::cli_abort(c(
       "No label says which template structure it is drawn as.",
       "i" = "Add a {.field schematic} column to the colour table naming each
         label's structure, such as {.val putamen}."
     ))
   }
-  rownames(labels) <- NULL
-  labels
+  structure
 }
+
+#' Whether each label is FreeSurfer's name for its number
+#' @noRd
+is_freesurfer_label <- function(idx, label) {
+  expected <- unname(freesurfer_aseg_names[as.character(idx)])
+  given <- sub("-Proper$", "", label)
+  !is.na(expected) & tolower(given) == tolower(expected)
+}
+
+#' FreeSurfer's names for the label numbers the templates draw, from
+#' FreeSurferColorLUT.txt
+#' @noRd
+freesurfer_aseg_names <- c(
+  "4" = "Left-Lateral-Ventricle",
+  "5" = "Left-Inf-Lat-Vent",
+  "7" = "Left-Cerebellum-White-Matter",
+  "8" = "Left-Cerebellum-Cortex",
+  "10" = "Left-Thalamus",
+  "11" = "Left-Caudate",
+  "12" = "Left-Putamen",
+  "13" = "Left-Pallidum",
+  "14" = "3rd-Ventricle",
+  "15" = "4th-Ventricle",
+  "16" = "Brain-Stem",
+  "17" = "Left-Hippocampus",
+  "18" = "Left-Amygdala",
+  "26" = "Left-Accumbens-area",
+  "28" = "Left-VentralDC",
+  "30" = "Left-vessel",
+  "31" = "Left-choroid-plexus",
+  "43" = "Right-Lateral-Ventricle",
+  "44" = "Right-Inf-Lat-Vent",
+  "46" = "Right-Cerebellum-White-Matter",
+  "47" = "Right-Cerebellum-Cortex",
+  "49" = "Right-Thalamus",
+  "50" = "Right-Caudate",
+  "51" = "Right-Putamen",
+  "52" = "Right-Pallidum",
+  "53" = "Right-Hippocampus",
+  "54" = "Right-Amygdala",
+  "58" = "Right-Accumbens-area",
+  "60" = "Right-VentralDC",
+  "62" = "Right-vessel",
+  "63" = "Right-choroid-plexus",
+  "85" = "Optic-Chiasm",
+  "251" = "CC_Posterior",
+  "252" = "CC_Mid_Posterior",
+  "253" = "CC_Central",
+  "254" = "CC_Mid_Anterior",
+  "255" = "CC_Anterior"
+)
 
 #' Template structure for FreeSurfer label numbers, from the templates'
 #' aseg_id column
