@@ -60,12 +60,15 @@
 #'   region shows in a legend. A row left `NA`, or a table without the
 #'   column, is named after its region.
 #'
+#'   For schematic views, a `schematic` column names the template structure
+#'   each label is drawn as; see [schematic_views()].
+#'
 #'   If NULL, every label is a region with a generic name (e.g.,
 #'   "region_0010"), there is no context, and the atlas will have no
 #'   palette.
 #' @template atlas_name
 #' @template output_dir
-#' @template views_volumetric
+#' @template views_subcortical
 #' @template vertex_size_limits
 #' @template decimate
 #' @template min_coverage
@@ -379,7 +382,29 @@ subcort_run_pipeline <- function(
     return(subcort_finalize(atlas, config, dirs, start_time))
   }
 
-  slabs <- resolve_subcort_slabs_spec(slabs, config$input_volume)
+  views <- split_schematic_views(
+    resolve_subcort_slabs_spec(slabs, config$input_volume)
+  )
+  if (!is.null(views$schematic) && is.null(views$projection)) {
+    atlas <- NULL
+    if (subcort_total_steps() %in% config$steps) {
+      atlas <- subcort_assemble_geometry(
+        config$atlas_name,
+        components,
+        schematic_view_geometry(
+          views$schematic,
+          labels$colortable,
+          components$core,
+          config$verbose
+        ),
+        config$type,
+        space
+      )
+      atlas <- order_views_as_given(atlas, views$schematic$name)
+    }
+    return(subcort_finalize(atlas, config, dirs, start_time))
+  }
+  slabs <- views$projection
   snaps <- subcort_resolve_snapshots(
     config,
     dirs,
@@ -400,7 +425,25 @@ subcort_run_pipeline <- function(
   subcort_extract_contours(config, dirs, vertex_size_limits)
 
   if (subcort_total_steps() %in% config$steps) {
-    atlas <- subcort_build_2d_atlas(config, components, dirs, snaps, space)
+    schematic_geom <- if (!is.null(views$schematic)) {
+      schematic_view_geometry(
+        views$schematic,
+        labels$colortable,
+        components$core,
+        config$verbose
+      )
+    }
+    atlas <- subcort_build_2d_atlas(
+      config,
+      components,
+      dirs,
+      snaps,
+      space,
+      schematic_geom
+    )
+    if (!is.null(views$schematic)) {
+      atlas <- order_views_as_given(atlas, views$given)
+    }
     return(subcort_finalize(atlas, config, dirs, start_time))
   }
 
@@ -443,7 +486,8 @@ subcort_build_2d_atlas <- function(
   components,
   dirs,
   snaps,
-  space = list()
+  space = list(),
+  schematic_geom = NULL
 ) {
   subcort_assemble_full(
     config$atlas_name,
@@ -453,7 +497,8 @@ subcort_build_2d_atlas <- function(
     snaps$cortex_slices,
     snaps$context$label,
     config$type,
-    space
+    space,
+    schematic_geom
   )
 }
 
@@ -489,10 +534,17 @@ resolve_subcort_slabs_spec <- function(slabs, input_volume) {
   if (is.null(slabs) || is.data.frame(slabs)) {
     return(slabs)
   }
+  if (
+    is.list(slabs) &&
+      length(slabs) &&
+      all(vapply(slabs, is.data.frame, logical(1)))
+  ) {
+    return(bind_views(slabs))
+  }
   if (!is.list(slabs)) {
     cli::cli_abort(c(
-      "{.arg slabs} must be a data.frame or a list of
-       {.fn subcortical_views} arguments.",
+      "{.arg slabs} must be a data.frame, a list of views tables, or a
+       list of {.fn subcortical_views} arguments.",
       "i" = "Got {.cls {class(slabs)}}."
     ))
   }
@@ -937,7 +989,8 @@ subcort_assemble_full <- function(
   cortex_slices,
   context_labels = character(),
   type = "subcortical",
-  space = list()
+  space = list(),
+  schematic_geom = NULL
 ) {
   contours_file <- as.character(fs::path(dirs$base, "contours.rda"))
   if (!file.exists(contours_file)) {
@@ -954,6 +1007,21 @@ subcort_assemble_full <- function(
     cortex_slices,
     context_labels
   )
+  if (!is.null(schematic_geom)) {
+    sf_data <- rbind(sf_data, schematic_geom)
+  }
+  subcort_assemble_geometry(atlas_name, components, sf_data, type, space)
+}
+
+#' Build the atlas from its components and 2D geometry
+#' @noRd
+subcort_assemble_geometry <- function(
+  atlas_name,
+  components,
+  sf_data,
+  type = "subcortical",
+  space = list()
+) {
   components <- drop_labels_without_geometry(components, sf_data)
   check_mesh_hemispheres(
     components$meshes_df,

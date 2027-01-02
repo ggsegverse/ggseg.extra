@@ -90,6 +90,9 @@ A data.frame may also carry a \code{names} column: the display name each
 region shows in a legend. A row left \code{NA}, or a table without the
 column, is named after its region.
 
+For schematic views, a \code{schematic} column names the template structure
+each label is drawn as; see \code{\link[=schematic_views]{schematic_views()}}.
+
 If NULL, every label is a region with a generic name (e.g.,
 "region_0010"), there is no context, and the atlas will have no
 palette.}
@@ -109,7 +112,13 @@ its \code{view}, the value \code{\link[ggseg.formats:atlas_views]{ggseg.formats:
 the view verbs match on. \code{start}/\code{end} are the band of slices that view
 is projected through --- unlike a single slice, a projection shows every
 structure in the band in its spatial relationships, like an X-ray.
-\code{NULL}, the default, derives a set from the volume's own labels.}
+Rows of type \code{"schematic"}, made with \code{\link[=schematic_views]{schematic_views()}}, are drawn
+from template drawings instead; with only schematic rows, no snapshots
+are taken and steps 4 and 5 are skipped.
+To mix the two, pass a list of tables, such as
+\code{list(subcortical_views(...), schematic_views(...))}.
+\code{NULL}, the default, derives a set of projections from the volume's
+own labels.}
 
 \item{vertex_size_limits}{Numeric vector of length 2 setting minimum and
 maximum vertex count for polygons. Polygons outside this range are

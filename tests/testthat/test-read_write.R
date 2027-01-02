@@ -454,6 +454,25 @@ describe("write_lut", {
     )
   })
 
+  it("round-trips a schematic column, hyphens included", {
+    ctab <- data.frame(
+      idx = 1:3,
+      label = c("Left-VentralDC", "CC_Central", "Region3"),
+      R = 1L,
+      G = 2L,
+      B = 3L,
+      A = 0L,
+      hemi = c("left", "midline", NA),
+      schematic = c("ventral-dc", "corpus-callosum", NA)
+    )
+    path <- withr::local_tempfile(fileext = ".txt")
+    write_lut(ctab, path)
+
+    back <- read_lut(path)
+    expect_identical(back$schematic, ctab$schematic)
+    expect_identical(back$hemi, ctab$hemi)
+  })
+
   it("refuses a label that read_lut() would read back shifted", {
     ctab <- data.frame(
       stringsAsFactors = FALSE,
