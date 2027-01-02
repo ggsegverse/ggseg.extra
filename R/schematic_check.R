@@ -31,6 +31,14 @@
 #'   and `comparison` (one row per drawn structure found in the
 #'   segmentation: sizes, centre offset, share inside and Dice, in mm), and
 #'   a summary printed.
+#' @examples
+#' # the template set ggseg.schematics ships
+#' if (rlang::is_installed("ggseg.schematics")) {
+#'   checked <- check_schematic_templates(
+#'     system.file("templates", package = "ggseg.schematics")
+#'   )
+#'   utils::head(checked$geometry)
+#' }
 #' @export
 #' @family schematic atlases
 check_schematic_templates <- function(
@@ -119,7 +127,7 @@ check_drawing_geometry <- function(paths, listed, units_per_mm, viewed_from) {
       problems,
       sprintf(
         "ids differ from regions.csv: %s",
-        paste(sort(c(unlisted, undrawn)), collapse = ", ")
+        toString(sort(c(unlisted, undrawn)))
       )
     )
   }

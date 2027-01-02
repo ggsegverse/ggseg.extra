@@ -120,36 +120,6 @@ create_schematic_from_svg <- function(
   schematic_atlas(regions, template, atlas_name, views)
 }
 
-#' View names for the drawings: their names, else file names, else
-#' "schematic" for a single unnamed drawing
-#' @noRd
-schematic_view_names <- function(svg) {
-  views <- names(svg)
-  if (is.null(views) || !all(nzchar(views))) {
-    views <- if (length(svg) == 1L) {
-      "schematic"
-    } else {
-      tools::file_path_sans_ext(basename(svg))
-    }
-  }
-  spaced <- views[grepl("[[:space:]]", views)]
-  if (length(spaced)) {
-    cli::cli_abort(c(
-      "View names cannot contain spaces: {.val {spaced}}.",
-      "i" = "{.fn ggseg::position_brain} reads a space as a separator; use
-        underscores, as in {.val basal-ganglia_lateral}."
-    ))
-  }
-  if (anyDuplicated(views)) {
-    cli::cli_abort(c(
-      "Each drawing needs its own view name.",
-      "i" = "Repeated: {.val {unique(views[duplicated(views)])}}."
-    ))
-  }
-  views
-}
-
-
 #' Write an atlas view to an SVG drawing
 #'
 #' Writes one view of an atlas as an SVG with one path per region, named by
@@ -238,6 +208,36 @@ write_schematic_svg <- function(atlas, path, view = NULL) {
   }
   xml2::write_xml(doc, path)
   invisible(path)
+}
+
+
+#' View names for the drawings: their names, else file names, else
+#' "schematic" for a single unnamed drawing
+#' @noRd
+schematic_view_names <- function(svg) {
+  views <- names(svg)
+  if (is.null(views) || !all(nzchar(views))) {
+    views <- if (length(svg) == 1L) {
+      "schematic"
+    } else {
+      tools::file_path_sans_ext(basename(svg))
+    }
+  }
+  spaced <- views[grepl("[[:space:]]", views)]
+  if (length(spaced)) {
+    cli::cli_abort(c(
+      "View names cannot contain spaces: {.val {spaced}}.",
+      "i" = "{.fn ggseg::position_brain} reads a space as a separator; use
+        underscores, as in {.val basal-ganglia_lateral}."
+    ))
+  }
+  if (anyDuplicated(views)) {
+    cli::cli_abort(c(
+      "Each drawing needs its own view name.",
+      "i" = "Repeated: {.val {unique(views[duplicated(views)])}}."
+    ))
+  }
+  views
 }
 
 
@@ -352,7 +352,7 @@ read_svg_regions <- function(svg, labels = NULL, segments = 16L) {
     sf::st_union(sf::st_sfc(parts))[[1]]
   })
   drawn <- !vapply(merged, sf::st_is_empty, logical(1))
-  if (any(!drawn)) {
+  if (!all(drawn)) {
     cli::cli_warn(c(
       "Regions hidden entirely by shapes drawn over them are left out.",
       "i" = "Hidden: {.val {region_labels[!drawn]}}."
@@ -619,10 +619,42 @@ svg_transform_step <- function(name, args) {
 #' Parse SVG path data into a list of rings
 #'
 #' Handles every path command, absolute and relative, with curves and arcs
-#' sampled at `segments` points each.
+#' sampled at `segments` points each. The walk's state lives in an
+#' environment so that the command handlers below can read and move the
+#' current point without threading it back and forth.
 #' @noRd
 parse_svg_path <- function(d, segments = 16L) {
-  tokens <- regmatches(
+  state <- svg_path_state(d)
+  while (state$pos <= length(state$tokens)) {
+    svg_path_command(state, d)
+    upper <- toupper(state$command)
+    if (upper %in% c("Z", "M")) {
+      svg_path_move(state, upper)
+      next
+    }
+    offset <- if (svg_path_is_relative(state)) state$current else c(0, 0)
+    if (upper %in% c("C", "S", "Q", "T")) {
+      svg_path_curve(state, upper, offset, segments)
+      next
+    }
+    if (upper %in% c("L", "H", "V")) {
+      svg_path_line(state, upper, offset)
+    } else if (upper == "A") {
+      svg_path_arc(state, offset, segments)
+    } else {
+      cli::cli_abort("Unknown path command {.val {state$command}}.")
+    }
+    state$last_cubic <- state$last_quad <- NULL
+  }
+  svg_path_finish_ring(state)
+  state$rings
+}
+
+#' The walk's state: the tokens, where we are in them, and the rings so far
+#' @noRd
+svg_path_state <- function(d) {
+  state <- new.env(parent = emptyenv())
+  state$tokens <- regmatches(
     d,
     gregexpr(
       paste0("[MmLlHhVvCcSsQqTtAaZz]|", svg_number_pattern),
@@ -630,125 +662,158 @@ parse_svg_path <- function(d, segments = 16L) {
       perl = TRUE
     )
   )[[1]]
-  state <- new.env(parent = emptyenv())
+  state$d <- d
   state$pos <- 1L
-  state$tokens <- tokens
   state$rings <- list()
   state$ring <- list()
   state$current <- c(0, 0)
-  take <- function() {
-    value <- as.numeric(state$tokens[state$pos])
+  state$start <- c(0, 0)
+  state$command <- NULL
+  state$last_cubic <- NULL
+  state$last_quad <- NULL
+  state
+}
+
+#' Read the next command letter, or keep the last one for repeated arguments
+#' @noRd
+svg_path_command <- function(state, d) {
+  if (grepl("^[A-Za-z]$", state$tokens[state$pos])) {
+    state$command <- state$tokens[state$pos]
     state$pos <- state$pos + 1L
-    value
+  } else if (is.null(state$command)) {
+    cli::cli_abort("Path data must start with a command: {.val {d}}.")
   }
-  # Arc flags may be written without separators: "a5 5 0 015 5".
-  take_flag <- function() {
-    token <- state$tokens[state$pos]
-    if (nchar(token) > 1L && substr(token, 1L, 1L) %in% c("0", "1")) {
-      state$tokens[state$pos] <- substring(token, 2L)
-      return(as.numeric(substr(token, 1L, 1L)))
-    }
-    take()
-  }
-  finish_ring <- function() {
-    if (length(state$ring)) {
-      xy <- do.call(rbind, state$ring)
-      if (nrow(unique(xy)) >= 3L) {
-        state$rings[[length(state$rings) + 1L]] <- xy
-      }
-    }
-    state$ring <- list()
-  }
-  add <- function(xy) {
-    if (!length(state$ring)) {
-      state$ring <- list(matrix(state$current, 1L))
-    }
-    state$ring[[length(state$ring) + 1L]] <- xy
-    state$current <- xy[nrow(xy), ]
-  }
+  invisible(state)
+}
 
-  start <- c(0, 0)
-  last_cubic <- NULL
-  last_quad <- NULL
-  command <- NULL
+svg_path_is_relative <- function(state) {
+  state$command == tolower(state$command)
+}
 
-  while (state$pos <= length(state$tokens)) {
-    if (grepl("^[A-Za-z]$", state$tokens[state$pos])) {
-      command <- state$tokens[state$pos]
-      state$pos <- state$pos + 1L
-    } else if (is.null(command)) {
-      cli::cli_abort("Path data must start with a command: {.val {d}}.")
+svg_path_take <- function(state) {
+  value <- as.numeric(state$tokens[state$pos])
+  state$pos <- state$pos + 1L
+  value
+}
+
+#' Arc flags may be written without separators: "a5 5 0 015 5".
+#' @noRd
+svg_path_take_flag <- function(state) {
+  token <- state$tokens[state$pos]
+  if (nchar(token) > 1L && substr(token, 1L, 1L) %in% c("0", "1")) {
+    state$tokens[state$pos] <- substring(token, 2L)
+    return(as.numeric(substr(token, 1L, 1L)))
+  }
+  svg_path_take(state)
+}
+
+svg_path_point <- function(state, offset) {
+  c(svg_path_take(state), svg_path_take(state)) + offset
+}
+
+svg_path_finish_ring <- function(state) {
+  if (length(state$ring)) {
+    xy <- do.call(rbind, state$ring)
+    if (nrow(unique(xy)) >= 3L) {
+      state$rings[[length(state$rings) + 1L]] <- xy
     }
-    relative <- command == tolower(command)
+  }
+  state$ring <- list()
+  invisible(state)
+}
+
+svg_path_add <- function(state, xy) {
+  if (!length(state$ring)) {
+    state$ring <- list(matrix(state$current, 1L))
+  }
+  state$ring[[length(state$ring) + 1L]] <- xy
+  state$current <- xy[nrow(xy), ]
+  invisible(state)
+}
+
+#' Close a subpath (Z) or begin one (M)
+#'
+#' Coordinates following a moveto are a lineto, which is why M leaves the
+#' command as L on the way out.
+#' @noRd
+svg_path_move <- function(state, upper) {
+  relative <- svg_path_is_relative(state)
+  svg_path_finish_ring(state)
+  if (upper == "Z") {
+    state$current <- state$start
+  } else {
     offset <- if (relative) state$current else c(0, 0)
-    upper <- toupper(command)
-
-    if (upper == "Z") {
-      finish_ring()
-      state$current <- start
-      last_cubic <- last_quad <- NULL
-      next
-    }
-    if (upper == "M") {
-      finish_ring()
-      state$current <- c(take(), take()) + offset
-      start <- state$current
-      state$ring <- list(matrix(state$current, 1L))
-      command <- if (relative) "l" else "L"
-      last_cubic <- last_quad <- NULL
-      next
-    }
-
-    if (upper == "L") {
-      add(matrix(c(take(), take()) + offset, 1L))
-    } else if (upper == "H") {
-      x <- take() + if (relative) state$current[1] else 0
-      add(matrix(c(x, state$current[2]), 1L))
-    } else if (upper == "V") {
-      y <- take() + if (relative) state$current[2] else 0
-      add(matrix(c(state$current[1], y), 1L))
-    } else if (upper %in% c("C", "S")) {
-      c1 <- if (upper == "C") {
-        c(take(), take()) + offset
-      } else if (!is.null(last_cubic)) {
-        2 * state$current - last_cubic
-      } else {
-        state$current
-      }
-      c2 <- c(take(), take()) + offset
-      end <- c(take(), take()) + offset
-      add(cubic_bezier(state$current, c1, c2, end, segments))
-      last_cubic <- c2
-      last_quad <- NULL
-      next
-    } else if (upper %in% c("Q", "T")) {
-      ctrl <- if (upper == "Q") {
-        c(take(), take()) + offset
-      } else if (!is.null(last_quad)) {
-        2 * state$current - last_quad
-      } else {
-        state$current
-      }
-      end <- c(take(), take()) + offset
-      add(quadratic_bezier(state$current, ctrl, end, segments))
-      last_quad <- ctrl
-      last_cubic <- NULL
-      next
-    } else if (upper == "A") {
-      rx <- take()
-      ry <- take()
-      rotation <- take()
-      large <- take_flag()
-      sweep <- take_flag()
-      end <- c(take(), take()) + offset
-      add(svg_arc(state$current, rx, ry, rotation, large, sweep, end, segments))
-    } else {
-      cli::cli_abort("Unknown path command {.val {command}}.")
-    }
-    last_cubic <- last_quad <- NULL
+    state$current <- svg_path_point(state, offset)
+    state$start <- state$current
+    state$ring <- list(matrix(state$current, 1L))
+    state$command <- if (relative) "l" else "L"
   }
-  finish_ring()
-  state$rings
+  state$last_cubic <- state$last_quad <- NULL
+  invisible(state)
+}
+
+#' One straight segment: L, H or V
+#' @noRd
+svg_path_line <- function(state, upper, offset) {
+  from <- state$current
+  xy <- switch(
+    upper,
+    L = svg_path_point(state, offset),
+    H = c(svg_path_take(state) + offset[1], from[2]),
+    V = c(from[1], svg_path_take(state) + offset[2])
+  )
+  svg_path_add(state, matrix(xy, 1L))
+}
+
+#' One curve: C, S, Q or T
+#'
+#' S and T give no first control point; it is the previous one reflected in
+#' the current point, or the current point itself when there was none.
+#' @noRd
+svg_path_curve <- function(state, upper, offset, segments) {
+  cubic <- upper %in% c("C", "S")
+  previous <- if (cubic) state$last_cubic else state$last_quad
+  ctrl <- if (upper %in% c("C", "Q")) {
+    svg_path_point(state, offset)
+  } else if (is.null(previous)) {
+    state$current
+  } else {
+    2 * state$current - previous
+  }
+  if (cubic) {
+    second <- svg_path_point(state, offset)
+    end <- svg_path_point(state, offset)
+    svg_path_add(
+      state,
+      cubic_bezier(state$current, ctrl, second, end, segments)
+    )
+    state$last_cubic <- second
+    state$last_quad <- NULL
+  } else {
+    end <- svg_path_point(state, offset)
+    svg_path_add(
+      state,
+      quadratic_bezier(state$current, ctrl, end, segments)
+    )
+    state$last_quad <- ctrl
+    state$last_cubic <- NULL
+  }
+  invisible(state)
+}
+
+#' One elliptical arc (A)
+#' @noRd
+svg_path_arc <- function(state, offset, segments) {
+  rx <- svg_path_take(state)
+  ry <- svg_path_take(state)
+  rotation <- svg_path_take(state)
+  large <- svg_path_take_flag(state)
+  sweep <- svg_path_take_flag(state)
+  end <- svg_path_point(state, offset)
+  svg_path_add(
+    state,
+    svg_arc(state$current, rx, ry, rotation, large, sweep, end, segments)
+  )
 }
 
 cubic_bezier <- function(p0, p1, p2, p3, segments) {
@@ -766,6 +831,39 @@ quadratic_bezier <- function(p0, p1, p2, segments) {
 #' Sample an SVG elliptical arc, following the SVG implementation notes
 #' (endpoint to centre parameterisation)
 #' @noRd
+#' The arc's centre in the rotated frame, with radii grown if they cannot
+#' reach between the two points
+#' @noRd
+svg_arc_centre <- function(x1, y1, rx, ry, large, sweep) {
+  lambda <- x1^2 / rx^2 + y1^2 / ry^2
+  if (lambda > 1) {
+    rx <- rx * sqrt(lambda)
+    ry <- ry * sqrt(lambda)
+  }
+  numerator <- rx^2 * ry^2 - rx^2 * y1^2 - ry^2 * x1^2
+  denominator <- rx^2 * y1^2 + ry^2 * x1^2
+  coef <- sqrt(max(0, numerator / denominator)) *
+    if (large == sweep) -1 else 1
+  list(
+    rx = rx,
+    ry = ry,
+    cx = coef * rx * y1 / ry,
+    cy = -coef * ry * x1 / rx
+  )
+}
+
+#' The angle swept, turned the way the sweep flag asks for
+#' @noRd
+svg_arc_delta <- function(delta, sweep) {
+  if (!sweep && delta > 0) {
+    return(delta - 2 * pi)
+  }
+  if (sweep && delta < 0) {
+    return(delta + 2 * pi)
+  }
+  delta
+}
+
 svg_arc <- function(p0, rx, ry, rotation, large, sweep, p1, segments) {
   if (isTRUE(all.equal(p0, p1)) || rx == 0 || ry == 0) {
     return(matrix(p1, 1L))
@@ -778,30 +876,18 @@ svg_arc <- function(p0, rx, ry, rotation, large, sweep, p1, segments) {
   half <- (p0 - p1) / 2
   x1 <- cp * half[1] + sp * half[2]
   y1 <- -sp * half[1] + cp * half[2]
-  lambda <- x1^2 / rx^2 + y1^2 / ry^2
-  if (lambda > 1) {
-    rx <- rx * sqrt(lambda)
-    ry <- ry * sqrt(lambda)
-  }
-  numerator <- rx^2 * ry^2 - rx^2 * y1^2 - ry^2 * x1^2
-  denominator <- rx^2 * y1^2 + ry^2 * x1^2
-  coef <- sqrt(max(0, numerator / denominator)) *
-    if (large == sweep) -1 else 1
-  cx1 <- coef * rx * y1 / ry
-  cy1 <- -coef * ry * x1 / rx
+  found <- svg_arc_centre(x1, y1, rx, ry, large, sweep)
+  rx <- found$rx
+  ry <- found$ry
+  cx1 <- found$cx
+  cy1 <- found$cy
   centre <- c(cp * cx1 - sp * cy1, sp * cx1 + cp * cy1) + (p0 + p1) / 2
 
   angle <- function(u, v) atan2(u[1] * v[2] - u[2] * v[1], sum(u * v))
   from <- c((x1 - cx1) / rx, (y1 - cy1) / ry)
   to <- c((-x1 - cx1) / rx, (-y1 - cy1) / ry)
   theta <- angle(c(1, 0), from)
-  delta <- angle(from, to)
-  if (!sweep && delta > 0) {
-    delta <- delta - 2 * pi
-  }
-  if (sweep && delta < 0) {
-    delta <- delta + 2 * pi
-  }
+  delta <- svg_arc_delta(angle(from, to), sweep)
 
   t <- theta + delta * seq(0, 1, length.out = segments + 1L)[-1L]
   out <- cbind(

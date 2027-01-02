@@ -118,6 +118,78 @@ combine_schematic_svg <- function(svg, path, context = 1L) {
   invisible(path)
 }
 
+#' Mirror a schematic drawing to the other hemisphere
+#'
+#' Flips a drawing left to right and swaps every shape's hemisphere, so a
+#' drawing of one hemisphere shows the other. Template drawings that show
+#' one side show the right hemisphere; mirroring one gives the left, as
+#' left and right are drawn as mirror images.
+#'
+#' Each shape's `data-hemisphere` swaps `left` and `right`, as does an id
+#' ending in `_left` or `_right`, so the mirrored drawing can be relabelled
+#' with [relabel_schematic_svg()] and used alongside the original. The
+#' drawing is marked as mirrored, and [combine_schematic_svg()] will not
+#' stack it with drawings that are not.
+#'
+#' @param svg Path to an SVG drawing with a `viewBox`.
+#' @param path Where to write the mirrored SVG.
+#'
+#' @return `path`, invisibly.
+#' @export
+#' @family schematic atlases
+#' @examplesIf rlang::is_installed("xml2")
+#' svg <- tempfile(fileext = ".svg")
+#' writeLines(c(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">',
+#'   '  <path id="putamen_right" data-structure="putamen"',
+#'   '    data-hemisphere="right" d="M10,10 h30 v40 h-30 z"/>',
+#'   "</svg>"
+#' ), svg)
+#'
+#' left <- mirror_schematic_svg(svg, tempfile(fileext = ".svg"))
+#' create_schematic_from_svg(left)
+mirror_schematic_svg <- function(svg, path) {
+  rlang::check_installed("xml2", reason = "to mirror SVG drawings")
+  if (!file.exists(svg)) {
+    cli::cli_abort("Cannot find {.path {svg}}.")
+  }
+  doc <- xml2::read_xml(svg)
+  root <- xml2::xml_root(doc)
+  box <- xml2::xml_attr(root, "viewBox")
+  if (is.na(box)) {
+    cli::cli_abort("{.path {svg}} needs a {.field viewBox} to be mirrored.")
+  }
+  box <- as.numeric(strsplit(trimws(box), "[[:space:],]+")[[1]])
+  box[1] <- -(box[1] + box[3])
+
+  flipped <- xml2::xml_add_child(root, "g", transform = "scale(-1,1)")
+  for (child in xml2::xml_children(root)[-length(xml2::xml_children(root))]) {
+    xml2::xml_add_child(flipped, child)
+    xml2::xml_remove(child)
+  }
+
+  sided <- xml2::xml_find_all(flipped, ".//*[@data-hemisphere]")
+  xml2::xml_set_attr(
+    sided,
+    "data-hemisphere",
+    swap_sides(xml2::xml_attr(sided, "data-hemisphere"))
+  )
+  named <- xml2::xml_find_all(flipped, ".//*[@id]")
+  ids <- xml2::xml_attr(named, "id")
+  sided_id <- grepl("_(left|right)$", ids)
+  ids[sided_id] <- paste0(
+    sub("(left|right)$", "", ids[sided_id]),
+    swap_sides(sub(".*_", "", ids[sided_id]))
+  )
+  xml2::xml_set_attr(named, "id", ids)
+
+  xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
+  mirrored <- identical(xml2::xml_attr(root, "data-mirrored"), "true")
+  xml2::xml_set_attr(root, "data-mirrored", if (!mirrored) "true")
+  xml2::write_xml(doc, path)
+  invisible(path)
+}
+
 #' @noRd
 combine_context_index <- function(context, drawings) {
   if (is.null(context)) {
@@ -249,78 +321,6 @@ combine_coloured_in_context <- function(root, backdrop) {
 #' @noRd
 combine_context_groups <- function(layer) {
   xml2::xml_find_all(layer, paste0(".//", context_group_xpath))
-}
-
-#' Mirror a schematic drawing to the other hemisphere
-#'
-#' Flips a drawing left to right and swaps every shape's hemisphere, so a
-#' drawing of one hemisphere shows the other. Template drawings that show
-#' one side show the right hemisphere; mirroring one gives the left, as
-#' left and right are drawn as mirror images.
-#'
-#' Each shape's `data-hemisphere` swaps `left` and `right`, as does an id
-#' ending in `_left` or `_right`, so the mirrored drawing can be relabelled
-#' with [relabel_schematic_svg()] and used alongside the original. The
-#' drawing is marked as mirrored, and [combine_schematic_svg()] will not
-#' stack it with drawings that are not.
-#'
-#' @param svg Path to an SVG drawing with a `viewBox`.
-#' @param path Where to write the mirrored SVG.
-#'
-#' @return `path`, invisibly.
-#' @export
-#' @family schematic atlases
-#' @examplesIf rlang::is_installed("xml2")
-#' svg <- tempfile(fileext = ".svg")
-#' writeLines(c(
-#'   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">',
-#'   '  <path id="putamen_right" data-structure="putamen"',
-#'   '    data-hemisphere="right" d="M10,10 h30 v40 h-30 z"/>',
-#'   "</svg>"
-#' ), svg)
-#'
-#' left <- mirror_schematic_svg(svg, tempfile(fileext = ".svg"))
-#' create_schematic_from_svg(left)
-mirror_schematic_svg <- function(svg, path) {
-  rlang::check_installed("xml2", reason = "to mirror SVG drawings")
-  if (!file.exists(svg)) {
-    cli::cli_abort("Cannot find {.path {svg}}.")
-  }
-  doc <- xml2::read_xml(svg)
-  root <- xml2::xml_root(doc)
-  box <- xml2::xml_attr(root, "viewBox")
-  if (is.na(box)) {
-    cli::cli_abort("{.path {svg}} needs a {.field viewBox} to be mirrored.")
-  }
-  box <- as.numeric(strsplit(trimws(box), "[[:space:],]+")[[1]])
-  box[1] <- -(box[1] + box[3])
-
-  flipped <- xml2::xml_add_child(root, "g", transform = "scale(-1,1)")
-  for (child in xml2::xml_children(root)[-length(xml2::xml_children(root))]) {
-    xml2::xml_add_child(flipped, child)
-    xml2::xml_remove(child)
-  }
-
-  sided <- xml2::xml_find_all(flipped, ".//*[@data-hemisphere]")
-  xml2::xml_set_attr(
-    sided,
-    "data-hemisphere",
-    swap_sides(xml2::xml_attr(sided, "data-hemisphere"))
-  )
-  named <- xml2::xml_find_all(flipped, ".//*[@id]")
-  ids <- xml2::xml_attr(named, "id")
-  sided_id <- grepl("_(left|right)$", ids)
-  ids[sided_id] <- paste0(
-    sub("(left|right)$", "", ids[sided_id]),
-    swap_sides(sub(".*_", "", ids[sided_id]))
-  )
-  xml2::xml_set_attr(named, "id", ids)
-
-  xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
-  mirrored <- identical(xml2::xml_attr(root, "data-mirrored"), "true")
-  xml2::xml_set_attr(root, "data-mirrored", if (!mirrored) "true")
-  xml2::write_xml(doc, path)
-  invisible(path)
 }
 
 #' @noRd

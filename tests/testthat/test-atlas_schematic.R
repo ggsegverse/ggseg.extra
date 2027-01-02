@@ -290,3 +290,134 @@ describe("inkscape_objects_to_paths()", {
     expect_equal(ggseg.formats::atlas_labels(atlas), "a")
   })
 })
+
+describe("parse_svg_path()", {
+  it("reads absolute line commands into a ring", {
+    rings <- parse_svg_path("M0,0 L10,0 L10,10 L0,10 Z")
+    expect_length(rings, 1L)
+    expect_equal(
+      unname(rings[[1]]),
+      rbind(c(0, 0), c(10, 0), c(10, 10), c(0, 10))
+    )
+  })
+
+  it("reads relative commands as offsets from the current point", {
+    expect_equal(
+      unname(parse_svg_path("m0,0 l10,0 l0,10 l-10,0 z")[[1]]),
+      unname(parse_svg_path("M0,0 L10,0 L10,10 L0,10 Z")[[1]])
+    )
+  })
+
+  it("reads horizontal and vertical commands", {
+    expect_equal(
+      unname(parse_svg_path("M0,0 H10 V10 H0 Z")[[1]]),
+      rbind(c(0, 0), c(10, 0), c(10, 10), c(0, 10))
+    )
+    expect_equal(
+      unname(parse_svg_path("M0,0 h10 v10 h-10 z")[[1]]),
+      rbind(c(0, 0), c(10, 0), c(10, 10), c(0, 10))
+    )
+  })
+
+  it("treats coordinates after a moveto as an implicit lineto", {
+    expect_equal(
+      unname(parse_svg_path("M0,0 10,0 10,10 0,10 Z")[[1]]),
+      rbind(c(0, 0), c(10, 0), c(10, 10), c(0, 10))
+    )
+  })
+
+  it("returns one ring per subpath", {
+    rings <- parse_svg_path("M0,0 L10,0 L10,10 Z M20,20 L30,20 L30,30 Z")
+    expect_length(rings, 2L)
+    expect_equal(unname(rings[[2]][1, ]), c(20, 20))
+  })
+
+  it("drops a subpath with fewer than three distinct points", {
+    expect_length(parse_svg_path("M0,0 L10,0 Z"), 0L)
+  })
+
+  it("closes back to the subpath's start", {
+    rings <- parse_svg_path("M5,5 L10,5 L10,10 Z L20,20 L20,30 Z")
+    expect_equal(unname(rings[[2]][1, ]), c(5, 5))
+  })
+
+  it("samples a cubic curve at `segments` points", {
+    ring <- parse_svg_path("M0,0 C0,10 10,10 10,0 L0,0 Z", segments = 8L)[[1]]
+    expect_identical(nrow(ring), 10L)
+    expect_equal(unname(ring[9, ]), c(10, 0))
+  })
+
+  it("reflects the control point of a smooth cubic", {
+    smooth <- parse_svg_path(
+      "M0,0 C0,10 10,10 10,0 S20,-10 20,0 Z",
+      segments = 4L
+    )
+    spelt <- parse_svg_path(
+      "M0,0 C0,10 10,10 10,0 C10,-10 20,-10 20,0 Z",
+      segments = 4L
+    )
+    expect_equal(smooth[[1]], spelt[[1]])
+  })
+
+  it("reflects the control point of a smooth quadratic", {
+    smooth <- parse_svg_path("M0,0 Q5,10 10,0 T20,0 Z", segments = 4L)
+    spelt <- parse_svg_path("M0,0 Q5,10 10,0 Q15,-10 20,0 Z", segments = 4L)
+    expect_equal(smooth[[1]], spelt[[1]])
+  })
+
+  it("samples an arc", {
+    ring <- parse_svg_path("M0,0 A5,5 0 0,1 10,0 L5,10 Z", segments = 8L)[[1]]
+    expect_gte(nrow(ring), 8L)
+    expect_equal(unname(ring[nrow(ring), ]), c(5, 10))
+  })
+
+  it("reads arc flags written without separators", {
+    packed <- parse_svg_path("M0,0 a5 5 0 015 5 L0,10 Z", segments = 8L)
+    spaced <- parse_svg_path("M0,0 a5 5 0 0 1 5 5 L0,10 Z", segments = 8L)
+    expect_equal(packed[[1]], spaced[[1]])
+  })
+
+  it("errors when the data does not start with a command", {
+    expect_error(parse_svg_path("10,0 L5,5"), "must start with a command")
+  })
+})
+
+describe("svg_arc()", {
+  it("is a straight jump when the arc is degenerate", {
+    expect_equal(
+      svg_arc(c(0, 0), 5, 5, 0, 0, 1, c(0, 0), 8L),
+      matrix(c(0, 0), 1L)
+    )
+    expect_equal(
+      svg_arc(c(0, 0), 0, 5, 0, 0, 1, c(10, 0), 8L),
+      matrix(c(10, 0), 1L)
+    )
+  })
+
+  it("samples `segments` points and lands exactly on the end point", {
+    out <- svg_arc(c(0, 0), 5, 5, 0, 0, 1, c(10, 0), 8L)
+    expect_identical(nrow(out), 8L)
+    expect_equal(unname(out[8, ]), c(10, 0))
+  })
+
+  it("sweeps to opposite sides for the two sweep flags", {
+    # sweep = 1 is clockwise in SVG's y-down frame, so it bows to negative y
+    sweep_one <- svg_arc(c(0, 0), 5, 5, 0, 0, 1, c(10, 0), 8L)
+    sweep_nil <- svg_arc(c(0, 0), 5, 5, 0, 0, 0, c(10, 0), 8L)
+    expect_lt(min(sweep_one[, 2]), 0)
+    expect_gt(max(sweep_nil[, 2]), 0)
+  })
+
+  it("takes the long way round when the large-arc flag is set", {
+    short <- svg_arc(c(0, 0), 5, 5, 0, 0, 1, c(5, 5), 16L)
+    long <- svg_arc(c(0, 0), 5, 5, 0, 1, 1, c(5, 5), 16L)
+    span <- function(x) diff(range(x[, 1])) + diff(range(x[, 2]))
+    expect_gt(span(long), span(short))
+  })
+
+  it("grows radii too small to reach", {
+    out <- svg_arc(c(0, 0), 1, 1, 0, 0, 1, c(10, 0), 8L)
+    expect_identical(nrow(out), 8L)
+    expect_equal(unname(out[8, ]), c(10, 0))
+  })
+})

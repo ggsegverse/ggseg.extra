@@ -50,6 +50,15 @@ is, in millimetres. Structures hidden behind others in a projection are
 compared on their visible part only. The drawings are left-right mirror
 images, so the right hemisphere is compared.
 }
+\examples{
+# the template set ggseg.schematics ships
+if (rlang::is_installed("ggseg.schematics")) {
+  checked <- check_schematic_templates(
+    system.file("templates", package = "ggseg.schematics")
+  )
+  utils::head(checked$geometry)
+}
+}
 \seealso{
 Other schematic atlases:
 \code{\link[=combine_schematic_svg]{combine_schematic_svg()}},
