@@ -66,6 +66,7 @@ Suggests:
     ggseg (>= 2.2.1.9020),
     ggplot2,
     ggseg.meshes (>= 0.0.1.9003),
+    ggseg.schematics,
     gifti,
     knitr,
     neuromapr,
