@@ -1,0 +1,386 @@
+---
+title: "Schematic atlases"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Schematic atlases}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = rlang::is_installed(c("xml2", "ggseg", "ggplot2"))
+)
+library(ggseg.extra)
+```
+
+```{r}
+#| label: attach
+#| include: false
+library(ggplot2)
+```
+
+Open any anatomy textbook to the basal ganglia and you will find the same picture:
+the striatum seen from the side,
+the caudate curling back over the putamen,
+the thalamus tucked behind.
+Nobody sees the brain like that in a scan.
+The drawing keeps which structure borders which,
+and lets the true shapes go,
+and that is exactly why readers recognise it at a glance.
+
+A schematic atlas is that kind of drawing turned into an atlas.
+It has 2D geometry only,
+a row per region like any other atlas,
+and it plots with `geom_brain()` like any other atlas,
+so data for the regions lands on the drawing without any extra steps.
+None of the functions here need FreeSurfer;
+reading SVG needs the xml2 package.
+
+There are three ways to get a drawing,
+and we recommend them in this order:
+start from a ready-made template,
+start from an atlas you already have,
+or draw your own.
+
+## Starting from a template
+
+Drawing anatomy well is hard,
+and drawing it consistently across a dozen views is harder.
+The ggseg.schematics package ships a set of template drawings of the classical views:
+the basal ganglia from the lateral and medial sides,
+the thalamus and hippocampus from above,
+coronal slices through the amygdala, accumbens and hippocampus,
+the corpus callosum at the midline,
+white matter lobes in axial, coronal and sagittal slices,
+and more.
+
+Every template is drawn to the same rules,
+which is what makes them worth starting from:
+
+- **They are in millimetres.**
+  Ten SVG units are one millimetre,
+  and the origin is MNI 0,
+  so a structure sits where it sits in MNI152 space,
+  seen the way the drawing says.
+- **They describe themselves.**
+  `slices.csv` gives each drawing's plane, the side it is viewed from, and where the slice or projection is.
+  `regions.csv` gives each shape's structure, hemisphere, and whether it is a region or grey context.
+- **They are clean.**
+  Each structure is one outline per side,
+  regions never overlap,
+  and the drawings carry no text,
+  so each shape becomes one region without any editing.
+
+`schematic_drawings()` lists them,
+and `schematic_template()` gives the path to one:
+
+```{r}
+#| label: template-list
+#| eval: false
+library(ggseg.schematics)
+head(schematic_drawings()[, c("drawing", "plane", "viewed_from")], 4)
+#>                 drawing    plane viewed_from
+#> 1 basal-ganglia_lateral sagittal     lateral
+#> 2  basal-ganglia_medial sagittal      medial
+#> 3     accumbens_coronal  coronal   posterior
+#> 4      amygdala_coronal  coronal   posterior
+```
+
+### Naming the structures
+
+Each template shape is a whole structure,
+named after the structure and its side:
+`putamen_right`, `thalamus_left`, `brainstem_midline`.
+To plot an atlas's data on a template,
+the shapes need the atlas's labels instead.
+`relabel_schematic_svg()` renames them from a table of structure, hemisphere and label:
+
+```{r}
+#| label: template-relabel
+#| eval: false
+labels <- data.frame(
+  structure = c("putamen", "putamen", "brainstem"),
+  hemisphere = c("left", "right", "midline"),
+  label = c("Left-Putamen", "Right-Putamen", "Brain-Stem")
+)
+relabel_schematic_svg(
+  schematic_template("basal-ganglia_medial"),
+  "basal-ganglia.svg",
+  labels
+)
+```
+
+The drawing also has the caudate, pallidum, accumbens and subthalamic nucleus,
+which this table does not name,
+so the call tells you so:
+they keep their structure names and will not become regions.
+Several rows may share a label,
+to draw several structures as one region.
+
+That is enough for an atlas of whole structures,
+like the FreeSurfer aseg.
+An atlas that divides structures into subregions,
+like the thalamic nuclei,
+needs them fitted into the outlines instead,
+which is not yet part of this package.
+
+### Checking a template set
+
+If you edit a template, or draw a new one in the same format,
+`check_schematic_templates()` checks the whole set against its two tables:
+every shape listed and every listed shape drawn,
+no overlapping parts,
+no shape claiming the wrong structure or side,
+and no slivers between the parts of a structure drawn in several.
+
+```{r}
+#| label: template-check
+#| eval: false
+templates <- system.file("templates", package = "ggseg.schematics")
+check_schematic_templates(templates)
+#> ✔ Geometry: 26 of 26 drawings OK, 0 problems.
+```
+
+Give it a segmentation and a table mapping its labels to the template structures,
+and it also compares each drawn structure with the segmentation,
+sliced or projected the same way the drawing is.
+The result is a table of widths, heights and offsets in millimetres,
+the share of the drawing inside the segmentation,
+and the Dice overlap,
+so you can see which drawing has drifted before anyone plots data on it.
+A segmentation in fsaverage (MNI305) space is converted to MNI152 first with `space = "MNI305"`.
+
+```{r}
+#| label: template-check-segmentation
+#| eval: false
+check_schematic_templates(
+  templates,
+  segmentation = "Melbourne_S4.nii.gz",
+  labels = file.path(templates, "labels_melbourne_S4.csv")
+)
+```
+
+The templates are schematics,
+so a few millimetres of difference is expected and fine.
+What the comparison catches is a structure in the wrong place,
+or a left and right swapped.
+
+### One atlas, several views
+
+An atlas in ggseg usually has several views,
+and a schematic atlas can too.
+Give `create_schematic_from_svg()` several drawings,
+and each becomes a view,
+in the order you give them,
+named after the names of the vector:
+
+```{r}
+#| label: template-atlas
+#| eval: false
+drawings <- c(
+  basal_ganglia_lateral = "basal-ganglia_lateral",
+  basal_ganglia_medial = "basal-ganglia_medial",
+  thalamus_superior = "thalamus_dorsal",
+  hippocampus_coronal = "hippocampus_coronal"
+)
+svg <- vapply(drawings, schematic_template, character(1))
+
+subcortex <- create_schematic_from_svg(svg, atlas_name = "subcortex_schematic")
+
+ggplot() +
+  ggseg::geom_brain(atlas = subcortex, show.legend = FALSE) +
+  ggseg::theme_brain()
+```
+
+```{r}
+#| label: template-atlas-figure
+#| echo: false
+#| eval: true
+#| out-width: 100%
+#| fig-alt: >
+#|   Four schematic views in a row: the basal ganglia from the side and
+#|   from the midline within a grey brain outline, the thalamus nuclei
+#|   seen from above, and a coronal slice with the hippocampal subfields
+#|   coloured.
+knitr::include_graphics("figures/schematic-templates.png")
+```
+
+A region drawn in more than one view,
+like the caudate in both basal ganglia views,
+gets one row in the atlas and a shape in each view,
+so one value colours it everywhere.
+The drawings share the MNI origin,
+so their views are laid side by side,
+at the same millimetre scale.
+
+### Several drawings in one view
+
+Each template draws one group of structures,
+so that it can be zoomed in on alone.
+An atlas of whole structures,
+like the FreeSurfer aseg,
+is better shown with many structures in each view.
+`combine_schematic_svg()` stacks drawings of the same view into one drawing:
+
+```{r}
+#| label: template-combine
+#| eval: false
+midline <- combine_schematic_svg(
+  c(
+    callosum = schematic_template("callosum_sagittal"),
+    brainstem = schematic_template("brainstem_sagittal")
+  ),
+  "midline.svg"
+)
+```
+
+The drawings are stacked back to front,
+in the order given,
+so the structure nearest the viewer goes last.
+Nearest last is not always clearest, though:
+a structure that covers most of another can hide it entirely,
+and it may be better stacked behind,
+or left out.
+Only one drawing's grey backdrop is kept,
+the first one's unless `context` names another,
+because each backdrop is drawn for its own drawing and they rarely line up.
+The result is an ordinary drawing:
+open it in Inkscape to tidy up,
+or pass it straight to `create_schematic_from_svg()`.
+
+Only drawings of the same view can be stacked.
+`combine_schematic_svg()` reads the plane, viewing side and scale from each template and stops if they differ.
+A lateral and a medial view of the same hemisphere are mirror images,
+with the front of the brain on opposite sides.
+A slice can go on a projection seen from the same side,
+like the corpus callosum at the midline over the brainstem,
+but coronal slices at different positions cannot be stacked,
+however alike they look.
+
+View names cannot contain spaces:
+`position_brain()` reads a space as the separator between views,
+so `create_schematic_from_svg()` stops if a name has one.
+Use underscores instead.
+
+## Starting from an atlas you have
+
+Sometimes the atlas exists and the drawing just needs to be nicer.
+`write_schematic_svg()` writes one view of an atlas out as an SVG,
+with every region as a path named after its label:
+
+```{r}
+#| label: write-svg
+aseg <- ggseg.formats::aseg()
+view <- ggseg.formats::atlas_views(aseg)[1]
+svg <- tempfile(fileext = ".svg")
+write_schematic_svg(aseg, svg, view = view)
+```
+
+Open the file in Inkscape or any other vector editor,
+and redraw it however you like:
+smooth outlines,
+move structures apart,
+delete what you don't need.
+As long as each shape keeps its `id`,
+reading it back gives an atlas the original atlas's data fits:
+
+```{r}
+#| label: read-svg
+#| fig-alt: >
+#|   The first view of the aseg atlas, read back from the SVG written
+#|   above, with subcortical structures coloured by the aseg palette.
+aseg_drawn <- create_schematic_from_svg(svg, template = aseg, min_coverage = 0)
+
+ggplot() +
+  ggseg::geom_brain(atlas = aseg_drawn, show.legend = FALSE) +
+  ggseg::theme_brain()
+```
+
+With `template`,
+the new atlas copies the template's hemispheres, region names, display names and colours,
+and names itself after the template with `_schematic` appended.
+Labels the drawing doesn't contain are left out,
+with a warning if more are missing than `min_coverage` allows.
+One view of the aseg holds only some of its structures,
+so here `min_coverage = 0` says that is expected.
+
+## Drawing your own
+
+The last way in is a blank page.
+Any SVG works,
+as long as each region's shape has an `id`,
+or an Inkscape label,
+that names it:
+
+```{r}
+#| label: own-svg
+#| fig-alt: >
+#|   A blue rectangle labelled as the left caudate and an orange circle
+#|   labelled as the right caudate, side by side.
+svg <- tempfile(fileext = ".svg")
+writeLines(c(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60">',
+  '  <path id="Left-Caudate" d="M10,10 h30 v40 h-30 z" fill="#7ABDE6"/>',
+  '  <circle id="Right-Caudate" cx="75" cy="30" r="20" fill="#E6A23C"/>',
+  "</svg>"
+), svg)
+
+caudate <- create_schematic_from_svg(svg, atlas_name = "caudate")
+ggseg.formats::atlas_core(caudate)
+
+ggplot() +
+  ggseg::geom_brain(atlas = caudate, show.legend = FALSE) +
+  ggseg::theme_brain()
+```
+
+Without a template,
+the labels come from the names in the drawing,
+the hemispheres and region names are worked out from those labels,
+and the colours come from the fills.
+The names Inkscape generates (`path123`, `g45`) are skipped,
+so guides and annotations can stay in the file.
+Pass `labels` to pick out only the names you want.
+
+A few rules decide what ends up in the atlas:
+
+- **Stacking order wins.**
+  Where two regions overlap,
+  the one drawn later keeps the overlap,
+  just as it does on screen.
+- **Groups name their children.**
+  A group named after a region gives that name to every shape inside it,
+  so a region can be drawn in several pieces.
+- **Context is grey.**
+  Shapes inside a group with the id `context` become the grey backdrop,
+  like the brain outline in the templates,
+  and carry no data.
+- **Text and clones need converting.**
+  Paths, rectangles, circles, ellipses, polygons and polylines are read directly,
+  curves, arcs and transforms included.
+  Text and clones (`<use>`) are not:
+  convert them with *Path > Object to Path* in Inkscape,
+  or pass `inkscape = TRUE` to have Inkscape do it,
+  if it is installed.
+
+## Publishing
+
+A schematic atlas is an ordinary `ggseg_atlas`,
+so it is published the same way as any other:
+in its own package,
+built from a script in `data-raw`.
+The [publishing tutorial](https://ggsegverse.github.io/ggseg.extra/articles/tutorial-publishing-an-atlas.html) walks through it.
+Keep the SVGs the atlas is built from in the package,
+so the next person can open them and keep drawing.
+
+What the templates cannot do yet is fill themselves in.
+Putting the subregions of a segmentation inside a template outline,
+say the thalamic nuclei of a new parcellation,
+still means editing the drawing by hand.
+A function that fits them automatically,
+from the atlas's coordinates,
+is the next piece of this pipeline.

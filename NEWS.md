@@ -1,3 +1,24 @@
+# ggseg.extra 1.9.9.9215
+
+- New `create_schematic_from_svg()` turns an SVG drawing into a 2D-only
+  atlas, read in R with no extra software. Shapes in a `<g id="context">`
+  group become grey context; `inkscape = TRUE` converts text and clones
+  first. Several drawings make one atlas with a view per drawing.
+- New vignette `vignette("schematic-atlases")` on building schematic atlases
+  from templates, existing atlases and hand drawings.
+- New `write_schematic_svg()` writes an atlas view as an editable SVG.
+- New `relabel_schematic_svg()` renames a template drawing's structures with
+  an atlas's labels, joining a structure drawn in parts into one region,
+  and names the coloured structures it left unlabelled.
+- New `mirror_schematic_svg()` flips a drawing to the other hemisphere.
+- New `combine_schematic_svg()` stacks drawings of one view into a single
+  drawing, keeping one drawing's grey context minus the structures another
+  drawing colours in.
+- New `check_schematic_templates()` checks a set of schematic template
+  drawings: paths and their side attributes against `regions.csv` and
+  `slices.csv`, overlaps and slivers, and,
+  given a segmentation, each drawn structure's size and position in mm.
+
 # ggseg.extra 1.9.9.9214
 
 - The test covering a curated `display` no longer pins ggseg.formats'

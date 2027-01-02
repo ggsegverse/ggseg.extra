@@ -122,6 +122,7 @@ furrr
 GDAL
 ggplot
 ggseg
+ggseg.schematics
 ggsegExtra
 ggsegHammersmith
 ggsegHO
@@ -167,6 +168,7 @@ ImageMagick
 inferiorly
 Infratentorial
 initialise
+Inkscape
 inlined
 interhemispheric
 json
@@ -258,6 +260,7 @@ Piñeiro
 pkgdown
 plotly
 plottable
+polylines
 pre
 precuneus
 presubiculum
@@ -286,6 +289,7 @@ recognised
 recognises
 reflows
 reindexing
+relabelled
 renderers
 repositions
 reticulate
@@ -323,6 +327,7 @@ sform
 Shen
 SPM
 stderr
+striatum
 Sturges
 subcortex
 Subcortical
@@ -332,6 +337,7 @@ subfields
 subiculum
 subprocesses
 subregion
+subthalamic
 SUIT's
 sulcal
 sulci

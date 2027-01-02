@@ -52,6 +52,8 @@ navbar:
           href: articles/tutorial-tract-atlas.html
         - text: Label Atlas
           href: articles/tutorial-label-atlas.html
+        - text: Schematic Atlas
+          href: articles/schematic-atlases.html
         - text: -------
         - text: Working with atlases
         - text: Lookup Tables and Colours
@@ -87,6 +89,7 @@ articles:
       - articles/tutorial-hippocampal-atlas
       - articles/tutorial-tract-atlas
       - articles/tutorial-label-atlas
+      - schematic-atlases
       - articles/tutorial-brain-meshes
 
   - title: "Tutorials: Working with Atlases"
@@ -105,6 +108,11 @@ reference:
     desc: Turn a parcellation into a `ggseg_atlas` you can plot
     contents:
       - starts_with("create_")
+      - write_schematic_svg
+      - check_schematic_templates
+      - combine_schematic_svg
+      - relabel_schematic_svg
+      - mirror_schematic_svg
 
   - title: Read Surface Meshes
     desc: >
